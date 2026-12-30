@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "potato-leaf"
+version = "1.0.0"
+description = "Potato leaf disease classifier with leaf-level evaluation, field testing, serving and monitoring"
+readme = "README.md"
+requires-python = ">=3.12"
+authors = [{ name = "Saad Qacif" }]
+dependencies = [
+    "numpy>=2.0",
+    "onnxruntime>=1.20",
+    "pillow>=11",
+    "pyyaml>=6",
+    "scipy>=1.14",
+]
+
+[project.optional-dependencies]
+serve = ["flask>=3.1", "gunicorn>=23", "prometheus-client>=0.21"]
+app = ["streamlit>=1.40", "pandas>=2.2"]
+train = [
+    "dvc>=3.58",
+    "matplotlib>=3.10",
+    "mlflow>=3",
+    "onnx>=1.17",
+    "onnxscript>=0.1",
+    "pandas>=2.2",
+    "scikit-image>=0.25",
+    "scikit-learn>=1.10",
+    "timm>=1.0",
+    "torch>=2.5",
+    "torchvision>=0.20",
+]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["artifacts: needs the trained bundle that `dvc repro` writes"]

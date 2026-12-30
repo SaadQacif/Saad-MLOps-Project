@@ -1,0 +1,37 @@
+data:
+  source: https://github.com/spMohanty/PlantVillage-Dataset
+  commit: 7f7ecc7e1eaca78107e3affe7cb5abd9427e139a
+  field_source: https://github.com/pratikkayal/PlantDoc-Dataset
+  field_commit: 5467f6012d78d1c446145d5f582da6096f852ae8
+
+backbone:
+  name: mobilenetv3_large_100
+  weights: https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
+  sha256: f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+
+train:
+  versions: [color, segmented, swapped, camera]
+  alpha: 100  # strength of the L2 penalty
+  seed: 0
+
+evaluate:
+  alpha: [10, 30, 300, 1000]  # sensitivity only; the released value is never chosen from these
+  folds: 5
+  repeats: 5
+  bootstrap: 2000
+  seed: 0
+
+novelty:
+  neighbours: 5
+  false_alarm: 0.01
+
+monitor:
+  window: 32
+  alpha: 0.01
+
+# A model is released only when every line holds. Lower bounds are 95% bounds over leaves.
+gate:
+  unseen_leaves_balanced_accuracy_lower: 0.95
+  unseen_leaves_healthy_recall_lower: 0.80
+  new_background_accuracy_lower: 0.93
+  monitor_false_alarm_upper: 0.02
