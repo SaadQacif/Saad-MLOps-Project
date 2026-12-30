@@ -1,43 +1,15 @@
-# Python
 __pycache__/
-*.py[cod]
-*$py.class
-*.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
-*.egg
-
-# Unit test / coverage reports
-htmlcov/
-.tox/
-.nox/
-.coverage
-.coverage.*
-.cache
-nosetests.xml
-coverage.xml
-*.cover
-.hypothesis/
 .pytest_cache/
-
-# Jupyter Notebook
-.ipynb_checkpoints
-
-# IDE
-.idea/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
 .vscode/
-*.swp
-*.swo
+.idea/
+
+# downloaded photographs, trained models and run logs are rebuilt by the pipeline
+/data/raw/
+/artifacts/
+/mlruns/
+/mlflow.db
+/predictions.jsonl
