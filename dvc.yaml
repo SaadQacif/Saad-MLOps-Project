@@ -1,23 +1,59 @@
 stages:
-  preprocess:
-    cmd: python scripts/complete_mlflow_pipeline.py preprocess
+  fetch:
+    cmd: python -m potato_leaf.data
+    deps: [src/potato_leaf/data.py, data/manifest.csv]
+    params: [data]
+    outs: [data/raw/plantvillage, data/raw/field]
+  backbone:
+    cmd: python -m potato_leaf.backbone
+    deps: [src/potato_leaf/backbone.py]
+    params: [backbone]
+    outs: [artifacts/backbone.onnx]
+  embed:
+    cmd: python -m potato_leaf.embed
     deps:
-      - scripts/complete_mlflow_pipeline.py
-      - Potato_Health_States/
-    outs:
-      - data/processed/
+      - src/potato_leaf/embed.py
+      - src/potato_leaf/images.py
+      - data/manifest.csv
+      - data/raw/plantvillage
+      - data/raw/field
+      - artifacts/backbone.onnx
+    outs: [artifacts/embeddings.npz]
   train:
-    cmd: python scripts/complete_mlflow_pipeline.py train
+    cmd: python -m potato_leaf.train
     deps:
-      - scripts/complete_mlflow_pipeline.py
-      - data/processed/
-    outs:
-      - models/
-  test:
-    cmd: pytest tests/
+      - src/potato_leaf/train.py
+      - src/potato_leaf/head.py
+      - src/potato_leaf/novelty.py
+      - data/manifest.csv
+      - artifacts/backbone.onnx
+      - artifacts/embeddings.npz
+    params: [train, novelty]
+    outs: [artifacts/bundle]
+  evaluate:
+    cmd: python -m potato_leaf.evaluate
     deps:
-      - scripts/complete_mlflow_pipeline.py
-      - tests/
-      - models/
-    outs:
-      - workflow_output/
+      - src/potato_leaf/evaluate.py
+      - src/potato_leaf/features.py
+      - src/potato_leaf/head.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/monitor.py
+      - data/manifest.csv
+      - data/raw/plantvillage
+      - artifacts/embeddings.npz
+    params: [train, evaluate, novelty, monitor]
+    metrics:
+      - results/evaluation.json:
+          cache: false
+  report:
+    cmd: python -m potato_leaf.report
+    deps: [src/potato_leaf/report.py, results/evaluation.json]
+    plots:
+      - results/accuracy.png:
+          cache: false
+      - results/monitor.png:
+          cache: false
+  gate:
+    cmd: python -m potato_leaf.gate
+    deps: [src/potato_leaf/gate.py, results/evaluation.json]
+    params: [gate]

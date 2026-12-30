@@ -1,0 +1,510 @@
+{
+  "photographs": 2152,
+  "leaves": 538,
+  "models": {
+    "network, all versions": {
+      "color": {
+        "accuracy": {
+          "value": 0.983,
+          "low": 0.9756,
+          "high": 0.9893
+        },
+        "balanced_accuracy": {
+          "value": 0.9763,
+          "low": 0.963,
+          "high": 0.9872
+        },
+        "early_blight_recall": {
+          "value": 0.9922,
+          "low": 0.9868,
+          "high": 0.9968
+        },
+        "late_blight_recall": {
+          "value": 0.9774,
+          "low": 0.963,
+          "high": 0.9886
+        },
+        "healthy_recall": {
+          "value": 0.9592,
+          "low": 0.9224,
+          "high": 0.9895
+        }
+      },
+      "segmented": {
+        "accuracy": {
+          "value": 0.9808,
+          "low": 0.9724,
+          "high": 0.988
+        },
+        "balanced_accuracy": {
+          "value": 0.9717,
+          "low": 0.9569,
+          "high": 0.9851
+        },
+        "early_blight_recall": {
+          "value": 0.9914,
+          "low": 0.983,
+          "high": 0.9978
+        },
+        "late_blight_recall": {
+          "value": 0.975,
+          "low": 0.96,
+          "high": 0.9874
+        },
+        "healthy_recall": {
+          "value": 0.9487,
+          "low": 0.9066,
+          "high": 0.9829
+        }
+      },
+      "swapped_test": {
+        "accuracy": {
+          "value": 0.9673,
+          "low": 0.9576,
+          "high": 0.9757
+        },
+        "balanced_accuracy": {
+          "value": 0.962,
+          "low": 0.9451,
+          "high": 0.9765
+        },
+        "early_blight_recall": {
+          "value": 0.9808,
+          "low": 0.9706,
+          "high": 0.9894
+        },
+        "late_blight_recall": {
+          "value": 0.9566,
+          "low": 0.9394,
+          "high": 0.972
+        },
+        "healthy_recall": {
+          "value": 0.9487,
+          "low": 0.9039,
+          "high": 0.9855
+        }
+      },
+      "rotated": {
+        "accuracy": {
+          "value": 0.9848,
+          "low": 0.9778,
+          "high": 0.9908
+        },
+        "balanced_accuracy": {
+          "value": 0.9772,
+          "low": 0.9631,
+          "high": 0.989
+        },
+        "early_blight_recall": {
+          "value": 0.9944,
+          "low": 0.9896,
+          "high": 0.9982
+        },
+        "late_blight_recall": {
+          "value": 0.9792,
+          "low": 0.967,
+          "high": 0.9896
+        },
+        "healthy_recall": {
+          "value": 0.9579,
+          "low": 0.9158,
+          "high": 0.9908
+        }
+      },
+      "darker": {
+        "accuracy": {
+          "value": 0.9729,
+          "low": 0.9633,
+          "high": 0.9811
+        },
+        "balanced_accuracy": {
+          "value": 0.9608,
+          "low": 0.9387,
+          "high": 0.9789
+        },
+        "early_blight_recall": {
+          "value": 0.9736,
+          "low": 0.9606,
+          "high": 0.984
+        },
+        "late_blight_recall": {
+          "value": 0.9786,
+          "low": 0.9646,
+          "high": 0.99
+        },
+        "healthy_recall": {
+          "value": 0.9303,
+          "low": 0.8671,
+          "high": 0.9829
+        }
+      },
+      "blurred": {
+        "accuracy": {
+          "value": 0.9695,
+          "low": 0.9607,
+          "high": 0.9783
+        },
+        "balanced_accuracy": {
+          "value": 0.9688,
+          "low": 0.9574,
+          "high": 0.9789
+        },
+        "early_blight_recall": {
+          "value": 0.984,
+          "low": 0.9756,
+          "high": 0.991
+        },
+        "late_blight_recall": {
+          "value": 0.9554,
+          "low": 0.9384,
+          "high": 0.9714
+        },
+        "healthy_recall": {
+          "value": 0.9671,
+          "low": 0.9382,
+          "high": 0.9908
+        }
+      }
+    },
+    "network, color only": {
+      "color": {
+        "accuracy": {
+          "value": 0.987,
+          "low": 0.9809,
+          "high": 0.9925
+        },
+        "balanced_accuracy": {
+          "value": 0.9762,
+          "low": 0.9596,
+          "high": 0.99
+        },
+        "early_blight_recall": {
+          "value": 0.996,
+          "low": 0.9924,
+          "high": 0.9988
+        },
+        "late_blight_recall": {
+          "value": 0.9838,
+          "low": 0.9732,
+          "high": 0.9926
+        },
+        "healthy_recall": {
+          "value": 0.9487,
+          "low": 0.9,
+          "high": 0.9882
+        }
+      },
+      "segmented": {
+        "accuracy": {
+          "value": 0.8638,
+          "low": 0.8436,
+          "high": 0.8831
+        },
+        "balanced_accuracy": {
+          "value": 0.8446,
+          "low": 0.8139,
+          "high": 0.8724
+        },
+        "early_blight_recall": {
+          "value": 0.9998,
+          "low": 0.9994,
+          "high": 1.0
+        },
+        "late_blight_recall": {
+          "value": 0.738,
+          "low": 0.696,
+          "high": 0.7778
+        },
+        "healthy_recall": {
+          "value": 0.7961,
+          "low": 0.7158,
+          "high": 0.8737
+        }
+      },
+      "swapped_test": {
+        "accuracy": {
+          "value": 0.8633,
+          "low": 0.8457,
+          "high": 0.8797
+        },
+        "balanced_accuracy": {
+          "value": 0.8677,
+          "low": 0.8416,
+          "high": 0.8903
+        },
+        "early_blight_recall": {
+          "value": 0.9888,
+          "low": 0.9812,
+          "high": 0.995
+        },
+        "late_blight_recall": {
+          "value": 0.7354,
+          "low": 0.6992,
+          "high": 0.7686
+        },
+        "healthy_recall": {
+          "value": 0.8789,
+          "low": 0.8105,
+          "high": 0.9382
+        }
+      },
+      "rotated": {
+        "accuracy": {
+          "value": 0.9874,
+          "low": 0.9808,
+          "high": 0.9929
+        },
+        "balanced_accuracy": {
+          "value": 0.9753,
+          "low": 0.9562,
+          "high": 0.9897
+        },
+        "early_blight_recall": {
+          "value": 0.9976,
+          "low": 0.9942,
+          "high": 1.0
+        },
+        "late_blight_recall": {
+          "value": 0.9836,
+          "low": 0.973,
+          "high": 0.9926
+        },
+        "healthy_recall": {
+          "value": 0.9447,
+          "low": 0.8882,
+          "high": 0.9855
+        }
+      },
+      "darker": {
+        "accuracy": {
+          "value": 0.9619,
+          "low": 0.9498,
+          "high": 0.9725
+        },
+        "balanced_accuracy": {
+          "value": 0.9485,
+          "low": 0.9214,
+          "high": 0.9715
+        },
+        "early_blight_recall": {
+          "value": 0.9418,
+          "low": 0.92,
+          "high": 0.9604
+        },
+        "late_blight_recall": {
+          "value": 0.9892,
+          "low": 0.979,
+          "high": 0.9962
+        },
+        "healthy_recall": {
+          "value": 0.9145,
+          "low": 0.8382,
+          "high": 0.9776
+        }
+      },
+      "blurred": {
+        "accuracy": {
+          "value": 0.8842,
+          "low": 0.8667,
+          "high": 0.9016
+        },
+        "balanced_accuracy": {
+          "value": 0.7775,
+          "low": 0.7412,
+          "high": 0.8157
+        },
+        "early_blight_recall": {
+          "value": 0.8258,
+          "low": 0.7914,
+          "high": 0.8582
+        },
+        "late_blight_recall": {
+          "value": 1.0,
+          "low": 1.0,
+          "high": 1.0
+        },
+        "healthy_recall": {
+          "value": 0.5066,
+          "low": 0.4039,
+          "high": 0.6145
+        }
+      }
+    },
+    "network, leaves mixed": {
+      "color": {
+        "accuracy": {
+          "value": 0.9904,
+          "low": 0.9856,
+          "high": 0.9947
+        },
+        "balanced_accuracy": {
+          "value": 0.9894,
+          "low": 0.983,
+          "high": 0.9944
+        },
+        "early_blight_recall": {
+          "value": 0.9946,
+          "low": 0.9904,
+          "high": 0.998
+        },
+        "late_blight_recall": {
+          "value": 0.9868,
+          "low": 0.9774,
+          "high": 0.9944
+        },
+        "healthy_recall": {
+          "value": 0.9868,
+          "low": 0.9711,
+          "high": 0.9987
+        }
+      }
+    },
+    "descriptors": {
+      "color": {
+        "accuracy": {
+          "value": 0.9541,
+          "low": 0.943,
+          "high": 0.9652
+        },
+        "balanced_accuracy": {
+          "value": 0.9057,
+          "low": 0.8737,
+          "high": 0.9374
+        },
+        "early_blight_recall": {
+          "value": 0.9736,
+          "low": 0.96,
+          "high": 0.984
+        },
+        "late_blight_recall": {
+          "value": 0.9606,
+          "low": 0.9458,
+          "high": 0.974
+        },
+        "healthy_recall": {
+          "value": 0.7829,
+          "low": 0.6855,
+          "high": 0.8737
+        }
+      }
+    },
+    "border pixels": {
+      "color": {
+        "accuracy": {
+          "value": 0.8497,
+          "low": 0.8345,
+          "high": 0.8636
+        },
+        "balanced_accuracy": {
+          "value": 0.6389,
+          "low": 0.6217,
+          "high": 0.6572
+        },
+        "early_blight_recall": {
+          "value": 0.9444,
+          "low": 0.9278,
+          "high": 0.9584
+        },
+        "late_blight_recall": {
+          "value": 0.8684,
+          "low": 0.8406,
+          "high": 0.8942
+        },
+        "healthy_recall": {
+          "value": 0.1039,
+          "low": 0.0632,
+          "high": 0.15
+        }
+      }
+    }
+  },
+  "accuracy_by_alpha": {
+    "10": 0.9842,
+    "30": 0.9842,
+    "300": 0.9814,
+    "1000": 0.9786
+  },
+  "calibration_error": 0.0055,
+  "confusion": [
+    [
+      992.2,
+      5.8,
+      2.0
+    ],
+    [
+      5.4,
+      977.4,
+      17.2
+    ],
+    [
+      0.0,
+      6.2,
+      145.8
+    ]
+  ],
+  "field": {
+    "network, all versions": {
+      "photographs": 222,
+      "predicted": [
+        69,
+        137,
+        16
+      ],
+      "accuracy": {
+        "value": 0.5631,
+        "low": 0.4955,
+        "high": 0.6261
+      },
+      "early_against_late_auc": {
+        "value": 0.6258,
+        "low": 0.5535,
+        "high": 0.6997
+      }
+    },
+    "network, color only": {
+      "photographs": 222,
+      "predicted": [
+        108,
+        108,
+        6
+      ],
+      "accuracy": {
+        "value": 0.5811,
+        "low": 0.5135,
+        "high": 0.6486
+      },
+      "early_against_late_auc": {
+        "value": 0.6144,
+        "low": 0.5388,
+        "high": 0.6898
+      }
+    }
+  },
+  "monitor": {
+    "level": 0.01,
+    "flagged": {
+      "color": 0.008,
+      "segmented": 0.2976,
+      "swapped_test": 0.5676,
+      "rotated": 0.0216,
+      "darker": 0.0128,
+      "blurred": 0.4947,
+      "field": 0.9964
+    },
+    "window": 32,
+    "alpha": 0.01,
+    "alarms": {
+      "color": 0.0035,
+      "darker_quarter": 0.0175,
+      "darker": 0.3735,
+      "blurred_quarter": 0.48,
+      "blurred": 1.0,
+      "rotated_quarter": 0.039,
+      "rotated": 0.8545,
+      "swapped_test_quarter": 0.466,
+      "swapped_test": 1.0,
+      "field_quarter": 0.577,
+      "field": 1.0
+    }
+  }
+}

@@ -1,0 +1,236 @@
+schema: '2.0'
+stages:
+  fetch:
+    cmd: python -m potato_leaf.data
+    deps:
+    - path: data/manifest.csv
+      hash: md5
+      md5: 76fd9383a9e055e6f9f1229839d47430
+      size: 453450
+    - path: src/potato_leaf/data.py
+      hash: md5
+      md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
+      size: 4578
+    params:
+      params.yaml:
+        data:
+          source: https://github.com/spMohanty/PlantVillage-Dataset
+          commit: 7f7ecc7e1eaca78107e3affe7cb5abd9427e139a
+          field_source: https://github.com/pratikkayal/PlantDoc-Dataset
+          field_commit: 5467f6012d78d1c446145d5f582da6096f852ae8
+    outs:
+    - path: data/raw/field
+      hash: md5
+      md5: ad0a3e37fbd07f04f4029c9ddba392ab.dir
+      size: 61260787
+      nfiles: 222
+    - path: data/raw/plantvillage
+      hash: md5
+      md5: 815c8f5410fe5d8db6ce45d2003fcb3d.dir
+      size: 64245323
+      nfiles: 4307
+  backbone:
+    cmd: python -m potato_leaf.backbone
+    deps:
+    - path: src/potato_leaf/backbone.py
+      hash: md5
+      md5: 6ac8e4fdd49b21670d5c6cb065ae2d7b
+      size: 2806
+    params:
+      params.yaml:
+        backbone:
+          name: mobilenetv3_large_100
+          weights: 
+            https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
+          sha256: 
+            f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+    outs:
+    - path: artifacts/backbone.onnx
+      hash: md5
+      md5: e7ab9258a3b7b0cb55eef3a1e448201f
+      size: 16796064
+  embed:
+    cmd: python -m potato_leaf.embed
+    deps:
+    - path: artifacts/backbone.onnx
+      hash: md5
+      md5: e7ab9258a3b7b0cb55eef3a1e448201f
+      size: 16796064
+    - path: data/manifest.csv
+      hash: md5
+      md5: 76fd9383a9e055e6f9f1229839d47430
+      size: 453450
+    - path: data/raw/field
+      hash: md5
+      md5: ad0a3e37fbd07f04f4029c9ddba392ab.dir
+      size: 61260787
+      nfiles: 222
+    - path: data/raw/plantvillage
+      hash: md5
+      md5: 815c8f5410fe5d8db6ce45d2003fcb3d.dir
+      size: 64245323
+      nfiles: 4307
+    - path: src/potato_leaf/embed.py
+      hash: md5
+      md5: 1444ea8c7854844f2998b5b9098621f3
+      size: 2176
+    - path: src/potato_leaf/images.py
+      hash: md5
+      md5: d7e2059f7b8f79e20679018278934835
+      size: 2736
+    outs:
+    - path: artifacts/embeddings.npz
+      hash: md5
+      md5: cefb3af17a90550c09e336f46e0284a8
+      size: 89286830
+  train:
+    cmd: python -m potato_leaf.train
+    deps:
+    - path: artifacts/backbone.onnx
+      hash: md5
+      md5: e7ab9258a3b7b0cb55eef3a1e448201f
+      size: 16796064
+    - path: artifacts/embeddings.npz
+      hash: md5
+      md5: cefb3af17a90550c09e336f46e0284a8
+      size: 89286830
+    - path: data/manifest.csv
+      hash: md5
+      md5: 76fd9383a9e055e6f9f1229839d47430
+      size: 453450
+    - path: src/potato_leaf/head.py
+      hash: md5
+      md5: 36dc2f98893af2b345226231c38375a0
+      size: 1668
+    - path: src/potato_leaf/novelty.py
+      hash: md5
+      md5: eb343f2fb51f53cadf7ab07fc4fc43a9
+      size: 2326
+    - path: src/potato_leaf/train.py
+      hash: md5
+      md5: 632f33949daddc328dc73b739355f6d8
+      size: 1930
+    params:
+      params.yaml:
+        novelty:
+          neighbours: 5
+          false_alarm: 0.01
+        train:
+          versions:
+          - color
+          - segmented
+          - swapped
+          - camera
+          alpha: 100
+          seed: 0
+    outs:
+    - path: artifacts/bundle
+      hash: md5
+      md5: 796a3457a58f4902a87f73f05a4089a0.dir
+      size: 19613103
+      nfiles: 4
+  evaluate:
+    cmd: python -m potato_leaf.evaluate
+    deps:
+    - path: artifacts/embeddings.npz
+      hash: md5
+      md5: cefb3af17a90550c09e336f46e0284a8
+      size: 89286830
+    - path: data/manifest.csv
+      hash: md5
+      md5: 76fd9383a9e055e6f9f1229839d47430
+      size: 453450
+    - path: data/raw/plantvillage
+      hash: md5
+      md5: 815c8f5410fe5d8db6ce45d2003fcb3d.dir
+      size: 64245323
+      nfiles: 4307
+    - path: src/potato_leaf/evaluate.py
+      hash: md5
+      md5: 9c4be7c79ba9d94053bdde9361c447a2
+      size: 11520
+    - path: src/potato_leaf/features.py
+      hash: md5
+      md5: ac3c1e2851277121b88c04ea396cc455
+      size: 2997
+    - path: src/potato_leaf/head.py
+      hash: md5
+      md5: 36dc2f98893af2b345226231c38375a0
+      size: 1668
+    - path: src/potato_leaf/monitor.py
+      hash: md5
+      md5: a3e5830f8a0416243e1c4bc76c2a90cf
+      size: 2256
+    - path: src/potato_leaf/novelty.py
+      hash: md5
+      md5: eb343f2fb51f53cadf7ab07fc4fc43a9
+      size: 2326
+    params:
+      params.yaml:
+        evaluate:
+          alpha:
+          - 10
+          - 30
+          - 300
+          - 1000
+          folds: 5
+          repeats: 5
+          bootstrap: 2000
+          seed: 0
+        monitor:
+          window: 32
+          alpha: 0.01
+        novelty:
+          neighbours: 5
+          false_alarm: 0.01
+        train:
+          versions:
+          - color
+          - segmented
+          - swapped
+          - camera
+          alpha: 100
+          seed: 0
+    outs:
+    - path: results/evaluation.json
+      hash: md5
+      md5: 73950f5b1866227a717b335e4f8ed263
+      size: 10966
+  report:
+    cmd: python -m potato_leaf.report
+    deps:
+    - path: results/evaluation.json
+      hash: md5
+      md5: 73950f5b1866227a717b335e4f8ed263
+      size: 10966
+    - path: src/potato_leaf/report.py
+      hash: md5
+      md5: f67e28b6061bb1b557c38ce0d778d6ac
+      size: 3780
+    outs:
+    - path: results/accuracy.png
+      hash: md5
+      md5: bfaa1a877f8e3390691666c07beff960
+      size: 121983
+    - path: results/monitor.png
+      hash: md5
+      md5: a98570aa76c1713d5a58c69a56867ee6
+      size: 93652
+  gate:
+    cmd: python -m potato_leaf.gate
+    deps:
+    - path: results/evaluation.json
+      hash: md5
+      md5: 73950f5b1866227a717b335e4f8ed263
+      size: 10966
+    - path: src/potato_leaf/gate.py
+      hash: md5
+      md5: c1661785cb2db6f458bfedf82b567081
+      size: 1133
+    params:
+      params.yaml:
+        gate:
+          unseen_leaves_balanced_accuracy_lower: 0.95
+          unseen_leaves_healthy_recall_lower: 0.8
+          new_background_accuracy_lower: 0.93
+          monitor_false_alarm_upper: 0.02
