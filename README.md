@@ -1,347 +1,95 @@
-# Potato Disease Classification MLOps Project
+# Potato leaf disease classifier
 
-This repository contains a comprehensive Python-based MLOps project for potato disease image classification. It implements a complete MLOps workflow with proper project structure, MLflow model tracking, Kubernetes deployment, and Docker containerization. The system classifies potato leaf images into three categories: Healthy, Early Blight, and Late Blight.
+This project classifies a photograph of a potato leaf as early blight, late blight or healthy, and carries the model from public photographs to a monitored service. One command rebuilds everything: it downloads the data at a fixed commit, trains, evaluates on leaves the model has never seen, and writes the bundle that the API and the web app both load.
 
-## Project Structure
+On new leaves photographed like the training ones, the model is right for 98.3% of photographs (95% interval 97.6 to 98.9). On 222 potato photographs collected from the web it is right for 56.3% (49.6 to 62.6), so it is not ready for the field. The service knows the difference: it marks 99.6% of those web photographs as unfamiliar and the web app then gives no answer, while only 0.8% of new leaves photographed in the usual way are marked.
 
-```
-mlops-python/
-├── configs/              # Configuration files
-├── data/                 # Data directory
-│   ├── inputs/           # Input images
-│   ├── outputs/          # Output predictions
-│   └── uploads/          # API uploads
-├── deployment/           # Deployment configurations
-├── docs/                 # Documentation
-├── logs/                 # Log files
-├── models/               # Trained models
-│   ├── bin/              # Serialized model files
-│   └── tracking/         # Model tracking data
-├── notebooks/            # Jupyter notebooks
-├── scripts/              # Utility scripts
-├── src/                  # Source code
-│   ├── api.py            # Flask API with Swagger documentation
-│   ├── evaluate_model.py # Model evaluation script
-│   ├── image_processing.py # Image processing functions
-│   ├── main.py           # Main script for batch processing
-│   ├── model_monitoring.py # Model monitoring system
-│   ├── model_tracking.py # MLFlow-like model tracking
-│   ├── monitoring.py     # API monitoring system
-│   ├── segmentation.py   # Image segmentation module
-│   ├── train_model.py    # Model training with hyperparameter tuning
-│   └── utils.py          # Utility functions
-├── tests/                # Test files
-├── visualizations/       # Visualization outputs
-├── .github/workflows/    # GitHub Actions CI/CD
-├── Dockerfile            # Docker configuration
-├── docker-compose.yml    # Docker Compose configuration
-└── requirements.txt      # Python dependencies
-```
+![Accuracy on new leaves, under changes, and on web photographs](results/accuracy.png)
 
-## Features
+## Data
 
-- **Image Processing**
-  - Advanced image segmentation and contour detection
-  - Feature extraction from images using statistical techniques
-  - CLAHE enhancement for better feature detection
+The photographs are the potato part of [PlantVillage](https://github.com/spMohanty/PlantVillage-Dataset): 1,000 of early blight, 1,000 of late blight and 152 of healthy leaves. They show 538 leaves, each photographed four times. `data/manifest.csv` lists every photograph with its class, its leaf and its checksums, and the pipeline stops if a download differs from it. The photographs themselves are not stored in this repository. `notebooks/plantvillage_potato_to_drive.ipynb` saves the same files to Google Drive from Colab.
 
-- **Machine Learning**
-  - Automated hyperparameter tuning with GridSearchCV
-  - Comprehensive model evaluation with multiple metrics
-  - Feature importance analysis and visualization
-  - Model tracking and versioning system similar to MLFlow
+[PlantDoc](https://github.com/pratikkayal/PlantDoc-Dataset) supplies the 222 web photographs, 117 labelled early blight and 105 late blight. They are used only for testing. Their labels come from web pages and some are doubtful, so the result on them is a warning about transfer and not a precise score.
 
-- **Monitoring & Observability**
-  - Real-time model performance monitoring
-  - Feature and prediction drift detection
-  - API usage and performance tracking
-  - Comprehensive logging system
+## What the evaluation controls
 
-- **API & Deployment**
-  - RESTful API with Swagger documentation
-  - Multi-environment deployment (dev, test, prod)
-  - Dockerized services with Docker Compose
-  - CI/CD pipeline with GitHub Actions
+**Leaves.** Every split keeps the four photographs of a leaf on one side. When photographs of the same leaves are allowed on both sides, the same model scores 99.0%, which is 0.7 points too high. All results come from five repetitions of five-fold cross-validation, and the intervals come from resampling leaves, since the four photographs of a leaf are not independent.
 
-- **MLOps Best Practices**
-  - Configuration management
-  - Model versioning and governance
-  - Reproducible training and evaluation
-  - Environment consistency with containers
+**Background.** In PlantVillage the sheet behind the leaf gives the class away. A random forest that sees only eight pixels on the border of the photograph, and none of the leaf, is right for 85.0% of them. A network trained on the original photographs uses this: when the background is replaced by a random one, its accuracy falls from 98.7% to 86.3%. The released model is trained on four versions of each photograph (original, background removed, random background, and random camera changes) and keeps 96.7% on backgrounds it has not seen.
 
-## Requirements
+**Baselines.** The table gives accuracy on new leaves in their original photographs, with 95% intervals.
 
-- Python 3.8+ (3.10+ recommended)
-- Docker and Docker Compose
-- Required Python packages (see `requirements.txt`)
-- 4GB+ RAM for model training
+| Model | Accuracy (%) | Healthy leaves recognised (%) |
+|---|---|---|
+| Network, trained on four versions (released) | 98.3 (97.6 to 98.9) | 95.9 (92.2 to 99.0) |
+| Network, trained on original photographs only | 98.7 (98.1 to 99.3) | 94.9 (90.0 to 98.8) |
+| 30 measured leaf descriptors and a support vector machine | 95.4 (94.3 to 96.5) | 78.3 (68.6 to 87.4) |
+| Eight border pixels and a random forest | 85.0 (83.5 to 86.4) | 10.4 (6.3 to 15.0) |
 
-## Advanced Features
+There are only 38 healthy leaves, which is why the intervals in the last column are wide.
 
-### Model Tracking System
+## Model
 
-The project includes a lightweight model tracking system similar to MLFlow:
+A MobileNetV3 network pretrained on ImageNet turns the photograph into a vector $`z \in \mathbb{R}^{1280}`$, and multinomial logistic regression with class weights and a fixed penalty turns $`z`$ into three probabilities. The network runs as one ONNX file in training, evaluation and serving, and the classifier is stored as plain arrays, so the service needs neither PyTorch nor scikit-learn. A test sends 60 photographs through the HTTP service and compares the answers with those of the evaluated model.
 
-```python
-from model_tracking import MLFlowLikeTracker
+**Familiarity.** Let $`u_1, \dots, u_{538}`$ be the mean directions of the training leaves. The novelty score of a photograph is one minus its mean cosine similarity to the set $`N_5(z)`$ of its five most similar leaves,
 
-# Initialize tracker
-tracker = MLFlowLikeTracker()
-run_id = tracker.start_run("training_run")
-
-# Log parameters
-tracker.log_params(run_id, {"n_estimators": 100, "max_depth": 10})
-
-# Log metrics
-tracker.log_metric(run_id, "accuracy", 0.95)
-
-# Log model
-tracker.log_model(run_id, model, "model.pkl")
-
-# End run
-tracker.end_run(run_id)
-
-# Get best model
-best_run_id, best_run = tracker.get_best_run("accuracy", "max")
+```math
+s(z) = 1 - \frac{1}{5} \sum_{i \in N_5(z)} \frac{z^\top u_i}{\lVert z \rVert \, \lVert u_i \rVert}.
 ```
 
-### Model Monitoring
+With $`s_1, \dots, s_n`$ the scores of the training photographs when their own fold of leaves is left out, the familiarity of a new photograph is the conformal p-value
 
-The system includes real-time model monitoring:
-
-```python
-from model_monitoring import ModelMonitor
-
-# Initialize monitor
-monitor = ModelMonitor(model_path="models/bin/model.pkl", 
-                       encoder_path="models/bin/encoder.pkl")
-
-# Log predictions
-monitor.log_prediction(features=features, prediction=prediction, latency=0.05)
-
-# Check drift
-drift_metrics = monitor.check_drift(recent_features=recent_batch)
-if drift_metrics["feature_drift"]["drift_detected"]:
-    send_alert("Feature drift detected!")
+```math
+p(z) = \frac{1 + \#\{\, j : s_j \ge s(z) \,\}}{n + 1}.
 ```
 
-### Interactive API Documentation
+A photograph with $`p < 0.01`$ is marked unfamiliar.
 
-The API includes Swagger UI documentation at the `/docs` endpoint, making it easy to explore and test endpoints.
+## Monitoring
 
-## Importing Data from Original MLOps Project
+While nothing changes, the values $`p`$ are spread evenly between 0 and 1. The monitor compares the last 32 predictions with that even spread, using a one-sided Kolmogorov-Smirnov test at level 0.01. In simulation on unseen leaves it raised a false alarm in 0.4% of windows. It caught every window of web photographs, of blurred photographs and of new backgrounds, and 57.7% of the windows in which only a quarter of the photographs came from the web.
 
-To import data from the original MLOps project, use the following PowerShell commands:
+![Share of windows that raise an alarm](results/monitor.png)
 
-```powershell
-# Create necessary directories if they don't exist
-New-Item -Path "c:\Users\PC\Desktop\mlops-python\data\inputs" -ItemType Directory -Force
-New-Item -Path "c:\Users\PC\Desktop\mlops-python\models\bin" -ItemType Directory -Force
+The service writes one line per answer to a log and never stores the photograph. `python -m potato_leaf.monitor` reads that log and exits with an error when the photographs have changed. In `k8s/potato-leaf.yaml` it runs every hour.
 
-# Copy input images from original project
-Copy-Item -Path "C:\Users\PC\Desktop\MLOps\inputs\*" -Destination "c:\Users\PC\Desktop\mlops-python\data\inputs\" -Recurse -Force
+## Run it
 
-# Copy trained models from original project
-Copy-Item -Path "C:\Users\PC\Desktop\MLOps\bin\*" -Destination "c:\Users\PC\Desktop\mlops-python\models\bin\" -Force
-```
-
-For Unix/Linux/macOS:
+The pipeline needs Python 3.12 or newer and git. On four processor cores it takes about five minutes and no GPU.
 
 ```bash
-# Create necessary directories if they don't exist
-mkdir -p data/inputs
-mkdir -p models/bin
-
-# Copy input images from original project
-cp -r /path/to/original/MLOps/inputs/* data/inputs/
-
-# Copy trained models from original project
-cp -r /path/to/original/MLOps/bin/* models/bin/
+pip install -e ".[train,serve,app,dev]"
+dvc repro
+pytest
 ```
 
-## Installation
-
-### Option 1: Local Installation
-
-1. Clone the repository
-2. Install dependencies:
-   ```
-   pip install -r requirements.txt
-   ```
-
-### Option 2: Docker
-
-1. Clone the repository
-2. Build and run using Docker Compose:
-   ```
-   docker-compose up
-   ```
-
-## Usage
-
-### API Service
-
-Start the API service:
+Serve the model and open the web app:
 
 ```bash
-docker-compose up api
+docker compose up --build
+curl -F "image=@leaf.jpg" http://localhost:8000/predict
 ```
 
-This will start the Flask API on port 5000, which can be accessed at http://localhost:5000.
+The API answers on port 8000 with the class, the three probabilities, the familiarity and the model version, and offers `/health` and Prometheus counters on `/metrics`. The web app is on port 8501.
 
-### Batch Processing
-
-To process a batch of images:
+Record the model, its settings and its results in MLflow:
 
 ```bash
-docker-compose --profile batch up
+python -m potato_leaf.track
 ```
 
-### Model Training
+## Where things are
 
-To train a new model:
+`params.yaml` holds every setting, including the limits a model must meet before release, and `dvc.yaml` holds the order of the steps. The code is in `src/potato_leaf`, one module per step. `results/evaluation.json` holds every number quoted here, and a test compares this page with it. CI rebuilds the model from the public photographs, checks that the results agree with the committed ones, and tests the containers. `notebooks` also holds the data exploration and feature studies made for the first version of this project at ENSIAS in 2025.
 
-```bash
-docker-compose --profile training up
-```
+## What comes next
 
-### Model Evaluation
+The main limit is the training data, which shows single leaves on a plain sheet. The next step is to train and test on photographs taken by phone in potato fields.
 
-To evaluate the model:
+## Licence
 
-```bash
-docker-compose --profile evaluation up
-```
+The code is under the MIT licence. PlantVillage is published under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and its authors extend that licence to models trained on it, so a trained bundle falls under CC BY-SA 3.0. PlantDoc is under CC BY 4.0.
 
-## Usage Workflow
-
-### 1. Data Preprocessing
-
-The first step is to preprocess the raw potato disease images:
-
-```bash
-python scripts/preprocess_potato_data.py --input Potato_Health_States --output data/processed
-```
-
-This will create properly formatted image datasets for the three classes: Early Blight, Late Blight, and Healthy.
-
-### 2. Feature Extraction
-
-Extract meaningful features from the processed images:
-
-```bash
-python scripts/extract_potato_features.py --input data/processed --output data/features/potato_features.csv
-```
-
-This extracts various features including:
-- RGB channel statistics
-- Entropy features
-- Shape features (convexity ratio, eccentricity)
-- Reduced HOG features
-
-### 3. Model Training with MLflow
-
-Start the MLflow server:
-
-```bash
-mlflow server --host 0.0.0.0 --port 5001 --backend-store-uri sqlite:///mlflow.db --default-artifact-root ./mlruns
-```
-
-Train the model with MLflow tracking:
-
-```bash
-python src/train_model_features.py --features data/features/potato_features.csv --model-dir models/bin --mlflow-tracking-uri http://localhost:5001
-```
-
-View the MLflow dashboard at http://localhost:5001 to track experiments, compare models, and manage the model registry.
-
-### 4. Docker Deployment
-
-Build and run the Docker containers:
-
-```bash
-docker-compose up --build
-```
-
-### 5. Kubernetes Deployment
-
-Deploy the application to Kubernetes:
-
-```bash
-python scripts/test_kubernetes_deployment.py
-```
-
-Alternatively, use kubectl directly:
-
-```bash
-kubectl apply -f kubernetes/deployment.yaml
-```
-
-### 6. Running Tests
-
-Execute the test suite:
-
-```bash
-python -m unittest discover tests
-```
-
-## API Endpoints
-
-- `GET /health`: Check API health and model status
-- `POST /predict`: Submit a single image for prediction
-- `POST /batch_predict`: Submit multiple images for prediction
-
-## Example API Usage
-
-```python
-import requests
-
-# Single image prediction
-url = 'http://localhost:5000/predict'
-files = {'image': open('path/to/image.jpg', 'rb')}
-response = requests.post(url, files=files)
-result = response.json()
-print(result)
-
-# Batch prediction
-url = 'http://localhost:5000/batch_predict'
-files = [
-    ('images', open('path/to/image1.jpg', 'rb')),
-    ('images', open('path/to/image2.jpg', 'rb'))
-]
-response = requests.post(url, files=files)
-results = response.json()
-print(results)
-```
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Implement your changes
-4. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## System Architecture
-
-```
-┌─────────────────┐     ┌──────────────┐     ┌────────────────┐
-│                 │     │              │     │                │
-│  Preprocessing  │────▶│   Feature    │────▶│  Model         │
-│  & Data         │     │  Extraction  │     │  Training      │
-│  Preparation    │     │              │     │  with MLflow   │
-│                 │     │              │     │                │
-└─────────────────┘     └──────────────┘     └────────┬───────┘
-                                                     │
-                                                     ▼
-┌─────────────────┐     ┌──────────────┐     ┌────────────────┐
-│                 │     │              │     │                │
-│   CI/CD         │◀────│  Kubernetes  │◀────│  Docker        │
-│   Pipeline      │     │  Deployment  │     │  Containerization│
-│   (GitHub       │     │              │     │                │
-│   Actions)      │     │              │     │                │
-└─────────────────┘     └──────────────┘     └────────────────┘
-```
+S. P. Mohanty, D. P. Hughes and M. Salathé, Using deep learning for image-based plant disease detection, *Frontiers in Plant Science* 7:1419, 2016. D. P. Hughes and M. Salathé, An open access repository of images on plant health to enable the development of mobile disease diagnostics, arXiv:1511.08060, 2015. D. Singh et al., PlantDoc: a dataset for visual plant disease detection, *CoDS-COMAD*, 2020.
