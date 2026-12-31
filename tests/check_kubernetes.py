@@ -210,11 +210,10 @@ def main():
     assert "Read-only file system" in python(pod, "open('/srv/x', 'w')").stderr
     dns = run("docker", "exec", NODE, "kubectl", "-n", "kube-system", "get", "service",
               "kube-dns", "-o", "jsonpath={.spec.clusterIP}").stdout  # fmt: skip
-    connect = f"import socket; socket.create_connection(('{dns}', 53), 3)"
-    # the web app may ask for addresses and reach the service, but not the interface of the cluster
-    elsewhere = "import socket; socket.create_connection(('kubernetes.default.svc', 443), 3)"
-    closed = "timed out" in python(pod, connect).stderr
-    closed &= "timed out" in python("deployment/potato-leaf-app", elsewhere).stderr
+    connect = "import socket; socket.create_connection(('{}', {}), 3)"
+    # the web app may ask the name server for an address on port 53, and reach nothing else of it
+    closed = "timed out" in python(pod, connect.format(dns, 53)).stderr
+    closed &= "timed out" in python("deployment/potato-leaf-app", connect.format(dns, 9153)).stderr
     if not closed and not args.no_network_rules:
         raise SystemExit("A pod can open connections, although the network policy forbids it.")
     print("the pod runs without root on a read-only disk; it", "cannot" if closed else "CAN", "open other connections")

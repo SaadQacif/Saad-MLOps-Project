@@ -1,6 +1,6 @@
 # How a model is released, rejected and withdrawn
 
-`python -m potato_leaf.release` is the only way in which the served model changes. It compares a new model with the served one, writes the decision to a history that cannot be edited unnoticed, and names the served model for the container build. This page states the rules. `tests/test_release.py` checks them, with random sequences of releases, rejections, rollbacks and disk errors.
+`python -m potato_leaf.release` is the only way in which the served model changes. It compares a new model with the served one, writes the decision to a history whose lines are chained by checksums, and names the served model for the container build. This page states the rules. `tests/test_release.py` checks them, with random sequences of releases, rejections, rollbacks and disk errors.
 
 ## Evidence
 
