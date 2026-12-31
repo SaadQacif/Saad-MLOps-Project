@@ -11,6 +11,7 @@ import resource
 import subprocess
 import sys
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
@@ -100,13 +101,29 @@ def stored(name):
     return FEATURES / f"{name}-{identifier(name)}.npz"
 
 
+PACKAGES = ("numpy", "onnxruntime", "pillow", "scikit-learn", "scipy", "timm", "torch")
+
+
+def commit():
+    """The commit of the code, with a mark if files were changed after it."""
+    done = subprocess.run(["git", "describe", "--always", "--dirty", "--abbrev=40"], capture_output=True, text=True)
+    return done.stdout.strip() or "unknown"
+
+
 def machine():
-    """What the measured times and the memory depend on."""
+    """What the numbers, the measured times and the memory depend on."""
     model = platform.processor()
     if os.path.exists("/proc/cpuinfo"):
         with open("/proc/cpuinfo", encoding="utf-8") as f:
             model = next((line.split(":", 1)[1].strip() for line in f if line.startswith("model name")), model)
-    return {"processor": model, "cores": os.cpu_count(), "system": platform.system(), "python": sys.version.split()[0]}
+    return {
+        "processor": model,
+        "cores": os.cpu_count(),
+        "system": platform.system(),
+        "python": platform.python_version(),
+        "packages": {p: version(p) for p in PACKAGES},
+        "commit": commit(),
+    }
 
 
 def main(name):

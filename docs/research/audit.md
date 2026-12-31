@@ -1,6 +1,6 @@
 # Audit of the repository and the data
 
-This document records the state of the project before the study on domain shift. It covers the reproduction of the baseline, the integrity of the data, the statistical methodology and the engineering. The data audit uses no classifier, so it does not influence the evaluation that the [protocol](protocol.md) defines. The counts are produced by `python -m potato_leaf.shift.audit` and are stored in `research/results/audit.json`.
+This document records the state of the project before the study on domain shift. It covers the reproduction of the baseline, the integrity of the data, the statistical methodology and the engineering. The data audit uses no classifier, so it does not influence the evaluation that the [protocol](protocol.md) defines. The counts are produced by the commands `python -m potato_leaf.shift.audit` and `python -m potato_leaf.shift.manifest` and are stored in `research/results/audit.json` and `research/results/collections.json`.
 
 ## 1. Baseline
 
@@ -22,11 +22,21 @@ The images were inspected repeatedly during the development of the baseline, and
 
 ## 4. Field collections from Tanzania
 
-TANZANIA
+**Collection of 2023.** The first collection was published by Laizer et al. (2023) and is described by Laizer and Mduma (2025). It contains 58,709 photographs from farms in the regions of Mbeya, Iringa, Njombe and Songwe, which were acquired with mobile phones. According to the authors, plant pathologists verified the classes, and no laboratory confirmation is reported. The licence is CC BY 4.0.
+
+Four files cannot be decoded. Of the remaining 58,705 files, 20,065 are identical to another file of the same class, and 86 contents occur in more than one class. After the removal of the copies and of these contents, 38,468 photographs remain, of which 6,137 show early blight, 13,029 late blight and 19,302 healthy leaves. The number of files therefore overstates the size of the collection, in particular for early blight, where 65% of the files are copies. Among the remaining photographs, 4,787 pairs are near-duplicates.
+
+The capture times show that photographs were taken in bursts. The median interval between consecutive photographs of early blight is less than one second. The bursts that are separated by more than 10 seconds number 420 for early blight, 1,292 for late blight and 1,761 for healthy leaves. These bursts, and not the photographs, are the independent units.
+
+The classes were photographed on different days. Healthy leaves were photographed almost exclusively until 25 January 2023 and diseased leaves after this date, and 82% of the early blight photographs were taken on a single day. A rule that predicts the most frequent class of the day attains an accuracy of 97.0%. A random partition of this collection would therefore measure the recognition of the day at least in part, and results of classifiers that were trained and evaluated on random partitions of it are not evidence of disease recognition. The healthy photographs are also framed more closely than the photographs of diseased leaves.
+
+**Collection of 2025.** The second collection (Mduma and Mtali, 2025) contains 16,008 files from the same institution, with a licence CC BY 4.0. The photographs of diseased leaves were taken with other phones on 5 and 13 December 2024 and show mostly detached leaves on soil. The healthy photographs contain no capture time and show close views of single leaves. The study examined a systematic sample of one fifth of the different contents, which contains 2,900 photographs.
+
+Many healthy photographs of this collection are rotated copies of each other that were stored under distant file numbers. In the sample, 194 of the 847 healthy photographs have such a copy. The two blights contain bursts of the same leaf, and four sets of near-duplicates occur in both classes with capture times that differ by a few seconds, so the same leaf received two labels. No photograph of the sample is a near-duplicate of a photograph of the first collection.
 
 ## 5. Method for the detection of copies
 
-Two files are identical if their SHA-256 checksums agree. Copies that were resized, compressed, mirrored or rotated by a right angle are identified in two steps. Pairs of images are candidates if their perceptual hashes, which contain the signs of the 63 lowest frequencies of the discrete cosine transform, differ in at most 10 bits in one of five orientations. A candidate pair counts as one photograph if the correlation of the grey images at 64 by 64 pixels is at least 0.95. The second step is necessary for PlantVillage, where single leaves on a uniform background have similar hashes. On PlantDoc the correlations of the candidates are either above 0.98 or below 0.81, so the result does not depend on the exact threshold. The ten pairs above the threshold were confirmed by visual inspection. The method does not detect copies with a different crop, and the counts are lower bounds. Linked photographs form groups, and a group is never divided between partitions.
+Two files are identical if their SHA-256 checksums agree. Copies that were resized, compressed, mirrored or rotated by a right angle are identified in two steps. Pairs of images are candidates if their perceptual hashes, which contain the signs of the 63 lowest frequencies of the discrete cosine transform, differ in at most 10 bits in one of five orientations. A candidate pair counts as one photograph if the correlation of the grey images at 64 by 64 pixels is at least 0.95. The second step is necessary for PlantVillage, where single leaves on a uniform background have similar hashes. On PlantDoc the correlations of the candidates are either above 0.98 or below 0.81, so the result does not depend on the exact threshold. The ten pairs above the threshold were confirmed by visual inspection. The method does not detect copies with a different crop, and the counts are lower bounds. For the field collections, one photograph of all that are linked is retained.
 
 ## 6. Leakage
 
@@ -55,3 +65,7 @@ The documents of the baseline claim neither a diagnostic accuracy in the field n
 ## 10. Consequences for the study
 
 The study requires an external data set with all three classes, with documented acquisition and with labels that were not derived from web pages. The Tanzanian collections satisfy these requirements after the removal of copies and conflicting labels. Their classes are confounded with the date of acquisition and with the framing of the photograph. A classifier that was trained on PlantVillage cannot have learned these associations. They can nevertheless change its measured accuracy, if a property that is specific to one class in the collection resembles a property on which the classifier depends. The protocol therefore samples the two blights from the same days, in equal numbers of groups. The healthy photographs originate from other days, and results for the healthy class are interpreted with this limitation. A method that uses target labels can learn the associations directly, so its accuracy is an upper bound.
+
+## References
+
+H. Laizer, N. Mduma, D. Machuve, T. Lyimo, C. Babirye, J. Swai and A. Siwingwa, Irish potato imagery dataset for early detection of crop diseases, Zenodo, doi:10.5281/zenodo.8286529, 2023. H. Laizer and N. Mduma, Irish potato imagery dataset for detection of early and late blight diseases, *Data in Brief* 60, 111549, 2025. N. Mduma and R. Mtali, Irish potato leaf image dataset (healthy, early blight, late blight), Zenodo, doi:10.5281/zenodo.17553016, 2025. D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat and N. Batra, PlantDoc: a dataset for visual plant disease detection, *CoDS-COMAD*, 2020.
