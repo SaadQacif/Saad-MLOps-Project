@@ -1,17 +1,19 @@
-name: Show the commits behind the action versions
+name: Try the network policy
 on:
   push:
     branches: [action-pins]
 permissions:
   contents: read
 jobs:
-  show:
+  try:
     runs-on: ubuntu-latest
     steps:
-      - { uses: actions/setup-node@v4, if: false }
-      - { uses: actions/upload-artifact@v4, if: false }
-      - { uses: actions/download-artifact@v4, if: false }
-      - { uses: actions/upload-pages-artifact@v3, if: false }
-      - { uses: actions/deploy-pages@v4, if: false }
-      - { uses: actions/attest-build-provenance@v2, if: false }
-      - run: which google-chrome zstd kubectl kind node && google-chrome --version
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: |
+          kind create cluster --name t --config tests/kind.yaml --wait 120s
+          kubectl apply -f try.yaml
+          kubectl -n potato-leaf wait --for=condition=Ready pod --all --timeout=90s
+          sleep 5
+          dns=$(kubectl -n kube-system get svc kube-dns -o jsonpath={.spec.clusterIP})
+          for p in potato-leaf-api potato-leaf-app; do echo "== from $p"; kubectl -n potato-leaf exec -i $p -- python - $dns < try.py || true; done
+          kubectl -n kube-system logs -l app=kindnet --tail=20 || true
