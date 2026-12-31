@@ -33,19 +33,13 @@ def load(name):
     return json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
 
 
-def save(figure, name):
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    figure.savefig(FIGURES / f"{name}.png")
-    plt.close(figure)
-
-
 def balanced(results, cell, name):
     if name == "source":
         return results["source"][cell.name]["color"]
     return results["matrix"][cell.name][name]["interval"]
 
 
-def cells_figure(results, name, rows, cell):
+def cells_figure(results, rows, cell):
     """Balanced accuracy of three networks for the rows of one factor, on the source and on both targets."""
     figure, axes = plt.subplots(1, 3, figsize=(10.4, 0.62 * len(rows) + 1.5), sharey=True, layout="constrained")
     for ax, (key, title) in zip(axes, SETS.items(), strict=True):
@@ -62,7 +56,7 @@ def cells_figure(results, name, rows, cell):
     axes[0].invert_yaxis()
     axes[1].set_xlabel("Balanced accuracy (%) with 95% confidence interval. The dashed line marks chance.")
     figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
-    save(figure, name)
+    return figure
 
 
 def risk_figure(results):
@@ -84,7 +78,7 @@ def risk_figure(results):
     axes[0].set_ylim(0, None)
     axes[0].set_ylabel("Selective risk (%)", color=QUIET)
     figure.legend(loc="outside upper left", frameon=False, ncols=3, handlelength=1.4)
-    save(figure, "risk_coverage")
+    return figure
 
 
 def changes_figure(results):
@@ -104,7 +98,7 @@ def changes_figure(results):
     ax.invert_yaxis()
     ax.set_xlabel("Change of the balanced accuracy on held-out leaves (percentage points), 95% confidence interval")
     figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
-    save(figure, "controlled_changes")
+    return figure
 
 
 def adaptation_figure(results):
@@ -143,7 +137,7 @@ def adaptation_figure(results):
     axes[1].invert_yaxis()
     axes[1].set_xlabel("Gain from CORAL (points), 100 photographs")
     figure.legend(loc="outside upper left", frameon=False, ncols=3, handlelength=1.2)
-    save(figure, "adaptation")
+    return figure
 
 
 def calibration_figure(results):
@@ -161,19 +155,36 @@ def calibration_figure(results):
         ax.set_ylim(0, 101)
     axes[0].set_ylabel("Observed accuracy (%)", color=QUIET)
     figure.legend(loc="outside upper left", frameon=False, ncols=2, handlelength=1.2)
-    save(figure, "reliability")
+    return figure
+
+
+def images_figure(results):
+    return cells_figure(results, IMAGES, Cell)
+
+
+def alignment_figure(results):
+    return cells_figure(results, MAPS, lambda network, method: Cell(network, "all", method))
+
+
+DRAWN = {
+    "training_images": images_figure,
+    "alignment": alignment_figure,
+    "risk_coverage": risk_figure,
+    "controlled_changes": changes_figure,
+    "adaptation": adaptation_figure,
+    "reliability": calibration_figure,
+}
 
 
 def main():
     names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability")
     results = {name: load(name) for name in names}
+    FIGURES.mkdir(parents=True, exist_ok=True)
     with plt.rc_context(STYLE):
-        cells_figure(results, "training_images", IMAGES, Cell)
-        cells_figure(results, "alignment", MAPS, lambda n, m: Cell(n, "all", m))
-        risk_figure(results)
-        changes_figure(results)
-        adaptation_figure(results)
-        calibration_figure(results)
+        for name, draw in DRAWN.items():
+            figure = draw(results)
+            figure.savefig(FIGURES / f"{name}.png")
+            plt.close(figure)
 
 
 if __name__ == "__main__":
