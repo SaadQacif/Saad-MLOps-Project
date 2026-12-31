@@ -159,6 +159,21 @@ def promotion(r):
     return table(head, rows)
 
 
+def occlusion(r):
+    """Shares of the area and of the influence that fall on the background, by set of training images."""
+    names = {"original": "original images", "background": "random backgrounds", "all": "served recipe"}
+    head = ["Representation", "Area (%)", *(f"Influence, {name} (%)" for name in names.values())]
+    rows = [
+        [
+            TITLES[n],
+            percent(v["area of the background"]["value"]),
+            *(interval(v["influence of the background"][k]) for k in names),
+        ]
+        for n, v in r["occlusion"].items()
+    ]
+    return table(head, rows)
+
+
 def cost(r):
     head = ["Representation", "Outputs", "File (MB)", "Latency (ms)", "Memory (MB)", "Features, all images (min)"]
     rows = []
@@ -173,7 +188,7 @@ def cost(r):
 
 def everything(r):
     made = {f.__name__: f(r) for f in (images, alignments, machines, hypotheses, details, selective, certified)}
-    made |= {f.__name__: f(r) for f in (calibration, novelty, promotion, cost)}
+    made |= {f.__name__: f(r) for f in (calibration, novelty, occlusion, promotion, cost)}
     return made | {f"confusion {n}": confusion(r, r["focus"]["final"], n) for n in COLLECTIONS}
 
 
