@@ -20,6 +20,7 @@ dependencies = [
 [project.optional-dependencies]
 serve = ["flask>=3.1", "gunicorn>=23", "prometheus-client>=0.21"]
 app = ["streamlit>=1.40", "pandas>=2.2"]
+track = ["mlflow>=3"]
 train = [
     "dvc>=3.58",
     "matplotlib>=3.10",
@@ -44,6 +45,9 @@ extend-exclude = ["notebooks"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/potato_leaf/track.py" = ["E402"]  # MLflow reads its settings when it is imported
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

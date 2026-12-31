@@ -3361,6 +3361,9 @@ serve = [
     { name = "gunicorn" },
     { name = "prometheus-client" },
 ]
+track = [
+    { name = "mlflow" },
+]
 train = [
     { name = "dvc" },
     { name = "matplotlib" },
@@ -3383,6 +3386,7 @@ requires-dist = [
     { name = "hypothesis", marker = "extra == 'dev'", specifier = ">=6" },
     { name = "ipykernel", marker = "extra == 'dev'", specifier = ">=6" },
     { name = "matplotlib", marker = "extra == 'train'", specifier = ">=3.10" },
+    { name = "mlflow", marker = "extra == 'track'", specifier = ">=3" },
     { name = "mlflow", marker = "extra == 'train'", specifier = ">=3" },
     { name = "nbclient", marker = "extra == 'dev'", specifier = ">=0.10" },
     { name = "numpy", specifier = ">=2.0" },
@@ -3404,7 +3408,7 @@ requires-dist = [
     { name = "torch", marker = "extra == 'train'", specifier = ">=2.5" },
     { name = "torchvision", marker = "extra == 'train'", specifier = ">=0.20" },
 ]
-provides-extras = ["serve", "app", "train", "dev"]
+provides-extras = ["serve", "app", "track", "train", "dev"]
 
 [[package]]
 name = "prettytable"
