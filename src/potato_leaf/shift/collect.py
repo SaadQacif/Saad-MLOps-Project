@@ -8,6 +8,7 @@ photographs, and single photographs are read from the others by range requests. 
 """
 
 import hashlib
+import http.client
 import io
 import json
 import time
@@ -45,7 +46,7 @@ def request(address, start=None, end=None):
             if error.code not in (429, 500, 502, 503, 504) or attempt == 11:
                 raise
             time.sleep(min(90, int(error.headers.get("Retry-After") or 20)) + 1)
-        except OSError:
+        except (OSError, http.client.HTTPException):  # also a connection that ends in the middle of the answer
             if attempt == 11:
                 raise
             time.sleep(5)

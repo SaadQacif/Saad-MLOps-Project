@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       manifest:
-        description: Rebuild the manifest of the field photographs (about 45 minutes)
+        description: Rebuild the manifest of the field photographs (about two hours)
         type: boolean
         default: false
 
@@ -20,7 +20,7 @@ jobs:
   manifest:
     if: inputs.manifest
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - name: Make room for the photographs
         run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc

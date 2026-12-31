@@ -1,5 +1,6 @@
 """Download by range requests, and the rules that assign the field photographs to partitions."""
 
+import http.client
 import io
 import zipfile
 
@@ -192,3 +193,28 @@ def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
     manifest.TARGETS.write_text("another manifest")
     with pytest.raises(SystemExit):
         manifest.main()
+
+
+def test_a_broken_connection_is_tried_again(monkeypatch):
+    """The server may end the connection in the middle of an answer, which is not an OSError."""
+    answers = [http.client.IncompleteRead(b"half"), ConnectionResetError(), b"whole"]
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *details):
+            return False
+
+        def read(self):
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+
+    monkeypatch.setattr(collect.urllib.request, "urlopen", lambda *a, **k: Response())
+    monkeypatch.setattr(collect.time, "sleep", lambda seconds: None)
+    assert collect.request("https://example.org/file") == b"whole" and not answers
+    answers.extend([http.client.IncompleteRead(b"")] * 12)
+    with pytest.raises(http.client.IncompleteRead):
+        collect.request("https://example.org/file")
