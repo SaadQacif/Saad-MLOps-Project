@@ -76,8 +76,8 @@ stages:
       size: 1390
     - path: src/potato_leaf/images.py
       hash: md5
-      md5: d7e2059f7b8f79e20679018278934835
-      size: 2736
+      md5: c5e4fb9a6744ed2f6d7675245f160d98
+      size: 3608
     - path: src/potato_leaf/versions.py
       hash: md5
       md5: d87fb5270542c8e40b484e3fdf5df344
@@ -85,7 +85,7 @@ stages:
     outs:
     - path: artifacts/embeddings.npz
       hash: md5
-      md5: cefb3af17a90550c09e336f46e0284a8
+      md5: c215850a2c738278a1df96ab9206ce79
       size: 89286830
   train:
     cmd: python -m potato_leaf.train
@@ -96,32 +96,36 @@ stages:
       size: 16796064
     - path: artifacts/embeddings.npz
       hash: md5
-      md5: cefb3af17a90550c09e336f46e0284a8
+      md5: c215850a2c738278a1df96ab9206ce79
       size: 89286830
     - path: data/manifest.csv
       hash: md5
       md5: 76fd9383a9e055e6f9f1229839d47430
       size: 453450
-    - path: src/potato_leaf/head.py
+    - path: src/potato_leaf/classifiers.py
       hash: md5
-      md5: 36dc2f98893af2b345226231c38375a0
-      size: 1668
+      md5: c8817404c52f468f42329ddd75cdfda4
+      size: 9154
     - path: src/potato_leaf/images.py
       hash: md5
-      md5: d7e2059f7b8f79e20679018278934835
-      size: 2736
+      md5: c5e4fb9a6744ed2f6d7675245f160d98
+      size: 3608
     - path: src/potato_leaf/novelty.py
       hash: md5
-      md5: eb343f2fb51f53cadf7ab07fc4fc43a9
-      size: 2326
+      md5: 085e838cb40ec6a1f2decc8e655dbf03
+      size: 4549
     - path: src/potato_leaf/predict.py
       hash: md5
-      md5: cc206070e8c13875859a72785397e3ca
-      size: 4539
+      md5: c301fe1bf163abc7c7cb9e4c8da8eb80
+      size: 6798
+    - path: src/potato_leaf/recipes.py
+      hash: md5
+      md5: 2e763620a09d13f8b3d937e8bae04a43
+      size: 2792
     - path: src/potato_leaf/train.py
       hash: md5
-      md5: b47a0ef66b84295a2b2dd625caeab5f9
-      size: 2812
+      md5: 2aef245889808cf0f915fabe1232c441
+      size: 2723
     params:
       params.yaml:
         backbone:
@@ -130,29 +134,43 @@ stages:
             https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
           sha256: 
             f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+        classifiers:
+          linear:
+            alpha: 100
+          svm:
+            C: 10
+            gamma: scale
+          mlp:
+            hidden: 64
+            alpha: 1.0
+            epochs: 60
+          forest:
+            trees: 100
+            leaf: 2
         novelty:
           neighbours: 5
           false_alarm: 0.01
+          confidence: 0.95
         train:
           versions:
           - color
           - segmented
           - swapped
           - camera
-          alpha: 100
+          classifier: linear
           seed: 0
     outs:
     - path: artifacts/bundle
       hash: md5
-      md5: a615c7d20198f8860671d0ab72881e00.dir
-      size: 19613231
-      nfiles: 4
+      md5: 3ef515bf42007ac5be62859322bbec96.dir
+      size: 24195401
+      nfiles: 7
   evaluate:
     cmd: python -m potato_leaf.evaluate
     deps:
     - path: artifacts/embeddings.npz
       hash: md5
-      md5: cefb3af17a90550c09e336f46e0284a8
+      md5: c215850a2c738278a1df96ab9206ce79
       size: 89286830
     - path: artifacts/features.npz
       hash: md5
@@ -166,38 +184,34 @@ stages:
       hash: md5
       md5: 177ecda74f95fe19fc911cc4ee55d549
       size: 2339
+    - path: src/potato_leaf/classifiers.py
+      hash: md5
+      md5: c8817404c52f468f42329ddd75cdfda4
+      size: 9154
     - path: src/potato_leaf/evaluate.py
       hash: md5
-      md5: cc69c6dc2b6339c80947540296f9aa0d
-      size: 14266
-    - path: src/potato_leaf/feature_study.py
-      hash: md5
-      md5: 0b018fed540cebf4ac38ead4014497ee
-      size: 6428
+      md5: 45021d5733ee35edc4ba248313120ca9
+      size: 13574
     - path: src/potato_leaf/features.py
       hash: md5
       md5: 46aab9d8e140e746c131bef6c280d1bf
       size: 11797
-    - path: src/potato_leaf/head.py
-      hash: md5
-      md5: 36dc2f98893af2b345226231c38375a0
-      size: 1668
     - path: src/potato_leaf/images.py
       hash: md5
-      md5: d7e2059f7b8f79e20679018278934835
-      size: 2736
+      md5: c5e4fb9a6744ed2f6d7675245f160d98
+      size: 3608
     - path: src/potato_leaf/novelty.py
       hash: md5
-      md5: eb343f2fb51f53cadf7ab07fc4fc43a9
-      size: 2326
+      md5: 085e838cb40ec6a1f2decc8e655dbf03
+      size: 4549
+    - path: src/potato_leaf/recipes.py
+      hash: md5
+      md5: 2e763620a09d13f8b3d937e8bae04a43
+      size: 2792
     - path: src/potato_leaf/release.py
       hash: md5
-      md5: b655ab9749a393a7c23696886228cac0
-      size: 14015
-    - path: src/potato_leaf/train.py
-      hash: md5
-      md5: b47a0ef66b84295a2b2dd625caeab5f9
-      size: 2812
+      md5: 9c3934e3e2a4037b0997cf0dfd0ef7c7
+      size: 19047
     - path: src/potato_leaf/versions.py
       hash: md5
       md5: d87fb5270542c8e40b484e3fdf5df344
@@ -210,12 +224,23 @@ stages:
             https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
           sha256: 
             f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+        classifiers:
+          linear:
+            alpha: 100
+          svm:
+            C: 10
+            gamma: scale
+          mlp:
+            hidden: 64
+            alpha: 1.0
+            epochs: 60
+          forest:
+            trees: 100
+            leaf: 2
         descriptors:
           versions:
           - color
           - camera
-          C: 10
-          gamma: scale
         evaluate:
           alpha:
           - 10
@@ -234,52 +259,57 @@ stages:
         novelty:
           neighbours: 5
           false_alarm: 0.01
+          confidence: 0.95
         train:
           versions:
           - color
           - segmented
           - swapped
           - camera
-          alpha: 100
+          classifier: linear
           seed: 0
     outs:
     - path: artifacts/evidence
       hash: md5
-      md5: 7c901f4668815ecd618a202d66019a29.dir
-      size: 18090
-      nfiles: 5
+      md5: f366acc71ff3dbaf7ea31bd56f9e7fac.dir
+      size: 37177
+      nfiles: 10
     - path: results/evaluation.json
       hash: md5
-      md5: 068f361bc14f02532b49db312a04f1cc
-      size: 22828
+      md5: 57bfcdc1722fd09d91363dad2e66ae40
+      size: 41078
   report:
     cmd: python -m potato_leaf.report
     deps:
     - path: results/evaluation.json
       hash: md5
-      md5: 068f361bc14f02532b49db312a04f1cc
-      size: 22828
+      md5: 57bfcdc1722fd09d91363dad2e66ae40
+      size: 41078
     - path: results/release.json
       hash: md5
-      md5: 7be7adc42d4a4f8ad9ce01619a8874a9
-      size: 9874
+      md5: 6343f7d437de00cad063334b8c15cac3
+      size: 47875
     - path: src/potato_leaf/report.py
       hash: md5
-      md5: 352875f9f948925213a995455a945660
-      size: 5653
+      md5: be115fdc1ac797fffac90bff1d601f2f
+      size: 7644
     outs:
     - path: results/accuracy.png
       hash: md5
       md5: bfaa1a877f8e3390691666c07beff960
       size: 121983
+    - path: results/classifiers.png
+      hash: md5
+      md5: d56e6b33a4506ab0f77b45c77f1305c8
+      size: 123340
     - path: results/monitor.png
       hash: md5
-      md5: e8bf82fd7599f8ed2b708223b24dda71
-      size: 94334
+      md5: 0d2c3fac69c9775441dca84d69706c04
+      size: 103499
     - path: results/release.png
       hash: md5
-      md5: baf77ccb0b425f2bb50adbadf41e999a
-      size: 117271
+      md5: 31e78fc9c9dff1824f4382814dec215a
+      size: 117477
   gate:
     cmd: python -m potato_leaf.gate
     deps:
@@ -316,8 +346,8 @@ stages:
       size: 11797
     - path: src/potato_leaf/images.py
       hash: md5
-      md5: d7e2059f7b8f79e20679018278934835
-      size: 2736
+      md5: c5e4fb9a6744ed2f6d7675245f160d98
+      size: 3608
     - path: src/potato_leaf/versions.py
       hash: md5
       md5: d87fb5270542c8e40b484e3fdf5df344
@@ -332,7 +362,7 @@ stages:
     deps:
     - path: artifacts/embeddings.npz
       hash: md5
-      md5: cefb3af17a90550c09e336f46e0284a8
+      md5: c215850a2c738278a1df96ab9206ce79
       size: 89286830
     - path: artifacts/features.npz
       hash: md5
@@ -346,22 +376,29 @@ stages:
       hash: md5
       md5: 177ecda74f95fe19fc911cc4ee55d549
       size: 2339
+    - path: src/potato_leaf/classifiers.py
+      hash: md5
+      md5: c8817404c52f468f42329ddd75cdfda4
+      size: 9154
     - path: src/potato_leaf/feature_study.py
       hash: md5
-      md5: 0b018fed540cebf4ac38ead4014497ee
-      size: 6428
-    - path: src/potato_leaf/head.py
-      hash: md5
-      md5: 36dc2f98893af2b345226231c38375a0
-      size: 1668
+      md5: 9c129cd06c63310125072e7c98fb02f0
+      size: 6462
     params:
       params.yaml:
-        descriptors:
-          versions:
-          - color
-          - camera
-          C: 10
-          gamma: scale
+        classifiers:
+          linear:
+            alpha: 100
+          svm:
+            C: 10
+            gamma: scale
+          mlp:
+            hidden: 64
+            alpha: 1.0
+            epochs: 60
+          forest:
+            trees: 100
+            leaf: 2
         evaluate:
           alpha:
           - 10
@@ -372,14 +409,6 @@ stages:
           repeats: 5
           bootstrap: 2000
           seed: 0
-        train:
-          versions:
-          - color
-          - segmented
-          - swapped
-          - camera
-          alpha: 100
-          seed: 0
     outs:
     - path: results/features.json
       hash: md5
@@ -388,25 +417,78 @@ stages:
   simulate:
     cmd: python -m potato_leaf.simulate
     deps:
+    - path: artifacts/embeddings.npz
+      hash: md5
+      md5: c215850a2c738278a1df96ab9206ce79
+      size: 89286830
     - path: artifacts/evidence
       hash: md5
-      md5: 7c901f4668815ecd618a202d66019a29.dir
-      size: 18090
-      nfiles: 5
+      md5: f366acc71ff3dbaf7ea31bd56f9e7fac.dir
+      size: 37177
+      nfiles: 10
+    - path: data/manifest.csv
+      hash: md5
+      md5: 76fd9383a9e055e6f9f1229839d47430
+      size: 453450
     - path: src/potato_leaf/bets.py
       hash: md5
       md5: 177ecda74f95fe19fc911cc4ee55d549
       size: 2339
+    - path: src/potato_leaf/classifiers.py
+      hash: md5
+      md5: c8817404c52f468f42329ddd75cdfda4
+      size: 9154
+    - path: src/potato_leaf/recipes.py
+      hash: md5
+      md5: 2e763620a09d13f8b3d937e8bae04a43
+      size: 2792
     - path: src/potato_leaf/release.py
       hash: md5
-      md5: b655ab9749a393a7c23696886228cac0
-      size: 14015
+      md5: 9c3934e3e2a4037b0997cf0dfd0ef7c7
+      size: 19047
     - path: src/potato_leaf/simulate.py
       hash: md5
-      md5: be9490854f0fecf6b0119fb47d35b9f9
-      size: 5561
+      md5: 615a66cbf38c0060255dcd6d684f801e
+      size: 10432
     params:
       params.yaml:
+        backbone:
+          name: mobilenetv3_large_100
+          weights: 
+            https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
+          sha256: 
+            f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+        classifiers:
+          linear:
+            alpha: 100
+          svm:
+            C: 10
+            gamma: scale
+          mlp:
+            hidden: 64
+            alpha: 1.0
+            epochs: 60
+          forest:
+            trees: 100
+            leaf: 2
+        descriptors:
+          versions:
+          - color
+          - camera
+        evaluate:
+          alpha:
+          - 10
+          - 30
+          - 300
+          - 1000
+          folds: 5
+          repeats: 5
+          bootstrap: 2000
+          seed: 0
+        novelty:
+          neighbours: 5
+          false_alarm: 0.01
+          confidence: 0.95
         release:
           alpha: 0.05
           floor:
@@ -426,9 +508,17 @@ stages:
             accuracy, blurred: 0.02
             recall, early_blight: 0.03
             recall, late_blight: 0.03
-            recall, healthy: 0.12
+            recall, healthy: 0.15
+        train:
+          versions:
+          - color
+          - segmented
+          - swapped
+          - camera
+          classifier: linear
+          seed: 0
     outs:
     - path: results/release.json
       hash: md5
-      md5: 7be7adc42d4a4f8ad9ce01619a8874a9
-      size: 9874
+      md5: 6343f7d437de00cad063334b8c15cac3
+      size: 47875

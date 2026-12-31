@@ -4,6 +4,60 @@
       "release": true,
       "failed": []
     },
+    "svm": {
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%"
+      ]
+    },
+    "mlp": {
+      "release": true,
+      "failed": []
+    },
+    "forest": {
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%"
+      ]
+    },
+    "descriptors": {
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%"
+      ]
+    },
+    "descriptors_mlp": {
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%"
+      ]
+    },
+    "descriptors_forest": {
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%"
+      ]
+    },
     "color_only": {
       "release": false,
       "failed": [
@@ -24,17 +78,58 @@
     "stronger_penalty": {
       "release": true,
       "failed": []
-    },
-    "descriptors": {
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%"
-      ]
     }
   },
   "decisions": [
+    {
+      "new": "released",
+      "served": "svm",
+      "gain": 0.0083,
+      "release": false,
+      "failed": [
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "released",
+      "served": "mlp",
+      "gain": 0.0049,
+      "release": false,
+      "failed": [
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "released",
+      "served": "forest",
+      "gain": 0.0442,
+      "release": true,
+      "failed": []
+    },
+    {
+      "new": "released",
+      "served": "descriptors",
+      "gain": 0.0545,
+      "release": false,
+      "failed": [
+        "recall, healthy: loses less than 15%"
+      ]
+    },
+    {
+      "new": "released",
+      "served": "descriptors_mlp",
+      "gain": 0.0569,
+      "release": true,
+      "failed": []
+    },
+    {
+      "new": "released",
+      "served": "descriptors_forest",
+      "gain": 0.0537,
+      "release": true,
+      "failed": []
+    },
     {
       "new": "released",
       "served": "color_only",
@@ -46,8 +141,10 @@
       "new": "released",
       "served": "no_camera",
       "gain": 0.0347,
-      "release": true,
-      "failed": []
+      "release": false,
+      "failed": [
+        "recall, late_blight: loses less than 3%"
+      ]
     },
     {
       "new": "released",
@@ -55,15 +152,959 @@
       "gain": 0.0062,
       "release": false,
       "failed": [
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
     {
-      "new": "released",
+      "new": "svm",
+      "served": "released",
+      "gain": -0.0083,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "mlp",
+      "gain": -0.0034,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "forest",
+      "gain": 0.0359,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "recall, late_blight: loses less than 3%"
+      ]
+    },
+    {
+      "new": "svm",
       "served": "descriptors",
-      "gain": 0.0417,
-      "release": true,
-      "failed": []
+      "gain": 0.0463,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "accuracy, blurred: loses less than 2%"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "descriptors_mlp",
+      "gain": 0.0487,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "descriptors_forest",
+      "gain": 0.0455,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "recall, late_blight: loses less than 3%"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "color_only",
+      "gain": 0.0305,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "no_camera",
+      "gain": 0.0265,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "recall, late_blight: loses less than 3%"
+      ]
+    },
+    {
+      "new": "svm",
+      "served": "stronger_penalty",
+      "gain": -0.0021,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "recall, late_blight: at least 92%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "released",
+      "gain": -0.0049,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "svm",
+      "gain": 0.0034,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "forest",
+      "gain": 0.0393,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "descriptors",
+      "gain": 0.0496,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "recall, healthy: loses less than 15%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "descriptors_mlp",
+      "gain": 0.052,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "recall, healthy: loses less than 15%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "descriptors_forest",
+      "gain": 0.0488,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "color_only",
+      "gain": 0.0338,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "no_camera",
+      "gain": 0.0299,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%"
+      ]
+    },
+    {
+      "new": "mlp",
+      "served": "stronger_penalty",
+      "gain": 0.0013,
+      "release": false,
+      "failed": [
+        "recall, healthy: at least 80%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "released",
+      "gain": -0.0442,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "svm",
+      "gain": -0.0359,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "mlp",
+      "gain": -0.0393,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "descriptors",
+      "gain": 0.0104,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "descriptors_mlp",
+      "gain": 0.0127,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "descriptors_forest",
+      "gain": 0.0096,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "color_only",
+      "gain": -0.0054,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "no_camera",
+      "gain": -0.0094,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "forest",
+      "served": "stronger_penalty",
+      "gain": -0.038,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "released",
+      "gain": -0.0545,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "svm",
+      "gain": -0.0463,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "mlp",
+      "gain": -0.0496,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "forest",
+      "gain": -0.0104,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "descriptors_mlp",
+      "gain": 0.0024,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "descriptors_forest",
+      "gain": -0.0008,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "color_only",
+      "gain": -0.0158,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "no_camera",
+      "gain": -0.0198,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors",
+      "served": "stronger_penalty",
+      "gain": -0.0484,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "released",
+      "gain": -0.0569,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "svm",
+      "gain": -0.0487,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "mlp",
+      "gain": -0.052,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "forest",
+      "gain": -0.0127,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "descriptors",
+      "gain": -0.0024,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "descriptors_forest",
+      "gain": -0.0032,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "color_only",
+      "gain": -0.0182,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "no_camera",
+      "gain": -0.0222,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_mlp",
+      "served": "stronger_penalty",
+      "gain": -0.0508,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, late_blight: at least 92%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "released",
+      "gain": -0.0537,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "svm",
+      "gain": -0.0455,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "mlp",
+      "gain": -0.0488,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "forest",
+      "gain": -0.0096,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "descriptors",
+      "gain": 0.0008,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "descriptors_mlp",
+      "gain": 0.0032,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "color_only",
+      "gain": -0.015,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "no_camera",
+      "gain": -0.019,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "descriptors_forest",
+      "served": "stronger_penalty",
+      "gain": -0.0476,
+      "release": false,
+      "failed": [
+        "accuracy, color: at least 95%",
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, rotated: at least 95%",
+        "accuracy, darker: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, color: loses less than 2%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, rotated: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
     },
     {
       "new": "color_only",
@@ -80,7 +1121,106 @@
         "accuracy, blurred: loses less than 2%",
         "recall, early_blight: loses less than 3%",
         "recall, late_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "svm",
+      "gain": -0.0305,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "mlp",
+      "gain": -0.0338,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "forest",
+      "gain": 0.0054,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, swapped_test: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "descriptors",
+      "gain": 0.0158,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "descriptors_mlp",
+      "gain": 0.0182,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "color_only",
+      "served": "descriptors_forest",
+      "gain": 0.015,
+      "release": false,
+      "failed": [
+        "accuracy, swapped_test: at least 93%",
+        "accuracy, blurred: at least 92%",
+        "recall, late_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
@@ -96,6 +1236,7 @@
         "recall, healthy: at least 80%",
         "accuracy, swapped_test: loses less than 2%",
         "recall, late_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
@@ -110,26 +1251,11 @@
         "recall, late_blight: at least 92%",
         "recall, healthy: at least 80%",
         "accuracy, swapped_test: loses less than 2%",
+        "accuracy, darker: loses less than 2%",
         "accuracy, blurred: loses less than 2%",
         "recall, early_blight: loses less than 3%",
         "recall, late_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
-        "mean accuracy: improves"
-      ]
-    },
-    {
-      "new": "color_only",
-      "served": "descriptors",
-      "gain": 0.003,
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "accuracy, blurred: at least 92%",
-        "recall, late_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, blurred: loses less than 2%",
-        "recall, late_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
@@ -145,7 +1271,94 @@
         "accuracy, darker: loses less than 2%",
         "accuracy, blurred: loses less than 2%",
         "recall, early_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "svm",
+      "gain": -0.0265,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "mlp",
+      "gain": -0.0299,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, darker: loses less than 2%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "forest",
+      "gain": 0.0094,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "descriptors",
+      "gain": 0.0198,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "descriptors_mlp",
+      "gain": 0.0222,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%"
+      ]
+    },
+    {
+      "new": "no_camera",
+      "served": "descriptors_forest",
+      "gain": 0.019,
+      "release": false,
+      "failed": [
+        "accuracy, blurred: at least 92%",
+        "recall, early_blight: at least 92%",
+        "recall, healthy: at least 80%",
+        "accuracy, blurred: loses less than 2%",
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
@@ -175,21 +1388,7 @@
         "accuracy, darker: loses less than 2%",
         "accuracy, blurred: loses less than 2%",
         "recall, early_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
-        "mean accuracy: improves"
-      ]
-    },
-    {
-      "new": "no_camera",
-      "served": "descriptors",
-      "gain": 0.007,
-      "release": false,
-      "failed": [
-        "accuracy, blurred: at least 92%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, blurred: loses less than 2%",
-        "recall, early_blight: loses less than 3%",
+        "recall, healthy: loses less than 15%",
         "mean accuracy: improves"
       ]
     },
@@ -199,15 +1398,68 @@
       "gain": -0.0062,
       "release": false,
       "failed": [
+        "accuracy, swapped_test: loses less than 2%",
+        "recall, late_blight: loses less than 3%",
         "mean accuracy: improves"
       ]
     },
     {
       "new": "stronger_penalty",
-      "served": "color_only",
-      "gain": 0.0326,
+      "served": "svm",
+      "gain": 0.0021,
+      "release": false,
+      "failed": [
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "mlp",
+      "gain": -0.0013,
+      "release": false,
+      "failed": [
+        "recall, late_blight: loses less than 3%",
+        "mean accuracy: improves"
+      ]
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "forest",
+      "gain": 0.038,
+      "release": false,
+      "failed": [
+        "recall, late_blight: loses less than 3%"
+      ]
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "descriptors",
+      "gain": 0.0484,
       "release": true,
       "failed": []
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "descriptors_mlp",
+      "gain": 0.0508,
+      "release": true,
+      "failed": []
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "descriptors_forest",
+      "gain": 0.0476,
+      "release": true,
+      "failed": []
+    },
+    {
+      "new": "stronger_penalty",
+      "served": "color_only",
+      "gain": 0.0326,
+      "release": false,
+      "failed": [
+        "accuracy, color: loses less than 2%"
+      ]
     },
     {
       "new": "stronger_penalty",
@@ -218,109 +1470,41 @@
         "accuracy, swapped_test: loses less than 2%",
         "recall, late_blight: loses less than 3%"
       ]
-    },
-    {
-      "new": "stronger_penalty",
-      "served": "descriptors",
-      "gain": 0.0356,
-      "release": false,
-      "failed": [
-        "accuracy, color: loses less than 2%",
-        "accuracy, blurred: loses less than 2%"
-      ]
-    },
-    {
-      "new": "descriptors",
-      "served": "released",
-      "gain": -0.0417,
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, swapped_test: loses less than 2%",
-        "accuracy, darker: loses less than 2%",
-        "recall, early_blight: loses less than 3%",
-        "recall, late_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
-        "mean accuracy: improves"
-      ]
-    },
-    {
-      "new": "descriptors",
-      "served": "color_only",
-      "gain": -0.003,
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, swapped_test: loses less than 2%",
-        "accuracy, darker: loses less than 2%",
-        "recall, early_blight: loses less than 3%",
-        "mean accuracy: improves"
-      ]
-    },
-    {
-      "new": "descriptors",
-      "served": "no_camera",
-      "gain": -0.007,
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, swapped_test: loses less than 2%",
-        "accuracy, darker: loses less than 2%",
-        "recall, late_blight: loses less than 3%",
-        "mean accuracy: improves"
-      ]
-    },
-    {
-      "new": "descriptors",
-      "served": "stronger_penalty",
-      "gain": -0.0356,
-      "release": false,
-      "failed": [
-        "accuracy, swapped_test: at least 93%",
-        "recall, early_blight: at least 92%",
-        "recall, healthy: at least 80%",
-        "accuracy, swapped_test: loses less than 2%",
-        "accuracy, darker: loses less than 2%",
-        "recall, early_blight: loses less than 3%",
-        "recall, late_blight: loses less than 3%",
-        "recall, healthy: loses less than 12%",
-        "mean accuracy: improves"
-      ]
     }
   ],
   "simulation": {
     "runs": 2000,
     "loss_of_healthy_recall": [
       0.0,
-      0.02,
-      0.04,
-      0.06,
-      0.08,
+      0.025,
+      0.05,
+      0.075,
       0.1,
-      0.12,
-      0.16,
+      0.125,
+      0.15,
+      0.175,
       0.2,
-      0.24,
-      0.28,
-      0.32,
-      0.36,
+      0.225,
+      0.25,
+      0.275,
+      0.3,
+      0.325,
+      0.35,
+      0.375,
       0.4
     ],
     "released_despite_loss": [
-      1.0,
-      0.505,
-      0.2435,
-      0.115,
-      0.062,
-      0.0155,
-      0.008,
-      0.003,
+      0.9965,
+      0.365,
+      0.1315,
+      0.044,
+      0.017,
+      0.0025,
+      0.002,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
       0.0,
       0.0,
       0.0,
@@ -332,17 +1516,20 @@
       1.0,
       1.0,
       1.0,
-      1.0,
       0.9995,
-      0.9985,
-      0.9965,
-      0.968,
+      0.994,
+      0.995,
+      0.9855,
+      0.9485,
       0.901,
-      0.764,
-      0.606,
-      0.414,
-      0.252,
-      0.143
+      0.8285,
+      0.739,
+      0.628,
+      0.5335,
+      0.3945,
+      0.3195,
+      0.2135,
+      0.145
     ],
     "gain_of_mean_accuracy": [
       0.0,
@@ -359,14 +1546,14 @@
     ],
     "released_after_gain": [
       0.0,
-      0.0005,
-      0.069,
-      0.377,
-      0.774,
-      0.9655,
-      0.9975,
-      1.0,
-      1.0,
+      0.0,
+      0.002,
+      0.027,
+      0.184,
+      0.5565,
+      0.8715,
+      0.97,
+      0.996,
       1.0,
       1.0
     ],
@@ -384,14 +1571,30 @@
       1.0
     ],
     "wrong_passes_at_the_limit": {
-      "accuracy, color": 0.001,
-      "accuracy, swapped_test": 0.003,
-      "accuracy, rotated": 0.002,
-      "accuracy, darker": 0.001,
-      "accuracy, blurred": 0.0015,
-      "recall, early_blight": 0.003,
-      "recall, late_blight": 0.0065,
-      "recall, healthy": 0.008
+      "accuracy, color": 0.0,
+      "accuracy, swapped_test": 0.0,
+      "accuracy, rotated": 0.0005,
+      "accuracy, darker": 0.0,
+      "accuracy, blurred": 0.0,
+      "recall, early_blight": 0.0,
+      "recall, late_blight": 0.0015,
+      "recall, healthy": 0.0015
+    }
+  },
+  "cross_validation": {
+    "data_sets": 500,
+    "level": 0.05,
+    "accuracy": {
+      "loss": 0.0297,
+      "errors": 0.008,
+      "errors_at_most": 0.0182,
+      "spread": 1.06
+    },
+    "recall, healthy": {
+      "loss": 0.1576,
+      "errors": 0.002,
+      "errors_at_most": 0.0095,
+      "spread": 0.824
     }
   }
 }
