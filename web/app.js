@@ -1,4 +1,4 @@
-// The page around the model: photographs in, answers and the monitor's evidence out.
+// The app around the model: photographs in, answers, comparisons and the monitor's evidence out.
 
 import * as ort from "./runtime/ort.wasm.min.mjs";
 import { Predictor, Watch } from "./model.js";
@@ -7,20 +7,57 @@ const MAX_RATIO = 8; // the limits of the service
 const MAX_PIXELS = { "image/jpeg": 50_000_000, "image/png": 16_000_000, "image/webp": 16_000_000 };
 const NAMES = { early_blight: "Early blight", late_blight: "Late blight", healthy: "Healthy" };
 const CLASSIFIERS = { linear: "Linear layer", svm: "SVM", mlp: "MLP", forest: "Random forest" };
-const KINDS = ["laboratory", "background"];
+const TESTS = {
+  new_leaves: ["New leaves", "Leaves that the model has never seen, on the usual grey sheet."],
+  new_background: ["New background", "The same leaves with a random picture behind them."],
+  web: ["Web photos", "Photographs collected from the web, by many people and cameras."],
+};
 const REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project";
 const $ = (id) => document.getElementById(id);
+const all = (selector) => document.querySelectorAll(selector);
 const percent = (x, digits = 1) => `${(100 * x + 1e-9).toFixed(digits)}%`;
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
-let predictor, watch, steps = [], shown;
+let predictor, watch, current, busy = true, steps = [], test = "new_leaves";
 
+const SVG = ["svg", "use", "line", "path", "circle", "text", "title"];
 function make(tag, attributes = {}, ...children) {
-  const svg = ["line", "path", "circle", "text"].includes(tag);
-  const node = svg ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
+  const node = SVG.includes(tag) ? document.createElementNS("http://www.w3.org/2000/svg", tag) : document.createElement(tag);
   for (const [name, value] of Object.entries(attributes)) node.setAttribute(name, value);
   node.append(...children);
   return node;
 }
+const icon = (name) => make("svg", { "aria-hidden": "true" }, make("use", { href: `#i-${name}` }));
+
+// Views -----------------------------------------------------------------------------------------
+
+function open(name) {
+  const views = [...all("[role=tabpanel]")].map((view) => view.id);
+  if (!views.includes(name)) name = views[0];
+  for (const view of views) {
+    $(view).hidden = view !== name;
+    $(`tab-${view}`).setAttribute("aria-selected", String(view === name));
+    $(`tab-${view}`).tabIndex = view === name ? 0 : -1;
+  }
+}
+
+for (const tab of all("[role=tab]")) {
+  tab.addEventListener("click", () => {
+    history.replaceState(null, "", `#${tab.getAttribute("aria-controls")}`);
+    open(tab.getAttribute("aria-controls"));
+    scrollTo(0, 0);
+  });
+  tab.addEventListener("keydown", (event) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const tabs = [...all("[role=tab]")], next = tabs.at((tabs.indexOf(tab) + step) % tabs.length);
+    next.focus();
+    next.click();
+  });
+}
+addEventListener("hashchange", () => open(location.hash.slice(1)));
+open(location.hash.slice(1));
 
 // Loading ---------------------------------------------------------------------------------------
 
@@ -50,19 +87,24 @@ async function start() {
   ort.env.wasm.numThreads = 1;
   predictor = await Predictor.load(read, ort);
   restart();
-  showClassifiers();
   showExamples();
+  showTests();
   showAbout();
-  $("progress").hidden = true;
-  $("status").textContent = `Model ${predictor.info.version} is ready. Its files match their checksums and it repeats the stored test answer.`;
-  setBusy(false);
+  busy = false;
+  for (const node of all("main button, #file")) node.disabled = false;
+  $("invite").hidden = true;
+  $("status").textContent = "Model ready";
+  $("status").title = `Model ${predictor.info.version}. Its files match their checksums and it repeats the stored test answer.`;
+  document.body.classList.add("ready");
+  const first = predictor.info.examples.findIndex((e) => e.label === "late_blight" && e.kind === "laboratory");
+  await handle(() => tryExample(first));
   document.body.dataset.ready = "yes";
 }
 
 // Photographs -----------------------------------------------------------------------------------
 
 /** The pixels of a file as three bytes each, turned as the camera's rotation flag says. */
-async function open(file) {
+async function decode(file) {
   let bitmap;
   try {
     if (!(file.type in MAX_PIXELS)) throw new TypeError(file.type);
@@ -88,97 +130,193 @@ async function open(file) {
   return { width, height, data };
 }
 
-function setBusy(busy) {
-  for (const node of document.querySelectorAll("button, #file")) node.disabled = busy;
-}
-
 /** Answer for one photograph and let the monitor see it. */
 async function answer(file, caption) {
-  const image = await open(file), begin = performance.now();
-  const result = await predictor.predict(image);
-  const milliseconds = performance.now() - begin;
-  if (shown) URL.revokeObjectURL(shown);
-  shown = URL.createObjectURL(file);
-  $("photo").src = shown;
+  const image = await decode(file), begin = performance.now();
+  const result = await predictor.predict(image), milliseconds = performance.now() - begin;
+  current = { image, result, url: URL.createObjectURL(file) };
+  $("photo").src = current.url;
   $("photo").alt = "The chosen photograph";
   $("photo").hidden = false;
-  $("invite").hidden = true;
   $("caption").textContent = caption;
+  $("drop").classList.remove("new");
+  void $("drop").offsetWidth; // starts the sweep again
+  $("drop").classList.add("new");
+  hideParts();
   showAnswer(result, milliseconds);
-  steps.push({ ...watch.add(result.familiarity_bound) });
-  drawMonitor();
-  return result;
+  steps.push({ ...watch.add(result.familiarity_bound), url: current.url, familiar: result.familiar });
+  showMonitor();
 }
 
+/** Do one thing at a time, and show what went wrong in place of an answer. */
 async function handle(work) {
-  setBusy(true);
+  if (busy) return;
+  busy = true;
+  document.body.dataset.busy = "yes";
   try {
     await work();
   } catch (error) {
+    $("answer").dataset.kind = "unknown";
+    $("known").replaceChildren(icon("alert"), "Not a usable file");
     $("label").textContent = "No answer";
     $("advice").textContent = error.message;
-    $("bars").replaceChildren();
-    $("facts").textContent = "";
+    $("ring").toggleAttribute("hidden", true);
+    $("reveal").hidden = true;
   }
-  setBusy(false);
+  busy = false;
+  delete document.body.dataset.busy;
 }
 
-function bars(probabilities) {
-  return predictor.classes.map((name) => {
-    const fill = make("span", { class: "fill" });
-    fill.style.width = percent(probabilities[name]);
-    return make("div", { class: "bar" }, make("span", {}, NAMES[name]), make("span", { class: "track" }, fill), make("span", {}, percent(probabilities[name])));
-  });
-}
+const best = (p) => predictor.classes.reduce((a, b) => (p[b] > p[a] ? b : a));
 
 function showAnswer(result, milliseconds) {
-  const { false_alarm, results, classifier } = predictor.info;
+  const { false_alarm, results, classifier, others } = predictor.info;
+  const { label, probabilities, familiar, familiarity } = result;
   $("answer").dataset.answer = JSON.stringify(result);
-  if (result.familiar) {
-    $("label").textContent = NAMES[result.label];
-    $("advice").textContent = "This photograph looks like the ones that the model learned from.";
-    $("bars").replaceChildren(...bars(result.probabilities));
-  } else {
-    $("label").textContent = "No reliable answer";
-    $("advice").textContent = `This photograph does not look like the ones that the model learned from, which show one leaf on a plain sheet. On photographs from the web it is right for only ${percent(results.classifiers[classifier].web.value, 0)}.`;
-    $("bars").replaceChildren(make("details", {}, make("summary", {}, "Show the model's guess anyway"), ...bars(result.probabilities)));
-  }
-  showClassifiers(result);
-  $("facts").textContent = `Familiarity ${result.familiarity.toPrecision(2)}, and below ${false_alarm} the photograph counts as unfamiliar. Answered in ${Math.round(milliseconds)} ms on your device.`;
-}
+  $("answer").dataset.kind = familiar ? label : "unknown";
+  $("known").replaceChildren(icon(familiar ? "check" : "alert"), familiar ? "Familiar photo" : "Unfamiliar photo");
+  $("label").textContent = familiar ? NAMES[label] : "Not sure";
+  $("advice").textContent = familiar
+    ? "It looks like the photographs that the model learned from."
+    : `It is unlike the training photographs. On photos from the web the model is right only ${percent(results.classifiers[classifier].web.value, 0)} of the time.`;
+  $("ring").toggleAttribute("hidden", !familiar);
+  $("reveal").hidden = familiar;
+  $("diagnose").classList.toggle("hush", !familiar);
+  const [, arc, text] = $("ring").children;
+  arc.style.strokeDasharray = `${100 * probabilities[label]} 100`;
+  text.textContent = percent(probabilities[label], 0);
 
-/** What each classifier says about the photograph, beside its measured quality. */
-function showClassifiers(result) {
-  const { classifier, others, results } = predictor.info;
-  const rows = [classifier, ...others].map((kind) => {
-    const p = result && (kind === classifier ? result.probabilities : result.others[kind]);
-    const label = p && predictor.classes.reduce((a, b) => (p[b] > p[a] ? b : a));
-    const { new_leaves, new_background, web } = results.classifiers[kind];
-    const name = CLASSIFIERS[kind] + (kind === classifier ? " (served)" : "");
-    const cells = [p ? `${NAMES[label]}, ${percent(p[label], 0)}` : "", ...[new_leaves, new_background, web].map((r) => percent(r.value))];
-    const row = make("tr", {}, make("th", { scope: "row" }, name), ...cells.map((text) => make("td", {}, text)));
-    if (p && label !== result.label) row.className = "differs";
-    return row;
+  if (!$("bars").children.length)
+    $("bars").append(...predictor.classes.map((name) => make("div", { class: "bar", "data-kind": name }, NAMES[name], make("i"), make("b"))));
+  predictor.classes.forEach((name, i) => {
+    const row = $("bars").children[i];
+    row.style.setProperty("--share", percent(probabilities[name]));
+    row.lastChild.textContent = percent(probabilities[name]);
   });
-  $("classifiers").tBodies[0].replaceChildren(...rows);
+  $("time").textContent = `in ${Math.round(milliseconds)} ms on your device`;
+  $("facts").textContent = `${familiarity.toPrecision(2)}, and unfamiliar below ${false_alarm}`;
+  $("meter").style.setProperty("--place", `${(100 * (Math.log10(familiarity) + 3)) / 3}%`);
+
+  const votes = [[classifier, probabilities], ...others.map((kind) => [kind, result.others[kind]])];
+  $("votes").replaceChildren(...votes.map(([kind, p]) =>
+    make("li", { "data-kind": best(p) }, make("span", {}, CLASSIFIERS[kind]), make("span", {}, percent(p[best(p)], 0)), make("b", {}, NAMES[best(p)]))));
+  const agree = votes.filter(([, p]) => best(p) === label).length;
+  showGaps(`${agree} of ${votes.length}`, "classifiers give the same answer");
 }
 
-const blob = async (path) => (await fetch(path)).blob();
+$("reveal").addEventListener("click", () => {
+  $("reveal").hidden = true;
+  $("diagnose").classList.remove("hush");
+});
 
 function showExamples() {
-  for (const kind of KINDS)
-    for (const example of predictor.info.examples.filter((e) => e.kind === kind)) {
-      const label = NAMES[example.label].toLowerCase();
-      const button = make("button", { type: "button", "aria-pressed": "false" }, make("img", { src: example.file, alt: `Example leaf, ${label}`, loading: "lazy" }));
-      button.addEventListener("click", () => handle(() => tryExample(example, button)));
-      $(kind).append(button);
-    }
+  const place = { laboratory: 0, background: 0 };
+  $("examples").append(...predictor.info.examples.map(({ file, label, kind }, i) => {
+    const alt = `${NAMES[label]}${kind === "background" ? ", new background" : ""}`;
+    const button = make("button", { type: "button", class: "leaf", "aria-pressed": "false", title: alt }, make("img", { src: file, alt }));
+    button.style.gridArea = `${kind === "laboratory" ? 1 : 2} / ${++place[kind]}`;
+    button.addEventListener("click", () => handle(() => tryExample(i)));
+    return button;
+  }));
 }
 
-async function tryExample(example, button) {
-  for (const other of document.querySelectorAll(".strip button")) other.setAttribute("aria-pressed", "false");
-  button?.setAttribute("aria-pressed", "true");
-  await answer(await blob(example.file), `Labelled in the data set as ${NAMES[example.label].toLowerCase()}.`);
+async function tryExample(i) {
+  const { file, label } = predictor.info.examples[i];
+  await answer(await (await fetch(file)).blob(), `labelled ${NAMES[label].toLowerCase()}`);
+  all(".leaf").forEach((leaf, j) => leaf.setAttribute("aria-pressed", String(i === j)));
+}
+
+function own(file) {
+  if (!file) return;
+  handle(async () => {
+    await answer(file, file.name);
+    for (const leaf of all(".leaf")) leaf.setAttribute("aria-pressed", "false");
+  });
+}
+$("choose").addEventListener("click", () => $("file").click());
+$("file").addEventListener("change", (event) => {
+  own(event.target.files[0]);
+  event.target.value = ""; // the same file can be chosen again
+});
+for (const name of ["dragover", "dragleave", "drop"])
+  $("drop").addEventListener(name, (event) => {
+    event.preventDefault();
+    $("drop").classList.toggle("over", name === "dragover");
+    if (name === "drop") own(event.dataTransfer.files[0]);
+  });
+
+// What the answer rests on ----------------------------------------------------------------------
+
+function hideParts() {
+  $("heat").hidden = true;
+  $("explain").setAttribute("aria-pressed", "false");
+  $("explain").lastChild.textContent = "Explain";
+  $("legend").hidden = true;
+}
+
+/** Leave the parts in the light that the answer rests on, and darken the others. */
+async function showParts() {
+  const { image, result } = current;
+  const { side, falls } = await predictor.explain(image, result.label, async (share) => {
+    $("explain").lastChild.textContent = percent(share, 0);
+    await new Promise((go) => setTimeout(go));
+  });
+  const most = Math.max([...falls].sort((a, b) => a - b).at(-6), 1e-9), small = new OffscreenCanvas(side, side), canvas = $("heat");
+  const pixels = new Uint8ClampedArray(4 * side * side);
+  falls.forEach((fall, i) => (pixels[4 * i + 3] = 200 * (1 - Math.min(1, Math.max(0, fall) / most))));
+  small.getContext("2d").putImageData(new ImageData(pixels, side, side), 0, 0);
+  canvas.width = canvas.height = 448;
+  const context = canvas.getContext("2d");
+  context.imageSmoothingQuality = "high";
+  context.drawImage(small, 0, 0, 448, 448);
+  canvas.hidden = false;
+  $("explain").setAttribute("aria-pressed", "true");
+  $("explain").lastChild.textContent = "Explain";
+  $("legend").hidden = false;
+}
+$("explain").addEventListener("click", () => {
+  if (!busy && !$("heat").hidden) hideParts();
+  else if (current) handle(showParts);
+});
+
+// Comparison ------------------------------------------------------------------------------------
+
+function showTests() {
+  const { classifier, others, results } = predictor.info;
+  $("tests").append(...Object.entries(TESTS).map(([name, [title]]) => {
+    const button = make("button", { type: "button", "data-test": name }, title);
+    button.addEventListener("click", () => ((test = name), showRace()));
+    return button;
+  }));
+  $("race").append(...[classifier, ...others].map((kind) => {
+    const name = make("div", {}, make("strong", {}, CLASSIFIERS[kind]));
+    if (kind === classifier) name.firstChild.append(make("em", {}, "served"));
+    return make("li", { "data-classifier": kind }, name, make("i"), make("span", { class: "value" }));
+  }));
+  showRace();
+  showGaps("4 answers", "to every photograph");
+
+  function showRace() {
+    for (const button of $("tests").children) button.setAttribute("aria-pressed", String(button.dataset.test === test));
+    $("test-text").textContent = TESTS[test][1];
+    for (const row of $("race").children) {
+      const { value, low, high } = results.classifiers[row.dataset.classifier][test];
+      for (const [key, x] of Object.entries({ value, low, high })) row.style.setProperty(`--${key}`, percent(x, 2));
+      row.lastChild.replaceChildren(percent(value), make("small", {}, `${percent(low)} to ${percent(high)}`));
+    }
+  }
+}
+
+const tile = (title, figure, text, strong) =>
+  make("div", { class: `card tile${strong ? " strong" : ""}` }, make("h3", {}, title), make("p", { class: "figure" }, figure), make("small", {}, text));
+
+function showGaps(figure, text) {
+  const { results } = predictor.info;
+  $("gaps").replaceChildren(
+    tile("Your last photo", figure, text, true),
+    tile("Unfamiliar web photos caught", percent(results.flagged_web), "so the app says when it is not sure"),
+    tile("Good photos stopped by mistake", percent(results.flagged_new_leaves), "of new leaves on the usual sheet"),
+  );
 }
 
 // Monitor ---------------------------------------------------------------------------------------
@@ -186,36 +324,61 @@ async function tryExample(example, button) {
 function restart() {
   watch = new Watch(predictor.info.mean_run);
   steps = [];
-  $("alarm").textContent = "No photograph yet.";
-  $("alarm").className = "";
-  drawMonitor();
+  showMonitor();
 }
 
-function drawMonitor() {
-  const width = 720, height = 240, left = 56, right = 12, top = 16, bottom = 34, decades = [-4, -3, -2, -1, 0];
-  const count = Math.max(24, steps.length);
+/** The money of the monitor as a multiple of its stake. */
+function format(level) {
+  return `${Number((level * predictor.info.mean_run).toPrecision(2)).toLocaleString("en")}×`;
+}
+
+function showMonitor() {
+  const alarms = steps.flatMap((s, i) => (s.alarm ? [i + 1] : []));
+  $("seen").textContent = steps.length;
+  $("money").textContent = format(steps.at(-1)?.level ?? 1 / predictor.info.mean_run);
+  $("state").classList.toggle("raised", alarms.length > 0);
+  $("alarm").textContent = alarms.length ? `Alarm at photo ${alarms.join(" and ")}` : steps.length ? "No change found" : "No photograph yet";
+  $("stream").replaceChildren(...steps.slice(-40).map((s) => make("img", { src: s.url, alt: "", class: s.familiar ? "" : "odd" })));
+  drawChart();
+}
+
+function drawChart() {
+  const width = $("chart").clientWidth, height = 280, left = 58, right = 14, top = 26, bottom = 30;
+  if (!width) return; // the view is hidden
+  const count = Math.max(24, steps.length), decades = [-4, -3, -2, -1, 0];
   const x = (i) => left + ((i + 0.5) / count) * (width - left - right);
-  const y = (level) => top + ((0 - Math.max(-4.6, Math.min(0.3, Math.log10(level)))) / 4.9 + 0.3 / 4.9) * (height - top - bottom);
+  const y = (level) => top + ((0.35 - Math.max(-4.5, Math.min(0.35, Math.log10(level)))) / 4.85) * (height - top - bottom);
   const parts = decades.flatMap((d) => [
     make("line", { x1: left, x2: width - right, y1: y(10 ** d), y2: y(10 ** d), class: d ? "grid" : "limit" }),
-    make("text", { x: left - 8, y: y(10 ** d) + 4, "text-anchor": "end" }, (10 ** (d + 4)).toLocaleString("en")),
+    make("text", { x: left - 10, y: y(10 ** d) + 4, "text-anchor": "end" }, `${(10 ** (d + 4)).toLocaleString("en")}×`),
   ]);
-  parts.push(make("text", { x: width - right, y: y(1) - 5, "text-anchor": "end" }, "alarm"));
-  parts.push(make("text", { x: (width + left) / 2, y: height - 6, "text-anchor": "middle" }, "Photographs, and the money after each of them"));
-  parts.push(make("path", { class: "path", d: steps.map((s, i) => `${i ? "L" : "M"}${x(i).toFixed(1)},${y(s.level).toFixed(1)}`).join("") }));
-  steps.forEach((s, i) => parts.push(make("circle", { cx: x(i), cy: y(s.level), r: s.alarm ? 6 : 3.5, class: s.alarm ? "alarm" : "" })));
+  parts.push(make("text", { x: left + 6, y: y(1) - 9, class: "name" }, "alarm"));
+  parts.push(make("text", { x: left, y: height - 6 }, "first photo"), make("text", { x: width - right, y: height - 6, "text-anchor": "end" }, `photo ${count}`));
+  const point = (i) => `${x(i).toFixed(1)},${y(steps[i].level).toFixed(1)}`;
+  // after an alarm the bets start again, and so does the line
+  const runs = steps.reduce((runs, s, i) => ((!i || steps[i - 1].alarm ? runs.push([i]) : runs.at(-1).push(i)), runs), []);
+  for (const run of runs) {
+    const line = run.map(point).join("L"), floor = height - bottom;
+    parts.push(make("path", { class: "area", d: `M${x(run[0])},${floor}L${line}L${x(run.at(-1))},${floor}Z` }), make("path", { class: "path", d: `M${line}` }));
+  }
+  steps.forEach((s, i) => {
+    const tip = make("title", {}, `Photo ${i + 1}: ${format(s.level)}`);
+    parts.push(make("circle", { cx: x(i), cy: y(s.level), r: s.alarm ? 8 : 5, class: s.alarm ? "alarm" : "" }, tip));
+  });
   $("chart").replaceChildren(...parts);
-  if (!steps.length) return;
-  const alarms = steps.flatMap((s, i) => (s.alarm ? [i + 1] : []));
-  $("alarm").className = alarms.length ? "raised" : "";
-  $("alarm").textContent = alarms.length
-    ? `Alarm: the photographs have changed. It was raised at photograph ${alarms.join(", ")} of ${steps.length}.`
-    : `No change found after ${steps.length} ${steps.length === 1 ? "photograph" : "photographs"}.`;
 }
+new ResizeObserver(() => predictor && drawChart()).observe($("chart"));
 
 async function sendAll(kind) {
-  for (const example of predictor.info.examples.filter((e) => e.kind === kind)) await tryExample(example);
+  for (const [i, example] of predictor.info.examples.entries())
+    if (example.kind === kind) {
+      await tryExample(i);
+      if (!calm.matches) await new Promise((go) => setTimeout(go, 130));
+    }
 }
+$("send-laboratory").addEventListener("click", () => handle(() => sendAll("laboratory")));
+$("send-background").addEventListener("click", () => handle(() => sendAll("background")));
+$("reset").addEventListener("click", () => busy || restart());
 
 // About -----------------------------------------------------------------------------------------
 
@@ -223,36 +386,24 @@ function showAbout() {
   const { version, released, built, commit, run, results, classifier } = predictor.info;
   const { new_leaves, web } = results.classifiers[classifier];
   const day = (time) => new Date(time).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const range = (r) => `right for ${percent(r.value)} (95% interval ${percent(r.low)} to ${percent(r.high)})`;
-  const facts = {
-    Model: `${version}, released on ${day(released)}`,
-    "New leaves on a plain sheet": range(new_leaves),
-    "222 photographs from the web": `${range(web)}, and ${percent(results.flagged_web)} of them are marked as unfamiliar`,
-    Page: commit ? `built on ${day(built)} from commit ${commit.slice(0, 7)}` : `built on ${day(built)}`,
-  };
-  $("about").replaceChildren(...Object.entries(facts).flatMap(([k, v]) => [make("dt", {}, k), make("dd", {}, v)]));
+  const range = (r) => `95% interval ${percent(r.low)} to ${percent(r.high)}`;
+  $("figures").append(
+    tile("Right on new leaves", percent(new_leaves.value), range(new_leaves), true),
+    tile("Right on web photos", percent(web.value), range(web)),
+    tile("Web photos marked unfamiliar", percent(results.flagged_web), "the app then says that it is not sure"),
+  );
+  $("step-photos").textContent = `${results.photographs.toLocaleString("en")} photos of ${results.leaves} leaves`;
+  $("version").textContent = `Model ${version}, released on ${day(released)}. Page built on ${day(built)}${commit ? ` from commit ${commit.slice(0, 7)}` : ""}.`;
   if (run) {
     $("run").href = `${REPOSITORY}/actions/runs/${run}`;
     $("run").hidden = false;
   }
 }
 
-// Events ----------------------------------------------------------------------------------------
-
-const own = (file) => handle(() => answer(file, file.name));
-$("file").addEventListener("change", (event) => event.target.files[0] && own(event.target.files[0]));
-for (const name of ["dragover", "dragleave", "drop"])
-  $("drop").addEventListener(name, (event) => {
-    event.preventDefault();
-    $("drop").classList.toggle("over", name === "dragover");
-    if (name === "drop" && predictor && event.dataTransfer.files[0]) own(event.dataTransfer.files[0]);
-  });
-$("send-laboratory").addEventListener("click", () => handle(() => sendAll("laboratory")));
-$("send-background").addEventListener("click", () => handle(() => sendAll("background")));
-$("reset").addEventListener("click", restart);
-
 start().catch((error) => {
-  $("progress").hidden = true;
-  $("status").className = "failed";
-  $("status").textContent = `The model did not start. ${error.message}`;
+  $("invite").textContent = "";
+  document.body.classList.add("failed");
+  $("status").textContent = "The model did not start";
+  $("label").textContent = "The model did not start";
+  $("advice").textContent = error.message;
 });

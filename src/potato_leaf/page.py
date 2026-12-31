@@ -32,7 +32,13 @@ from .release import Refused, Registry
 WEB = ROOT / "web"
 MODEL = ("backbone.onnx", "arrays.bin")
 PAGE = ("index.html", "style.css", "app.js", "model.js")
-RUNTIME = ("ort.wasm.min.mjs", "ort-wasm-simd-threaded.mjs", "ort-wasm-simd-threaded.wasm")
+RUNTIME = {
+    "ort.wasm.min.mjs": "onnxruntime-web/dist/ort.wasm.min.mjs",
+    "ort-wasm-simd-threaded.mjs": "onnxruntime-web/dist/ort-wasm-simd-threaded.mjs",
+    "ort-wasm-simd-threaded.wasm": "onnxruntime-web/dist/ort-wasm-simd-threaded.wasm",
+    "inter.woff2": "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
+    "inter-license.txt": "@fontsource-variable/inter/LICENSE",
+}
 
 
 def write_arrays(bundle, info, path):
@@ -84,7 +90,13 @@ def results(info):
             "web": evaluation["field"][name]["accuracy"],
         }
     flagged = evaluation["monitor"]["flagged"]
-    return {"classifiers": quality, "flagged_web": flagged["field"], "flagged_new_leaves": flagged["color"]}
+    return {
+        "photographs": evaluation["photographs"],
+        "leaves": evaluation["leaves"],
+        "classifiers": quality,
+        "flagged_web": flagged["field"],
+        "flagged_new_leaves": flagged["color"],
+    }
 
 
 def write_page(folder, registry):
@@ -100,8 +112,8 @@ def write_page(folder, registry):
     (folder / "runtime").mkdir(parents=True)
     for name in PAGE:
         shutil.copyfile(WEB / name, folder / name)
-    for name in RUNTIME:
-        shutil.copyfile(WEB / "node_modules/onnxruntime-web/dist" / name, folder / "runtime" / name)
+    for name, source in RUNTIME.items():
+        shutil.copyfile(WEB / "node_modules" / source, folder / "runtime" / name)
     shutil.copyfile(bundle / "backbone.onnx", folder / "backbone.onnx")
     arrays = write_arrays(bundle, info, folder / "arrays.bin")
     page = {

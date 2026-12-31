@@ -2,7 +2,9 @@
 
 This project classifies a photograph of a potato leaf as early blight, late blight or healthy, and treats the model as one part of a system that has to be reliable. One command rebuilds everything from public photographs. A statistical rule decides whether a new model may replace the served one, and the service notices when it receives photographs that the model does not know.
 
-**[Try it in your browser](https://saadqacif.github.io/Saad-MLOps-Project/).** The page runs the released model on your own device, so your photographs stay there. GitHub publishes it after every check of the project has passed.
+[![The app says early blight for a photographed leaf, with the answers of all four classifiers](docs/app.jpg)](https://saadqacif.github.io/Saad-MLOps-Project/)
+
+**[Try it in your browser](https://saadqacif.github.io/Saad-MLOps-Project/).** The app runs the released model on your own device, so your photographs stay there. It answers for a photograph, shows which parts the answer rests on, compares the four classifiers and runs the monitor. GitHub publishes it after every check of the project has passed.
 
 On new leaves photographed like the training ones, the model is right for 98.3% of photographs (95% interval 97.6 to 98.9). On 222 photographs collected from the web it is right for 56.3% (49.6 to 62.6), so it is not ready for the field. The service knows the difference. It marks 99.3% of the web photographs as unfamiliar and the web application then shows no diagnosis, while only 0.6% of new leaves photographed in the usual way are marked.
 

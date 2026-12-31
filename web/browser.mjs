@@ -1,4 +1,4 @@
-// Opens the page in a real Chrome, tries every example and checks the answers, the monitor and the limits.
+// Opens the page in a real Chrome, tries every example and checks the answers, the monitor, the limits and every view.
 // tests/check_page.py starts it with the answers that the Python service gives for the same files.
 //   node web/browser.mjs <site> <expected.json> <picture.png>
 
@@ -28,6 +28,7 @@ const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "
 try {
   const page = await browser.newPage(), problems = [];
   await page.setViewport({ width: 1100, height: 1000 });
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
   page.on("pageerror", (error) => problems.push(`error: ${error.message}`));
   page.on("console", (message) => message.type() === "error" && problems.push(`console: ${message.text()}`));
   page.on("request", (request) => {
@@ -37,12 +38,13 @@ try {
   await page.goto(origin + PREFIX);
   await page.waitForSelector("body[data-ready=yes]", { timeout: 60_000 });
 
-  const settled = () => page.waitForFunction(() => !document.querySelector("#file").disabled, { timeout: 60_000 });
+  const settled = () => page.waitForFunction(() => !document.body.dataset.busy, { timeout: 60_000 });
+  const view = (name) => page.click(`#tab-${name}`);
   const text = (id) => page.$eval(`#${id}`, (node) => node.textContent);
   const answers = JSON.parse(await readFile(expected, "utf-8"));
   let largest = 0;
   for (const [file, theirs] of Object.entries(answers)) {
-    await page.click(`button:has(img[src="${file}"])`);
+    await page.click(`.leaf:has(img[src="${file}"])`);
     await settled();
     const ours = JSON.parse(await page.$eval("#answer", (node) => node.dataset.answer));
     assert.deepEqual([ours.label, ours.familiar, ours.model], [theirs.label, theirs.familiar, theirs.model], file);
@@ -50,14 +52,25 @@ try {
   }
   assert(largest < 0.02, `The probabilities differ by up to ${largest}.`);
 
+  await page.click("#explain");
+  await settled();
+  const light = await page.$eval("#heat", (canvas) => {
+    const pixels = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    const alpha = Array.from(pixels.filter((_, i) => i % 4 === 3)).sort((a, b) => a - b);
+    return [canvas.hidden, alpha[0], alpha.at(-1)];
+  });
+  assert(!light[0] && light[1] < 60 && light[2] > 120, `The parts that matter do not stand out: ${light}.`);
+
+  await view("monitor");
   await page.click("#reset");
   await page.click("#send-laboratory");
   await settled();
-  assert.match(await text("alarm"), /^No change found after 12/);
+  assert.deepEqual([await text("seen"), await text("alarm")], ["12", "No change found"]);
   await page.click("#send-background");
   await settled();
-  assert.match(await text("alarm"), /^Alarm: the photographs have changed/);
+  assert.match(await text("alarm"), /^Alarm at photo/);
 
+  await view("diagnose");
   const upload = await page.$("#file");
   await upload.uploadFile(join(site, "model.json"));
   await settled();
@@ -66,12 +79,26 @@ try {
   await settled();
   assert.notEqual(await text("label"), "No answer");
 
-  for (const width of [390, 1100]) {
-    await page.setViewport({ width, height: 1000 });
-    const inner = await page.evaluate(() => document.documentElement.scrollWidth);
-    assert(inner <= width, `The page is ${inner} pixels wide in a window of ${width}.`);
+  // every view fits a phone and a large window, and on a phone the answer to an example is in view
+  for (const [name, width, height, example] of [["phone", 360, 780, -1], ["dark", 1000, 860, 0], ["", 1280, 860, 4]]) {
+    await page.setViewport({ width, height });
+    await page.emulateMediaFeatures([{ name: "prefers-color-scheme", value: name === "dark" ? "dark" : "light" }, { name: "prefers-reduced-motion", value: "reduce" }]);
+    await view("diagnose");
+    await page.click(`.leaf:has(img[src="${Object.keys(answers).at(example)}"])`);
+    await settled();
+    assert.equal(await page.$eval("#ring", (ring) => ring.getBoundingClientRect().width > 0), name !== "phone"); // an unfamiliar leaf
+    if (name === "dark") await page.click("#explain");
+    await settled();
+    const answer = await page.$eval("#answer", (node) => node.getBoundingClientRect().toJSON());
+    assert(answer.top >= 0 && answer.top < 600, `The answer is ${answer.top} pixels below the top.`);
+    for (const each of ["diagnose", "compare", "monitor", "about"]) {
+      await view(each);
+      if (each === "compare" && name === "phone") await page.click("[data-test=web]");
+      const inner = await page.evaluate(() => document.documentElement.scrollWidth);
+      assert(inner <= width, `The view ${each} is ${inner} pixels wide in a window of ${width}.`);
+      await page.screenshot({ path: picture.replace(".png", `-${each}${name && `-${name}`}.png`) });
+    }
   }
-  await page.screenshot({ path: picture, fullPage: true });
   assert.deepEqual(problems, []);
   console.log(`${Object.keys(answers).length} answers in Chrome agree with the service (largest difference ${largest.toExponential(1)})`);
 } finally {

@@ -5,6 +5,8 @@ const SIZE = 224;
 const MEAN = [0.485, 0.456, 0.406];
 const STD = [0.229, 0.224, 0.225];
 const POWERS = [0.5, 0.8];
+const COVER = 56; // side of the square that `explain` covers, and how far it moves each time
+const STEP = 28;
 
 // Resizing --------------------------------------------------------------------------------------
 // Pillow's bicubic filter with its fixed-point arithmetic, because a browser's own resizing gives other pixels.
@@ -207,9 +209,46 @@ export class Predictor {
     return model;
   }
 
+  async embed(input) {
+    const image = new this.ort.Tensor("float32", input, [1, 3, SIZE, SIZE]);
+    return (await this.session.run({ image })).embedding.data;
+  }
+
+  /** The log odds of a class for the served classifier. */
+  async odds(input, k) {
+    const { classifier } = this.info, p = KINDS[classifier](await this.embed(input), this.arrays[classifier]);
+    return Math.log(p[k]) - Math.log(p.reduce((sum, x, i) => (i === k ? sum : sum + x), 0));
+  }
+
+  /**
+   * What an answer rests on. A square is covered with the mean colour, which is zero for the network, and the
+   * fall in the log odds of the answer is measured, for every place on a grid. Each cell of the result is the
+   * mean fall over the squares that covered it, row by row.
+   */
+  async explain(image, label, progress = () => {}) {
+    const input = preprocess(image), k = this.classes.indexOf(label), side = SIZE / STEP, places = side - COVER / STEP + 1;
+    const before = await this.odds(input, k), falls = new Float64Array(side * side), covers = new Float64Array(side * side);
+    for (let row = 0; row < places; row++)
+      for (let column = 0; column < places; column++) {
+        const covered = input.slice();
+        for (let c = 0; c < 3; c++)
+          for (let y = row * STEP; y < row * STEP + COVER; y++) {
+            const start = (c * SIZE + y) * SIZE + column * STEP;
+            covered.fill(0, start, start + COVER);
+          }
+        const fall = before - (await this.odds(covered, k));
+        for (let i = row; i < row + COVER / STEP; i++)
+          for (let j = column; j < column + COVER / STEP; j++) {
+            falls[i * side + j] += fall;
+            covers[i * side + j] += 1;
+          }
+        await progress((row * places + column + 1) / places ** 2);
+      }
+    return { side, falls: falls.map((sum, i) => sum / covers[i]) };
+  }
+
   async predict(image) {
-    const input = new this.ort.Tensor("float32", preprocess(image), [1, 3, SIZE, SIZE]);
-    const embedding = (await this.session.run({ image: input })).embedding.data;
+    const embedding = await this.embed(preprocess(image));
     const { classifier, others, false_alarm, version } = this.info;
     const named = (kind) => {
       const p = KINDS[kind](embedding, this.arrays[kind]);

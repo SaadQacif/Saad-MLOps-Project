@@ -19,5 +19,7 @@ const predictor = await Predictor.load((name) => bytes(join(site, name)), ort);
 const answers = [];
 for (const { file, width, height } of list.images)
   answers.push(await predictor.predict({ width, height, data: new Uint8Array(await bytes(join(images, file))) }));
+const [first] = list.images, photograph = { ...first, data: new Uint8Array(await bytes(join(images, first.file))) };
+const parts = await predictor.explain(photograph, answers[0].label);
 const watch = new Watch(predictor.info.mean_run);
-console.log(JSON.stringify({ answers, watch: list.stream.map((p) => watch.add(p)) }));
+console.log(JSON.stringify({ answers, falls: Array.from(parts.falls), watch: list.stream.map((p) => watch.add(p)) }));

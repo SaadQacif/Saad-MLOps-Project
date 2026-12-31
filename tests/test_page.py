@@ -11,6 +11,7 @@ from PIL import Image
 from potato_leaf.bets import Watch
 from potato_leaf.config import BUNDLE, PLANTVILLAGE, ROOT, load_params
 from potato_leaf.data import load_manifest, photo_path
+from potato_leaf.images import preprocess
 from potato_leaf.release import CONDITIONS, Decision, Evidence, Refused, Registry
 
 WEB = ROOT / "web"
@@ -60,6 +61,24 @@ def write_images(folder, images, stream=()):
     return folder
 
 
+def falls(predictor, image, side=8):
+    """How far the log odds of the answer fall when a square around each part is covered, on average."""
+
+    def odds(batch):
+        p = predictor.classifier.probabilities(predictor.network(batch))
+        return np.log(p[:, k]) - np.log(np.delete(p, k, axis=1).sum(axis=1))
+
+    whole = preprocess(image)[None]
+    k = predictor.classifier.probabilities(predictor.network(whole))[0].argmax()
+    places = [(28 * i, 28 * j) for i in range(side - 1) for j in range(side - 1)]
+    covered = np.repeat(whole, len(places), axis=0)
+    for photograph, (y, x) in zip(covered, places, strict=True):
+        photograph[:, y : y + 56, x : x + 56] = 0
+    fall = (odds(whole) - odds(covered)).reshape(side - 1, side - 1)
+    parts = [fall[max(i - 1, 0) : i + 1, max(j - 1, 0) : j + 1].mean() for i in range(side) for j in range(side)]
+    return [float(part) for part in parts]
+
+
 def test_the_page_answers_like_the_service(site, tmp_path, predictor, leaf):
     rows = load_manifest().groupby("label").sample(6, random_state=3).itertuples()
     images = [Image.open(photo_path(row, "color")) for row in rows]
@@ -79,6 +98,7 @@ def test_the_page_answers_like_the_service(site, tmp_path, predictor, leaf):
             assert ours["others"][kind] == pytest.approx(probabilities, abs=1e-2)
         assert (ours["label"], ours["familiar"], ours["model"]) == (theirs.label, theirs.familiar, theirs.model)
 
+    assert found["falls"] == pytest.approx(falls(predictor, images[0]), abs=1e-3)
     watch, alarms = Watch(load_params()["monitor"]["mean_run"]), 0
     for p, step in zip(stream, found["watch"], strict=True):
         alarm = bool(watch.add(p)[0])
