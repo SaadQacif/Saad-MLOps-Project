@@ -11,6 +11,10 @@ from .models import NETWORKS, Cell, matrix
 from .summarise import RESULTS
 
 NAMES = ("Early blight", "Late blight", "Healthy")
+IMAGES_ALL = IMAGES | {
+    "photometric": "Original and photometric",
+    "background": "Original and random backgrounds",
+}
 COLLECTIONS = {"test": "Tanzania 2023", "replication": "Tanzania 2025"}
 
 
@@ -52,9 +56,7 @@ def accuracy(r, cells):
 
 
 def images(r):
-    names = {"photometric": "Original and photometric", "background": "Original and random backgrounds"}
-    levels = IMAGES | names
-    return accuracy(r, [(title, Cell(n, level)) for n in NETWORKS for level, title in levels.items()])
+    return accuracy(r, [(title, Cell(n, level)) for n in NETWORKS for level, title in IMAGES_ALL.items()])
 
 
 def alignments(r):
@@ -155,6 +157,49 @@ def calibration(r):
     return table(head, rows)
 
 
+def parts(r):
+    """Detection of a disease and identification of the blight, for the compared cells and the mean alignment."""
+    head = ["Representation", "Method"]
+    head += [f"{part}, {c} (%)" for c in COLLECTIONS.values() for part in ("Detection", "Identification")]
+    names = {Cell(n, "all", m): MAPS[m] for n in NETWORKS for m in ("none", "mean")}
+    names = {Cell("mobilenet", "photometric"): IMAGES_ALL["photometric"]} | names
+    rows = []
+    for cell, title in names.items():
+        found = r["parts"][cell.name]
+        values = [interval(found[n][k]) for n in COLLECTIONS for k in ("detection", "identification")]
+        rows.append([TITLES[cell.network], title, *values])
+    return table(head, rows)
+
+
+def references(r):
+    """Exploratory: classifiers that were trained with labels of the target, as references for the representations."""
+    head = ["Representation", "Labels used", "Tanzania 2023 (%)", "Tanzania 2025 (%)", "Identification, 2025 (%)"]
+    rows = []
+    for n in NETWORKS:
+        for key, title in (("first", "Tanzania 2023, other days"), ("second", "Tanzania 2025, other groups")):
+            found = r["exploratory"][n][f"labels of the {key} collection"]
+            first = interval(found["test"]["accuracy"]) if "test" in found else "not evaluated"
+            second = found["replication"]
+            rows.append([TITLES[n], title, first, interval(second["accuracy"]), interval(second["identification"])])
+    return table(head, rows)
+
+
+def equal_shares(r):
+    """Exploratory: alignment with source moments from equal numbers of photographs of every class."""
+    head = ["Representation", "Alignment", "Tanzania 2023 (%)", "Tanzania 2025 (%)"]
+    head += ["Against no alignment, 2023 (points)", "Against no alignment, 2025 (points)"]
+    rows = []
+    for n in NETWORKS:
+        for method, title in MAPS.items():
+            if method != "none":
+                found = r["exploratory"][n][f"equal shares, {method}"]
+                values = [interval(found[c]["accuracy"]) for c in COLLECTIONS]
+                rows.append(
+                    [TITLES[n], title, *values, *(points(found[c]["against no alignment"]) for c in COLLECTIONS)]
+                )
+    return table(head, rows)
+
+
 def novelty(r):
     head = ["Representation", "Tanzania 2023 (%)", "Tanzania 2025 (%)", "PlantDoc (%)"]
     rows = [[TITLES[n], *(percent(v[k]["0.01"]) for k in (*COLLECTIONS, "plantdoc"))] for n, v in r["novelty"].items()]
@@ -201,7 +246,9 @@ def everything(r):
     made = {
         f.__name__: f(r) for f in (images, alignments, machines, hypotheses, contrasts, details, selective, certified)
     }
-    made |= {f.__name__: f(r) for f in (calibration, novelty, occlusion, promotion, cost)}
+    made |= {
+        f.__name__: f(r) for f in (calibration, novelty, parts, references, equal_shares, occlusion, promotion, cost)
+    }
     return made | {f"confusion {n}": confusion(r, r["focus"]["final"], n) for n in COLLECTIONS}
 
 

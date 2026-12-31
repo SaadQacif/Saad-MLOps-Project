@@ -107,6 +107,44 @@ def contrasts(found, sets, focus):
     }
 
 
+def parts(p, labels, groups):
+    """The two decisions within the task: diseased or healthy, and which blight if the leaf is diseased."""
+    healthy = CLASSES.index("healthy")
+    sick = labels != healthy
+    blights = [c for c in range(len(CLASSES)) if c != healthy]
+    detected = (p.argmax(axis=1) != healthy) == sick
+    named = np.array(blights)[p[sick][:, blights].argmax(axis=1)] == labels[sick]
+    return {
+        "detection": metrics.interval(detected, sick.astype(int), groups),
+        "identification": metrics.interval(named, labels[sick], groups[sick]),
+    }
+
+
+def exploratory(stored, sets):
+    """The analyses that were added after the first results. The second collection has its own reference."""
+    found = {}
+    for network in NETWORKS:
+        prefix = f"{network}/exploratory/"
+        for key in (k.removeprefix(prefix) for k in stored.arrays if k.startswith(prefix)):
+            entry, values = {}, stored.arrays[prefix + key].astype(np.float64)
+            for name in ("test", "replication"):
+                truth = sets[name]
+                if len(values) == len(stored.targets):
+                    p = values[stored.rows(name)]
+                elif name == "replication":
+                    p = values
+                else:
+                    continue
+                correct = right(p, truth["labels"])
+                entry[name] = parts(p, **truth) | {"accuracy": metrics.interval(correct, **truth)}
+                entry[name]["recall"] = [float(correct[truth["labels"] == c].mean()) for c in range(len(CLASSES))]
+                if key.startswith("equal shares"):
+                    before = right(stored.p(Cell(network), name), truth["labels"])
+                    entry[name]["against no alignment"] = metrics.compare(correct, before, **truth)
+            found.setdefault(network, {})[key] = entry
+    return found
+
+
 def selective(stored, cell, settings):
     """Risk and coverage of all scores, and the thresholds certified on the calibration partition."""
     found = {"scores": {}, "certified": []}
@@ -202,13 +240,25 @@ def reliability(p, labels, bins=10):
 
 
 def novelty(stored):
-    """Share of the photographs that the novelty test rejects at two levels, for each network."""
+    """Share of the photographs that the novelty test rejects at two levels, and the accuracy on the accepted ones."""
     found = {}
     for network in NETWORKS:
         p = stored.arrays[f"{network}/scores/target/novelty_p"]
-        sets = {name: p[stored.rows(name)] for name in ("test", "replication")}
-        sets["plantdoc"] = stored.arrays[f"{network}/scores/plantdoc/novelty_p"]
-        found[network] = {k: {str(a): float((v <= a + 1e-6).mean()) for a in (0.01, 0.05)} for k, v in sets.items()}
+        values = {name: p[stored.rows(name)] for name in ("test", "replication")}
+        values["plantdoc"] = stored.arrays[f"{network}/scores/plantdoc/novelty_p"]
+        found[network] = {}
+        for name, v in values.items():
+            accepted, labels = v > 0.01 + 1e-6, stored.set(name)["labels"]
+            correct = right(stored.p(Cell(network), name), labels)
+            found[network][name] = {str(a): float((v <= a + 1e-6).mean()) for a in (0.01, 0.05)}
+            found[network][name] |= {
+                "accepted": int(accepted.sum()),
+                "accuracy of the accepted": float(correct[accepted].mean()) if accepted.any() else None,
+                "rejected_by_class": [
+                    float(1 - accepted[labels == c].mean()) if (labels == c).any() else None
+                    for c in range(len(CLASSES))
+                ],
+            }
     return found
 
 
@@ -295,6 +345,8 @@ def main():
         "source": from_source,
         "hypotheses": {n: hypotheses(found, n, **sets[n]) for n in ("test", "replication")},
         "contrasts": contrasts(found, sets, focus),
+        "parts": {c.name: {n: parts(found[c][n], **sets[n]) for n in ("test", "replication")} for c in cells},
+        "exploratory": exploratory(stored, sets),
         "focus": {k: c.name for k, c in focus.items()},
         "selective": selected,
         "promotion": promotion(stored, final, focus["baseline"], selected, settings["promotion"]),

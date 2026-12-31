@@ -1,6 +1,6 @@
 # Research protocol
 
-Version 1.1, 31 December 2026. Version 1.0 of this protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
+Version 1.2, 31 December 2026. Version 1.0 of this protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
 
 ## 1. Question
 
@@ -103,6 +103,14 @@ The features are computed once per network and image. They are stored under an i
 ## 13. Deviations
 
 Version 1.1 adds one analysis. It was added before any classifier was applied to a photograph of the target, and it does not involve such photographs. Its result for MobileNetV3 was known when this version was committed, and its results for the other two networks were not. In one photograph of each PlantVillage leaf, every square of a grid of seven by seven squares is replaced by the mean colour of ImageNet, one at a time (Zeiler and Fergus, 2014). The influence of a square is the absolute change of the log-odds of the true class, for a classifier that was trained without the leaf. The analysis reports the proportion of the total influence that falls on the background, in relation to the proportion of its area. It compares the classifiers that were trained on original photographs, with random backgrounds and with the served recipe, for each network. The analysis is descriptive. The influence of a square depends on the colour that replaces it, so it characterizes the classifier under this intervention and does not identify a causal mechanism.
+
+Version 1.2 was written after the first complete run of the study, whose results were known. It contains one correction, three additions and one clarification.
+
+The correction concerns the novelty test. The deployed service fits this test on the original PlantVillage photographs. The first run fitted it on the four versions of the served recipe, which describes a different and more tolerant test. In the first run, the test on the MobileNetV3 representation rejected 42.8% of the PlantDoc images, 17.4% of the test partition and 16.7% of the replication partition. These values are superseded, and the report contains the values of the test as it is deployed. No other result depends on the test.
+
+The additions are exploratory. They were motivated by the observation that the recall of early blight on the second collection was below 20% for all 30 cells. First, the task is divided into the detection of a disease and the identification of the blight, and the balanced accuracy of each part is reported. Second, two references with target labels are evaluated on the second collection. One is trained on the adaptation partition of the first collection, and the other on the remaining groups of the second collection in a cross-validation with five folds. Third, the alignments with source moments from equal numbers of photographs per class, which Section 7 defines as a sensitivity analysis on the test partition, are also evaluated on the second collection. No confirmatory statement is based on these analyses.
+
+The clarification concerns the selection of the final method. Two cells attained the highest balanced accuracy on the selection partition, with 171 of 219 photographs classified correctly. The implementation of version 1.0 selects the first in the order of the matrix in this case, which is MobileNetV3 with photometric variations. The report also states the result of the other cell, DINOv2 with mean alignment.
 
 ## References
 

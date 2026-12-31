@@ -8,9 +8,10 @@ import pytest
 
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
-from potato_leaf.shift import experiment, figures, occlusion, summarise, tables, track
+from potato_leaf.novelty import fit_novelty
+from potato_leaf.shift import experiment, figures, metrics, occlusion, summarise, tables, track
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
-from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
+from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, fitted, matrix
 from potato_leaf.shift.perturb import FACTORS
 
 WIDTH = 12
@@ -51,6 +52,8 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         cells = [c for c in matrix() if c.network == network]
         arrays = {f"{c.name}/{key}": v for c in cells for key, v in evaluate(c, data, SETTINGS).items()}
         arrays |= {f"scores/{key}": v for key, v in experiment.distance_scores(data, novelty).items()}
+        added = experiment.exploratory(data, network, SETTINGS)
+        arrays |= {f"{network}/exploratory/{key}": v for key, v in added.items()}
         rng = np.random.default_rng(k)
         arrays |= {"properties": rng.random((len(table), 4)), "severity": rng.random(len(data.first))}
         np.savez(parts / f"{network}.npz", **arrays)
@@ -111,10 +114,15 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     assert sets["target"]["coverage"] > 0.75
     monkeypatch.setattr(tables, "RESULTS", tmp_path / "results")
     made = tables.everything(tables.load())
-    assert len(made) == 15 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
+    assert len(made) == 18 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
     decision = found["promotion"]
     assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
+    added = found["exploratory"]["resnet50"]
+    assert added["labels of the second collection"]["replication"]["accuracy"]["value"] > 0.8
+    assert "test" not in added["labels of the second collection"]
+    assert added["equal shares, coral"]["test"]["against no alignment"]["difference"] > 0.05
+    assert all(0.5 < v["detection"]["value"] <= 1 for v in found["parts"]["dinov2/all/coral/linear"].values())
     changes = found["counterfactual"]["dinov2/all/none/linear"]
     assert set(changes) == {"unchanged", *FACTORS}
     assert all(changes[f]["change"]["difference"] <= 0.05 for f in FACTORS), "noise does not help"
@@ -195,3 +203,25 @@ def test_the_features_are_named_by_what_they_depend_on(tmp_path, monkeypatch):
     assert represent.identifier("dinov2") == names["dinov2"]
     listed.write_text("another manifest")
     assert represent.identifier("dinov2") != names["dinov2"]
+
+
+def test_the_novelty_test_is_the_one_of_the_service():
+    """It is fitted on the original photographs, although the classifier is trained on all versions."""
+    arrays, manifest, table = simulated(5)
+    data, setting = Data(arrays, manifest, table), load_params("params.yaml")["novelty"]
+    served = fit_novelty(arrays["source/color"], data.leaves, setting, load_params("params.yaml")["train"]["seed"])
+    found = experiment.distance_scores(data, setting)
+    np.testing.assert_array_equal(found["target/novelty_p"], served.p_value(data.target))
+
+
+def test_a_reference_with_labels_is_evaluated_on_other_groups():
+    """Every group looks different, whatever its class. Only a classifier that has seen the group can name its class."""
+    arrays, manifest, table = simulated(6)
+    rows = np.flatnonzero(table.partition == "replication")
+    group = np.unique(table.group[rows], return_inverse=True)[1]
+    arrays["target"][rows] = 20 * np.eye(WIDTH)[group] + np.random.default_rng(0).normal(0, 0.01, (len(rows), WIDTH))
+    labels = np.array([CLASSES.index(c) for c in table.label[rows]])
+    p = experiment.within(Data(arrays, manifest, table), "replication", SETTINGS)
+    assert metrics.balanced_accuracy(p, labels) < 0.6
+    seen = fitted("linear", arrays["target"][rows], labels, None, SETTINGS)(arrays["target"][rows])
+    assert metrics.balanced_accuracy(seen, labels) == 1, "with the same groups in training the classes are known"

@@ -86,7 +86,7 @@ def distance_scores(data, novelty, versions=AUGMENTATIONS["all"]):
         for name, values in fit(rows).scores(data.source["color"][held]).items():
             held_out[name][held] = values
     found |= {f"source/{k}": v for k, v in held_out.items()}
-    test = fit_novelty(stack(data.source, versions, everything), np.tile(data.leaves, len(versions)), novelty, 0)
+    test = fit_novelty(data.source["color"], data.leaves, novelty, 0)  # original photographs only, as in the service
     return found | {"target/novelty_p": test.p_value(data.target), "plantdoc/novelty_p": test.p_value(data.plantdoc)}
 
 
@@ -119,14 +119,41 @@ def drawn(rows, classes, counts, rng):
     return np.sort(np.concatenate(parts))
 
 
+def measured(p, data, partition):
+    labels = data.classes[data.rows(partition)]
+    recall = [float(np.mean(p[labels == c].argmax(axis=1) == c)) for c in range(len(CLASSES))]
+    return {"balanced_accuracy": balanced_accuracy(p, labels), "recall": recall}
+
+
+def equal_shares(data):
+    """Source photographs with the same number of every class, from which the source moments can be estimated."""
+    everything, fewest = np.arange(len(data.labels)), np.bincount(data.labels).min()
+    return drawn(everything, data.labels, [fewest] * len(CLASSES), np.random.default_rng(0))
+
+
+def within(data, partition, settings):
+    """Probabilities for one collection from classifiers trained with labels on its other groups, in five folds.
+
+    Class and acquisition are confounded in the collection, so the accuracy is an upper bound.
+    """
+    from sklearn.model_selection import StratifiedGroupKFold
+
+    x, y, groups = data[partition], data.classes[data.rows(partition)], data.groups[data.rows(partition)]
+    p = np.empty((len(y), len(CLASSES)))
+    for rows, held in StratifiedGroupKFold(FOLDS, shuffle=True, random_state=0).split(x, y, groups):
+        p[held] = fitted("linear", x[rows], y[rows], None, settings)(x[held])
+    return p
+
+
 def sensitivity(data, network, settings, design, note=print):
-    """Balanced accuracy on the test partition when one choice of the protocol is changed at a time."""
-    everything, adaptation, test = np.arange(len(data.labels)), data.rows("adaptation"), data.rows("test")
+    """Accuracy on the field collections when one choice of the protocol is changed at a time."""
+    everything, adaptation = np.arange(len(data.labels)), data.rows("adaptation")
     common, found = (data.source, data.labels, data.leaves), []
 
     def add(study, value, predict, draw=0, **more):
-        accuracy = balanced_accuracy(predict(data.target[test]), data.classes[test])
-        found.append({"study": study, "value": value, "draw": draw, "balanced_accuracy": accuracy} | more)
+        entry = {"study": study, "value": value, "draw": draw} | measured(predict(data["test"]), data, "test")
+        entry["replication"] = measured(predict(data["replication"]), data, "replication")
+        found.append(entry | more)
         note(study, value, draw, flush=True)
 
     for alpha in design["alpha"]:
@@ -137,8 +164,7 @@ def sensitivity(data, network, settings, design, note=print):
     for value in design["shrinkage"]:
         cell = Cell(network, "all", "coral")
         add("shrinkage", value, train(cell, *common, everything, data.target[adaptation], settings, value))
-    fewest = np.bincount(data.labels).min()
-    balanced = drawn(everything, data.labels, [fewest] * len(CLASSES), np.random.default_rng(0))
+    balanced = equal_shares(data)
     for method in ALIGNMENTS[1:]:
         cell = Cell(network, "all", method)
         predict = train(cell, *common, everything, data.target[adaptation], settings, moments=balanced)
@@ -167,6 +193,21 @@ def sensitivity(data, network, settings, design, note=print):
     return found
 
 
+def exploratory(data, network, settings):
+    """Analyses that were added after the first results: alignment with equal class shares, and labels of the target."""
+    everything, adaptation, balanced = np.arange(len(data.labels)), data.rows("adaptation"), equal_shares(data)
+    common, found = (data.source, data.labels, data.leaves), {}
+    for method in ALIGNMENTS[1:]:
+        cell = Cell(network, "all", method)
+        predict = train(cell, *common, everything, data.target[adaptation], settings, moments=balanced)
+        found[f"equal shares, {method}"] = predict(data.target)
+    predict = fitted("linear", data.target[adaptation], data.classes[adaptation], None, settings)
+    found["labels of the first collection"] = predict(data.target)
+    for values in found.values():
+        values[adaptation] = np.nan
+    return found | {"labels of the second collection": within(data, "replication", settings)}
+
+
 def main(network):
     params, settings = load_params(HOME / "params.yaml"), load_params()
     path = stored(network)
@@ -181,6 +222,7 @@ def main(network):
         seconds[cell.name] = round(time.time() - started, 1)
         print(cell.name, seconds[cell.name], "s", flush=True)
     arrays |= {f"scores/{k}": v for k, v in distance_scores(data, settings["novelty"]).items()}
+    arrays |= {f"{network}/exploratory/{k}": v for k, v in exploratory(data, network, settings["classifiers"]).items()}
     record = {
         "features": json.loads(path.with_suffix(".json").read_text(encoding="utf-8")),
         "seconds": seconds,
