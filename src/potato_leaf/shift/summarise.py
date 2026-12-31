@@ -92,9 +92,9 @@ def source_table(stored):
 
 
 def contrasts(found, sets, focus):
-    """Paired differences that the protocol treats as descriptive: the selected method, and each network by itself."""
-    pairs = {"selected method against baseline": (focus["final"], focus["baseline"])}
-    pairs["selection on the target against selection on PlantVillage"] = focus["final"], focus["chosen on PlantVillage"]
+    """Paired differences that the protocol treats as descriptive: the final method, and each network by itself."""
+    pairs = {"final method against baseline": (focus["final"], focus["baseline"])}
+    pairs["final method against the method chosen on PlantVillage"] = focus["final"], focus["chosen on PlantVillage"]
     for n in NETWORKS:
         pairs[f"{n}: random backgrounds against original images"] = Cell(n, "background"), Cell(n, "original")
         pairs[f"{n}: CORAL against no alignment"] = Cell(n, "all", "coral"), Cell(n)

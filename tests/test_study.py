@@ -85,7 +85,7 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     monkeypatch.setattr(figures, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
     figures.main()
-    assert len(list((tmp_path / "figures").glob("*.png"))) == 6
+    assert len(list((tmp_path / "figures").glob("*.png"))) == 7
     monkeypatch.setattr(track, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(track, "TARGETS", tmp_path / "targets.csv")
     monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{tmp_path}/mlflow.db")

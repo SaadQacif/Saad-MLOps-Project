@@ -96,7 +96,7 @@ def changes_figure(results):
     ax.axvline(0, color=QUIET, lw=1, zorder=0)
     ax.set_yticks(range(len(names)), [n[0].upper() + n[1:] for n in names])
     ax.invert_yaxis()
-    ax.set_xlabel("Change of the balanced accuracy on held-out leaves (percentage points), 95% confidence interval")
+    ax.set_xlabel("Change of the balanced accuracy on held-out leaves (points), 95% interval")
     figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
     return figure
 
@@ -158,6 +158,27 @@ def calibration_figure(results):
     return figure
 
 
+def parts_figure(results):
+    """Every cell on both collections: detection of a disease, and identification of the blight."""
+    figure, axes = plt.subplots(1, 2, figsize=(8.6, 4.4), layout="constrained")
+    titles = {"detection": "Diseased or healthy", "identification": "Early or late blight"}
+    for ax, (part, title) in zip(axes, titles.items(), strict=True):
+        ax.plot([20, 100], [20, 100], color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
+        ax.axhline(50, color=QUIET, lw=1, zorder=0)
+        ax.axvline(50, color=QUIET, lw=1, zorder=0)
+        for network, color in SERIES.items():
+            found = [v for k, v in results["parts"].items() if k.startswith(network)]
+            at = [[100 * v[n][part]["value"] for v in found] for n in ("test", "replication")]
+            legend = TITLES[network] if ax is axes[0] else None
+            ax.scatter(*at, s=52, color=color, edgecolor="white", lw=1.2, zorder=3, label=legend)
+        ax.set(xlim=(20, 100), ylim=(20, 100), aspect="equal", xlabel="Tanzania 2023, balanced accuracy (%)")
+        ax.set_title(title, fontsize=10, color=INK, loc="left")
+        ax.grid(True, axis="both")
+    axes[0].set_ylabel("Tanzania 2025, balanced accuracy (%)", color=QUIET)
+    figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
+    return figure
+
+
 def images_figure(results):
     return cells_figure(results, IMAGES, Cell)
 
@@ -173,11 +194,12 @@ DRAWN = {
     "controlled_changes": changes_figure,
     "adaptation": adaptation_figure,
     "reliability": calibration_figure,
+    "parts": parts_figure,
 }
 
 
 def main():
-    names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability")
+    names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability", "parts")
     results = {name: load(name) for name in names}
     FIGURES.mkdir(parents=True, exist_ok=True)
     with plt.rc_context(STYLE):
