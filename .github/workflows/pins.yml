@@ -1,0 +1,17 @@
+name: Show the commits behind the action versions
+on:
+  push:
+    branches: [action-pins]
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - { uses: actions/setup-node@v4, if: false }
+      - { uses: actions/upload-artifact@v4, if: false }
+      - { uses: actions/download-artifact@v4, if: false }
+      - { uses: actions/upload-pages-artifact@v3, if: false }
+      - { uses: actions/deploy-pages@v4, if: false }
+      - { uses: actions/attest-build-provenance@v2, if: false }
+      - run: which google-chrome zstd kubectl kind node && google-chrome --version
