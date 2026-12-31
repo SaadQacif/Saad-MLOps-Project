@@ -73,7 +73,8 @@ def open_photo(file):
     """
     try:
         image = Image.open(file, formats=tuple(MAX_PIXELS))
-        limit = MAX_PIXELS[image.format]
+        # Many phones store a second picture, such as a depth map, in the same JPEG. Pillow calls this format MPO.
+        limit = MAX_PIXELS["JPEG" if image.format == "MPO" else image.format]
         if image.width * image.height > limit:
             raise PhotoError(f"A photograph in this format may have {limit // 10**6} megapixels at most.")
         if max(image.size) > MAX_RATIO * min(image.size):

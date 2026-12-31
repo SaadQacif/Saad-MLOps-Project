@@ -154,6 +154,16 @@ def test_the_most_expensive_photographs_stay_within_the_memory(mode, size, optio
     assert float(done.stdout) < 420
 
 
+def test_a_phone_photograph_with_a_second_picture_is_answered(client, leaf):
+    """Phones store depth or brightness maps after the photograph. Only the photograph counts."""
+    photo, extra = leaf[0].convert("RGB"), Image.new("RGB", (64, 64), "red")
+    alone = encode(photo, "JPEG", quality=95)
+    both = encode(photo, "MPO", quality=95, save_all=True, append_images=[extra])
+    assert Image.open(io.BytesIO(both)).format == "MPO"
+    first, second = (send(client[0], content).get_json() for content in (alone, both))
+    assert first["probabilities"] == second["probabilities"]
+
+
 def test_a_large_photograph_gives_the_same_answer_when_it_is_decoded_at_reduced_size(predictor, leaf):
     content = encode(leaf[0].resize((6000, 6000), Image.Resampling.BICUBIC), "JPEG", quality=95)
     reduced = open_photo(io.BytesIO(content))
