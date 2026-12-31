@@ -21,6 +21,23 @@ def test_every_file_names_the_same_version():
         assert found and set(found) == {VERSION}, name
 
 
+def test_every_tool_from_elsewhere_is_pinned():
+    """Actions by their commit and base images by their digest, so that nobody else can change what runs here."""
+    for path in (ROOT / ".github/workflows").glob("*.yml"):
+        for action in re.findall(r"uses: (\S+)", path.read_text()):
+            assert action.startswith("./.github/") or re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", action), action
+    places = (
+        "Dockerfile",
+        "docker-compose.yml",
+        "monitoring/server.yaml",
+        ".github/workflows/test.yml",
+        "tests/kind.yaml",
+    )
+    for path in places:
+        for image in re.findall(r"(?:prom/prometheus|python|kindest/node):[\w.-]+\S*", (ROOT / path).read_text()):
+            assert re.search(r"@sha256:[0-9a-f]{64}$", image), f"{image} in {path}"
+
+
 def test_release_files(tmp_path):
     tested, digest = tmp_path / "tested", "sha256:" + "0" * 63
     tested.mkdir()
