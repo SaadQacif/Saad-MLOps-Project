@@ -1,0 +1,244 @@
+"""Compute every number of the report from the stored probabilities: python -m potato_leaf.shift.summarise.
+
+Nothing is trained here. The step needs research/results/parts, the manifest of the field photographs and the manifest
+of PlantVillage, all of which are in the repository.
+"""
+
+import json
+
+import numpy as np
+
+from .. import CLASSES
+from ..config import load_params
+from ..data import load_manifest
+from . import metrics
+from .collect import targets
+from .experiment import PARTS, one_per_group
+from .models import NETWORKS, Cell, matrix
+from .represent import HOME, PROPERTIES, first_photographs
+from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage
+from .study import choose, hypotheses, right, table
+
+RESULTS = HOME / "results"
+SETS = ("selection", "calibration", "test", "replication")
+
+
+class Stored:
+    """The stored probabilities, with the classes and groups of the photographs they belong to."""
+
+    def __init__(self, folder=PARTS):
+        self.arrays, self.records = {}, {}
+        for network in NETWORKS:
+            with np.load(folder / f"{network}.npz") as arrays:
+                self.arrays |= {k if k.startswith(network) else f"{network}/{k}": arrays[k] for k in arrays.files}
+            self.records[network] = json.loads((folder / f"{network}.json").read_text(encoding="utf-8"))
+        manifest, rows = load_manifest(), targets()
+        self.labels = np.array([CLASSES.index(c) for c in manifest.label])
+        self.leaves = manifest.leaf_id.to_numpy()
+        self.first = np.flatnonzero(manifest.index.isin(first_photographs(manifest).index))
+        self.targets, self.partition = rows, rows.partition.to_numpy()
+        self.classes = np.array([CLASSES.index(c) for c in rows.label])
+        self.groups = rows.group.to_numpy()
+
+    def rows(self, name):
+        return self.partition == name
+
+    def set(self, name):
+        rows = self.rows(name)
+        return {"labels": self.classes[rows], "groups": self.groups[rows]}
+
+    def p(self, cell, name):
+        """Probabilities of a cell on one partition, normalised again after storage in single precision."""
+        p = self.arrays[f"{cell.name}/target"][self.rows(name)].astype(np.float64)
+        return p / p.sum(axis=1, keepdims=True)
+
+    def held_out(self, cell, version="color"):
+        p = self.arrays[f"{cell.name}/source/{version}"].astype(np.float64)
+        return p / p.sum(axis=1, keepdims=True)
+
+    def scores(self, cell, name):
+        """Every confidence score of a cell on a partition, or on held-out source photographs with name `source`."""
+        p = self.held_out(cell) if name == "source" else self.p(cell, name)
+        where = "source" if name == "source" else "target"
+        rows = slice(None) if name == "source" else self.rows(name)
+        familiar = {k: self.arrays[f"{cell.network}/scores/{where}/{k}"][rows] for k in ("neighbours", "mahalanobis")}
+        return confidence(p) | familiar
+
+
+def source_table(stored):
+    """Balanced accuracy of every cell on held-out leaves of PlantVillage, with original and replaced backgrounds."""
+    found = {}
+    for cell in matrix():
+        found[cell.name] = {
+            v: metrics.interval(right(stored.held_out(cell, v), stored.labels), stored.labels, stored.leaves)
+            for v in ("color", "swapped_test")
+        }
+    return found
+
+
+def selective(stored, cell, settings):
+    """Risk and coverage of all scores, and the thresholds certified on the calibration partition."""
+    found = {"scores": {}, "certified": []}
+    for name in ("test", "replication"):
+        truth = stored.set(name)
+        correct = right(stored.p(cell, name), truth["labels"])
+        for score, values in stored.scores(cell, name).items():
+            area, excess = area_under_risk(correct, values)
+            coverage, risk = risk_coverage(correct, values)
+            half = values >= np.median(values)
+            at = np.linspace(0.01, 1, 100)
+            found["scores"].setdefault(score, {})[name] = {
+                "area": area,
+                "excess": excess,
+                "coverage_at_risk": {str(r): coverage_at_risk(correct, values, r) for r in settings["risks"]},
+                "rejected_by_class_at_half_coverage": [
+                    float(1 - half[truth["labels"] == c].mean()) for c in range(len(CLASSES))
+                ],
+                "curve": np.round(np.interp(at, coverage, risk), 4).tolist(),
+            }
+    calibration = stored.set("calibration")
+    score = stored.scores(cell, "calibration")["maximum"]
+    correct = right(stored.p(cell, "calibration"), calibration["labels"])
+    quantiles = np.arange(0.05, 0.951, 0.05)
+    grid = np.quantile(stored.scores(cell, "selection")["maximum"], quantiles)
+    for risk in settings["risks"]:
+        threshold = certified_threshold(correct, score, calibration["groups"], grid, risk, settings["alpha"])
+        entry = {"risk": risk, "threshold": threshold}
+        for name in ("test", "replication", "source") if threshold is not None else ():
+            labels = stored.labels if name == "source" else stored.set(name)["labels"]
+            p = stored.held_out(cell) if name == "source" else stored.p(cell, name)
+            answered = p.max(axis=1) >= threshold
+            entry[name] = {
+                "coverage": float(answered.mean()),
+                "risk": float((~right(p, labels))[answered].mean()) if answered.any() else None,
+                "rejected_by_class": [float(1 - answered[labels == c].mean()) for c in range(len(CLASSES))],
+            }
+        found["certified"].append(entry)
+    return found
+
+
+def scaled(p, t):
+    """Probabilities after temperature scaling."""
+    z = np.log(np.maximum(p, 1e-12)) / t
+    z = np.exp(z - z.max(axis=1, keepdims=True))
+    return z / z.sum(axis=1, keepdims=True)
+
+
+def conformal(p, labels, new, new_labels, level):
+    """Prediction sets that hold every class whose probability reaches a quantile of the calibration photographs."""
+    score = np.sort(1 - p[np.arange(len(p)), labels])
+    rank = int(np.ceil((len(score) + 1) * level))
+    limit = score[rank - 1] if rank <= len(score) else 1.0
+    inside = 1 - new <= limit
+    covered = inside[np.arange(len(new)), new_labels]
+    return {
+        "coverage": float(covered.mean()),
+        "coverage_by_class": [float(covered[new_labels == c].mean()) for c in range(len(CLASSES))],
+        "mean_size": float(inside.sum(axis=1).mean()),
+        "single": float((inside.sum(axis=1) == 1).mean()),
+    }
+
+
+def calibration(stored, cell, level, seed=0):
+    """Temperature scaling and conformal sets, calibrated on held-out source leaves and on the target."""
+    rng = np.random.default_rng(seed)
+    source = one_per_group(np.arange(len(stored.labels)), stored.leaves, rng)
+    truth = stored.set("calibration")
+    target = one_per_group(np.arange(len(truth["labels"])), truth["groups"], rng)
+    domains = {
+        "source": (stored.held_out(cell)[source], stored.labels[source]),
+        "target": (stored.p(cell, "calibration")[target], truth["labels"][target]),
+    }
+    found = {}
+    for name in ("test", "replication"):
+        p, labels = stored.p(cell, name), stored.set(name)["labels"]
+        entry = {"temperature": {"none": {"value": 1.0}}, "conformal": {}}
+        for domain, (q, known) in domains.items():
+            entry["temperature"][domain] = {"value": metrics.temperature(np.log(np.maximum(q, 1e-12)), known)}
+            entry["conformal"][domain] = conformal(q, known, p, labels, level)
+        for values in entry["temperature"].values():
+            measured = metrics.report(scaled(p, values["value"]), labels)
+            values |= {k: measured[k] for k in ("log_loss", "brier", "calibration_error", "mean_confidence")}
+        found[name] = entry
+    return found
+
+
+def novelty(stored):
+    """Share of the photographs that the novelty test rejects at two levels, for each network."""
+    found = {}
+    for network in NETWORKS:
+        p = stored.arrays[f"{network}/scores/target/novelty_p"]
+        sets = {name: p[stored.rows(name)] for name in ("test", "replication")}
+        sets["plantdoc"] = stored.arrays[f"{network}/scores/plantdoc/novelty_p"]
+        found[network] = {k: {str(a): float((v <= a + 1e-6).mean()) for a in (0.01, 0.05)} for k, v in sets.items()}
+    return found
+
+
+def counterfactual(stored):
+    """Accuracy on held-out leaves after each controlled change, and its difference from the unchanged photograph."""
+    labels, leaves, found = stored.labels[stored.first], stored.leaves[stored.first], {}
+    for cell in (c for c in matrix() if c.alignment == "none" and c.classifier == "linear"):
+        prefix = f"{cell.name}/changed/"
+        names = [k.removeprefix(prefix) for k in stored.arrays if k.startswith(prefix)]
+        before = right(stored.held_out(cell)[stored.first], labels)
+        found[cell.name] = {"unchanged": metrics.interval(before, labels, leaves)}
+        for name in names:
+            after = right(stored.arrays[prefix + name], labels)
+            entry = metrics.interval(after, labels, leaves)
+            entry["change"] = metrics.compare(after, before, labels, leaves, count=1000)
+            entry["recall"] = [float(after[labels == c].mean()) for c in range(len(CLASSES))]
+            found[cell.name][name] = entry
+    return found
+
+
+def errors(stored, cell, name):
+    """How the error rate of a cell depends on properties of the image, within and across the classes."""
+    rows, measured = stored.targets[stored.rows(name)], stored.arrays["mobilenet/properties"][stored.rows(name)]
+    labels, wrong = stored.set(name)["labels"], ~right(stored.p(cell, name), stored.set(name)["labels"])
+    p, found = stored.p(cell, name), {}
+    for key, values in zip(PROPERTIES, measured.T, strict=True):
+        rate = np.zeros(4)
+        for c in range(len(CLASSES)):  # quarters within each class, so a difference between classes has no effect
+            chosen = np.flatnonzero(labels == c)
+            for quarter, part in enumerate(np.array_split(chosen[np.argsort(values[chosen], kind="stable")], 4)):
+                rate[quarter] += wrong[part].mean() / len(CLASSES)
+        found[key] = np.round(rate, 4).tolist()
+    sure = p.max(axis=1) >= 0.9
+    return {
+        "error_rate_by_quarter": found,
+        "confident_errors": int((wrong & sure).sum()),
+        "confident_answers": int(sure.sum()),
+        "most_confident_errors": rows.file.to_numpy()[wrong][np.argsort(-p[wrong].max(axis=1))][:60].tolist(),
+    }
+
+
+def main():
+    settings = load_params(HOME / "params.yaml")
+    stored, cells = Stored(), matrix()
+    sets = {name: stored.set(name) for name in SETS}
+    found = {cell: {name: stored.p(cell, name) for name in SETS} for cell in cells}
+    from_source = source_table(stored)
+    final = choose(found, sets["selection"]["labels"])
+    by_source = max(cells, key=lambda c: (from_source[c.name]["color"]["value"], -cells.index(c)))
+    focus = {"baseline": Cell("mobilenet"), "final": final, "chosen on PlantVillage": by_source}
+    results = {
+        "matrix": table(found, sets),
+        "source": from_source,
+        "hypotheses": {n: hypotheses(found, n, **sets[n]) for n in ("test", "replication")},
+        "focus": {k: c.name for k, c in focus.items()},
+        "selective": {c.name: selective(stored, c, settings["selective"]) for c in {**dict.fromkeys(focus.values())}},
+        "calibration": {c.name: calibration(stored, c, settings["conformal"]) for c in dict.fromkeys(focus.values())},
+        "novelty": novelty(stored),
+        "counterfactual": counterfactual(stored),
+        "errors": {
+            c.name: {n: errors(stored, c, n) for n in ("test", "replication")} for c in dict.fromkeys(focus.values())
+        },
+        "networks": stored.records,
+    }
+    for name, value in results.items():
+        (RESULTS / f"{name}.json").write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8")
+    print({k: c.name for k, c in focus.items()})
+
+
+if __name__ == "__main__":
+    main()

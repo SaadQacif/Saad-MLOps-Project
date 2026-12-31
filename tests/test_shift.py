@@ -276,55 +276,12 @@ def world(seed, shift=0.0, n=240, d=12):
     return x, labels, y + shift * np.eye(1, d), target_labels
 
 
-def fake_study(seed=0):
-    from potato_leaf.shift.models import NETWORKS
-
-    rng = np.random.default_rng(seed)
-    sources, targets = {}, {}
-    for k, network in enumerate(NETWORKS):
-        x, labels, y, target_labels = world(seed + k, shift=2.5)
-        noisy = {v: x + rng.normal(0, 0.1, x.shape) for v in ("color", "segmented", "swapped", "camera", "photometric")}
-        sources[network] = noisy | {"swapped_test": x}
-        targets[network] = {"adaptation": y[::4], "selection": y[1::4], "test": y[2::4]}
-    sets = {s: {"labels": target_labels[i::4], "groups": np.arange(60)} for i, s in ((1, "selection"), (2, "test"))}
-    return sources, labels, np.arange(240) // 4, targets, sets
-
-
 SETTINGS = {
     "linear": {"alpha": 100},
     "svm": {"C": 10, "gamma": "scale"},
     "mlp": {"hidden": 64, "alpha": 1.0, "epochs": 60},
     "forest": {"trees": 100, "leaf": 2},
 }
-
-
-def test_the_study_runs_and_alignment_helps_when_only_the_mean_moved():
-    from potato_leaf.shift import models, study
-
-    sources, labels, leaves, targets, sets = fake_study()
-    cells = [c for c in models.matrix() if c.classifier == "linear"]
-    found = study.predictions(cells, sources, labels, leaves, targets, SETTINGS)
-    tested = study.hypotheses(found, "test", sets["test"]["labels"], sets["test"]["groups"])
-    assert set(tested) == {"H1 representation", "H2 background randomization", "H3 covariance alignment"}
-    assert tested["H3 covariance alignment"]["difference"] > 0.05
-    assert all(v["p_holm"] >= v["p"] for v in tested.values())
-    assert study.choose(found, sets["selection"]["labels"]) in cells
-    numbers = study.table(found, sets)
-    assert numbers["mobilenet/all/none/linear"]["test"]["photographs"] == 60
-
-
-def test_no_cell_can_see_the_labels_or_the_test_photographs_of_the_target():
-    """Changing the test features or adding a partition leaves every fitted classifier unchanged."""
-    from potato_leaf.shift import models, study
-
-    sources, labels, leaves, targets, _ = fake_study(3)
-    cells = [models.Cell("mobilenet", "all", m) for m in models.ALIGNMENTS]
-    probe = targets["mobilenet"]["selection"]
-    before = study.predictions(cells, sources, labels, leaves, targets, SETTINGS)
-    changed = {n: t | {"test": t["test"] * -5 + 100, "selection": probe} for n, t in targets.items()}
-    after = study.predictions(cells, sources, labels, leaves, changed, SETTINGS)
-    for cell in cells:
-        np.testing.assert_array_equal(before[cell]["selection"], after[cell]["selection"])
 
 
 def test_the_order_of_the_photographs_does_not_matter():

@@ -1,0 +1,154 @@
+"""The whole study from stored features to result tables, on simulated photographs with a known answer."""
+
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from potato_leaf import CLASSES
+from potato_leaf.config import load_params
+from potato_leaf.shift import experiment, summarise
+from potato_leaf.shift.collect import targets
+from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
+from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
+from potato_leaf.shift.perturb import FACTORS
+
+WIDTH = 12
+SIZES = {"adaptation": 180, "selection": 60, "calibration": 90, "test": 120, "replication": 60}
+SETTINGS = load_params("params.yaml")["classifiers"]
+DESIGN = {"alpha": [100], "shrinkage": [0.1], "sizes": [30], "skewed": 50, "labelled": [30], "draws": 1}
+
+
+def simulated(seed):
+    """Features of 270 source photographs of 135 leaves and of the target, whose mean and scale differ."""
+    rng = np.random.default_rng(seed)
+    centres = np.eye(3, WIDTH) * 3
+    labels = np.repeat(np.arange(3), [110, 110, 50])
+    x = centres[labels] + rng.normal(size=(len(labels), WIDTH))
+    manifest = pd.DataFrame({"leaf_id": np.arange(len(labels)) // 2, "label": np.array(CLASSES)[labels]})
+    rows = []
+    for partition, n in SIZES.items():
+        for k in range(n):
+            name = f"{partition}{k}"
+            rows.append((partition, name, f"{partition}-{k // 6}", CLASSES[k // 6 % 3]))
+    table = pd.DataFrame(rows, columns=["partition", "file", "group", "label"])
+    y = np.array([CLASSES.index(c) for c in table.label])
+    target = 1.5 * (centres[y] + rng.normal(size=(len(y), WIDTH))) + 5 * np.eye(1, WIDTH)  # towards the first class
+    versions = ("color", "segmented", "swapped", "camera", "photometric", "swapped_test")
+    arrays = {f"source/{v}": x + rng.normal(0, 0.1, x.shape) for v in versions}
+    arrays |= {f"changed/{f}": x[::2] + rng.normal(0, 1, x[::2].shape) for f in FACTORS}
+    return arrays | {"target": target, "plantdoc": target[:40]}, manifest, table
+
+
+def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
+    parts = tmp_path / "results/parts"
+    parts.mkdir(parents=True)
+    _, manifest, table = simulated(0)
+    novelty = {"neighbours": 5, "confidence": 0.95}
+    for k, network in enumerate(NETWORKS):
+        data = Data(simulated(k)[0], manifest, table)
+        cells = [c for c in matrix() if c.network == network]
+        arrays = {f"{c.name}/{key}": v for c in cells for key, v in evaluate(c, data, SETTINGS).items()}
+        arrays |= {f"scores/{key}": v for key, v in experiment.distance_scores(data, novelty).items()}
+        np.savez(parts / f"{network}.npz", **arrays, properties=np.random.default_rng(k).random((len(table), 4)))
+        (parts / f"{network}.json").write_text(json.dumps({"distances": experiment.distances(data)}))
+    monkeypatch.setattr(summarise, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(summarise, "load_manifest", lambda: manifest)
+    monkeypatch.setattr(summarise, "targets", lambda: table)
+    monkeypatch.setattr(summarise.Stored.__init__, "__defaults__", (parts,))
+    summarise.main()
+    found = {p.stem: json.loads(p.read_text()) for p in (tmp_path / "results").glob("*.json")}
+    assert set(found["matrix"]) == {c.name for c in matrix()}
+    assert found["matrix"]["mobilenet/all/none/linear"]["test"]["photographs"] == SIZES["test"]
+    tested = found["hypotheses"]["test"]
+    assert set(tested) == {"H1 representation", "H2 background randomization", "H3 covariance alignment"}
+    assert tested["H3 covariance alignment"]["difference"] > 0.05, "only the first two moments moved"
+    assert all(v["p_holm"] >= v["p"] for v in tested.values())
+    assert (
+        found["networks"]["dinov2"]["distances"]["coral"]["mmd2"]
+        < 0.2 * (found["networks"]["dinov2"]["distances"]["none"]["mmd2"])
+    )
+    final = found["selective"][found["focus"]["final"]]
+    for entry in final["certified"]:
+        assert entry["threshold"] is None or 0 <= entry["test"]["coverage"] <= 1
+    sets = found["calibration"][found["focus"]["baseline"]]["test"]["conformal"]
+    assert sets["target"]["coverage"] > 0.75
+    changes = found["counterfactual"]["dinov2/all/none/linear"]
+    assert set(changes) == {"unchanged", *FACTORS}
+    assert all(changes[f]["change"]["difference"] <= 0.05 for f in FACTORS), "noise does not help"
+
+
+@pytest.mark.parametrize("method", ALIGNMENTS)
+def test_no_cell_uses_labels_or_photographs_of_the_target_that_the_protocol_forbids(method):
+    """Other labels, and other photographs in every partition but `adaptation`, leave the classifier unchanged."""
+    arrays, manifest, table = simulated(3)
+    data, cell = Data(arrays, manifest, table), Cell("mobilenet", "all", method)
+    before = evaluate(cell, data, SETTINGS)
+    other = arrays | {"target": arrays["target"].copy()}
+    elsewhere = table.partition.to_numpy() != "adaptation"
+    other["target"][elsewhere] = other["target"][elsewhere] * -5 + 100
+    relabelled = table.assign(label=np.roll(table.label, 6))
+    after = evaluate(cell, Data(other, manifest, relabelled), SETTINGS)
+    np.testing.assert_array_equal(before["plantdoc"], after["plantdoc"])
+    np.testing.assert_array_equal(before["source/color"], after["source/color"])
+    assert np.isnan(before["target"][~elsewhere]).all(), "the alignment has seen these photographs"
+    assert np.isfinite(before["target"][elsewhere]).all()
+
+
+def test_held_out_photographs_have_no_part_in_their_own_prediction():
+    """An extreme change of the photographs of one leaf changes no prediction of its own fold's classifier."""
+    arrays, manifest, table = simulated(4)
+    cell = Cell("mobilenet")
+    before = evaluate(cell, Data(arrays, manifest, table), SETTINGS)["source/color"]
+    changed = {k: v.copy() for k, v in arrays.items()}
+    for name in ("segmented", "swapped", "camera"):  # versions that are trained on but not evaluated
+        changed[f"source/{name}"][:2] += 50
+    after = evaluate(cell, Data(changed, manifest, table), SETTINGS)["source/color"]
+    np.testing.assert_array_equal(before[:2], after[:2])
+    assert not np.array_equal(before[2:], after[2:])
+
+
+def test_draws_keep_the_requested_class_counts_and_groups_give_one_photograph_each():
+    arrays, manifest, table = simulated(5)
+    data, rng = Data(arrays, manifest, table), np.random.default_rng(0)
+    rows = drawn(data.rows("adaptation"), data.classes, [8, 1, 1], rng)
+    assert np.bincount(data.classes[rows]).tolist() == [8, 1, 1]
+    assert set(data.partition[rows]) == {"adaptation"}
+    single = one_per_group(data.rows("test"), data.groups, rng)
+    assert len(single) == len(set(data.groups[single])) == SIZES["test"] // 6
+
+
+def test_the_sensitivity_analysis_covers_the_design():
+    arrays, manifest, table = simulated(6)
+    found = experiment.sensitivity(Data(arrays, manifest, table), "mobilenet", SETTINGS, DESIGN, lambda *a, **k: None)
+    studies = pd.DataFrame(found).groupby("study").size()
+    assert studies["one class has 80% of the adaptation set"] == 6
+    assert studies["target labels"] == 2
+    assert all(0 <= f["balanced_accuracy"] <= 1 for f in found)
+
+
+def test_the_manifest_of_the_field_photographs_keeps_groups_apart():
+    try:
+        table = targets()
+    except FileNotFoundError:
+        pytest.skip("the manifest has not been written yet")
+    assert table.sha256.is_unique and table.sha256.str.fullmatch("[0-9a-f]{64}").all()
+    assert (table.groupby("group").partition.nunique() == 1).all(), "a group lies in two partitions"
+    assert (table.groupby("group").label.nunique() == 1).all()
+    assert set(table.label) == set(CLASSES)
+
+
+def test_the_stored_square_gives_the_same_network_input_as_the_photograph():
+    from PIL import Image
+
+    from potato_leaf.images import preprocess
+    from potato_leaf.shift.represent import network_input, pixels, properties
+
+    noise = np.random.default_rng(0).integers(0, 256, (300, 420, 3), dtype=np.uint8)
+    array = preprocess(Image.fromarray(noise))
+    np.testing.assert_array_equal(network_input(pixels(array)), array)
+    leaf = np.full((224, 224, 3), (40, 160, 30), dtype=np.uint8)
+    leaf[:56] = (120, 110, 100)
+    brightness, contrast, sharpness, green = properties(leaf)
+    assert green == 0.75 and contrast > 0 and sharpness > 0 and 100 < brightness < 125

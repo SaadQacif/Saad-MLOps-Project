@@ -56,28 +56,37 @@ def temperature(logits, labels):
     return float(np.exp(minimize_scalar(loss, bounds=(-3, 6), method="bounded").x))
 
 
-def draws(groups, labels, count, seed):
-    """Bootstrap samples of whole groups, as weights of the photographs.
+def multiplicities(index, labels, count, seed):
+    """How often each group occurs in `count` bootstrap samples of whole groups, one row per sample.
 
     Groups are drawn within strata given by their most frequent class, so no class disappears from a sample.
     """
-    names, index = np.unique(groups, return_inverse=True)
-    votes = np.zeros((len(names), int(np.max(labels)) + 1), dtype=int)
+    votes = np.zeros((index.max() + 1, labels.max() + 1), dtype=int)
     np.add.at(votes, (index, labels), 1)
     strata, rng = votes.argmax(axis=1), np.random.default_rng(seed)
-    for _ in range(count):
-        weight = np.zeros(len(names))
-        for stratum in np.unique(strata):
-            members = np.flatnonzero(strata == stratum)
-            weight += np.bincount(rng.choice(members, len(members)), minlength=len(names))
-        yield weight[index]
+    found = np.empty((count, len(votes)))
+    for stratum in np.unique(strata):
+        members = np.flatnonzero(strata == stratum)
+        found[:, members] = rng.multinomial(len(members), np.full(len(members), 1 / len(members)), size=count)
+    return found
 
 
-def class_means(values, labels, weight):
-    """Weighted mean of `values` in each class, averaged over the classes."""
-    totals = np.bincount(labels, weight)
+def class_means(values, labels):
+    """Mean of `values` in each class, averaged over the classes that occur."""
+    totals = np.bincount(labels)
     present = totals > 0
-    return (np.bincount(labels, weight * values)[present] / totals[present]).mean()
+    return float((np.bincount(labels, values)[present] / totals[present]).mean())
+
+
+def resampled(values, labels, groups, count, seed):
+    """The mean over the classes of `values` in bootstrap samples of whole groups."""
+    index = np.unique(groups, return_inverse=True)[1]
+    weight = multiplicities(index, labels, count, seed)
+    size, total = np.zeros((2, index.max() + 1, labels.max() + 1))
+    np.add.at(size, (index, labels), 1)
+    np.add.at(total, (index, labels), values)
+    present = size.sum(axis=0) > 0
+    return ((weight @ total)[:, present] / (weight @ size)[:, present]).mean(axis=1)
 
 
 def compare(right_new, right_old, labels, groups, count=10_000, seed=0):
@@ -87,16 +96,15 @@ def compare(right_new, right_old, labels, groups, count=10_000, seed=0):
     groups, which is an exact test of the hypothesis that they are exchangeable within every group.
     """
     labels, difference = np.asarray(labels), np.asarray(right_new, float) - np.asarray(right_old, float)
-    ones = np.ones(len(labels))
-    value = class_means(difference, labels, ones)
-    sampled = [class_means(difference, labels, w) for w in draws(groups, labels, min(count, 2000), seed)]
+    value = class_means(difference, labels)
+    sampled = resampled(difference, labels, groups, min(count, 2000), seed)
     names, index = np.unique(groups, return_inverse=True)
     share = 1 / (np.bincount(labels)[labels] * len(np.unique(labels)))
     parts = np.bincount(index, difference * share)
     signs = np.random.default_rng(seed).choice([-1.0, 1.0], (count, len(names)))
     larger = np.sum(np.abs(signs @ parts) >= abs(value) - 1e-12)
     return {
-        "difference": float(value),
+        "difference": value,
         "low": float(np.quantile(sampled, 0.025)),
         "high": float(np.quantile(sampled, 0.975)),
         "p": float((1 + larger) / (1 + count)),
@@ -107,9 +115,9 @@ def compare(right_new, right_old, labels, groups, count=10_000, seed=0):
 def interval(right, labels, groups, count=2000, seed=0):
     """A balanced accuracy with a 95% interval from resampling groups."""
     labels, right = np.asarray(labels), np.asarray(right, float)
-    sampled = [class_means(right, labels, w) for w in draws(groups, labels, count, seed)]
+    sampled = resampled(right, labels, groups, count, seed)
     return {
-        "value": float(class_means(right, labels, np.ones(len(labels)))),
+        "value": class_means(right, labels),
         "low": float(np.quantile(sampled, 0.025)),
         "high": float(np.quantile(sampled, 0.975)),
     }

@@ -1,0 +1,43 @@
+# Settings of the study. docs/research/protocol.md gives the reasons.
+
+networks:
+  mobilenet:  # the served network
+    name: mobilenetv3_large_100
+    weights: https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
+    sha256: f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+  resnet50:
+    name: resnet50
+    weights: https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet50_a1_0-14fe96d1.pth
+    sha256: 14fe96d1f9fb311a60490082d2077e6e60427dcfe21839ddf934cce948f72b0f
+    legacy: true  # stored before the safe format of torch
+  dinov2:
+    name: vit_small_patch14_dinov2
+    weights: https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth
+    sha256: UNKNOWN
+    options: { img_size: 224 }
+
+collections:  # Zenodo records, both under CC BY 4.0
+  tanzania-2023:
+    record: 8286529
+    by: archive  # download whole ZIP files
+    gap: 10  # seconds between two bursts
+  tanzania-2025:
+    record: 17553016
+    by: photograph  # read single photographs, since the ZIP files have 37 GB
+    every: 5  # the study describes one photograph in five
+    gap: 30  # longer, since four of five photographs are left out
+    block: 10  # described photographs with neighbouring numbers, where no capture time is known
+
+selective:
+  risks: [0.05, 0.1, 0.2]
+  alpha: 0.05
+
+conformal: 0.9
+
+sensitivity:
+  alpha: [10, 30, 100, 300, 1000]
+  shrinkage: [0, 0.01, 0.1, 0.5, 1]
+  sizes: [30, 90, 300]
+  skewed: 100  # photographs, 80 of one class and 10 of each other class
+  labelled: [30, 90, 300, 900]
+  draws: 5

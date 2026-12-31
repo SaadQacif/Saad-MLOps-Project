@@ -1,39 +1,13 @@
-"""Run the experiments of docs/research/protocol.md on stored features and write every number that the report quotes."""
+"""The confirmatory comparisons of docs/research/protocol.md and the selection of the final method."""
 
 import numpy as np
 
 from . import metrics
-from .models import ALIGNMENTS, AUGMENTATIONS, BASELINE, NETWORKS, Cell, matrix, train
+from .models import BASELINE, NETWORKS, Cell, matrix
 
 
 def right(p, labels):
     return p.argmax(axis=1) == labels
-
-
-def source_scores(cell, source, labels, leaves, settings, seed=0):
-    """Balanced accuracy on held-out PlantVillage leaves, on the original and on replaced backgrounds."""
-    from sklearn.model_selection import StratifiedGroupKFold
-
-    p = {v: np.empty((len(labels), 3)) for v in ("color", "swapped_test")}
-    for rows, held in StratifiedGroupKFold(5, shuffle=True, random_state=seed).split(labels, labels, leaves):
-        predict = train(cell, source, labels, leaves, rows, None, settings)
-        for version, values in p.items():
-            values[held] = predict(source[version][held])
-    return {v: metrics.interval(right(q, labels), labels, leaves) for v, q in p.items()}
-
-
-def predictions(cells, sources, labels, leaves, targets, settings, note=lambda _: None):
-    """Probabilities of every cell on every target set, trained on all source photographs.
-
-    `targets` maps a network to the features of the target sets. Only `adaptation` is passed to the alignment.
-    """
-    rows, found = np.arange(len(labels)), {}
-    for cell in cells:
-        features = targets[cell.network]
-        predict = train(cell, sources[cell.network], labels, leaves, rows, features["adaptation"], settings)
-        found[cell] = {name: predict(x) for name, x in features.items() if name != "adaptation"}
-        note(cell.name)
-    return found
 
 
 def average_right(found, cells, name, labels):
@@ -78,6 +52,3 @@ def choose(found, labels):
     """The cell with the highest balanced accuracy on the selection partition. Ties go to the first in the matrix."""
     order = matrix()
     return max(found, key=lambda c: (metrics.balanced_accuracy(found[c]["selection"], labels), -order.index(c)))
-
-
-__all__ = ["ALIGNMENTS", "AUGMENTATIONS", "choose", "hypotheses", "predictions", "source_scores", "table"]

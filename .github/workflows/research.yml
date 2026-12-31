@@ -1,0 +1,81 @@
+# The study on domain shift, from the public photographs to the result tables. Started by hand.
+# The input `manifest` rebuilds the list of the field photographs first and compares it with the one in the repository.
+name: Research
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: Rebuild the manifest of the field photographs (about 45 minutes)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  manifest:
+    if: inputs.manifest
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - run: python -m potato_leaf.shift.manifest --verify
+
+  photographs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - run: python -m potato_leaf.shift.collect
+      - run: python -m potato_leaf.shift.represent prepare
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: squares
+          path: research/photographs/squares.npz
+          retention-days: 5
+
+  network:
+    needs: photographs
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      matrix:
+        name: [mobilenet, resnet50, dinov2]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - run: python -m potato_leaf.data
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: squares
+          path: research/photographs
+      - run: python -m potato_leaf.shift.represent ${{ matrix.name }}
+      - run: python -m potato_leaf.shift.experiment ${{ matrix.name }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: part-${{ matrix.name }}
+          path: research/results/parts
+
+  summary:
+    needs: network
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: part-*
+          path: research/results/parts
+          merge-multiple: true
+      - run: python -m potato_leaf.shift.summarise
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: results
+          path: research/results

@@ -29,7 +29,8 @@ def describe(path):
     """Checksum, fingerprints of the photograph and its reflection and rotations, and simple measures of quality."""
     with Image.open(path) as opened:
         width, height = opened.size
-        taken = opened.getexif().get_ifd(0x8769).get(36867) or opened.getexif().get(306) or ""
+        notes = opened.getexif()
+        taken = notes.get_ifd(0x8769).get(36867) or notes.get(306) or ""
         opened.draft("RGB", (512, 512))
         small = ImageOps.exif_transpose(opened).convert("RGB").resize((256, 256), Image.Resampling.BILINEAR)
     grey = np.asarray(small.convert("L"), dtype=np.float64)
@@ -38,6 +39,7 @@ def describe(path):
     return {
         "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
         "taken": str(taken),
+        "camera": str(notes.get(272, "")),
         "width": width,
         "height": height,
         "brightness": grey.mean(),
@@ -49,9 +51,17 @@ def describe(path):
     }
 
 
+def described_or_none(path):
+    try:
+        return describe(path)
+    except (OSError, SyntaxError):  # what Pillow raises for a file that is cut short or no image
+        return None
+
+
 def describe_all(paths, workers=None):
+    """Descriptions in the order of the paths, with None for a file that cannot be read."""
     with ProcessPoolExecutor(workers) as pool:
-        return list(pool.map(describe, paths, chunksize=32))
+        return list(pool.map(described_or_none, paths, chunksize=16))
 
 
 TURNS = (lambda a: a, np.fliplr, np.rot90, lambda a: np.rot90(a, 2), lambda a: np.rot90(a, 3))
