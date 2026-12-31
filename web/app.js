@@ -8,9 +8,9 @@ const MAX_PIXELS = { "image/jpeg": 50_000_000, "image/png": 16_000_000, "image/w
 const NAMES = { early_blight: "Early blight", late_blight: "Late blight", healthy: "Healthy" };
 const CLASSIFIERS = { linear: "Linear", svm: "SVM", mlp: "MLP", forest: "Random forest" };
 const TESTS = {
-  new_leaves: ["Held-out leaves", "PlantVillage leaves that were excluded from training, on the original background."],
-  new_background: ["Replaced background", "The same leaves on random backgrounds."],
-  web: ["Web images", "PlantDoc images, collected from the web."],
+  new_leaves: ["Held-out", "PlantVillage leaves that were excluded from training, on the original background."],
+  new_background: ["Background", "The same leaves on random backgrounds."],
+  web: ["Web", "PlantDoc images, collected from the web."],
 };
 const REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project";
 const $ = (id) => document.getElementById(id);
@@ -392,7 +392,7 @@ function showAbout() {
     tile("Accuracy, web images", percent(web.value), range(web)),
     tile("Web images rejected", percent(results.flagged_web), "no diagnosis is displayed for them"),
   );
-  $("step-photos").textContent = `${results.photographs.toLocaleString("en")} photos of ${results.leaves} leaves`;
+  $("step-photos").textContent = `${results.photographs.toLocaleString("en")} photographs of ${results.leaves} leaves`;
   $("version").textContent = `Model ${version}, released on ${day(released)}. Page built on ${day(built)}${commit ? ` from commit ${commit.slice(0, 7)}` : ""}.`;
   if (run) {
     $("run").href = `${REPOSITORY}/actions/runs/${run}`;

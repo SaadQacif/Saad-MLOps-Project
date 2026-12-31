@@ -95,6 +95,8 @@ try {
       await view(each);
       if (each === "compare" && name === "phone") await page.click("[data-test=web]");
       const inner = await page.evaluate(() => document.documentElement.scrollWidth);
+      const cut = await page.$$eval("button", (all) => all.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent));
+      assert.deepEqual(cut, [], `text wider than its button in ${name}`);
       assert(inner <= width, `The view ${each} is ${inner} pixels wide in a window of ${width}.`);
       await page.screenshot({ path: picture.replace(".png", `-${each}${name && `-${name}`}.png`) });
     }
