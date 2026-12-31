@@ -69,7 +69,7 @@ The service answers on port 8000 and the web application on port 8501. Prometheu
 
 ## How it holds up
 
-With two processor cores the service answers a photograph of 256 pixels in 12 ms and about 161 of them per second, or 31 photographs of 12 megapixels per second. With 200 clients at once it stays below 450 MB of memory, and its health check answers within 30 ms. In a Kubernetes cluster under constant requests, a new version, a damaged model and a rollback lost no request. The damaged model never served one, because its checksum did not match. Killing a pod without warning lost 2 of 339. Prometheus stayed quiet until photographs from the web arrived and raised the alert 14 seconds after them. MLflow kept its records when its pod was replaced.
+With two processor cores the service answers a photograph of 256 pixels in 12 ms and about 161 of them per second, or 31 photographs of 12 megapixels per second. With 200 clients at once it stays below 450 MB of memory, and its health check answers within 30 ms. In a Kubernetes cluster under constant requests, a new version, a damaged model and a rollback lost no request. The damaged model never served one, because its checksum did not match. Killing a pod without warning lost 0 of 387 requests, and up to 3 of 300 in other runs, since requests in flight go down with the pod. Prometheus stayed quiet until photographs from the web arrived and raised the alert 13 seconds after them. MLflow kept its records when its pod was replaced.
 
 ## Where things are
 

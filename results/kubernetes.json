@@ -1,41 +1,41 @@
 {
-  "outgoing_connections_blocked": false,
+  "outgoing_connections_blocked": true,
   "monitoring": {
     "instances": 2,
     "quiet_before": true,
-    "seconds_until_the_alert": 14
+    "seconds_until_the_alert": 13
   },
   "tracking": {
     "agrees_after_restart": true
   },
   "no change": {
     "seconds": 5,
-    "answered": 242,
+    "answered": 297,
     "failed": 0
   },
   "new model": {
     "finished": true,
-    "seconds": 16,
-    "answered": 565,
+    "seconds": 15,
+    "answered": 631,
     "failed": 0
   },
   "damaged model": {
     "finished": false,
     "seconds": 31,
     "reason_in_the_log": true,
-    "answered": 1084,
+    "answered": 1283,
     "failed": 0
   },
   "rollback": {
     "finished": true,
     "seconds": 0,
-    "answered": 103,
+    "answered": 120,
     "failed": 0
   },
   "killed pod": {
     "finished": true,
     "seconds": 8,
-    "answered": 337,
-    "failed": 2
+    "answered": 387,
+    "failed": 0
   }
 }
