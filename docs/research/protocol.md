@@ -1,6 +1,6 @@
 # Research protocol
 
-Version 1.0, 31 December 2026. This protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
+Version 1.1, 31 December 2026. Version 1.0 of this protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
 
 ## 1. Question
 
@@ -102,8 +102,8 @@ The features are computed once per network and image. They are stored under an i
 
 ## 13. Deviations
 
-None.
+Version 1.1 adds one analysis. It was specified before any result of the study was available, and it does not involve photographs of the target. In one photograph of each PlantVillage leaf, every square of a grid of seven by seven squares is replaced by the mean colour of ImageNet, one at a time (Zeiler and Fergus, 2014). The influence of a square is the absolute change of the log-odds of the true class, for a classifier that was trained without the leaf. The analysis reports the proportion of the total influence that falls on the background, in relation to the proportion of its area. It compares the classifiers that were trained on original photographs, with random backgrounds and with the served recipe, for each network. The analysis is descriptive. The influence of a square depends on the colour that replaces it, so it characterizes the classifier under this intervention and does not identify a causal mechanism.
 
 ## References
 
-S. Holm, A simple sequentially rejective multiple test procedure, *Scandinavian Journal of Statistics* 6, 1979. H. Laizer, N. Mduma, D. Machuve, T. Lyimo, C. Babirye, J. Swai and A. Siwingwa, Irish potato imagery dataset for early detection of crop diseases, Zenodo, doi:10.5281/zenodo.8286529, 2023. N. Mduma and R. Mtali, Irish potato leaf image dataset (healthy, early blight, late blight), Zenodo, doi:10.5281/zenodo.17553016, 2025. M. Oquab, T. Darcet, T. Moutakanni, H. Vo, M. Szafraniec, V. Khalidov et al., DINOv2: learning robust visual features without supervision, arXiv:2304.07193, 2023.
+S. Holm, A simple sequentially rejective multiple test procedure, *Scandinavian Journal of Statistics* 6, 1979. H. Laizer, N. Mduma, D. Machuve, T. Lyimo, C. Babirye, J. Swai and A. Siwingwa, Irish potato imagery dataset for early detection of crop diseases, Zenodo, doi:10.5281/zenodo.8286529, 2023. N. Mduma and R. Mtali, Irish potato leaf image dataset (healthy, early blight, late blight), Zenodo, doi:10.5281/zenodo.17553016, 2025. M. Oquab, T. Darcet, T. Moutakanni, H. Vo, M. Szafraniec, V. Khalidov et al., DINOv2: learning robust visual features without supervision, arXiv:2304.07193, 2023. M. D. Zeiler and R. Fergus, Visualizing and understanding convolutional networks, *ECCV*, 2014.

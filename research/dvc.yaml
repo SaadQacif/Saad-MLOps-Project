@@ -27,6 +27,7 @@ stages:
       cmd:
         - python -m potato_leaf.shift.represent ${item}
         - python -m potato_leaf.shift.experiment ${item}
+        - python -m potato_leaf.shift.occlusion ${item}
       deps:
         - src/potato_leaf/shift/experiment.py
         - src/potato_leaf/shift/models.py
@@ -34,6 +35,7 @@ stages:
         - src/potato_leaf/shift/perturb.py
         - src/potato_leaf/shift/represent.py
         - src/potato_leaf/shift/networks.py
+        - src/potato_leaf/shift/occlusion.py
         - research/data/targets.csv
         - research/photographs/squares.npz
       params:
@@ -41,6 +43,7 @@ stages:
       outs:
         - research/results/parts/${item}.npz: { cache: false }
         - research/results/parts/${item}.json: { cache: false }
+        - research/results/occlusion/${item}.npz: { cache: false }
   summary:
     wdir: ..
     cmd:
@@ -54,6 +57,7 @@ stages:
       - src/potato_leaf/shift/gate.py
       - src/potato_leaf/shift/figures.py
       - research/results/parts
+      - research/results/occlusion
       - research/data/targets.csv
       - research/data/plantdoc.csv
     params:

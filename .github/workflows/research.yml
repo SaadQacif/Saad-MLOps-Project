@@ -59,10 +59,13 @@ jobs:
           path: research/photographs
       - run: python -m potato_leaf.shift.represent ${{ matrix.name }}
       - run: python -m potato_leaf.shift.experiment ${{ matrix.name }}
+      - run: python -m potato_leaf.shift.occlusion ${{ matrix.name }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: part-${{ matrix.name }}
-          path: research/results/parts
+          path: |
+            research/results/parts/${{ matrix.name }}.*
+            research/results/occlusion/${{ matrix.name }}.npz
 
   summary:
     needs: network
@@ -74,7 +77,7 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: part-*
-          path: research/results/parts
+          path: research/results
           merge-multiple: true
       - run: python -m potato_leaf.shift.summarise
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

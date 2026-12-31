@@ -13,7 +13,7 @@ from .. import CLASSES
 from ..config import load_params
 from ..data import load_manifest
 from ..predict import checksum
-from . import metrics
+from . import metrics, occlusion
 from .audit import PLANTDOC
 from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
@@ -292,6 +292,7 @@ def main():
         "errors": {
             c.name: {n: errors(stored, c, n) for n in ("test", "replication")} for c in dict.fromkeys(focus.values())
         },
+        "occlusion": occlusion.summary(),
         "networks": stored.records,
     }
     for name, value in results.items():

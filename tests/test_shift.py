@@ -7,7 +7,8 @@ from hypothesis import strategies as st
 from PIL import Image, ImageEnhance, ImageOps
 from sklearn.covariance import ledoit_wolf
 
-from potato_leaf.shift import align, audit, metrics, selective
+from potato_leaf.data import load_manifest
+from potato_leaf.shift import align, audit, metrics, occlusion, selective
 
 
 def sample(seed, n=400, d=6):
@@ -310,3 +311,43 @@ def test_changed_photographs_keep_their_size_and_their_seed():
     assert all(i.size == (256, 256) and i.mode == "RGB" for i in images.values())
     again = perturb.perturbed(color, Image.fromarray(leaf), 3)
     assert all(np.array_equal(np.asarray(images[k]), np.asarray(again[k])) for k in images)
+
+
+def test_the_occlusion_analysis_separates_the_leaf_from_the_background():
+    """A prediction that uses only one part of the image attributes all of its influence to that part."""
+    leaf = np.zeros((224, 224, 3), np.uint8)
+    leaf[64:160, 64:160] = 200
+    outside = occlusion.background(Image.fromarray(leaf))
+    assert outside.reshape(7, 7)[2:5, 2:5].max() < 0.03 and outside.sum() == pytest.approx(40, abs=0.5)
+    views = occlusion.covered(np.random.default_rng(0).normal(size=(3, 224, 224)).astype(np.float32))
+    np.testing.assert_array_equal((views[1:] == 0).all(axis=1).sum(axis=(1, 2)), 32 * 32)
+    inside = views[:, :, 64:160, 64:160].sum(axis=(1, 2, 3))
+    everything = views.sum(axis=(1, 2, 3))
+    assert occlusion.influence(inside[None], np.rint(outside)[None])[0] == pytest.approx(0)
+    assert occlusion.influence((everything - inside)[None], np.rint(outside)[None])[0] == pytest.approx(1)
+
+
+def test_the_log_odds_change_where_probabilities_are_close_to_one():
+    p = np.array([[1 - 1e-6, 1e-6], [1 - 1e-9, 1e-9], [1.0, 0.0]])
+    odds = occlusion.log_odds(p, np.zeros(3, int))
+    np.testing.assert_allclose(odds[:2], [np.log(1e6 - 1), np.log(1e9 - 1)], rtol=1e-6)
+    assert np.isfinite(odds[2])
+
+
+def test_the_occlusion_summary_reads_what_the_analysis_stores(tmp_path, monkeypatch):
+    """The classifiers of the fake analysis use the background with different weights."""
+    manifest, rng = load_manifest(), np.random.default_rng(0)
+    count = manifest.leaf_id.nunique()
+    outside = np.tile(np.repeat([0.0, 1.0], (24, 25)), (count, 1))
+    for name in occlusion.NETWORKS:
+        odds = {}
+        for augmentation, weight in {"original": 3.0, "background": 0.5, "all": 1.0}.items():
+            change = rng.uniform(0.9, 1.1, (count, 49)) * np.where(outside > 0, weight, 1)
+            odds[augmentation] = np.hstack([np.zeros((count, 1)), -change])
+        occlusion.store(name, odds, outside, tmp_path)
+    monkeypatch.setattr(occlusion, "OUTPUT", tmp_path)
+    found = occlusion.summary()["dinov2"]
+    assert found["area of the background"]["value"] == pytest.approx(25 / 49)
+    assert found["influence of the background"]["original"]["value"] == pytest.approx(75 / 99, abs=0.01)
+    difference = found["background randomization against original"]
+    assert difference["difference"] == pytest.approx(12.5 / 36.5 - 75 / 99, abs=0.01) and difference["high"] < 0
