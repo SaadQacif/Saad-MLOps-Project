@@ -54,7 +54,8 @@ jobs:
             target="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$image"
             docker tag "$image" "$target"
             if [ "$PUBLISH" = true ]; then
-              docker push -q "$target"
+              # the registry can refuse the layers of a new package until it has set the package up
+              for wait in 10 30 60 0; do docker push -q "$target" && break; sleep $wait; [ $wait != 0 ]; done
               digest=$(docker buildx imagetools inspect "$target" --format '{{.Manifest.Digest}}') # as the registry has it
               echo "${target%:*}@$digest" >> images.txt
             else
