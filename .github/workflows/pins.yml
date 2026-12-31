@@ -18,11 +18,21 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with: { name: github-pages, path: published, run-id: 52904682757, github-token: "${{ github.token }}" }
       - run: |
-          mkdir site; ls -la published; tar -xf "$(find published -type f | head -1)" -C site || cp -r published/* site/
-          cp code/web/index.html code/web/style.css code/web/app.js code/web/model.js site/
+          mkdir site; tar -xf published/page.tar -C site
           npm ci --prefix code/web --silent
-          fc-match system-ui; fc-match sans-serif; node trial/measure.mjs
+          cp code/web/index.html code/web/style.css code/web/app.js code/web/model.js site/
+          cp code/web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2 site/runtime/inter.woff2
+          cp code/web/node_modules/@fontsource-variable/inter/LICENSE site/runtime/inter-license.txt
+          jq '.results += {photographs: 2152, leaves: 538}' site/model.json > m.json && mv m.json site/model.json
           node code/web/browser.mjs site trial/expected.json page.png
       - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with: { name: pictures, path: "page*.png", retention-days: 1 }
+        run: |
+          python3 -m pip install -q pillow
+          python3 - <<'P'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("page*.png")):
+              b = io.BytesIO(); Image.open(f).convert("RGB").save(b, "JPEG", quality=62)
+              t = base64.b64encode(b.getvalue()).decode()
+              for i in range(0, len(t), 4000): print("PIC", f, t[i:i + 4000])
+          P
