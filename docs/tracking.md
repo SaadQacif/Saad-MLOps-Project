@@ -30,6 +30,10 @@ model = mlflow.pyfunc.load_model("models:/potato-leaf@served")
 model.predict(pd.DataFrame({"image": [open("leaf.jpg", "rb").read()]}))
 ```
 
+## Study on domain shift
+
+The command `python -m potato_leaf.shift.track` records the 30 methods of the [study on domain shift](research/protocol.md) in the separate experiment `potato-leaf-domain-shift`. Each run contains the network, the training images, the alignment and the classifier as parameters, the primary and secondary metrics on every partition, the checksum of the manifest and the identifier of the features. A repetition adds no records.
+
 ## Deployment
 
 Without a server, the records are stored in `mlflow.db` in the project directory, and `mlflow server --backend-store-uri sqlite:///mlflow.db` displays them. A persistent server is included for Docker Compose and Kubernetes.

@@ -105,3 +105,23 @@ def test_formulas_of_the_documents_are_in_the_form_that_github_renders():
         outside = re.sub(r"```.*?```", "", text, flags=re.S)
         assert not re.search(r"(?<!`)\$(?!`)", re.sub(r"\$`[^`]*`\$", "", outside)), path.name
         assert not re.search(r"[\u2013\u2014]", text), path.name
+
+
+@STUDIED
+def test_mlflow_receives_every_cell_once(tmp_path, monkeypatch, results):
+    mlflow = pytest.importorskip("mlflow")
+    from potato_leaf.shift import track
+
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{(tmp_path / 'runs.db').as_posix()}")
+    before = mlflow.get_tracking_uri()
+    try:
+        mlflow.set_tracking_uri(f"sqlite:///{(tmp_path / 'runs.db').as_posix()}")
+        track.main()
+        track.main()
+        runs = mlflow.search_runs(experiment_names=[track.NAME], output_format="list")
+    finally:
+        mlflow.set_tracking_uri(before)
+    assert sorted(r.data.tags["cell"] for r in runs) == sorted(results["matrix"])
+    for run in runs:
+        measured = results["matrix"][run.data.tags["cell"]]["test"]["balanced_accuracy"]
+        assert run.data.metrics["test.balanced_accuracy"] == measured
