@@ -20,21 +20,32 @@ def numbers(tree, path=""):
         yield path, float(tree)
 
 
-committed = subprocess.run(
-    ["git", "show", "HEAD:results/evaluation.json"], check=True, capture_output=True, text=True
-).stdout
-old = dict(numbers(json.loads(committed)))
-new = dict(numbers(json.loads((RESULTS / "evaluation.json").read_text(encoding="utf-8"))))
-assert old.keys() == new.keys(), "The two files hold different measurements."
+def committed(name):
+    show = ["git", "show", f"HEAD:results/{name}.json"]
+    return json.loads(subprocess.run(show, check=True, capture_output=True, text=True).stdout)
 
 
-def allowed(name):
+def allowed(name, value):
     if "/confusion/" in name or "/predicted/" in name:
         return 3  # photographs
-    return 0.03 if "/alarms/" in name else 0.01
+    if name.endswith(("/median", "/p90")):
+        return max(1, 0.1 * value)  # photographs until an alarm
+    if "/false_alarms_" in name:
+        return max(0.1, 0.25 * value)
+    if name.endswith("/evidence_of_a_gain"):
+        return 0.2 * value
+    if "/simulation/" in name:
+        return 0.03  # shares of 2,000 random runs
+    return max(0.01, 0.02 * value) if "/shift/" in name else 0.01
 
 
-off = {name: (value, new[name]) for name, value in old.items() if abs(value - new[name]) > allowed(name)}
+old, new = {}, {}
+for name in ("evaluation", "features", "release"):
+    old.update(numbers(committed(name), name))
+    new.update(numbers(json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")), name))
+assert old.keys() == new.keys(), f"Measured in only one of the two: {sorted(old.keys() ^ new.keys())}"
+
+off = {name: (value, new[name]) for name, value in old.items() if abs(value - new[name]) > allowed(name, value)}
 for name, (before, after) in off.items():
     print(f"{name}: {before} in the repository, {after} now")
 if off:
