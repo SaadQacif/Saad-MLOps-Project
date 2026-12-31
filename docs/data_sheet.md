@@ -26,7 +26,7 @@ The healthy class contains 38 leaves. Every estimate for this class has an uncer
 
 The photographs show single leaves on a uniform background. Other potato diseases, pests and nutrient deficiencies are not represented, and a model trained on these data cannot indicate a class outside the training set. The variety and the stage of the disease are not recorded.
 
-PlantDoc contains no healthy potato leaves, and its labels are unreliable. A perceptual comparison of the 222 images identifies eight photographs that occur in both classes. The file names of 13 images in the class early blight refer to late blight, and one image in the class late blight has a file name that refers to early blight. At least six images in the class early blight show tomato leaves according to their file names. PlantDoc is therefore used only to demonstrate the effect of a distribution shift and not to estimate the accuracy in the field.
+PlantDoc contains no healthy potato leaves, and its labels are unreliable. Among the 222 images, seven photographs occur in both classes, and a further three occur twice in the same class. This count is conservative, since copies with a different crop are not detected. The file names of 13 images in the class early blight refer to late blight, and one image in the class late blight has a file name that refers to early blight. At least six images in the class early blight show tomato leaves according to their file names. PlantDoc is therefore used only to demonstrate the effect of a distribution shift and not to estimate the accuracy in the field.
 
 ## Use and licence
 
