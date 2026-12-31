@@ -14,4 +14,7 @@ __pycache__/
 /mlflow.db
 /predictions.jsonl
 /registry/
+/.release-checkpoint
+/site/
+/web/node_modules/
 /.env

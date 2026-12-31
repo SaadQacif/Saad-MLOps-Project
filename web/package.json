@@ -1,0 +1,12 @@
+{
+  "name": "potato-leaf-page",
+  "private": true,
+  "type": "module",
+  "description": "The page that runs the released model in a visitor's browser",
+  "dependencies": {
+    "onnxruntime-web": "1.31.1"
+  },
+  "devDependencies": {
+    "puppeteer-core": "26.3.0"
+  }
+}
