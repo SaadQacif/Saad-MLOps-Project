@@ -65,12 +65,13 @@ async function start() {
 async function open(file) {
   let bitmap;
   try {
+    if (!(file.type in MAX_PIXELS)) throw new TypeError(file.type);
     bitmap = await createImageBitmap(file, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   } catch {
     throw new Error("The file is not a readable JPEG, PNG or WebP photograph.");
   }
   const { width, height } = bitmap;
-  const limit = MAX_PIXELS[file.type] ?? 0;
+  const limit = MAX_PIXELS[file.type];
   if (width * height > limit) throw new Error(`A photograph in this format may have ${limit / 1e6} megapixels at most.`);
   if (Math.max(width, height) > MAX_RATIO * Math.min(width, height))
     throw new Error(`One side of the photograph is more than ${MAX_RATIO} times as long as the other.`);
