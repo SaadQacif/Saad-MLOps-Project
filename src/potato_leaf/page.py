@@ -30,6 +30,7 @@ from .recipes import recipes
 from .release import Refused, Registry
 
 WEB = ROOT / "web"
+STUDY = ROOT / "research/results"
 MODEL = ("backbone.onnx", "arrays.bin")
 PAGE = ("index.html", "style.css", "app.js", "model.js")
 RUNTIME = {
@@ -90,12 +91,18 @@ def results(info):
             "web": evaluation["field"][name]["accuracy"],
         }
     flagged = evaluation["monitor"]["flagged"]
+    study = {n: json.loads((STUDY / f"{n}.json").read_text(encoding="utf-8")) for n in ("focus", "matrix", "novelty")}
+    served = study["matrix"][study["focus"]["baseline"]]
+    sizes = {n: served[n]["photographs"] for n in ("test", "replication")}
+    rejected = sum(study["novelty"]["mobilenet"][n]["0.01"] * size for n, size in sizes.items())
     return {
         "photographs": evaluation["photographs"],
         "leaves": evaluation["leaves"],
         "classifiers": quality,
         "flagged_web": flagged["field"],
         "flagged_new_leaves": flagged["color"],
+        "farms": {"2023": served["test"]["interval"], "2025": served["replication"]["interval"]},
+        "flagged_farms": rejected / sum(sizes.values()),
     }
 
 

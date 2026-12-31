@@ -391,6 +391,8 @@ function showAbout() {
     tile("Accuracy, held-out leaves", percent(new_leaves.value), range(new_leaves), true),
     tile("Accuracy, web images", percent(web.value), range(web)),
     tile("Web images rejected", percent(results.flagged_web), "no diagnosis is displayed for them"),
+    ...Object.entries(results.farms).map(([year, r]) => tile(`Balanced accuracy, farms ${year}`, percent(r.value), range(r))),
+    tile("Farm photographs rejected", percent(results.flagged_farms), "no diagnosis is displayed for them"),
   );
   $("step-photos").textContent = `${results.photographs.toLocaleString("en")} photographs of ${results.leaves} leaves`;
   $("version").textContent = `Model ${version}, released on ${day(released)}. Page built on ${day(built)}${commit ? ` from commit ${commit.slice(0, 7)}` : ""}.`;
