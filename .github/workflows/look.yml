@@ -8,10 +8,16 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         with:
           path: photos
-          key: field-photos-1
+          key: field-photos-${{ github.run_id }}
+          restore-keys: field-photos-
       - run: sudo apt-get install -qq -y libarchive-tools > /dev/null; pip install -q pillow numpy scipy
-      - run: python3 fetch.py
+      - run: python3 -u fetch.py
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: photos
+          key: field-photos-${{ github.run_id }}
       - run: python3 look.py

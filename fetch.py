@@ -4,10 +4,11 @@ from pathlib import Path
 from collections import Counter
 API='https://data.mendeley.com/public-api/datasets/'
 def get(u):
-    for w in (1,3,10,30,0):
+    for w in (2,10,30,60,0):
         try:
             with urllib.request.urlopen(urllib.request.Request(u,headers={'User-Agent':'Mozilla/5.0'}),timeout=120) as f: return f.read()
         except Exception as e:
+            code=getattr(e,'code',None); print('retry',code,u[-70:],dict(getattr(e,'headers',{}) or {}).get('Server'),flush=True) if w in (30,0) else None
             if not w: raise
             time.sleep(w)
 t=time.time(); R=Path('photos'); jobs=[]; listing=[]
@@ -22,7 +23,8 @@ def one(j):
     if not p.exists():
         p.parent.mkdir(parents=True,exist_ok=True); p.write_bytes(get(u))
     return hashlib.sha256(p.read_bytes()).hexdigest()==h
-with ThreadPoolExecutor(24) as ex: ok=list(ex.map(one,jobs))
+b=get(jobs[0][1]); print('one file',len(b),hashlib.sha256(b).hexdigest()==jobs[0][2],flush=True)
+with ThreadPoolExecutor(4) as ex: ok=list(ex.map(one,jobs))
 print('files',len(jobs),'names',len({j[0] for j in jobs}),'checksums right',sum(ok),'different checksums',len({j[2] for j in jobs}),round(time.time()-t),'s')
 print(Counter(Counter(j[2] for j in jobs).values()))
 subprocess.run(['bsdtar','-xf','photos/ethiopia.rar','-C','photos'],check=False)
