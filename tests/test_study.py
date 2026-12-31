@@ -114,7 +114,10 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     assert sets["target"]["coverage"] > 0.75
     monkeypatch.setattr(tables, "RESULTS", tmp_path / "results")
     made = tables.everything(tables.load())
-    assert len(made) == 18 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
+    limits = [e for cell in set(found["focus"].values()) for e in found["selective"][cell]["certified"]]
+    assert made["rejections"].count("\n") == 1 + 3 * sum(e["threshold"] is not None for e in limits)
+    filled = [text for name, text in made.items() if name != "rejections"]
+    assert len(filled) == 20 and all(text.count("\n") >= 3 and "nan" not in text for text in filled)
     decision = found["promotion"]
     assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])

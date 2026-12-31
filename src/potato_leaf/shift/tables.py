@@ -98,21 +98,44 @@ def focus(r):
 
 
 def details(r):
-    head = ["Method", "Collection", "Macro F1 (%)", *(f"Recall, {n.lower()} (%)" for n in NAMES)]
-    head += ["Log loss", "Brier score", "Calibration error (%)"]
+    head = ["Method", "Collection", "Macro F1 (%)", "Log loss", "Brier score", "Calibration error (%)"]
     rows = []
     for cell, role in focus(r).items():
         for name, collection in COLLECTIONS.items():
             e = r["matrix"][cell][name]
-            recall = [percent(v) for v in e["recall"]]
             scores = [f"{e['log_loss']:.2f}", f"{e['brier']:.2f}", percent(e["calibration_error"])]
-            rows.append([role, collection, percent(e["macro_f1"]), *recall, *scores])
+            rows.append([role, collection, percent(e["macro_f1"]), *scores])
     return table(head, rows)
 
 
-def confusion(r, cell, name):
-    rows = [[NAMES[i], *row] for i, row in enumerate(r["matrix"][cell][name]["confusion"])]
-    return table([f"Class, {COLLECTIONS[name]}", *(f"predicted {n.lower()}" for n in NAMES)], rows)
+def classes(r):
+    """Precision and recall of every class. The precision depends on the equal class proportions of the partitions."""
+    head = ["Method", "Collection", *(f"{k}, {n.lower()} (%)" for k in ("Precision", "Recall") for n in NAMES)]
+    rows = []
+    for cell, role in focus(r).items():
+        for name, collection in COLLECTIONS.items():
+            e = r["matrix"][cell][name]
+            rows.append([role, collection, *(percent(v) for k in ("precision", "recall") for v in e[k])])
+    return table(head, rows)
+
+
+def web(r):
+    """Exploratory: the two classes of PlantDoc, for all images and for those without copies and conflicts."""
+    names = ("plantdoc", "plantdoc, confirmed")
+    sizes = [r["matrix"][r["focus"]["baseline"]][n]["photographs"] for n in names]
+    head = ["Method", f"All {sizes[0]} images (%)", f"{sizes[1]} images with a confirmed class (%)"]
+    return table(
+        head, [[role, *(interval(r["matrix"][cell][n]["interval"]) for n in names)] for cell, role in focus(r).items()]
+    )
+
+
+def confusion(r, name):
+    """The reference classes are the rows, for the baseline and the final method."""
+    rows = []
+    for role in ("baseline", "final"):
+        counts = r["matrix"][r["focus"][role]][name]["confusion"]
+        rows += [[ROLES[role], NAMES[i], *row] for i, row in enumerate(counts)]
+    return table(["Method", f"Class, {COLLECTIONS[name]}", *(f"predicted {n.lower()}" for n in NAMES)], rows)
 
 
 def selective(r):
@@ -138,6 +161,20 @@ def certified(r):
                 continue
             found = [entry[n][k] for n in COLLECTIONS for k in ("coverage", "risk")]
             rows.append([role, limit, *("none" if v is None else percent(v) for v in found)])
+    return table(head, rows)
+
+
+def rejections(r):
+    """Answered photographs and rejected proportion of every class, for the certified limits that exist."""
+    head = ["Method", "Photographs", "Risk limit (%)", "Coverage (%)", *(f"Rejected, {n.lower()} (%)" for n in NAMES)]
+    names = {"source": "PlantVillage, held-out"} | COLLECTIONS
+    rows = []
+    for cell, role in focus(r).items():
+        for entry in r["selective"][cell]["certified"]:
+            if entry["threshold"] is not None:
+                for name, title in names.items():
+                    values = [percent(v) for v in (entry[name]["coverage"], *entry[name]["rejected_by_class"])]
+                    rows.append([role, title, f"{100 * entry['risk']:.0f}", *values])
     return table(head, rows)
 
 
@@ -243,13 +280,11 @@ def cost(r):
 
 
 def everything(r):
-    made = {
-        f.__name__: f(r) for f in (images, alignments, machines, hypotheses, contrasts, details, selective, certified)
-    }
-    made |= {
-        f.__name__: f(r) for f in (calibration, novelty, parts, references, equal_shares, occlusion, promotion, cost)
-    }
-    return made | {f"confusion {n}": confusion(r, r["focus"]["final"], n) for n in COLLECTIONS}
+    accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
+    reliability = (selective, certified, rejections, calibration, novelty)
+    others = (parts, references, equal_shares, occlusion, promotion, cost)
+    made = {f.__name__: f(r) for f in (*accuracies, *reliability, *others)}
+    return made | {f"confusion {n}": confusion(r, n) for n in COLLECTIONS}
 
 
 if __name__ == "__main__":

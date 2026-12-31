@@ -140,32 +140,49 @@ The column for PlantVillage contains the accuracy of the aligned classifiers on 
 
 Two of the 30 methods classified 171 of the 219 photographs of the selection partition correctly, which is the highest number. According to the order fixed in the implementation, the final method is MobileNetV3 with original and photometrically varied photographs. The other is DINOv2 with mean alignment. The method with the highest accuracy on PlantVillage is DINOv2 with the served recipe.
 
-| Method | Collection | Macro F1 (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) | Log loss | Brier score | Calibration error (%) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | Tanzania 2023 | 77.8 | 86.0 | 70.1 | 75.7 | 0.72 | 0.35 | 12.9 |
-| Baseline | Tanzania 2025 | 48.1 | 16.7 | 64.7 | 62.5 | 2.33 | 0.87 | 38.9 |
-| Final method | Tanzania 2023 | 80.6 | 81.8 | 80.4 | 78.5 | 0.52 | 0.30 | 6.6 |
-| Final method | Tanzania 2025 | 37.2 | 2.0 | 83.7 | 35.0 | 2.77 | 1.01 | 45.3 |
-| Chosen on PlantVillage | Tanzania 2023 | 56.7 | 89.7 | 89.7 | 12.1 | 1.37 | 0.56 | 20.8 |
-| Chosen on PlantVillage | Tanzania 2025 | 37.8 | 5.3 | 60.6 | 44.9 | 2.75 | 1.06 | 47.3 |
+| Method | Collection | Macro F1 (%) | Log loss | Brier score | Calibration error (%) |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | Tanzania 2023 | 77.8 | 0.72 | 0.35 | 12.9 |
+| Baseline | Tanzania 2025 | 48.1 | 2.33 | 0.87 | 38.9 |
+| Final method | Tanzania 2023 | 80.6 | 0.52 | 0.30 | 6.6 |
+| Final method | Tanzania 2025 | 37.2 | 2.77 | 1.01 | 45.3 |
+| Chosen on PlantVillage | Tanzania 2023 | 56.7 | 1.37 | 0.56 | 20.8 |
+| Chosen on PlantVillage | Tanzania 2025 | 37.8 | 2.75 | 1.06 | 47.3 |
+
+The precision and the recall of every class are as follows. The precision refers to the equal class proportions of the partitions and would differ in an application with other proportions.
+
+| Method | Collection | Precision, early blight (%) | Precision, late blight (%) | Precision, healthy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | Tanzania 2023 | 62.6 | 85.2 | 94.2 | 86.0 | 70.1 | 75.7 |
+| Baseline | Tanzania 2025 | 19.3 | 45.1 | 89.0 | 16.7 | 64.7 | 62.5 |
+| Final method | Tanzania 2023 | 72.0 | 75.4 | 98.2 | 81.8 | 80.4 | 78.5 |
+| Final method | Tanzania 2025 | 2.7 | 43.8 | 98.5 | 2.0 | 83.7 | 35.0 |
+| Chosen on PlantVillage | Tanzania 2023 | 53.6 | 74.4 | 100.0 | 89.7 | 89.7 | 12.1 |
+| Chosen on PlantVillage | Tanzania 2025 | 5.8 | 37.5 | 97.6 | 5.3 | 60.6 | 44.9 |
 
 The difference between the final method and the baseline is +3.0 (-0.3 to +6.2) percentage points on the test partition. It is below the limit of practical relevance of 5 points, and its interval includes zero. On the second collection the final method is inferior to the baseline, with a difference of -7.7 (-10.4 to -5.1) points. The other method with the highest selection accuracy attains 75.4% (71.1 to 79.2) and 52.0% (49.9 to 54.1). A selection by 219 labelled photographs of the first collection consequently did not identify a method that improves on the baseline on both collections. Compared with a selection by the PlantVillage accuracy, it increased the accuracy by 16.4 and 3.3 points.
 
-The confusion matrix of the final method on the first collection contains the reference classes in its rows.
+The confusion matrices contain the reference classes in their rows. On the first collection they are as follows.
 
-| Class, Tanzania 2023 | predicted early blight | predicted late blight | predicted healthy |
-| --- | --- | --- | --- |
-| Early blight | 175 | 39 | 0 |
-| Late blight | 39 | 172 | 3 |
-| Healthy | 29 | 17 | 168 |
+| Method | Class, Tanzania 2023 | predicted early blight | predicted late blight | predicted healthy |
+| --- | --- | --- | --- | --- |
+| Baseline | Early blight | 184 | 25 | 5 |
+| Baseline | Late blight | 59 | 150 | 5 |
+| Baseline | Healthy | 51 | 1 | 162 |
+| Final method | Early blight | 175 | 39 | 0 |
+| Final method | Late blight | 39 | 172 | 3 |
+| Final method | Healthy | 29 | 17 | 168 |
 
-On the second collection it is as follows.
+On the second collection they are as follows.
 
-| Class, Tanzania 2025 | predicted early blight | predicted late blight | predicted healthy |
-| --- | --- | --- | --- |
-| Early blight | 11 | 532 | 3 |
-| Late blight | 89 | 457 | 0 |
-| Healthy | 301 | 54 | 191 |
+| Method | Class, Tanzania 2025 | predicted early blight | predicted late blight | predicted healthy |
+| --- | --- | --- | --- | --- |
+| Baseline | Early blight | 91 | 419 | 36 |
+| Baseline | Late blight | 187 | 353 | 6 |
+| Baseline | Healthy | 194 | 11 | 341 |
+| Final method | Early blight | 11 | 532 | 3 |
+| Final method | Late blight | 89 | 457 | 0 |
+| Final method | Healthy | 301 | 54 | 191 |
 
 ### 8.4 Detection of a disease and identification of the blight
 
@@ -240,7 +257,21 @@ The next table contains the thresholds that were certified on the calibration pa
 
 No threshold was certified for a risk of 5% or 10%. At the strictest threshold of the grid, between 49 and 56 groups were answered, with two to four errors. A certification at 5% requires at least 59 answered groups without an error, so the failure at this limit is a consequence of the number of groups. For a limit of 20%, a threshold was certified for each method. The observed risks on the test partition, 12.1% for the baseline and 14.5% for the final method, satisfy the limit at coverages of 61.7% and 84.0%. On the second collection the same thresholds lead to risks of 51.5% and 60.0%. The guarantee refers to the population from which the calibration groups were drawn, and this result demonstrates that it does not extend to another collection from the same country.
 
-Abstention does not constitute adaptation. The accuracy of the classifier is unchanged, and the photographs that are not answered remain without a diagnosis. The certified threshold of the baseline rejects 50% of the healthy leaves and 25% of the leaves with early blight on the test partition.
+Abstention does not constitute adaptation. The accuracy of the classifier is unchanged, and the photographs that are not answered remain without a diagnosis. The following table shows how the answers are distributed over the domains and the classes.
+
+| Method | Photographs | Risk limit (%) | Coverage (%) | Rejected, early blight (%) | Rejected, late blight (%) | Rejected, healthy (%) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baseline | PlantVillage, held-out | 20 | 93.0 | 3.7 | 9.1 | 14.5 |
+| Baseline | Tanzania 2023 | 20 | 61.7 | 24.8 | 40.2 | 50.0 |
+| Baseline | Tanzania 2025 | 20 | 49.5 | 45.8 | 55.3 | 50.5 |
+| Final method | PlantVillage, held-out | 20 | 99.0 | 0.6 | 1.1 | 2.6 |
+| Final method | Tanzania 2023 | 20 | 84.0 | 11.2 | 10.3 | 26.6 |
+| Final method | Tanzania 2025 | 20 | 88.8 | 1.3 | 7.5 | 24.9 |
+| Chosen on PlantVillage | PlantVillage, held-out | 20 | 89.4 | 6.3 | 14.8 | 11.8 |
+| Chosen on PlantVillage | Tanzania 2023 | 20 | 49.7 | 29.4 | 36.0 | 85.5 |
+| Chosen on PlantVillage | Tanzania 2025 | 20 | 44.9 | 24.7 | 59.5 | 81.1 |
+
+On held-out PlantVillage leaves, the threshold of the baseline retains 93.0% of the photographs, and it retains 61.7% and 49.5% on the field collections. The rejection is not uniform. On the test partition it affects 50.0% of the healthy leaves and 24.8% of the leaves with early blight, so the diseased leaves are overrepresented among the answers.
 
 ### 8.6 Calibration and conformal prediction
 
@@ -308,6 +339,18 @@ The final method is not promoted. Its higher accuracy on the target is not estab
 | DINOv2 ViT-S/14 | 384 | 82.6 | 73.8 | 217 | 30 |
 
 The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In the first of the two executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms. The order of ResNet-50 and DINOv2 is therefore not determined, whereas MobileNetV3 is faster by at least a factor of ten in both.
+
+### 8.10 Exploratory evaluation on PlantDoc
+
+The images of PlantDoc were inspected during the development of the baseline, so this evaluation is exploratory. The table contains the balanced accuracy for the two blights, for all images and for the images without copies and conflicts whose file name states the same class as the label.
+
+| Method | All 222 images (%) | 104 images with a confirmed class (%) |
+| --- | --- | --- |
+| Baseline | 57.1 (50.9 to 63.2) | 64.8 (54.9 to 74.0) |
+| Final method | 58.5 (51.9 to 64.2) | 62.8 (53.2 to 72.4) |
+| Chosen on PlantVillage | 61.3 (55.1 to 68.0) | 70.4 (61.2 to 79.2) |
+
+The intervals of the three methods overlap, and all are considerably below the values on PlantVillage. The estimates are higher for the images with a confirmed class. This is consistent with errors of the labels as a partial cause of the low accuracy on the complete set, although the intervals of the two sets overlap. The collection contains no healthy potato leaf and supports no statement about this class.
 
 ## 9. Statistical analysis
 
@@ -482,6 +525,8 @@ The service, the monitor, the container images and the Kubernetes deployment are
 **Scope of the methods.** The networks are frozen, the classifier has a fixed penalty, and only alignments of the first two moments are evaluated. The study makes no statement about networks that are trained or adapted on plant images, about methods that use several source domains, or about larger representations.
 
 **Independence of the representations.** The networks were pretrained on collections of images from the web. The two Tanzanian collections were published after the release of all three networks, so they cannot be part of the training data of these networks. The same is not known for PlantVillage and PlantDoc.
+
+**Properties that were not measured.** The collections contain no annotation of the number of leaves, the severity of the disease or the distance to the camera. The influence of several leaves in one photograph was therefore not measured on field photographs, and the composition on synthetic foliage in Section 11.1 represents only a part of this condition.
 
 **Inspection of the errors.** The categories of errors were assigned by visual inspection without the participation of a plant pathologist.
 
