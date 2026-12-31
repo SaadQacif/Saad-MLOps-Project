@@ -55,7 +55,8 @@ jobs:
             docker tag "$image" "$target"
             if [ "$PUBLISH" = true ]; then
               docker push -q "$target"
-              docker inspect --format '{{index .RepoDigests 0}}' "$target" >> images.txt
+              digest=$(docker buildx imagetools inspect "$target" --format '{{.Manifest.Digest}}') # as the registry has it
+              echo "${target%:*}@$digest" >> images.txt
             else
               echo "${target%:*}@$(docker inspect --format '{{.Id}}' "$target")" >> images.txt
             fi
