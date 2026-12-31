@@ -3,25 +3,53 @@
 import io
 
 import numpy as np
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter
 
 SIZE = 224
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
 
+# what the camera's rotation flag asks for
+TURNS = {
+    2: Image.Transpose.FLIP_LEFT_RIGHT,
+    3: Image.Transpose.ROTATE_180,
+    4: Image.Transpose.FLIP_TOP_BOTTOM,
+    5: Image.Transpose.TRANSPOSE,
+    6: Image.Transpose.ROTATE_270,
+    7: Image.Transpose.TRANSVERSE,
+    8: Image.Transpose.ROTATE_90,
+}
+
+
+def centre(width, height):
+    """The part of a photograph that the network sees, as (left, top, right, bottom).
+
+    It is the centre square of the photograph after its shorter side has been resized to 224 pixels.
+    """
+    scale = SIZE / min(width, height)
+    box = []
+    for side in (width, height):
+        resized = max(SIZE, round(side * scale))
+        start = (resized - SIZE) // 2
+        box.append((start * side / resized, min(side, (start + SIZE) * side / resized)))
+    (left, right), (top, bottom) = box
+    return left, top, right, bottom
+
+
 def preprocess(image):
     """Turn a PIL image of any size into the network input, a float32 array of shape (3, 224, 224).
 
-    The camera's rotation flag is applied, the shorter side is resized to 224 pixels, the centre
-    square is kept, and the channels are standardised with the ImageNet statistics.
+    Only the centre square is resized. The largest image made on the way is 224 pixels wide and no higher than
+    the photograph, whatever its shape. The camera's rotation flag is applied at the end, and the channels are
+    standardised with the ImageNet statistics.
     """
-    image = ImageOps.exif_transpose(image).convert("RGB")
-    scale = SIZE / min(image.size)
-    size = tuple(max(SIZE, round(side * scale)) for side in image.size)
-    image = image.resize(size, Image.Resampling.BICUBIC)
-    left, top = (size[0] - SIZE) // 2, (size[1] - SIZE) // 2
-    image = image.crop((left, top, left + SIZE, top + SIZE))
+    turn = TURNS.get(image.getexif().get(0x0112))
+    if image.mode != "RGB":
+        image = image.convert("RGB")
+    image = image.resize((SIZE, SIZE), Image.Resampling.BICUBIC, box=centre(*image.size))
+    if turn is not None:
+        image = image.transpose(turn)
     pixels = np.asarray(image, dtype=np.float32) / 255.0
     return ((pixels - MEAN) / STD).transpose(2, 0, 1)
 

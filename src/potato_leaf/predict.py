@@ -1,12 +1,13 @@
 """The released model. The API, the web app and the tests all predict through `Predictor`.
 
-A bundle is a folder with the network, the classifier, the novelty model and bundle.json, which
-records the class order, how the model was trained, a checksum of each file, and the answer that the
-model gave to one drawn test image when it was built.
+A bundle is a folder with the network, the served classifier, the other classifiers, the familiarity check
+and bundle.json. The last one records the class order, how the model was trained, a checksum of each file, and
+the answer that the model gave to one drawn test image when it was built.
 """
 
 import hashlib
 import json
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,14 +15,15 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from .backbone import Embedder
-from .config import BUNDLE
-from .head import Head
+from .classifiers import Classifier
+from .config import BUNDLE, fingerprint
 from .images import preprocess
 from .novelty import Novelty
 
-FILES = ("backbone.onnx", "head.npz", "novelty.npz")
-FORMATS = ("JPEG", "PNG", "WEBP")
-MAX_PIXELS = 50_000_000
+FILES = ("backbone.onnx", "classifier.npz", "novelty.npz")  # and one file for each other classifier
+# The largest photograph of each format. A decoder needs up to 8 bytes per pixel for a JPEG and 16 for a WebP.
+MAX_PIXELS = {"JPEG": 50_000_000, "PNG": 16_000_000, "WEBP": 16_000_000}
+MAX_RATIO = 8  # between the longer and the shorter side
 
 
 class BundleError(Exception):
@@ -36,12 +38,27 @@ def checksum(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
+def identity(info):
+    """The name of a model, computed from everything that bundle.json says about it.
+
+    The answer to the test image is left out, because its last digits differ between processors. The
+    registry binds it to the model with a checksum of the whole description.
+    """
+    return fingerprint({k: v for k, v in info.items() if k not in ("version", "test_card")})
+
+
 def read_bundle(folder):
-    """Read bundle.json and compare every file with its checksum."""
+    """Read bundle.json, compare every file with its checksum and the name with the content."""
     folder = Path(folder)
     try:
         info = json.loads((folder / "bundle.json").read_text(encoding="utf-8"))
-        changed = [name for name in FILES if checksum(folder / name) != info["sha256"][name]]
+        files = {*FILES, *info["others"].values()}
+        if files != set(info["sha256"]):
+            raise BundleError(f"bundle.json in {folder} does not list the files of the bundle.")
+        changed = sorted(name for name in files if checksum(folder / name) != info["sha256"][name])
+        name = identity(info)
+        if info["version"] != name:
+            raise BundleError(f"bundle.json in {folder} calls itself {info['version']}, but its content is {name}.")
     except (OSError, KeyError, TypeError, ValueError) as error:
         raise BundleError(f"The bundle in {folder} cannot be read: {error!r}") from error
     if changed:
@@ -50,15 +67,17 @@ def read_bundle(folder):
 
 
 def open_photo(file):
-    """Open an upload as an image. The size is checked before any pixel is decoded.
+    """Open an upload as an image. Its size and shape are checked before any pixel is decoded.
 
-    A large JPEG is decoded at a reduced size that still exceeds what the network needs, which keeps
-    a 50-megapixel photograph from filling the memory.
+    A large JPEG is decoded at a reduced size that still exceeds what the network needs.
     """
     try:
-        image = Image.open(file, formats=FORMATS)
-        if image.width * image.height > MAX_PIXELS:
-            raise PhotoError(f"The photograph has more than {MAX_PIXELS // 10**6} megapixels.")
+        image = Image.open(file, formats=tuple(MAX_PIXELS))
+        limit = MAX_PIXELS[image.format]
+        if image.width * image.height > limit:
+            raise PhotoError(f"A photograph in this format may have {limit // 10**6} megapixels at most.")
+        if max(image.size) > MAX_RATIO * min(image.size):
+            raise PhotoError(f"One side of the photograph is more than {MAX_RATIO} times as long as the other.")
         image.draft("RGB", (1024, 1024))
         image.load()
     except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError) as error:
@@ -81,9 +100,11 @@ def drawn_leaf():
 class Prediction:
     label: str
     probabilities: dict
-    familiarity: float
+    familiarity: float  # p-value of the photograph, small when it is unlike the training photographs
     familiar: bool
+    familiarity_bound: float  # the more careful p-value that the monitor bets on
     model: str
+    others: dict  # what the other classifiers say about the same photograph; it never changes the answer
 
 
 class Predictor:
@@ -92,8 +113,12 @@ class Predictor:
         self.info = read_bundle(folder)
         self.classes = tuple(self.info["classes"])
         self.version = self.info["version"]
+        promised = os.environ.get("POTATO_LEAF_MODEL", self.version)  # the images name the model they were built for
+        if promised != self.version:
+            raise BundleError(f"This is model {self.version}, and model {promised} was to be served.")
         self.network = Embedder(folder / "backbone.onnx", threads)
-        self.head = Head.load(folder / "head.npz")
+        self.classifier = Classifier.load(folder / "classifier.npz")
+        self.others = {kind: Classifier.load(folder / file) for kind, file in self.info["others"].items()}
         self.novelty = Novelty.load(folder / "novelty.npz")
         self.self_test()
 
@@ -107,15 +132,22 @@ class Predictor:
     def __call__(self, images):
         """Predict for a list of PIL images."""
         embeddings = self.network(np.stack([preprocess(image) for image in images]))
-        probabilities = self.head.probabilities(embeddings)
-        familiarity = self.novelty.p_value(embeddings)
+        probabilities = self.classifier.probabilities(embeddings)
+        familiarity, bound = self.novelty.p_value(embeddings), self.novelty.bound(embeddings)
+        others = {kind: model.probabilities(embeddings) for kind, model in self.others.items()}
+
+        def named(p):
+            return {c: float(v) for c, v in zip(self.classes, p, strict=True)}
+
         return [
             Prediction(
                 label=self.classes[int(p.argmax())],
-                probabilities={c: float(v) for c, v in zip(self.classes, p, strict=True)},
+                probabilities=named(p),
                 familiarity=float(f),
                 familiar=bool(f >= self.info["false_alarm"]),
+                familiarity_bound=float(b),
                 model=self.version,
+                others={kind: named(q[i]) for kind, q in others.items()},
             )
-            for p, f in zip(probabilities, familiarity, strict=True)
+            for i, (p, f, b) in enumerate(zip(probabilities, familiarity, bound, strict=True))
         ]
