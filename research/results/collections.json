@@ -1,0 +1,226 @@
+{
+ "photographs of the second collection that also lie in the first": 0,
+ "tanzania-2023": {
+  "cameras": {
+   "": 1,
+   "SM-A032F": 34431
+  },
+  "contents_with_several_classes": 86,
+  "days": {
+   "early_blight": {
+    "": 1,
+    "2023-01-25": 1,
+    "2023-01-27": 31,
+    "2023-02-01": 10,
+    "2023-02-02": 509,
+    "2023-02-08": 16,
+    "2023-02-15": 3804,
+    "2023-02-23": 403,
+    "2023-02-24": 1
+   },
+   "healthy": {
+    "2022-11-22": 1,
+    "2022-11-30": 2,
+    "2023-01-07": 186,
+    "2023-01-08": 1354,
+    "2023-01-09": 966,
+    "2023-01-10": 33,
+    "2023-01-11": 1298,
+    "2023-01-12": 1132,
+    "2023-01-13": 1947,
+    "2023-01-14": 415,
+    "2023-01-15": 445,
+    "2023-01-16": 2080,
+    "2023-01-17": 1505,
+    "2023-01-18": 1222,
+    "2023-01-21": 1799,
+    "2023-01-23": 1698,
+    "2023-01-25": 2644,
+    "2023-01-27": 4,
+    "2023-01-30": 142,
+    "2023-03-25": 1,
+    "2023-04-18": 2
+   },
+   "late_blight": {
+    "2023-01-12": 1,
+    "2023-01-23": 46,
+    "2023-01-25": 1,
+    "2023-01-27": 2641,
+    "2023-01-30": 28,
+    "2023-02-01": 77,
+    "2023-02-02": 3507,
+    "2023-02-07": 7,
+    "2023-02-08": 35,
+    "2023-02-10": 144,
+    "2023-02-14": 2334,
+    "2023-02-15": 3,
+    "2023-02-17": 45,
+    "2023-02-18": 59,
+    "2023-02-20": 495,
+    "2023-02-21": 453,
+    "2023-02-23": 903,
+    "2023-03-03": 1
+   }
+  },
+  "distinct_contents": {
+   "early_blight": 6137,
+   "healthy": 19302,
+   "late_blight": 13029
+  },
+  "groups": {
+   "early_blight": 420,
+   "healthy": 1761,
+   "late_blight": 1292
+  },
+  "identical_to_another_file": {
+   "early_blight": 11553,
+   "healthy": 1125,
+   "late_blight": 7387
+  },
+  "near_duplicate_pairs": 4787,
+  "near_duplicate_pairs_with_different_classes": 24,
+  "photographs": {
+   "early_blight": 4776,
+   "healthy": 18876,
+   "late_blight": 10780
+  },
+  "quantiles_5_50_95": {
+   "early_blight": {
+    "brightness": [
+     120.9,
+     144.8,
+     160.5
+    ],
+    "sharpness": [
+     37.3,
+     183.0,
+     414.4
+    ]
+   },
+   "healthy": {
+    "brightness": [
+     132.5,
+     150.0,
+     161.0
+    ],
+    "sharpness": [
+     52.1,
+     248.7,
+     597.9
+    ]
+   },
+   "late_blight": {
+    "brightness": [
+     128.5,
+     147.5,
+     165.3
+    ],
+    "sharpness": [
+     92.0,
+     212.5,
+     449.0
+    ]
+   }
+  },
+  "readable": {
+   "early_blight": 17770,
+   "healthy": 20436,
+   "late_blight": 20499
+  },
+  "unreadable": 4
+ },
+ "tanzania-2025": {
+  "cameras": {
+   "": 749,
+   "SM-A115F": 272,
+   "SOG04": 1604
+  },
+  "contents_by_crc": 14502,
+  "contents_with_several_classes": 0,
+  "days": {
+   "early_blight": {
+    "": 17,
+    "2024-12-05": 4,
+    "2024-12-13": 929
+   },
+   "healthy": {
+    "": 749
+   },
+   "late_blight": {
+    "2024-12-05": 624,
+    "2024-12-13": 302
+   }
+  },
+  "distinct_contents": {
+   "early_blight": 1040,
+   "healthy": 847,
+   "late_blight": 1013
+  },
+  "files": {
+   "early_blight": 5276,
+   "healthy": 5665,
+   "late_blight": 5067
+  },
+  "groups": {
+   "early_blight": 130,
+   "healthy": 125,
+   "late_blight": 201
+  },
+  "identical_to_another_file": {
+   "early_blight": 0,
+   "healthy": 0,
+   "late_blight": 0
+  },
+  "near_duplicate_pairs": 298,
+  "near_duplicate_pairs_with_different_classes": 7,
+  "photographs": {
+   "early_blight": 950,
+   "healthy": 749,
+   "late_blight": 926
+  },
+  "quantiles_5_50_95": {
+   "early_blight": {
+    "brightness": [
+     120.1,
+     133.6,
+     158.7
+    ],
+    "sharpness": [
+     326.5,
+     857.1,
+     2433.6
+    ]
+   },
+   "healthy": {
+    "brightness": [
+     105.1,
+     134.0,
+     173.6
+    ],
+    "sharpness": [
+     77.4,
+     372.0,
+     1030.0
+    ]
+   },
+   "late_blight": {
+    "brightness": [
+     107.7,
+     127.7,
+     136.6
+    ],
+    "sharpness": [
+     300.9,
+     1211.6,
+     2815.6
+    ]
+   }
+  },
+  "readable": {
+   "early_blight": 1040,
+   "healthy": 847,
+   "late_blight": 1013
+  },
+  "unreadable": 0
+ }
+}

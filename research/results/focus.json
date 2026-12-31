@@ -1,0 +1,5 @@
+{
+ "baseline": "mobilenet/all/none/linear",
+ "final": "mobilenet/photometric/none/linear",
+ "chosen on PlantVillage": "dinov2/all/none/linear"
+}

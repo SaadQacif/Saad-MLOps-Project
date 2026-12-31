@@ -1,0 +1,107 @@
+{
+ "mobilenet": {
+  "test": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "accepted": 0,
+   "accuracy of the accepted": null,
+   "rejected_by_class": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "replication": {
+   "0.01": 0.9981684981684982,
+   "0.05": 1.0,
+   "accepted": 3,
+   "accuracy of the accepted": 0.3333333333333333,
+   "rejected_by_class": [
+    0.9963369963369964,
+    0.9981684981684982,
+    1.0
+   ]
+  },
+  "plantdoc": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "accepted": 0,
+   "accuracy of the accepted": null,
+   "rejected_by_class": [
+    1.0,
+    1.0,
+    null
+   ]
+  }
+ },
+ "resnet50": {
+  "test": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "accepted": 0,
+   "accuracy of the accepted": null,
+   "rejected_by_class": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "replication": {
+   "0.01": 0.9938949938949939,
+   "0.05": 1.0,
+   "accepted": 10,
+   "accuracy of the accepted": 0.3,
+   "rejected_by_class": [
+    0.9853479853479854,
+    0.9963369963369964,
+    1.0
+   ]
+  },
+  "plantdoc": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "accepted": 0,
+   "accuracy of the accepted": null,
+   "rejected_by_class": [
+    1.0,
+    1.0,
+    null
+   ]
+  }
+ },
+ "dinov2": {
+  "test": {
+   "0.01": 1.0,
+   "0.05": 1.0,
+   "accepted": 0,
+   "accuracy of the accepted": null,
+   "rejected_by_class": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "replication": {
+   "0.01": 0.9951159951159951,
+   "0.05": 1.0,
+   "accepted": 8,
+   "accuracy of the accepted": 0.0,
+   "rejected_by_class": [
+    0.9871794871794872,
+    0.9981684981684982,
+    1.0
+   ]
+  },
+  "plantdoc": {
+   "0.01": 0.9504504504504504,
+   "0.05": 0.9954954954954955,
+   "accepted": 11,
+   "accuracy of the accepted": 0.5454545454545454,
+   "rejected_by_class": [
+    0.9401709401709402,
+    0.9619047619047619,
+    null
+   ]
+  }
+ }
+}

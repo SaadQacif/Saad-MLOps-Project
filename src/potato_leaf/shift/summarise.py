@@ -18,7 +18,7 @@ from .audit import PLANTDOC
 from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
 from .gate import External, decide
-from .models import NETWORKS, Cell, matrix
+from .models import BASELINE, NETWORKS, Cell, matrix
 from .represent import HOME, PROPERTIES, first_photographs
 from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage
 from .study import choose, hypotheses, right, table
@@ -139,8 +139,9 @@ def exploratory(stored, sets):
                 entry[name] = parts(p, **truth) | {"accuracy": metrics.interval(correct, **truth)}
                 entry[name]["recall"] = [float(correct[truth["labels"] == c].mean()) for c in range(len(CLASSES))]
                 if key.startswith("equal shares"):
-                    before = right(stored.p(Cell(network), name), truth["labels"])
-                    entry[name]["against no alignment"] = metrics.compare(correct, before, **truth)
+                    for title, cell in (("no alignment", Cell(network)), ("the baseline", BASELINE)):
+                        before = right(stored.p(cell, name), truth["labels"])
+                        entry[name][f"against {title}"] = metrics.compare(correct, before, **truth)
             found.setdefault(network, {})[key] = entry
     return found
 

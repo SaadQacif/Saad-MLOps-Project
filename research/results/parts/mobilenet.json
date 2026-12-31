@@ -1,0 +1,2135 @@
+{
+ "features": {
+  "features": "mobilenet-e3ecf2b4ca11",
+  "outputs": 1280,
+  "images": 34139,
+  "seconds": 125,
+  "seconds_for_the_export": 14,
+  "difference_from_torch": 9.834766387939453e-07,
+  "file_mb": 16.0,
+  "peak_memory_mb": 2814,
+  "machine": {
+   "processor": "AMD EPYC 9V45 96-Core Processor",
+   "cores": 4,
+   "system": "Linux",
+   "python": "3.12.16",
+   "packages": {
+    "numpy": "2.6.0",
+    "onnxruntime": "1.32.0",
+    "pillow": "13.0.0",
+    "scikit-learn": "1.10.0",
+    "scipy": "1.18.1",
+    "timm": "1.0.32",
+    "torch": "2.16.0"
+   },
+   "commit": "70eb6ed8a3a601941756520fcdcb7652c95121e1"
+  },
+  "one image on one thread": {
+   "latency_ms": 2.7,
+   "latency_ms_95": 2.8,
+   "memory_mb": 118
+  }
+ },
+ "seconds": {
+  "mobilenet/original/none/linear": 8.7,
+  "mobilenet/photometric/none/linear": 15.8,
+  "mobilenet/background/none/linear": 21.2,
+  "mobilenet/all/none/linear": 22.2,
+  "mobilenet/all/mean/linear": 26.9,
+  "mobilenet/all/diagonal/linear": 27.4,
+  "mobilenet/all/coral/linear": 27.7,
+  "mobilenet/all/transport/linear": 30.0,
+  "mobilenet/all/none/svm": 6.0,
+  "mobilenet/all/coral/svm": 19.0
+ },
+ "distances": {
+  "none": {
+   "mmd2": 0.3547452469831796,
+   "p": 0.001996007984031936,
+   "proxy": 2.0
+  },
+  "mean": {
+   "mmd2": 0.09484112813245049,
+   "p": 0.001996007984031936,
+   "proxy": 2.0
+  },
+  "diagonal": {
+   "mmd2": 0.08391750739763815,
+   "p": 0.001996007984031936,
+   "proxy": 1.9661016949152543
+  },
+  "coral": {
+   "mmd2": 0.01581284729521959,
+   "p": 0.001996007984031936,
+   "proxy": 1.0749165143973285
+  },
+  "transport": {
+   "mmd2": 0.021683282424010852,
+   "p": 0.001996007984031936,
+   "proxy": 1.2774242328775756
+  },
+  "adaptation days against evaluation days": {
+   "mmd2": 0.007306359440434562,
+   "p": 0.021956087824351298,
+   "proxy": 0.4968424285467494
+  }
+ },
+ "sensitivity": [
+  {
+   "study": "penalty",
+   "value": 10,
+   "draw": 0,
+   "balanced_accuracy": 0.7445482866043612,
+   "recall": [
+    0.8317757009345794,
+    0.6355140186915887,
+    0.7663551401869159
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5048840048840049,
+    "recall": [
+     0.2087912087912088,
+     0.6263736263736264,
+     0.6794871794871795
+    ]
+   },
+   "alignment": "none"
+  },
+  {
+   "study": "penalty",
+   "value": 10,
+   "draw": 0,
+   "balanced_accuracy": 0.4579439252336448,
+   "recall": [
+    0.6682242990654206,
+    0.6355140186915887,
+    0.07009345794392523
+   ],
+   "replication": {
+    "balanced_accuracy": 0.41391941391941395,
+    "recall": [
+     0.03296703296703297,
+     0.826007326007326,
+     0.38278388278388276
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "penalty",
+   "value": 30,
+   "draw": 0,
+   "balanced_accuracy": 0.7445482866043615,
+   "recall": [
+    0.8644859813084113,
+    0.6542056074766355,
+    0.7149532710280374
+   ],
+   "replication": {
+    "balanced_accuracy": 0.49023199023199027,
+    "recall": [
+     0.19047619047619047,
+     0.6483516483516484,
+     0.6318681318681318
+    ]
+   },
+   "alignment": "none"
+  },
+  {
+   "study": "penalty",
+   "value": 30,
+   "draw": 0,
+   "balanced_accuracy": 0.4766355140186916,
+   "recall": [
+    0.6728971962616822,
+    0.6635514018691588,
+    0.09345794392523364
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4236874236874237,
+    "recall": [
+     0.031135531135531136,
+     0.8205128205128205,
+     0.4194139194139194
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "penalty",
+   "value": 100,
+   "draw": 0,
+   "balanced_accuracy": 0.7725856697819315,
+   "recall": [
+    0.8598130841121495,
+    0.7009345794392523,
+    0.7570093457943925
+   ],
+   "replication": {
+    "balanced_accuracy": 0.47924297924297926,
+    "recall": [
+     0.16666666666666666,
+     0.6465201465201466,
+     0.6245421245421245
+    ]
+   },
+   "alignment": "none"
+  },
+  {
+   "study": "penalty",
+   "value": 100,
+   "draw": 0,
+   "balanced_accuracy": 0.5000000000000001,
+   "recall": [
+    0.705607476635514,
+    0.677570093457944,
+    0.11682242990654206
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4365079365079365,
+    "recall": [
+     0.038461538461538464,
+     0.7985347985347986,
+     0.4725274725274725
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "penalty",
+   "value": 300,
+   "draw": 0,
+   "balanced_accuracy": 0.7616822429906541,
+   "recall": [
+    0.8317757009345794,
+    0.7102803738317757,
+    0.7429906542056075
+   ],
+   "replication": {
+    "balanced_accuracy": 0.47252747252747257,
+    "recall": [
+     0.14835164835164835,
+     0.6538461538461539,
+     0.6153846153846154
+    ]
+   },
+   "alignment": "none"
+  },
+  {
+   "study": "penalty",
+   "value": 300,
+   "draw": 0,
+   "balanced_accuracy": 0.5202492211838007,
+   "recall": [
+    0.7429906542056075,
+    0.6682242990654206,
+    0.14953271028037382
+   ],
+   "replication": {
+    "balanced_accuracy": 0.44932844932844934,
+    "recall": [
+     0.04395604395604396,
+     0.7802197802197802,
+     0.5238095238095238
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "penalty",
+   "value": 1000,
+   "draw": 0,
+   "balanced_accuracy": 0.7679127725856697,
+   "recall": [
+    0.8084112149532711,
+    0.7429906542056075,
+    0.7523364485981309
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4664224664224664,
+    "recall": [
+     0.12087912087912088,
+     0.6483516483516484,
+     0.63003663003663
+    ]
+   },
+   "alignment": "none"
+  },
+  {
+   "study": "penalty",
+   "value": 1000,
+   "draw": 0,
+   "balanced_accuracy": 0.5576323987538941,
+   "recall": [
+    0.7663551401869159,
+    0.6682242990654206,
+    0.2383177570093458
+   ],
+   "replication": {
+    "balanced_accuracy": 0.46459096459096455,
+    "recall": [
+     0.04945054945054945,
+     0.7472527472527473,
+     0.5970695970695971
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "shrinkage",
+   "value": 0,
+   "draw": 0,
+   "balanced_accuracy": 0.49221183800623053,
+   "recall": [
+    0.6962616822429907,
+    0.677570093457944,
+    0.102803738317757
+   ],
+   "replication": {
+    "balanced_accuracy": 0.442002442002442,
+    "recall": [
+     0.03296703296703297,
+     0.8095238095238095,
+     0.4835164835164835
+    ]
+   }
+  },
+  {
+   "study": "shrinkage",
+   "value": 0.01,
+   "draw": 0,
+   "balanced_accuracy": 0.5077881619937695,
+   "recall": [
+    0.7149532710280374,
+    0.6822429906542056,
+    0.1261682242990654
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4365079365079365,
+    "recall": [
+     0.03663003663003663,
+     0.7948717948717948,
+     0.47802197802197804
+    ]
+   }
+  },
+  {
+   "study": "shrinkage",
+   "value": 0.1,
+   "draw": 0,
+   "balanced_accuracy": 0.5031152647975078,
+   "recall": [
+    0.7336448598130841,
+    0.6822429906542056,
+    0.09345794392523364
+   ],
+   "replication": {
+    "balanced_accuracy": 0.41452991452991456,
+    "recall": [
+     0.040293040293040296,
+     0.7710622710622711,
+     0.43223443223443225
+    ]
+   }
+  },
+  {
+   "study": "shrinkage",
+   "value": 0.5,
+   "draw": 0,
+   "balanced_accuracy": 0.5264797507788161,
+   "recall": [
+    0.794392523364486,
+    0.7009345794392523,
+    0.08411214953271028
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4157509157509158,
+    "recall": [
+     0.04395604395604396,
+     0.8095238095238095,
+     0.39377289377289376
+    ]
+   }
+  },
+  {
+   "study": "shrinkage",
+   "value": 1,
+   "draw": 0,
+   "balanced_accuracy": 0.6370716510903427,
+   "recall": [
+    0.7757009345794392,
+    0.8504672897196262,
+    0.2850467289719626
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3608058608058608,
+    "recall": [
+     0.06776556776556776,
+     0.8278388278388278,
+     0.18681318681318682
+    ]
+   }
+  },
+  {
+   "study": "source moments with equal class shares",
+   "value": "mean",
+   "draw": 0,
+   "balanced_accuracy": 0.792834890965732,
+   "recall": [
+    0.7383177570093458,
+    0.8598130841121495,
+    0.780373831775701
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5347985347985348,
+    "recall": [
+     0.04395604395604396,
+     0.8901098901098901,
+     0.6703296703296703
+    ]
+   }
+  },
+  {
+   "study": "source moments with equal class shares",
+   "value": "diagonal",
+   "draw": 0,
+   "balanced_accuracy": 0.7959501557632399,
+   "recall": [
+    0.7570093457943925,
+    0.8691588785046729,
+    0.7616822429906542
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5183150183150184,
+    "recall": [
+     0.04945054945054945,
+     0.8461538461538461,
+     0.6593406593406593
+    ]
+   }
+  },
+  {
+   "study": "source moments with equal class shares",
+   "value": "coral",
+   "draw": 0,
+   "balanced_accuracy": 0.6137071651090342,
+   "recall": [
+    0.5981308411214953,
+    0.602803738317757,
+    0.6401869158878505
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5341880341880342,
+    "recall": [
+     0.06227106227106227,
+     0.7435897435897436,
+     0.7967032967032966
+    ]
+   }
+  },
+  {
+   "study": "source moments with equal class shares",
+   "value": "transport",
+   "draw": 0,
+   "balanced_accuracy": 0.7570093457943926,
+   "recall": [
+    0.7336448598130841,
+    0.7523364485981309,
+    0.7850467289719626
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5647130647130648,
+    "recall": [
+     0.02197802197802198,
+     0.7985347985347986,
+     0.8736263736263736
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 30,
+   "draw": 0,
+   "balanced_accuracy": 0.4735202492211838,
+   "recall": [
+    0.6308411214953271,
+    0.6635514018691588,
+    0.1261682242990654
+   ],
+   "replication": {
+    "balanced_accuracy": 0.41452991452991456,
+    "recall": [
+     0.1227106227106227,
+     0.7692307692307693,
+     0.3516483516483517
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 90,
+   "draw": 0,
+   "balanced_accuracy": 0.5077881619937694,
+   "recall": [
+    0.6915887850467289,
+    0.616822429906542,
+    0.21495327102803738
+   ],
+   "replication": {
+    "balanced_accuracy": 0.45726495726495725,
+    "recall": [
+     0.02564102564102564,
+     0.8333333333333334,
+     0.5128205128205128
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 300,
+   "draw": 0,
+   "balanced_accuracy": 0.5498442367601246,
+   "recall": [
+    0.7476635514018691,
+    0.7009345794392523,
+    0.20093457943925233
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4945054945054945,
+    "recall": [
+     0.023809523809523808,
+     0.8205128205128205,
+     0.6391941391941391
+    ]
+   }
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 0,
+   "balanced_accuracy": 0.618380062305296,
+   "recall": [
+    0.34579439252336447,
+    0.9579439252336449,
+    0.5514018691588785
+   ],
+   "replication": {
+    "balanced_accuracy": 0.467032967032967,
+    "recall": [
+     0.0018315018315018315,
+     0.9743589743589743,
+     0.4249084249084249
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 0,
+   "balanced_accuracy": 0.5700934579439252,
+   "recall": [
+    0.49065420560747663,
+    0.8364485981308412,
+    0.38317757009345793
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5592185592185591,
+    "recall": [
+     0.009157509157509158,
+     0.9523809523809523,
+     0.7161172161172161
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 0,
+   "balanced_accuracy": 0.6137071651090343,
+   "recall": [
+    0.9392523364485982,
+    0.5186915887850467,
+    0.38317757009345793
+   ],
+   "replication": {
+    "balanced_accuracy": 0.34188034188034194,
+    "recall": [
+     0.3882783882783883,
+     0.34615384615384615,
+     0.29120879120879123
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 0,
+   "balanced_accuracy": 0.6853582554517134,
+   "recall": [
+    0.8411214953271028,
+    0.5420560747663551,
+    0.6728971962616822
+   ],
+   "replication": {
+    "balanced_accuracy": 0.48290598290598297,
+    "recall": [
+     0.06593406593406594,
+     0.5805860805860806,
+     0.8021978021978022
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 0,
+   "balanced_accuracy": 0.5342679127725857,
+   "recall": [
+    0.705607476635514,
+    0.897196261682243,
+    0.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3162393162393162,
+    "recall": [
+     0.027472527472527472,
+     0.9212454212454212,
+     0.0
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 0,
+   "balanced_accuracy": 0.5077881619937695,
+   "recall": [
+    0.6401869158878505,
+    0.8317757009345794,
+    0.0514018691588785
+   ],
+   "replication": {
+    "balanced_accuracy": 0.43223443223443225,
+    "recall": [
+     0.02564102564102564,
+     0.8296703296703297,
+     0.4413919413919414
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 0,
+   "balanced_accuracy": 0.8862928348909658,
+   "recall": [
+    0.7990654205607477,
+    0.8598130841121495,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4365079365079365,
+    "recall": [
+     0.08424908424908426,
+     0.3992673992673993,
+     0.826007326007326
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 0,
+   "balanced_accuracy": 0.8769470404984423,
+   "recall": [
+    0.8644859813084113,
+    0.7663551401869159,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5280830280830281,
+    "recall": [
+     0.13553113553113552,
+     0.6227106227106227,
+     0.826007326007326
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 0,
+   "balanced_accuracy": 0.8816199376947041,
+   "recall": [
+    0.780373831775701,
+    0.8644859813084113,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.43345543345543347,
+    "recall": [
+     0.016483516483516484,
+     0.47802197802197804,
+     0.8058608058608059
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 0,
+   "balanced_accuracy": 0.8816199376947041,
+   "recall": [
+    0.8084112149532711,
+    0.8364485981308412,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5396825396825397,
+    "recall": [
+     0.045787545787545784,
+     0.6904761904761905,
+     0.8827838827838828
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 0,
+   "balanced_accuracy": 0.9080996884735203,
+   "recall": [
+    0.8084112149532711,
+    0.9158878504672897,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.38217338217338215,
+    "recall": [
+     0.0641025641025641,
+     0.2967032967032967,
+     0.7857142857142857
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 0,
+   "balanced_accuracy": 0.9003115264797508,
+   "recall": [
+    0.822429906542056,
+    0.8785046728971962,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5213675213675214,
+    "recall": [
+     0.029304029304029304,
+     0.6904761904761905,
+     0.8443223443223443
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 0,
+   "balanced_accuracy": 0.9190031152647976,
+   "recall": [
+    0.8177570093457944,
+    0.9392523364485982,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4609279609279609,
+    "recall": [
+     0.007326007326007326,
+     0.554945054945055,
+     0.8205128205128205
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 0,
+   "balanced_accuracy": 0.9190031152647974,
+   "recall": [
+    0.8317757009345794,
+    0.9252336448598131,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5085470085470085,
+    "recall": [
+     0.02197802197802198,
+     0.6666666666666666,
+     0.836996336996337
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 30,
+   "draw": 1,
+   "balanced_accuracy": 0.5545171339563862,
+   "recall": [
+    0.6495327102803738,
+    0.7616822429906542,
+    0.2523364485981308
+   ],
+   "replication": {
+    "balanced_accuracy": 0.49694749694749696,
+    "recall": [
+     0.08608058608058608,
+     0.7124542124542125,
+     0.6923076923076923
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 90,
+   "draw": 1,
+   "balanced_accuracy": 0.45638629283489096,
+   "recall": [
+    0.6542056074766355,
+    0.602803738317757,
+    0.11214953271028037
+   ],
+   "replication": {
+    "balanced_accuracy": 0.42124542124542125,
+    "recall": [
+     0.05860805860805861,
+     0.8608058608058609,
+     0.3443223443223443
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 300,
+   "draw": 1,
+   "balanced_accuracy": 0.5,
+   "recall": [
+    0.6728971962616822,
+    0.677570093457944,
+    0.14953271028037382
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4664224664224664,
+    "recall": [
+     0.031135531135531136,
+     0.8498168498168498,
+     0.5183150183150184
+    ]
+   }
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 1,
+   "balanced_accuracy": 0.616822429906542,
+   "recall": [
+    0.411214953271028,
+    0.9439252336448598,
+    0.4953271028037383
+   ],
+   "replication": {
+    "balanced_accuracy": 0.43956043956043955,
+    "recall": [
+     0.0018315018315018315,
+     0.967032967032967,
+     0.3498168498168498
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 1,
+   "balanced_accuracy": 0.6199376947040499,
+   "recall": [
+    0.5093457943925234,
+    0.8271028037383178,
+    0.5233644859813084
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5439560439560439,
+    "recall": [
+     0.018315018315018316,
+     0.9358974358974359,
+     0.6776556776556777
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 1,
+   "balanced_accuracy": 0.5763239875389408,
+   "recall": [
+    0.9579439252336449,
+    0.4672897196261682,
+    0.3037383177570093
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3241758241758242,
+    "recall": [
+     0.4413919413919414,
+     0.2893772893772894,
+     0.24175824175824176
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 1,
+   "balanced_accuracy": 0.6635514018691588,
+   "recall": [
+    0.8598130841121495,
+    0.49065420560747663,
+    0.6401869158878505
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4188034188034188,
+    "recall": [
+     0.11355311355311355,
+     0.46153846153846156,
+     0.6813186813186813
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 1,
+   "balanced_accuracy": 0.514018691588785,
+   "recall": [
+    0.6355140186915887,
+    0.9065420560747663,
+    0.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3137973137973138,
+    "recall": [
+     0.01282051282051282,
+     0.9285714285714286,
+     0.0
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 1,
+   "balanced_accuracy": 0.48909657320872274,
+   "recall": [
+    0.6869158878504673,
+    0.705607476635514,
+    0.07476635514018691
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3846153846153846,
+    "recall": [
+     0.016483516483516484,
+     0.7655677655677655,
+     0.3717948717948718
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 1,
+   "balanced_accuracy": 0.8598130841121495,
+   "recall": [
+    0.822429906542056,
+    0.7570093457943925,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4816849816849817,
+    "recall": [
+     0.5531135531135531,
+     0.01282051282051282,
+     0.8791208791208791
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 1,
+   "balanced_accuracy": 0.8629283489096573,
+   "recall": [
+    0.8738317757009346,
+    0.7149532710280374,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5201465201465201,
+    "recall": [
+     0.13736263736263737,
+     0.6355311355311355,
+     0.7875457875457875
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 1,
+   "balanced_accuracy": 0.9049844236760124,
+   "recall": [
+    0.780373831775701,
+    0.9345794392523364,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4090354090354091,
+    "recall": [
+     0.04212454212454213,
+     0.38278388278388276,
+     0.8021978021978022
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 1,
+   "balanced_accuracy": 0.9003115264797508,
+   "recall": [
+    0.794392523364486,
+    0.9065420560747663,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5683760683760685,
+    "recall": [
+     0.03663003663003663,
+     0.7673992673992674,
+     0.9010989010989011
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 1,
+   "balanced_accuracy": 0.9221183800623053,
+   "recall": [
+    0.8504672897196262,
+    0.9158878504672897,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4090354090354091,
+    "recall": [
+     0.031135531135531136,
+     0.36996336996337,
+     0.826007326007326
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 1,
+   "balanced_accuracy": 0.9065420560747665,
+   "recall": [
+    0.8457943925233645,
+    0.8738317757009346,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5006105006105006,
+    "recall": [
+     0.029304029304029304,
+     0.6684981684981685,
+     0.8040293040293041
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 1,
+   "balanced_accuracy": 0.9190031152647976,
+   "recall": [
+    0.8177570093457944,
+    0.9392523364485982,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4609279609279609,
+    "recall": [
+     0.007326007326007326,
+     0.554945054945055,
+     0.8205128205128205
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 1,
+   "balanced_accuracy": 0.9190031152647974,
+   "recall": [
+    0.8317757009345794,
+    0.9252336448598131,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5085470085470085,
+    "recall": [
+     0.02197802197802198,
+     0.6666666666666666,
+     0.836996336996337
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 30,
+   "draw": 2,
+   "balanced_accuracy": 0.5638629283489096,
+   "recall": [
+    0.6074766355140186,
+    0.7757009345794392,
+    0.308411214953271
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5158730158730158,
+    "recall": [
+     0.04395604395604396,
+     0.8974358974358975,
+     0.6062271062271062
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 90,
+   "draw": 2,
+   "balanced_accuracy": 0.5716510903426791,
+   "recall": [
+    0.8037383177570093,
+    0.6308411214953271,
+    0.2803738317757009
+   ],
+   "replication": {
+    "balanced_accuracy": 0.42918192918192916,
+    "recall": [
+     0.04945054945054945,
+     0.6941391941391941,
+     0.5439560439560439
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 300,
+   "draw": 2,
+   "balanced_accuracy": 0.514018691588785,
+   "recall": [
+    0.7289719626168224,
+    0.6728971962616822,
+    0.14018691588785046
+   ],
+   "replication": {
+    "balanced_accuracy": 0.41269841269841273,
+    "recall": [
+     0.03296703296703297,
+     0.7655677655677655,
+     0.43956043956043955
+    ]
+   }
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 2,
+   "balanced_accuracy": 0.5996884735202492,
+   "recall": [
+    0.40654205607476634,
+    0.9439252336448598,
+    0.4485981308411215
+   ],
+   "replication": {
+    "balanced_accuracy": 0.43040293040293043,
+    "recall": [
+     0.0018315018315018315,
+     0.967032967032967,
+     0.32234432234432236
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 2,
+   "balanced_accuracy": 0.5607476635514018,
+   "recall": [
+    0.5467289719626168,
+    0.822429906542056,
+    0.3130841121495327
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5170940170940171,
+    "recall": [
+     0.016483516483516484,
+     0.8901098901098901,
+     0.6446886446886447
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 2,
+   "balanced_accuracy": 0.5607476635514019,
+   "recall": [
+    0.9579439252336449,
+    0.4766355140186916,
+    0.24766355140186916
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3083028083028083,
+    "recall": [
+     0.43772893772893773,
+     0.29120879120879123,
+     0.19597069597069597
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 2,
+   "balanced_accuracy": 0.6105919003115264,
+   "recall": [
+    0.9158878504672897,
+    0.4485981308411215,
+    0.4672897196261682
+   ],
+   "replication": {
+    "balanced_accuracy": 0.32905982905982906,
+    "recall": [
+     0.16117216117216118,
+     0.32783882783882784,
+     0.4981684981684982
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 2,
+   "balanced_accuracy": 0.5280373831775701,
+   "recall": [
+    0.6822429906542056,
+    0.9018691588785047,
+    0.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.31501831501831506,
+    "recall": [
+     0.02197802197802198,
+     0.9230769230769231,
+     0.0
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 2,
+   "balanced_accuracy": 0.47663551401869153,
+   "recall": [
+    0.6261682242990654,
+    0.7149532710280374,
+    0.08878504672897196
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4236874236874237,
+    "recall": [
+     0.03296703296703297,
+     0.7893772893772893,
+     0.44871794871794873
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 2,
+   "balanced_accuracy": 0.839563862928349,
+   "recall": [
+    0.6822429906542056,
+    0.8364485981308412,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5677655677655677,
+    "recall": [
+     0.0018315018315018315,
+     0.8534798534798534,
+     0.847985347985348
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 2,
+   "balanced_accuracy": 0.8426791277258566,
+   "recall": [
+    0.6869158878504673,
+    0.8411214953271028,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5757020757020758,
+    "recall": [
+     0.045787545787545784,
+     0.7710622710622711,
+     0.9102564102564102
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 2,
+   "balanced_accuracy": 0.8800623052959501,
+   "recall": [
+    0.7710280373831776,
+    0.8691588785046729,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4096459096459097,
+    "recall": [
+     0.08608058608058608,
+     0.27472527472527475,
+     0.8681318681318682
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 2,
+   "balanced_accuracy": 0.883177570093458,
+   "recall": [
+    0.8364485981308412,
+    0.8130841121495327,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5366300366300366,
+    "recall": [
+     0.07326007326007326,
+     0.663003663003663,
+     0.8736263736263736
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 2,
+   "balanced_accuracy": 0.8925233644859812,
+   "recall": [
+    0.7990654205607477,
+    0.8785046728971962,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.39987789987789985,
+    "recall": [
+     0.045787545787545784,
+     0.3131868131868132,
+     0.8406593406593407
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 2,
+   "balanced_accuracy": 0.897196261682243,
+   "recall": [
+    0.822429906542056,
+    0.8691588785046729,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5305250305250305,
+    "recall": [
+     0.031135531135531136,
+     0.6318681318681318,
+     0.9285714285714286
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 2,
+   "balanced_accuracy": 0.9190031152647976,
+   "recall": [
+    0.8177570093457944,
+    0.9392523364485982,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4609279609279609,
+    "recall": [
+     0.007326007326007326,
+     0.554945054945055,
+     0.8205128205128205
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 2,
+   "balanced_accuracy": 0.9190031152647974,
+   "recall": [
+    0.8317757009345794,
+    0.9252336448598131,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5085470085470085,
+    "recall": [
+     0.02197802197802198,
+     0.6666666666666666,
+     0.836996336996337
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 30,
+   "draw": 3,
+   "balanced_accuracy": 0.5934579439252337,
+   "recall": [
+    0.7429906542056075,
+    0.5,
+    0.5373831775700935
+   ],
+   "replication": {
+    "balanced_accuracy": 0.553113553113553,
+    "recall": [
+     0.06593406593406594,
+     0.76007326007326,
+     0.8333333333333334
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 90,
+   "draw": 3,
+   "balanced_accuracy": 0.5031152647975078,
+   "recall": [
+    0.6588785046728972,
+    0.6074766355140186,
+    0.24299065420560748
+   ],
+   "replication": {
+    "balanced_accuracy": 0.44078144078144077,
+    "recall": [
+     0.027472527472527472,
+     0.8278388278388278,
+     0.46703296703296704
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 300,
+   "draw": 3,
+   "balanced_accuracy": 0.5031152647975078,
+   "recall": [
+    0.7429906542056075,
+    0.6214953271028038,
+    0.14485981308411214
+   ],
+   "replication": {
+    "balanced_accuracy": 0.42918192918192916,
+    "recall": [
+     0.05311355311355311,
+     0.793040293040293,
+     0.4413919413919414
+    ]
+   }
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 3,
+   "balanced_accuracy": 0.5903426791277259,
+   "recall": [
+    0.3644859813084112,
+    0.9579439252336449,
+    0.4485981308411215
+   ],
+   "replication": {
+    "balanced_accuracy": 0.42735042735042733,
+    "recall": [
+     0.0018315018315018315,
+     0.9725274725274725,
+     0.3076923076923077
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 3,
+   "balanced_accuracy": 0.6199376947040498,
+   "recall": [
+    0.5327102803738317,
+    0.8691588785046729,
+    0.45794392523364486
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5286935286935287,
+    "recall": [
+     0.014652014652014652,
+     0.9084249084249084,
+     0.663003663003663
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 3,
+   "balanced_accuracy": 0.5778816199376947,
+   "recall": [
+    0.9579439252336449,
+    0.4672897196261682,
+    0.308411214953271
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3247863247863248,
+    "recall": [
+     0.44505494505494503,
+     0.2875457875457875,
+     0.24175824175824176
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 3,
+   "balanced_accuracy": 0.6355140186915887,
+   "recall": [
+    0.8177570093457944,
+    0.5607476635514018,
+    0.5280373831775701
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4108669108669109,
+    "recall": [
+     0.0641025641025641,
+     0.49633699633699635,
+     0.6721611721611722
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 3,
+   "balanced_accuracy": 0.5218068535825545,
+   "recall": [
+    0.6542056074766355,
+    0.9065420560747663,
+    0.004672897196261682
+   ],
+   "replication": {
+    "balanced_accuracy": 0.31440781440781446,
+    "recall": [
+     0.016483516483516484,
+     0.9267399267399268,
+     0.0
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 3,
+   "balanced_accuracy": 0.4828660436137071,
+   "recall": [
+    0.7710280373831776,
+    0.6308411214953271,
+    0.04672897196261682
+   ],
+   "replication": {
+    "balanced_accuracy": 0.398046398046398,
+    "recall": [
+     0.06227106227106227,
+     0.7509157509157509,
+     0.38095238095238093
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 3,
+   "balanced_accuracy": 0.8613707165109035,
+   "recall": [
+    0.7429906542056075,
+    0.8411214953271028,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5586080586080585,
+    "recall": [
+     0.005494505494505495,
+     0.7967032967032966,
+     0.8736263736263736
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 3,
+   "balanced_accuracy": 0.8676012461059189,
+   "recall": [
+    0.7710280373831776,
+    0.8317757009345794,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5683760683760685,
+    "recall": [
+     0.05128205128205128,
+     0.7490842490842491,
+     0.9047619047619048
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 3,
+   "balanced_accuracy": 0.8987538940809969,
+   "recall": [
+    0.8551401869158879,
+    0.8411214953271028,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.42246642246642246,
+    "recall": [
+     0.04212454212454213,
+     0.3772893772893773,
+     0.847985347985348
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 3,
+   "balanced_accuracy": 0.8847352024922118,
+   "recall": [
+    0.8785046728971962,
+    0.7757009345794392,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5457875457875457,
+    "recall": [
+     0.1043956043956044,
+     0.6446886446886447,
+     0.8882783882783882
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 3,
+   "balanced_accuracy": 0.9205607476635514,
+   "recall": [
+    0.8411214953271028,
+    0.9205607476635514,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.47252747252747257,
+    "recall": [
+     0.009157509157509158,
+     0.5787545787545788,
+     0.8296703296703297
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 3,
+   "balanced_accuracy": 0.9065420560747665,
+   "recall": [
+    0.8317757009345794,
+    0.8878504672897196,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5274725274725275,
+    "recall": [
+     0.0347985347985348,
+     0.6831501831501832,
+     0.8644688644688645
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 3,
+   "balanced_accuracy": 0.9190031152647976,
+   "recall": [
+    0.8177570093457944,
+    0.9392523364485982,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4609279609279609,
+    "recall": [
+     0.007326007326007326,
+     0.554945054945055,
+     0.8205128205128205
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 3,
+   "balanced_accuracy": 0.9190031152647974,
+   "recall": [
+    0.8317757009345794,
+    0.9252336448598131,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5085470085470085,
+    "recall": [
+     0.02197802197802198,
+     0.6666666666666666,
+     0.836996336996337
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 30,
+   "draw": 4,
+   "balanced_accuracy": 0.49688473520249227,
+   "recall": [
+    0.5841121495327103,
+    0.6588785046728972,
+    0.24766355140186916
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4621489621489621,
+    "recall": [
+     0.05311355311355311,
+     0.8186813186813187,
+     0.5146520146520146
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 90,
+   "draw": 4,
+   "balanced_accuracy": 0.5482866043613707,
+   "recall": [
+    0.794392523364486,
+    0.705607476635514,
+    0.14485981308411214
+   ],
+   "replication": {
+    "balanced_accuracy": 0.431013431013431,
+    "recall": [
+     0.02564102564102564,
+     0.7637362637362637,
+     0.5036630036630036
+    ]
+   }
+  },
+  {
+   "study": "adaptation photographs",
+   "value": 300,
+   "draw": 4,
+   "balanced_accuracy": 0.4890965732087227,
+   "recall": [
+    0.7102803738317757,
+    0.6074766355140186,
+    0.14953271028037382
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4536019536019536,
+    "recall": [
+     0.040293040293040296,
+     0.7710622710622711,
+     0.5494505494505495
+    ]
+   }
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 4,
+   "balanced_accuracy": 0.6728971962616823,
+   "recall": [
+    0.5,
+    0.9299065420560748,
+    0.5887850467289719
+   ],
+   "replication": {
+    "balanced_accuracy": 0.47802197802197804,
+    "recall": [
+     0.005494505494505495,
+     0.9505494505494505,
+     0.47802197802197804
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "early_blight",
+   "draw": 4,
+   "balanced_accuracy": 0.5514018691588785,
+   "recall": [
+    0.5093457943925234,
+    0.794392523364486,
+    0.35046728971962615
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5409035409035409,
+    "recall": [
+     0.027472527472527472,
+     0.9010989010989011,
+     0.6941391941391941
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 4,
+   "balanced_accuracy": 0.5809968847352025,
+   "recall": [
+    0.9485981308411215,
+    0.4953271028037383,
+    0.29906542056074764
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3247863247863248,
+    "recall": [
+     0.42124542124542125,
+     0.31135531135531136,
+     0.24175824175824176
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "late_blight",
+   "draw": 4,
+   "balanced_accuracy": 0.6604361370716512,
+   "recall": [
+    0.9018691588785047,
+    0.5186915887850467,
+    0.5607476635514018
+   ],
+   "replication": {
+    "balanced_accuracy": 0.39804639804639813,
+    "recall": [
+     0.10989010989010989,
+     0.43772893772893773,
+     0.6465201465201466
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 4,
+   "balanced_accuracy": 0.5311526479750779,
+   "recall": [
+    0.6915887850467289,
+    0.9018691588785047,
+    0.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3156288156288157,
+    "recall": [
+     0.023809523809523808,
+     0.9230769230769231,
+     0.0
+    ]
+   },
+   "alignment": "mean"
+  },
+  {
+   "study": "one class has 80% of the adaptation set",
+   "value": "healthy",
+   "draw": 4,
+   "balanced_accuracy": 0.4953271028037383,
+   "recall": [
+    0.8130841121495327,
+    0.6121495327102804,
+    0.06074766355140187
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3864468864468864,
+    "recall": [
+     0.06043956043956044,
+     0.6666666666666666,
+     0.43223443223443225
+    ]
+   },
+   "alignment": "coral"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 4,
+   "balanced_accuracy": 0.8909657320872274,
+   "recall": [
+    0.883177570093458,
+    0.7897196261682243,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.3540903540903541,
+    "recall": [
+     0.25274725274725274,
+     0.20512820512820512,
+     0.6043956043956044
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 30,
+   "draw": 4,
+   "balanced_accuracy": 0.8644859813084113,
+   "recall": [
+    0.8785046728971962,
+    0.7289719626168224,
+    0.985981308411215
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5073260073260073,
+    "recall": [
+     0.1227106227106227,
+     0.6593406593406593,
+     0.73992673992674
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 4,
+   "balanced_accuracy": 0.8987538940809969,
+   "recall": [
+    0.8271028037383178,
+    0.8691588785046729,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.44688644688644685,
+    "recall": [
+     0.0641025641025641,
+     0.4542124542124542,
+     0.8223443223443223
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 90,
+   "draw": 4,
+   "balanced_accuracy": 0.8956386292834891,
+   "recall": [
+    0.883177570093458,
+    0.8037383177570093,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5433455433455433,
+    "recall": [
+     0.07326007326007326,
+     0.717948717948718,
+     0.8388278388278388
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 4,
+   "balanced_accuracy": 0.9080996884735203,
+   "recall": [
+    0.8084112149532711,
+    0.9158878504672897,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.38156288156288154,
+    "recall": [
+     0.045787545787545784,
+     0.3626373626373626,
+     0.7362637362637363
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 300,
+   "draw": 4,
+   "balanced_accuracy": 0.9065420560747665,
+   "recall": [
+    0.8317757009345794,
+    0.8878504672897196,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5177045177045178,
+    "recall": [
+     0.016483516483516484,
+     0.6611721611721612,
+     0.8754578754578755
+    ]
+   },
+   "training": "source and target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 4,
+   "balanced_accuracy": 0.9190031152647976,
+   "recall": [
+    0.8177570093457944,
+    0.9392523364485982,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.4609279609279609,
+    "recall": [
+     0.007326007326007326,
+     0.554945054945055,
+     0.8205128205128205
+    ]
+   },
+   "training": "target"
+  },
+  {
+   "study": "target labels",
+   "value": 900,
+   "draw": 4,
+   "balanced_accuracy": 0.9190031152647974,
+   "recall": [
+    0.8317757009345794,
+    0.9252336448598131,
+    1.0
+   ],
+   "replication": {
+    "balanced_accuracy": 0.5085470085470085,
+    "recall": [
+     0.02197802197802198,
+     0.6666666666666666,
+     0.836996336996337
+    ]
+   },
+   "training": "source and target"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "candidate": "mobilenet/photometric/none/linear",
+ "served": "mobilenet/all/none/linear",
+ "promoted": false,
+ "checks": [
+  {
+   "check": "external accuracy: higher",
+   "mean": 0.0291,
+   "groups": 210,
+   "evidence": 1.763,
+   "passed": false
+  },
+  {
+   "check": "external recall, early_blight: loses less than 5 points",
+   "mean": -0.0483,
+   "groups": 70,
+   "evidence": 0.4461,
+   "passed": false
+  },
+  {
+   "check": "external recall, late_blight: loses less than 5 points",
+   "mean": 0.0905,
+   "groups": 70,
+   "evidence": 85.69,
+   "passed": true
+  },
+  {
+   "check": "external recall, healthy: loses less than 5 points",
+   "mean": 0.0452,
+   "groups": 70,
+   "evidence": 38.48,
+   "passed": false
+  },
+  {
+   "check": "external Brier score: not worse",
+   "mean": 0.0301,
+   "groups": 210,
+   "evidence": 635.4,
+   "passed": true
+  },
+  {
+   "check": "selective risk: at most 10%",
+   "mean": 0.0,
+   "groups": 210,
+   "evidence": 1.0,
+   "passed": false
+  },
+  {
+   "check": "coverage: at least 50%",
+   "mean": -1.0,
+   "groups": 210,
+   "evidence": 1.931e-27,
+   "passed": false
+  },
+  {
+   "check": "latency (ms)",
+   "mean": 2.7,
+   "limit": 200,
+   "passed": true
+  },
+  {
+   "check": "memory (MB)",
+   "mean": 118.0,
+   "limit": 1000,
+   "passed": true
+  }
+ ]
+}
