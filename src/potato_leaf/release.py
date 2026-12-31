@@ -3,6 +3,7 @@
     python -m potato_leaf.release propose               compare the new model with the served one
     python -m potato_leaf.release rollback --reason ..  go back to the model served before
     python -m potato_leaf.release status                show the served model and the history
+                                                        (--accept-history after a lost checkpoint)
 
 Exit codes: 0 the command took effect, 1 the new model was rejected, 2 nothing could be decided and
 nothing changed. docs/promotion.md states the rules.
@@ -10,6 +11,7 @@ nothing changed. docs/promotion.md states the rules.
 
 import argparse
 import contextlib
+import csv
 import json
 import os
 import shutil
@@ -21,10 +23,13 @@ import numpy as np
 
 from . import CLASSES
 from .bets import e_value
-from .config import BUNDLE, EVIDENCE, REGISTRY, ROOT, fingerprint, load_params
-from .predict import FILES, BundleError, checksum, read_bundle
+from .config import BUNDLE, EVIDENCE, MANIFEST, REGISTRY, ROOT, fingerprint, load_params, source
+from .predict import BundleError, checksum, read_bundle
 
 CONDITIONS = ("color", "swapped_test", "rotated", "darker", "blurred")
+
+
+ACCEPT = "Compare it with another record, such as MLflow, and then run `status --accept-history`."
 
 
 class Refused(Exception):
@@ -32,6 +37,20 @@ class Refused(Exception):
 
 
 # Evidence ---------------------------------------------------------------------------------------
+
+
+def protocol(params, manifest=MANIFEST):
+    """Identifies the photographs, the splits and the image changes with which a recipe is measured."""
+    setting = params["evaluate"]
+    parts = [checksum(manifest), setting["folds"], setting["repeats"], CONDITIONS]
+    return fingerprint([*parts, source("images"), source("versions")])
+
+
+def true_labels(manifest=MANIFEST):
+    """The class of every leaf, as the manifest of the photographs has it."""
+    with open(manifest, encoding="utf-8", newline="") as f:
+        labels = {row["leaf_id"]: CLASSES.index(row["label"]) for row in csv.DictReader(f)}
+    return dict(sorted(labels.items()))
 
 
 @dataclass(frozen=True)
@@ -86,13 +105,22 @@ def views(evidence):
     yield from ((f"recall, {name}", everything[evidence.labels == i]) for i, name in enumerate(CLASSES))
 
 
-def decide(new, served, rules):
+def evidence_needed(rules, proposal):
+    """What each check of the proposal with this number has to reach.
+
+    The k-th proposal on the same leaves may err with probability alpha / (k (k + 1)). These shares add up
+    to alpha, so repeated proposals do not wear the promise down.
+    """
+    return proposal * (proposal + 1) / rules["alpha"]
+
+
+def decide(new, served, rules, proposal=1):
     """Compare a new model with the served one. `served` is None before the first release.
 
-    Every check must pass. Each one wrongly passes with probability at most alpha, so a model that
-    breaks any single rule is released with probability at most alpha.
+    Every check must pass. docs/statistics.md says under which conditions a model that breaks a rule is
+    released with probability at most alpha, and what holds when the leaves are cross-validated.
     """
-    needed = 1 / rules["alpha"]
+    needed = evidence_needed(rules, proposal)
     checks = []
 
     def add(name, difference, margin):
@@ -107,6 +135,8 @@ def decide(new, served, rules):
     if served is not None:
         if new.protocol != served.protocol or not np.array_equal(new.leaves, served.leaves):
             raise Refused("The two models were not measured on the same leaves in the same way.")
+        if not np.array_equal(new.labels, served.labels):
+            raise Refused("The two measurements give a leaf different classes.")
         before = dict(views(served))
         for name, scores in quantities.items():
             loss = rules["loss"][name]
@@ -159,14 +189,17 @@ class Registry:
     """A folder with one unchangeable copy of each released model and the history of decisions.
 
     The history alone defines which model is served. Each line holds its own checksum and the one of the
-    line before it, so an edited or missing line is noticed. `pointer` repeats the served model for Docker
-    Compose.
+    line before it, so an edited line or a gap is noticed. A chain that ends too early still looks whole, so
+    `checkpoint`, a file outside the folder, remembers how far the history had come. `pointer` repeats the
+    served model for Docker Compose.
     """
 
-    def __init__(self, folder=REGISTRY, pointer=None):
+    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST):
         self.folder = Path(folder)
         self.history = self.folder / "history.jsonl"
         self.pointer = Path(pointer or ROOT / ".env")
+        self.checkpoint = self.pointer.with_name(".release-checkpoint")
+        self.manifest = manifest
 
     @contextlib.contextmanager
     def lock(self):
@@ -184,7 +217,8 @@ class Registry:
         finally:
             path.unlink(missing_ok=True)
 
-    def events(self):
+    def chain(self):
+        """The lines of the history, if every line fits its checksum and the line before it."""
         try:
             lines = self.history.read_text(encoding="utf-8").splitlines() if self.history.exists() else []
             events = [json.loads(line) for line in lines]
@@ -198,11 +232,32 @@ class Registry:
             before = event["sum"]
         return events
 
+    def events(self):
+        """The history, if it also reaches as far as the checkpoint."""
+        events = self.chain()
+        try:
+            known = json.loads(self.checkpoint.read_text(encoding="utf-8")) if self.checkpoint.exists() else None
+            if known is None and not events:
+                return events
+            if known is None:
+                raise Refused(f"The checkpoint {self.checkpoint} is missing. {ACCEPT}")
+            reached = events[known["lines"] - 1]["sum"] if known["lines"] else ""
+        except (IndexError, KeyError, TypeError, ValueError, OSError):
+            reached = known = None
+        if known is None or reached != known["sum"]:
+            raise Refused(f"The history does not contain the last known decision. Lines are missing. {ACCEPT}")
+        return events
+
+    def mark(self, events):
+        """Remember outside the folder how far the history has come."""
+        write(self.checkpoint, json.dumps({"lines": len(events), "sum": events[-1]["sum"] if events else ""}) + "\n")
+
     def state(self):
         return replay(self.events())
 
     def record(self, event):
         events = self.events()
+        self.mark(events)
         event = {"time": datetime.now(UTC).isoformat(timespec="seconds"), **event}
         event["before"] = events[-1]["sum"] if events else ""
         events.append(event | {"sum": fingerprint(event)})
@@ -210,29 +265,49 @@ class Registry:
         write(self.history, "".join(json.dumps(e) + "\n" for e in events))
 
     def point(self):
-        """Repeat the served model in the pointer file. Safe to run again after an interruption."""
-        served = self.state().served
-        if served:
+        """Repeat the end of the history in the two files outside. Safe to run again after an interruption."""
+        events = self.events()
+        if events:
+            self.mark(events)
+        if served := replay(events).served:
             write(self.pointer, f"MODEL={served}\n")
 
     def bundle(self, model):
         return self.folder / "models" / model
 
+    def release_of(self, model):
+        """The latest event that released this model, or None."""
+        return next((e for e in reversed(self.events()) if (e["action"], e["model"]) == ("release", model)), None)
+
     def verify(self, model):
-        """Refuse a stored model whose files are missing or changed."""
+        """Return the description of a stored model. Refuse a copy that is damaged, or is another model."""
         try:
-            read_bundle(self.bundle(model))
+            info = read_bundle(self.bundle(model))
+            description = checksum(self.bundle(model) / "bundle.json")
         except BundleError as error:
             raise Refused(f"The stored copy of model {model} is damaged. {error}") from error
+        if info["version"] != model:
+            raise Refused(f"The stored copy of model {model} is model {info['version']}.")
+        event = self.release_of(model)
+        if event and event["bundle"] != description:
+            raise Refused(f"The description of model {model} is not the one that was released.")
+        return info
 
     def store(self, bundle, model):
+        """Copy a bundle into the registry and return the checksum of its description."""
         target = self.bundle(model)
-        if target.exists():
-            return self.verify(model)
-        part = target.with_name(f"{model}.part")
+        if self.release_of(model) is None:  # what an interrupted release may have left
+            shutil.rmtree(target, ignore_errors=True)
+        if not target.exists():
+            self.copy(bundle, target)
+        self.verify(model)
+        return checksum(target / "bundle.json")
+
+    def copy(self, bundle, target):
+        part = target.with_name(f"{target.name}.part")
         shutil.rmtree(part, ignore_errors=True)
         part.mkdir(parents=True)
-        for name in (*FILES, "bundle.json"):
+        for name in (*read_bundle(bundle)["sha256"], "bundle.json"):
             shutil.copyfile(Path(bundle) / name, part / name)
         os.replace(part, target)
 
@@ -248,19 +323,30 @@ class Registry:
 
     def evidence(self, model):
         """The measurements with which a model was last released."""
-        name = [e["evidence"] for e in self.events() if (e["action"], e["model"]) == ("release", model)][-1]
+        name = self.release_of(model)["evidence"]
         path = self.folder / "evidence" / f"{name}.npz"
         if not path.exists() or checksum(path) != name:
             raise Refused(f"The stored evidence of model {model} is missing or was changed.")
         return Evidence.load(path)
+
+    def check_evidence(self, evidence, info):
+        """Refuse evidence that belongs to other photographs, other settings or another recipe."""
+        if evidence.recipe != info["recipe"]:
+            raise Refused("The evidence was measured for another training recipe.")
+        if info["manifest_sha256"] != checksum(self.manifest):
+            raise Refused("The model was trained on photographs that differ from the manifest.")
+        if evidence.protocol != protocol(load_params(), self.manifest):
+            raise Refused("The evidence was measured with another protocol.")
+        labels = true_labels(self.manifest)
+        if evidence.leaves.tolist() != list(labels) or evidence.labels.tolist() != list(labels.values()):
+            raise Refused("The leaves or classes of the evidence differ from the manifest.")
 
     def propose(self, bundle, evidence, rules):
         """Release or reject a new model. Any error leaves the served model as it was."""
         with self.lock(), unchanged_on_error():
             info = read_bundle(bundle)
             model = info["version"]
-            if evidence.recipe != info["recipe"]:
-                raise Refused("The evidence was measured for another training recipe.")
+            self.check_evidence(evidence, info)
             state = self.state()
             if model == state.served:
                 raise Refused(f"Model {model} is already served.")
@@ -268,11 +354,13 @@ class Registry:
                 raise Refused(f"Model {model} was withdrawn by a rollback.")
             if state.served:
                 self.verify(state.served)
-            decision = decide(evidence, self.evidence(state.served) if state.served else None, rules)
+            proposal = 1 + sum(e.get("protocol") == evidence.protocol for e in self.events())
+            decision = decide(evidence, self.evidence(state.served) if state.served else None, rules, proposal)
             event = {"action": "reject", "model": model, "replaces": state.served, "failed": decision.failed}
+            event |= {"protocol": evidence.protocol, "proposal": proposal}
             if decision.release:
-                self.store(bundle, model)
-                event |= {"action": "release", "evidence": self.store_evidence(evidence)}
+                event |= {"action": "release", "bundle": self.store(bundle, model)}
+                event |= {"evidence": self.store_evidence(evidence)}
             self.record(event)
             self.point()
             return decision
@@ -306,7 +394,9 @@ def main(argv=None):
     propose.add_argument("--bundle", type=Path, default=BUNDLE)
     propose.add_argument("--evidence", type=Path, default=EVIDENCE / "released.npz")
     commands.add_parser("rollback").add_argument("--reason", required=True)
-    commands.add_parser("status")
+    commands.add_parser("status").add_argument(
+        "--accept-history", action="store_true", help="trust the history as it is and write a new checkpoint"
+    )
     args = parser.parse_args(argv)
     registry = Registry()
     try:
@@ -319,6 +409,8 @@ def main(argv=None):
         if args.command == "rollback":
             print("serving", registry.rollback(args.reason))
             return 0
+        if args.accept_history:
+            registry.mark(registry.chain())
         registry.point()
         for event in registry.events():
             print(event["time"], event["action"], event["model"], event.get("reason") or "; ".join(event["failed"]))
