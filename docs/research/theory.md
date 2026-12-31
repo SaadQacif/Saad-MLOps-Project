@@ -150,7 +150,7 @@ Let the calibration partition consist of $`G`$ groups that are drawn independent
 p(t) = \mathbb P\bigl( \mathrm{Bin}(m, r) \le k \bigr) \quad \text{at } m = M(t),\ k = K(t), \qquad p(t) = 1 \text{ if } M(t) = 0 .
 ```
 
-Let $`t_1 > t_2 > \dots > t_m`$ be thresholds that are fixed in advance, and let $`H_j`$ be the hypothesis $`r(t_j) \ge r`$.
+Let $`t_1 > t_2 > \dots > t_J`$ be thresholds that are fixed in advance, and let $`H_j`$ be the hypothesis $`r(t_j) \ge r`$.
 
 **Proposition 5** (derived). *Let $`\hat t`$ be the last threshold in the sequence before the first $`j`$ with $`p(t_j) > \alpha`$. The probability that $`\hat t`$ exists and that its selective risk is at least $`r`$ is at most $`\alpha`$.*
 
