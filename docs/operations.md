@@ -10,9 +10,15 @@ python -m potato_leaf.release propose      # compare with the served model and r
 docker compose up --build                  # build and start the released model
 ```
 
-The second command writes the identifier of the served model to `.env`. Compose builds the images from the copy in the registry and tags them with that identifier, so the tag of a running container names its model. The images install the exact packages of `uv.lock`, whose checksums are compared, on a base image named by its digest.
+The second command writes the identifier of the served model to `.env`. Compose builds the image of the service from the copy in the registry and tags it with that identifier. The container compares this name with the model it finds and does not start with another one. The web app holds no model. It asks the service about every photograph, so the log, the metrics and the monitor miss nothing. The images install the exact packages of `uv.lock`, whose checksums are compared, on a base image named by its digest.
 
-On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl apply -k k8s` rolls it out. The same command starts the web app, Prometheus and MLflow. The images have to be in a registry that the cluster can read, and `images` in the same file takes its address. Two pods of the service answer requests, and an old pod stops only when a new one has answered its health check for five seconds. The pods run without root, on a read-only disk, without a service account, and a network policy forbids them to open connections. The cluster must have a network plugin that enforces such policies.
+On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl apply -k k8s` rolls it out. The same command starts the web app, Prometheus and MLflow. The images have to be in a registry that the cluster can read, and `images` in the same file takes its address. Two pods of the service answer requests, and an old pod stops only when a new one has answered its health check for five seconds. The pods run without root, on a read-only disk and without a service account. A network policy forbids the pods of the service to open connections, and lets the web app reach the service and nothing else. The cluster must have a network plugin that enforces such policies.
+
+## A public release
+
+The workflow Release, started by hand under Actions, repeats every check on the chosen commit. It then publishes the very images and the model that were tested, together with `kubernetes.yaml`, in which every image is named by its digest, and with checksums. GitHub signs a statement of which workflow and which commit built them, and `gh attestation verify` checks it. The version comes from `pyproject.toml`, and a version that exists already is refused. Every action used on the way is pinned to a commit.
+
+The page at https://saadqacif.github.io/Saad-MLOps-Project/ runs the released model in the visitor's browser. CI writes it with `python -m potato_leaf.page`, tries it in Chrome against the answers of the service, and publishes it when all other checks have passed. It has no server that could fail or be flooded, and it sees no photograph.
 
 ## Going back
 
@@ -27,8 +33,16 @@ On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl appl
 | `POTATO_LEAF_SLOTS` | photographs handled at the same time | 2 |
 | `POTATO_LEAF_THREADS` | processor threads for each photograph | 1 |
 | `POTATO_LEAF_ADMIN_PORT` | second port for `/health` and `/metrics` | 9000 |
+| `POTATO_LEAF_MODEL` | the only model that the service may start with | the model that the image was built for |
+| `POTATO_LEAF_API` | for the web app, the address of the service | `http://api:8000` in Compose, `http://potato-leaf-api` in Kubernetes |
 
-The service has no encryption of its own. Outside a private network it belongs behind a proxy that provides HTTPS and limits the number of requests from one address, and the token should be set.
+The service has no encryption of its own. Outside a private network it belongs behind a proxy that provides HTTPS and limits the number of requests from one address, and the token should be set. The web app reads the same token and sends it along.
+
+## Memory
+
+The memory of the service has a limit that follows from the largest uploads. The size and the shape of a photograph are checked before any pixel is decoded. A JPEG may have 50 megapixels, and a PNG or WebP 16. One side may be at most eight times as long as the other. Only the centre square is resized, so no image on the way is larger than the photograph. Decoding then takes at most 400 MB, for a progressive JPEG with four colours, or 250 MB for a WebP. Two photographs at a time make 800 MB. The process itself needs about 150 MB, and sixteen uploads of 15 MB that wait in `/tmp`, which counts as memory, another 240 MB. The sum is about 1,200 MB, and the container may use 1,536.
+
+This works only if the memory of a photograph is given back when its answer is sent. The C library keeps large blocks for each thread by default, so the image sets `MALLOC_MMAP_THRESHOLD_`, which makes it return every block above 1 MB. The load test sends the most expensive uploads from 200 clients at once. The process then stayed below 950 MB, and no request was left without an answer. [`benchmark.py`, `test_service.py`]
 
 ## Alerts
 
@@ -44,16 +58,19 @@ Prometheus comes with Docker Compose, on port 9090 of the same machine, and with
 
 Every pod follows the photographs that it receives itself, so two pods together need about twice as many for an alarm as one. A change of the photographs is not proof of a loss of accuracy. Only labels show that, and the monitor tests them against the promised 95%.
 
+The service also counts how often the SVM, the MLP and the random forest give another label than the answer, as `potato_leaf_disagreements_total`. There is no alert on it. A share that rises tells the operator which photographs to look at, and it shows on real traffic how the candidates compare before one of them is proposed.
+
 ## When things break
 
 | What breaks | What happens |
 |---|---|
 | A file of the model is damaged | the service refuses to start, and Kubernetes keeps the old pods [`check_kubernetes.py`] |
 | A library or processor changes the model's answers | the answer to a drawn test image differs from the stored one, and the service refuses to start [`test_service.py`] |
-| The registry is locked, damaged or unreachable | the release command stops with exit code 2 and the service continues [`test_release.py`] |
+| The registry is locked, damaged, cut short or unreachable | the release command stops with exit code 2 and the service continues [`test_release.py`] |
 | The disk fails during a release | the history holds the whole decision or none of it [`test_release.py`] |
 | More requests arrive than can be handled | a photograph waits for at most a second and is then refused with status 503 and a time to try again [`test_service.py`, `benchmark.py`] |
-| An upload is cut off, is no photograph, or has more than 50 megapixels | status 400, before its pixels are decoded [`test_service.py`] |
+| An upload is cut off, is no photograph, is too large or is a long thin strip | status 400; size and shape are checked before the pixels are decoded [`test_service.py`] |
+| The service stops while the web app runs | the web app says that the service cannot be reached and answers again when it is back [`test_app.py`] |
 | The log cannot be written | the answer is given and the failure is counted [`test_service.py`] |
 | A prediction hangs for 30 seconds | the health check fails, and Kubernetes restarts the pod [`test_service.py`] |
 | A pod is killed without warning | the other pod answers; requests in flight are lost and should be repeated [`check_kubernetes.py`] |

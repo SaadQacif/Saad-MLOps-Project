@@ -2,11 +2,13 @@
 
 ## What it does
 
-The model reads one photograph of a potato leaf and gives probabilities for early blight, late blight and healthy, together with a p-value that says how familiar the photograph is. The web application shows no diagnosis when the p-value is below 0.01. The model is meant for teaching and for work on reliable machine learning. It is not meant for decisions about a crop, and no such use has been tested.
+The model reads one photograph of a potato leaf and gives probabilities for early blight, late blight and healthy, together with a p-value that says how familiar the photograph is. The web application and the [public page](https://saadqacif.github.io/Saad-MLOps-Project/) show no diagnosis when the p-value is below 0.01. The model is meant for teaching and for work on reliable machine learning. It is not meant for decisions about a crop, and no such use has been tested.
 
 ## How it is made
 
-A MobileNetV3 network trained on ImageNet turns the photograph into 1,280 numbers. It is not changed. A multinomial logistic regression with class weights, fitted on 538 leaves of PlantVillage, turns them into probabilities. Each photograph enters the training in four versions: as it is, with its background removed, on a random background, and after random changes of light, contrast, sharpness and position. The settings are in `params.yaml` and are the same in every fold. The bundle holds the network as an ONNX file, the regression and the familiarity check as plain arrays, and a file with their checksums and origin.
+A MobileNetV3 network trained on ImageNet turns the photograph into 1,280 numbers. It is not changed. A linear layer, which is a multinomial logistic regression with class weights fitted on 538 leaves of PlantVillage, turns them into probabilities. Each photograph enters the training in four versions: as it is, with its background removed, on a random background, and after random changes of light, contrast, sharpness and position. The settings are in `params.yaml` and are the same in every fold. The bundle holds the network as an ONNX file, the classifiers and the familiarity check as plain arrays, and a file with their checksums and origin.
+
+A support vector machine, a multilayer perceptron and a random forest, trained on the same photographs, answer beside the linear layer. Their answers are in the log and in the metrics and never change the label. The [technical report](report.md) compares them.
 
 ## How well it works
 

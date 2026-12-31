@@ -5,7 +5,9 @@ import re
 
 import pytest
 
-from potato_leaf.config import RESULTS, ROOT
+from potato_leaf.config import RESULTS, ROOT, load_params
+from potato_leaf.novelty import simultaneous_bounds
+from potato_leaf.release import evidence_needed
 
 
 def percent(value):
@@ -24,6 +26,27 @@ def page(name):
     return (ROOT / name).read_text(encoding="utf-8")
 
 
+MODELS = {
+    "MobileNet with a linear layer (served)": "network, all versions",
+    "MobileNet with an SVM": "network, svm",
+    "MobileNet with an MLP": "network, mlp",
+    "MobileNet with a random forest": "network, forest",
+    "Descriptors with an SVM": "descriptors",
+    "Descriptors with an MLP": "descriptors, mlp",
+    "Descriptors with a random forest": "descriptors, forest",
+    "Eight border pixels with a random forest": "border pixels",
+}
+
+
+def comparison(evaluation):
+    """The rows of the table that compares all classifiers."""
+    for title, name in MODELS.items():
+        model, web = evaluation["models"][name], evaluation["field"].get(name)
+        cells = [model["color"]["accuracy"], model.get("swapped_test", {}).get("accuracy")]
+        cells += [model["color"]["healthy_recall"], web and web["accuracy"]]
+        yield " | ".join([f"| {title}", *(interval(c) if c else "not measured" for c in cells)]) + " |"
+
+
 @pytest.fixture(scope="module")
 def results():
     names = ("evaluation", "features", "release", "benchmark", "kubernetes")
@@ -34,21 +57,12 @@ def test_readme(results):
     readme, evaluation = page("README.md"), results["evaluation"]
     models, monitor = evaluation["models"], evaluation["monitor"]
     served, originals = models["network, all versions"], models["network, color only"]
-    rows = {
-        "Network, trained on four versions (served)": served,
-        "Network, trained on original photographs only": originals,
-        "Measured descriptors and a support vector machine": models["descriptors"],
-    }
-    quoted = [
-        f"| {title} | {interval(m['color']['accuracy'])} | {interval(m['swapped_test']['accuracy'])} "
-        f"| {interval(m['color']['healthy_recall'])} |"
-        for title, m in rows.items()
-    ]
     field = evaluation["field"]["network, all versions"]["accuracy"]
-    border = models["border pixels"]["color"]
     simulation = results["release"]["simulation"]
     at_20 = simulation["loss_of_healthy_recall"].index(0.2)
-    quoted += [
+    checks = results["release"]["cross_validation"]
+    largest = max(r["memory_mb"] for r in results["benchmark"]["largest accepted"])
+    quoted = [
         f"right for {percent(served['color']['accuracy']['value'])}% of photographs "
         f"(95% interval {span(served['color']['accuracy'])})",
         f"right for {percent(field['value'])}% ({span(field)})",
@@ -56,8 +70,12 @@ def test_readme(results):
         f"only {percent(monitor['flagged']['color'])}% of new leaves",
         f"model scores {percent(models['network, leaves mixed']['color']['accuracy']['value'])}%",
         f"held out it scores {percent(evaluation['unseen_stretches']['accuracy']['value'])}%",
-        f"right for {percent(border['accuracy']['value'])}% of the photographs",
-        f"| {interval(border['accuracy'])} | not measured | {interval(border['healthy_recall'])} |",
+        f"right for {percent(models['border pixels']['color']['accuracy']['value'])}% of the photographs",
+        f"falls from {percent(originals['color']['accuracy']['value'])}% to "
+        f"{percent(originals['swapped_test']['accuracy']['value'])}%",
+        f"{percent(checks['accuracy']['errors'])}% and {percent(checks['recall, healthy']['errors'])}% of them",
+        f"accepts below {-(-largest // 50) * 50:,.0f} MB",
+        *comparison(evaluation),
         f"lets through {100 * simulation['released_despite_loss_plain'][at_20]:.0f}% of the models",
         f"after a median of {monitor['changes']['field']['median']:.0f}, and a stream with a quarter of them "
         f"after {monitor['changes']['field, 25%']['median']:.0f}",
@@ -70,6 +88,7 @@ def test_readme(results):
     assert simulation["released_despite_loss"][at_20] == 0
     planned = ("no change", "new model", "damaged model", "rollback")
     assert not any(results["kubernetes"][step]["failed"] for step in planned)
+    assert results["kubernetes"]["web_app"]["counted_and_recorded_by_the_service"]
 
 
 def test_model_card_and_report(results):
@@ -82,11 +101,34 @@ def test_model_card_and_report(results):
         assert " | ".join(interval(served[k]) for k in keys) in card
         assert " | ".join(interval(models[n][condition]["accuracy"]) for n in names) in report
     simulation = results["release"]["simulation"]
-    at_12 = simulation["loss_of_healthy_recall"].index(0.12)
-    assert f"released in {percent(simulation['released_despite_loss'][at_12])}% of the cases" in report
+    at_limit = simulation["loss_of_healthy_recall"].index(load_params()["release"]["loss"]["recall, healthy"])
+    assert f"released in {percent(simulation['released_despite_loss'][at_limit])}% of the cases" in report
+    for row in comparison(results["evaluation"]):
+        assert row in report
     monitor = results["evaluation"]["monitor"]
-    for name in ("field", "swapped_test", "blurred", "field, 25%", "darker"):
+    for name in ("field", "swapped_test", "blurred", "field, 25%"):
         assert re.search(rf"(after|of) {monitor['changes'][name]['median']:.0f}\b", report), name
+
+
+def test_statistics_and_rules(results):
+    text, checks = page("docs/statistics.md"), results["release"]["cross_validation"]
+    for name in ("accuracy", "recall, healthy"):
+        c = checks[name]
+        cells = (
+            percent(c["loss"]),
+            f"{percent(c['errors'])}% of {checks['data_sets']}",
+            f"{percent(c['errors_at_most'])}%",
+        )
+        assert " | ".join(cells) in text
+        assert c["errors_at_most"] < checks["level"]
+    rules = load_params()["release"]
+    assert [evidence_needed(rules, k) for k in (1, 2, 3)] == pytest.approx([40, 120, 240])
+    assert "40, then 120, then 240" in text
+    limits = page("docs/promotion.md")
+    assert (
+        f"less than 3 points for the blights, {100 * rules['loss']['recall, healthy']:.0f} for healthy leaves" in limits
+    )
+    assert f"smallest value is $`b_1 = {simultaneous_bounds(269, 0.95)[0]:.3f}`$, against $`p = {1 / 270:.3f}`$" in text
 
 
 def test_features_page(results):

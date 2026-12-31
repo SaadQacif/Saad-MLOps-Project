@@ -13,14 +13,15 @@
 | Model version | a released model with its signature, an example, the exact packages and a copy of the code |
 | Tag `state` | served, earlier or withdrawn, as in the registry |
 | Alias `served` | the version of the model that is served now |
+| Tag `history` of the model | the checksum of the last line of the registry's history |
 
-A run is recorded only if its settings produce the identifier that the evidence carries. Numbers of one recipe can therefore not end up beside the settings of another.
+A run is recorded only if its settings produce the identifier that the evidence carries. Numbers of one recipe can therefore not end up beside the settings of another. The ten recipes are the linear layer, the SVM, the MLP and the random forest on the network, the last three on the measured descriptors, and three variations of the training photographs and the penalty.
 
 ## What holds
 
-The command can be repeated at any time. A run is found again by a checksum of its evidence and a model by its identifier, so a repetition adds nothing. After each run of the command the alias names the model that the registry serves, also after a rollback, and also when somebody had moved the alias by hand. The command then downloads the served version and compares its files with the registry. `--check` does only this comparison, and exit code 2 says that the two disagree.
+The command can be repeated at any time. A run is found again by a checksum of its evidence and a model by its identifier, so a repetition adds nothing. After each run of the command the alias names the model that the registry serves, also after a rollback, and also when somebody had moved the alias by hand. The command then downloads the served version and compares its files with the registry. `--check` does only this comparison, and exit code 2 says that the two disagree. The command also refuses a history that no longer contains the last line which MLflow has seen.
 
-The model in MLflow predicts through the same code as the service, starts with the same checksum comparison and test answer, and gives the same probabilities.
+The model in MLflow predicts through the same code as the service, starts with the same checksum comparison and test answer, and gives the same probabilities. Its table also has the label that each of the other classifiers gives.
 
 ```python
 import mlflow, pandas as pd
