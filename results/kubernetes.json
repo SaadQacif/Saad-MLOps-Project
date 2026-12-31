@@ -1,21 +1,29 @@
 {
   "outgoing_connections_blocked": false,
+  "monitoring": {
+    "instances": 2,
+    "quiet_before": true,
+    "seconds_until_the_alert": 14
+  },
+  "tracking": {
+    "agrees_after_restart": true
+  },
   "no change": {
     "seconds": 5,
-    "answered": 246,
+    "answered": 242,
     "failed": 0
   },
   "new model": {
     "finished": true,
-    "seconds": 15,
-    "answered": 540,
+    "seconds": 16,
+    "answered": 565,
     "failed": 0
   },
   "damaged model": {
     "finished": false,
     "seconds": 31,
     "reason_in_the_log": true,
-    "answered": 1069,
+    "answered": 1084,
     "failed": 0
   },
   "rollback": {
@@ -26,8 +34,8 @@
   },
   "killed pod": {
     "finished": true,
-    "seconds": 7,
-    "answered": 297,
-    "failed": 3
+    "seconds": 8,
+    "answered": 337,
+    "failed": 2
   }
 }

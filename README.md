@@ -10,7 +10,7 @@ On new leaves photographed like the training ones, the model is right for 98.3% 
 
 Five notebooks lead from the photographs to the running service, with their results shown. [The photographs](notebooks/01_data.ipynb) shows how the data were collected and which shortcuts they offer. [Feature extraction](notebooks/02_features.ipynb) measures the leaf and its lesions. [The model](notebooks/03_model.ipynb) trains and tests the network. [Releasing a model](notebooks/04_release.ipynb) shows the rule that guards the service. [Deployment and monitoring](notebooks/05_deployment_and_monitoring.ipynb) starts the service and lets it meet a change.
 
-The [technical report](docs/report.md) has the results in one place and says what has not been measured. The [model card](docs/model_card.md) and the [data sheet](docs/data_sheet.md) state what the model and the photographs can and cannot support. The definitions of the [descriptors](docs/features.md), the [rules for a release](docs/promotion.md), the [proofs](docs/statistics.md) behind them and the [guide for operators](docs/operations.md) have pages of their own.
+The [technical report](docs/report.md) has the results in one place and says what has not been measured. The [model card](docs/model_card.md) and the [data sheet](docs/data_sheet.md) state what the model and the photographs can and cannot support. The definitions of the [descriptors](docs/features.md), the [rules for a release](docs/promotion.md), the [proofs](docs/statistics.md) behind them, the [records in MLflow](docs/tracking.md) and the [guide for operators](docs/operations.md) have pages of their own.
 
 ## What makes the numbers trustworthy
 
@@ -65,11 +65,11 @@ docker compose up --build
 curl -F "image=@leaf.jpg" http://localhost:8000/predict
 ```
 
-The service answers on port 8000 and the web application on port 8501. `kubectl apply -k k8s` runs the service on Kubernetes, and `python -m potato_leaf.track` records the model and its results in MLflow.
+The service answers on port 8000 and the web application on port 8501. Prometheus watches the service and shows its alerts on port 9090. `docker compose up -d --build mlflow` starts an MLflow server on port 5000, and `python -m potato_leaf.track` fills it with every measured recipe and every released model. `kubectl apply -k k8s` runs the same four parts on Kubernetes.
 
 ## How it holds up
 
-With two processor cores the service answers a photograph of 256 pixels in 12 ms and about 161 of them per second, or 31 photographs of 12 megapixels per second. With 200 clients at once it stays below 450 MB of memory, and its health check answers within 30 ms. In a Kubernetes cluster under constant requests, a new version, a damaged model and a rollback lost no request. The damaged model never served one, because its checksum did not match. Killing a pod without warning lost 3 of 300.
+With two processor cores the service answers a photograph of 256 pixels in 12 ms and about 161 of them per second, or 31 photographs of 12 megapixels per second. With 200 clients at once it stays below 450 MB of memory, and its health check answers within 30 ms. In a Kubernetes cluster under constant requests, a new version, a damaged model and a rollback lost no request. The damaged model never served one, because its checksum did not match. Killing a pod without warning lost 2 of 339. Prometheus stayed quiet until photographs from the web arrived and raised the alert 14 seconds after them. MLflow kept its records when its pod was replaced.
 
 ## Where things are
 

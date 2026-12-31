@@ -1,31 +1,35 @@
-"""Run the service in a real Kubernetes cluster and break it on purpose.
+"""Run everything in k8s/ in a real Kubernetes cluster and break it on purpose.
 
     kind create cluster --name potato-leaf --config tests/kind.yaml --wait 120s
     python tests/check_kubernetes.py MODEL
 
-The image potato-leaf-api:MODEL has to exist in Docker. While a client sends photographs without a pause,
-the script moves to a second model, tries a model with a damaged file, rolls back, and kills a pod. It
-writes results/kubernetes.json.
+The images that `docker compose --profile tracking build` makes have to exist. The script checks that
+Prometheus finds the service and reports photographs from the web, and that MLflow keeps its records when
+its pod is replaced. Then, while a client sends photographs without a pause, it moves to a second model,
+tries a model with a damaged file, rolls back, and kills a pod. It writes results/kubernetes.json.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import tempfile
 import threading
 import time
+import urllib.parse
 import urllib.request
 from collections import Counter
 from pathlib import Path
 
 from benchmark import LINE, body
 
-from potato_leaf.config import BUNDLE, RESULTS, ROOT
+from potato_leaf.config import BUNDLE, FIELD, RESULTS, ROOT
 from potato_leaf.data import load_manifest, photo_path
 from potato_leaf.train import build
 
 URL, NAME, SPACE, CLUSTER = "http://localhost:30080", "potato-leaf-api", "potato-leaf", "potato-leaf"
+NODE, MLFLOW = f"{CLUSTER}-control-plane", "potato-leaf-mlflow:2.0.0"
 NODE_PORT = f"""
 apiVersion: v1
 kind: Service
@@ -35,6 +39,7 @@ spec:
   selector: {{ app: {NAME} }}
   ports: [{{ port: 80, targetPort: 8000, nodePort: 30080 }}]
 """
+KIND = {"Content-Type": f"multipart/form-data; boundary={LINE}"}
 
 
 def run(*command, check=True, text=None):
@@ -46,15 +51,70 @@ def run(*command, check=True, text=None):
 
 def kubectl(*arguments, **options):
     """Use the kubectl inside the node, so that its version always fits the cluster."""
-    return run("docker", "exec", "-i", f"{CLUSTER}-control-plane", "kubectl", "-n", SPACE, *arguments, **options)
+    return run("docker", "exec", "-i", NODE, "kubectl", "-n", SPACE, *arguments, **options)
 
 
-def rollout(seconds):
-    return kubectl("rollout", "status", f"deployment/{NAME}", f"--timeout={seconds}s", check=False).returncode == 0
+def rollout(seconds, name=NAME):
+    return kubectl("rollout", "status", f"deployment/{name}", f"--timeout={seconds}s", check=False).returncode == 0
+
+
+def wait_for(condition, seconds, message):
+    """Seconds until the condition holds."""
+    start = time.monotonic()
+    while not condition():
+        if time.monotonic() - start > seconds:
+            raise SystemExit(message)
+        time.sleep(1)
+    return round(time.monotonic() - start)
 
 
 def python(pod, code):
     return kubectl("exec", pod, "--", "python", "-c", code, check=False)
+
+
+def send(content):
+    request = urllib.request.Request(f"{URL}/predict", content, KIND)
+    with urllib.request.urlopen(request, timeout=10) as answer:
+        return json.load(answer)
+
+
+def prometheus(query):
+    """The values that Prometheus gives for a query, asked inside its pod."""
+    url = "http://localhost:9090/api/v1/query?" + urllib.parse.urlencode({"query": query})
+    answer = kubectl("exec", "deployment/potato-leaf-prometheus", "--", "wget", "-qO-", url, check=False).stdout
+    return [float(r["value"][1]) for r in json.loads(answer)["data"]["result"]] if answer else []
+
+
+def check_monitoring():
+    """Prometheus finds both pods, stays quiet, and raises the alert when photographs from the web arrive."""
+    alert = 'ALERTS{alertname="PotatoLeafPhotographsChanged", alertstate="firing"}'
+    wait_for(lambda: prometheus("up") == [1, 1], 90, "Prometheus does not reach both pods.")
+    quiet = not prometheus('ALERTS{alertstate="firing"}')
+    for path in sorted(p for p in FIELD.rglob("*") if p.suffix.lower() in {".jpg", ".jpeg", ".png"})[::5]:
+        send(body(path.read_bytes()))
+    seconds = wait_for(lambda: prometheus(alert), 90, "Photographs from the web raised no alert.")
+    return {"instances": 2, "quiet_before": quiet, "seconds_until_the_alert": seconds}
+
+
+def check_tracking():
+    """MLflow receives the experiments and still agrees with the registry after its pod is replaced."""
+
+    def track(*arguments):
+        forward = ["kubectl", "-n", SPACE, "port-forward", "--address=0.0.0.0", "deployment/potato-leaf-mlflow"]
+        run("docker", "exec", NODE, "pkill", "-f", "port-forward", check=False)  # one to a pod that is gone
+        run("docker", "exec", "-d", NODE, *forward, "30050:5000")
+        time.sleep(3)
+        here = {"MLFLOW_TRACKING_URI": "http://localhost:30050", "NO_PROXY": "localhost", "no_proxy": "localhost"}
+        command = [sys.executable, "-m", "potato_leaf.track", *arguments]
+        done = subprocess.run(command, env=os.environ | here, capture_output=True, text=True, timeout=120)
+        if done.returncode:
+            raise SystemExit(f"{done.stdout}{done.stderr}")
+
+    track()
+    kubectl("delete", "pod", "-l", "app=potato-leaf-mlflow")
+    assert rollout(120, "potato-leaf-mlflow"), "MLflow did not come back."
+    track("--check")
+    return {"agrees_after_restart": True}
 
 
 class Client(threading.Thread):
@@ -71,11 +131,9 @@ class Client(threading.Thread):
         while not self.stop.is_set():
             step = self.step
             counts = self.counts.setdefault(step, Counter())
-            kind = {"Content-Type": f"multipart/form-data; boundary={LINE}"}
-            request = urllib.request.Request(f"{URL}/predict", self.bodies[number % len(self.bodies)], kind)
             try:
-                with urllib.request.urlopen(request, timeout=10) as answer:
-                    self.models.setdefault(step, set()).add(json.load(answer)["model"])
+                answer = send(self.bodies[number % len(self.bodies)])
+                self.models.setdefault(step, set()).add(answer["model"])
                 counts["answered"] += 1
             except OSError as error:
                 counts["failed"] += 1
@@ -112,20 +170,23 @@ def main():
     args = parser.parse_args()
     following = derive(args.model, None, second_model)
     derive(args.model, "damaged", damaged_model)
-    for tag in (args.model, following, "damaged"):
-        run("kind", "load", "docker-image", f"{NAME}:{tag}", "--name", CLUSTER)
+    images = [f"{NAME}:{tag}" for tag in (args.model, following, "damaged")]
+    run("kind", "load", "docker-image", *images, f"potato-leaf-app:{args.model}", MLFLOW, "--name", CLUSTER)
 
-    run("docker", "cp", str(ROOT / "k8s"), f"{CLUSTER}-control-plane:/k8s")
-    manifests = kubectl("kustomize", "/k8s").stdout.replace(f"{NAME}:MODEL", f"{NAME}:{args.model}")
+    run("docker", "exec", NODE, "mkdir", "-p", "/manifests")
+    for folder in ("k8s", "monitoring"):
+        run("docker", "cp", str(ROOT / folder), f"{NODE}:/manifests")
+    manifests = kubectl("kustomize", "/manifests/k8s").stdout.replace(":MODEL", f":{args.model}")
     kubectl("apply", "-f", "-", text=manifests + "---" + NODE_PORT)
-    assert rollout(120), kubectl("describe", "pods").stdout
+    for name in (NAME, "potato-leaf-app", "potato-leaf-prometheus", "potato-leaf-mlflow"):
+        assert rollout(120, name), kubectl("describe", "pods", "-l", f"app={name}").stdout
     run(sys.executable, str(ROOT / "tests/check_container.py"), URL)
     print("the first rollout answers as the evaluated model")
 
     pod = kubectl("get", "pods", "-o", "name").stdout.split()[0]
     assert python(pod, "import os; assert os.getuid() == 10001").returncode == 0
     assert "Read-only file system" in python(pod, "open('/srv/x', 'w')").stderr
-    dns = run("docker", "exec", f"{CLUSTER}-control-plane", "kubectl", "-n", "kube-system", "get", "service",
+    dns = run("docker", "exec", NODE, "kubectl", "-n", "kube-system", "get", "service",
               "kube-dns", "-o", "jsonpath={.spec.clusterIP}").stdout  # fmt: skip
     connect = f"import socket; socket.create_connection(('{dns}', 53), 3)"
     closed = "timed out" in python(pod, connect).stderr
@@ -134,6 +195,8 @@ def main():
     print("the pod runs without root on a read-only disk; it", "cannot" if closed else "CAN", "open connections")
 
     client, facts = Client(), {"outgoing_connections_blocked": closed}
+    facts |= {"monitoring": check_monitoring(), "tracking": check_tracking()}
+    print(facts, flush=True)
     client.start()
 
     def step(name, action, wait=0):
@@ -172,6 +235,8 @@ def main():
         problems.append("too many requests lost after a pod was killed")
     if client.models["new model"] != {args.model, following} or client.models["damaged model"] != {following}:
         problems.append("the answers did not come from the expected models")
+    if not facts["monitoring"]["quiet_before"]:
+        problems.append("an alert was raised before anything happened")
     (RESULTS / "kubernetes.json").write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(facts, indent=1))
     raise SystemExit(f"Failed: {problems}" if problems else 0)

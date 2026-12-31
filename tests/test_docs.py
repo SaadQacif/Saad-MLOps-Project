@@ -63,6 +63,7 @@ def test_readme(results):
         f"after {monitor['changes']['field, 25%']['median']:.0f}",
         f"about {results['benchmark']['256 pixels'][1]['answers_per_second']:.0f} of them per second",
         f"lost {results['kubernetes']['killed pod']['failed']} of",
+        f"raised the alert {results['kubernetes']['monitoring']['seconds_until_the_alert']} seconds after them",
     ]
     for sentence in quoted:
         assert sentence in readme, sentence

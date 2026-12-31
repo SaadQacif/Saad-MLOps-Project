@@ -1,10 +1,12 @@
-# A one-node Kubernetes cluster inside Docker, with the service reachable on localhost:30080.
+# A one-node Kubernetes cluster inside Docker, with the service reachable on localhost:30080 and MLflow on localhost:30050.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 nodes:
   - role: control-plane
     image: kindest/node:v1.34.0
-    extraPortMappings: [{ containerPort: 30080, hostPort: 30080 }]
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 30080 }
+      - { containerPort: 30050, hostPort: 30050, listenAddress: 127.0.0.1 }
 # lets the cluster start on machines that forbid lowering a process's out-of-memory score
 containerdConfigPatches:
   - |-
