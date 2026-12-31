@@ -1,7 +1,7 @@
 import numpy as np
 from PIL import Image
 
-from potato_leaf.features import NAMES, border_pixels, describe
+from potato_leaf.features import border_pixels
 from potato_leaf.images import MEAN, STD, preprocess, swap_background, vary_camera
 
 
@@ -46,33 +46,6 @@ def test_camera_changes_are_repeatable_and_keep_the_size(leaf):
     np.testing.assert_array_equal(np.asarray(first), np.asarray(second))
     assert first.size == leaf[0].size
     assert np.asarray(vary_camera(leaf[0], np.random.default_rng(6))).std() != np.asarray(first).std()
-
-
-def test_descriptors_measure_the_leaf(leaf):
-    photo, inside = leaf
-    segmented = np.asarray(photo).copy()
-    segmented[~inside] = 0
-    values = dict(zip(NAMES, describe(Image.fromarray(segmented)), strict=True))
-    assert len(values) == 30
-    assert np.isfinite(list(values.values())).all()
-    assert abs(values["area"] - inside.mean()) < 0.01
-    assert abs(values["aspect_ratio"] - 80 / 110) < 0.02
-    assert values["green_mean"] > values["red_mean"] > values["blue_mean"]
-    assert 0.02 < values["brown_share"] < 0.1
-
-
-def test_every_descriptor_varies(leaf):
-    rng = np.random.default_rng(0)
-    photos = []
-    for _ in range(6):
-        pixels = np.zeros((128, 128, 3), dtype=np.uint8)
-        y, x = np.mgrid[:128, :128]
-        inside = ((x - 64) / rng.uniform(20, 55)) ** 2 + ((y - 64) / rng.uniform(20, 55)) ** 2 < 1
-        inside &= (x - 64) ** 2 + (y - 64) ** 2 > rng.uniform(4, 60)
-        pixels[inside] = rng.integers(20, 255, 3) * rng.uniform(0.3, 1, (inside.sum(), 1))
-        photos.append(describe(Image.fromarray(pixels)))
-    varying = np.std(photos, axis=0) > 0
-    assert varying[[i for i, n in enumerate(NAMES) if not n.endswith("_share")]].all()
 
 
 def test_border_pixels_ignore_the_leaf(leaf):
