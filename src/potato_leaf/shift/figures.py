@@ -1,0 +1,179 @@
+"""Draw the figures of the report on domain shift: python -m potato_leaf.shift.figures."""
+
+import json
+
+import matplotlib.pyplot as plt
+import numpy as np
+
+from ..report import AQUA, BLUE, INK, ORANGE, QUIET, STYLE
+from .models import NETWORKS, Cell
+from .summarise import RESULTS
+
+FIGURES = RESULTS / "figures"
+SERIES = dict(zip(NETWORKS, (BLUE, ORANGE, AQUA), strict=True))
+TITLES = {"mobilenet": "MobileNetV3", "resnet50": "ResNet-50", "dinov2": "DINOv2 ViT-S/14"}
+IMAGES = {
+    "original": "Original photographs",
+    "photometric": "and photometric changes",
+    "background": "and random backgrounds",
+    "all": "Served recipe, all versions",
+}
+MAPS = {
+    "none": "No alignment",
+    "mean": "Mean",
+    "diagonal": "Mean and variance",
+    "coral": "CORAL",
+    "transport": "Transport",
+}
+SETS = {"source": "PlantVillage, held-out leaves", "test": "Tanzania 2023, test", "replication": "Tanzania 2025"}
+
+
+def load(name):
+    return json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def save(figure, name):
+    FIGURES.mkdir(parents=True, exist_ok=True)
+    figure.savefig(FIGURES / f"{name}.png")
+    plt.close(figure)
+
+
+def balanced(results, cell, name):
+    if name == "source":
+        return results["source"][cell.name]["color"]
+    return results["matrix"][cell.name][name]["interval"]
+
+
+def cells_figure(results, name, rows, cell):
+    """Balanced accuracy of three networks for the rows of one factor, on the source and on both targets."""
+    figure, axes = plt.subplots(1, 3, figsize=(10.4, 0.62 * len(rows) + 1.5), sharey=True, layout="constrained")
+    for ax, (key, title) in zip(axes, SETS.items(), strict=True):
+        for k, (network, color) in enumerate(SERIES.items()):
+            for row, level in enumerate(rows):
+                v, at = balanced(results, cell(network, level), key), row + 0.22 * (k - 1)
+                ax.plot([100 * v["low"], 100 * v["high"]], [at, at], color=color, lw=2, solid_capstyle="round")
+                legend = TITLES[network] if ax is axes[0] and row == 0 else None
+                ax.scatter(100 * v["value"], at, s=60, color=color, edgecolor="white", lw=1.5, zorder=3, label=legend)
+        ax.axvline(100 / 3, color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
+        ax.set_title(title, fontsize=10, color=INK, loc="left")
+        ax.set_xlim(0, 101)
+    axes[0].set_yticks(range(len(rows)), rows.values())
+    axes[0].invert_yaxis()
+    axes[1].set_xlabel("Balanced accuracy (%) with 95% confidence interval. The dashed line marks chance.")
+    figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
+    save(figure, name)
+
+
+def risk_figure(results):
+    """Risk-coverage curves of the maximum probability for the compared methods."""
+    figure, axes = plt.subplots(1, 2, figsize=(9.2, 3.8), sharey=True, layout="constrained")
+    labels = {}
+    for role, cell in results["focus"].items():
+        labels.setdefault(cell, []).append(role)
+    for ax, name in zip(axes, ("test", "replication"), strict=True):
+        for (cell, roles), color in zip(labels.items(), SERIES.values(), strict=False):
+            curve = results["selective"][cell]["scores"]["maximum"][name]["curve"]
+            legend = " and ".join(roles).capitalize() if ax is axes[0] else None
+            ax.plot(np.arange(1, 101), 100 * np.array(curve), color=color, lw=2, label=legend)
+        ax.axhline(10, color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
+        ax.set_title(SETS[name], fontsize=10, color=INK, loc="left")
+        ax.set_xlabel("Coverage (%)")
+        ax.grid(True, axis="both")
+        ax.set_xlim(0, 101)
+    axes[0].set_ylim(0, None)
+    axes[0].set_ylabel("Selective risk (%)", color=QUIET)
+    figure.legend(loc="outside upper left", frameon=False, ncols=3, handlelength=1.4)
+    save(figure, "risk_coverage")
+
+
+def changes_figure(results):
+    """Loss of balanced accuracy under each controlled change, for the served recipe on three networks."""
+    found = {n: results["counterfactual"][Cell(n).name] for n in NETWORKS}
+    names = [k for k in found["mobilenet"] if k != "unchanged"]
+    names.sort(key=lambda k: np.mean([found[n][k]["change"]["difference"] for n in NETWORKS]))
+    figure, ax = plt.subplots(figsize=(8.2, 6.6), layout="constrained")
+    for k, (network, color) in enumerate(SERIES.items()):
+        for row, name in enumerate(names):
+            v, at = found[network][name]["change"], row + 0.2 * (k - 1)
+            ax.plot([100 * v["low"], 100 * v["high"]], [at, at], color=color, lw=2, solid_capstyle="round")
+            legend = TITLES[network] if row == 0 else None
+            ax.scatter(100 * v["difference"], at, s=42, color=color, edgecolor="white", lw=1.2, zorder=3, label=legend)
+    ax.axvline(0, color=QUIET, lw=1, zorder=0)
+    ax.set_yticks(range(len(names)), [n[0].upper() + n[1:] for n in names])
+    ax.invert_yaxis()
+    ax.set_xlabel("Change of the balanced accuracy on held-out leaves (percentage points), 95% confidence interval")
+    figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
+    save(figure, "controlled_changes")
+
+
+def adaptation_figure(results):
+    """How the gain from CORAL depends on the size and on the class proportions of the adaptation set."""
+    figure, axes = plt.subplots(1, 2, figsize=(9.8, 3.7), layout="constrained")
+    for network, color in SERIES.items():
+        rows = results["networks"][network]["sensitivity"]
+        matrix = results["matrix"]
+        none = matrix[Cell(network).name]["test"]["balanced_accuracy"]
+        full = matrix[Cell(network, "all", "coral").name]["test"]["balanced_accuracy"]
+        by_size = {}
+        for r in rows:
+            if r["study"] == "adaptation photographs":
+                by_size.setdefault(r["value"], []).append(100 * (r["balanced_accuracy"] - none))
+        sizes = [*by_size, 900]
+        middle = [*(np.mean(v) for v in by_size.values()), 100 * (full - none)]
+        axes[0].plot(sizes, middle, color=color, lw=2, marker="o", ms=7, mec="white", mew=1.2, label=TITLES[network])
+        for size, values in by_size.items():
+            axes[0].plot([size] * 2, [min(values), max(values)], color=color, lw=1.2, alpha=0.6)
+        skewed = [r for r in rows if r["study"].startswith("one class") and r["alignment"] == "coral"]
+        for row, label in enumerate(("early_blight", "late_blight", "healthy")):
+            values = [100 * (r["balanced_accuracy"] - none) for r in skewed if r["value"] == label]
+            at = row + 0.2 * (list(SERIES).index(network) - 1)
+            axes[1].plot([min(values), max(values)], [at, at], color=color, lw=2, solid_capstyle="round")
+            axes[1].scatter(np.mean(values), at, s=60, color=color, edgecolor="white", lw=1.5, zorder=3)
+    for ax in axes:
+        ax.grid(True, axis="both")
+    axes[0].axhline(0, color=QUIET, lw=1, zorder=0)
+    axes[1].axvline(0, color=QUIET, lw=1, zorder=0)
+    axes[0].set_xscale("log")
+    axes[0].set_xticks([30, 90, 300, 900], ["30", "90", "300", "900"])
+    axes[0].minorticks_off()
+    axes[0].set_xlabel("Unlabelled photographs, equal class proportions")
+    axes[0].set_ylabel("Gain from CORAL (points)", color=QUIET)
+    axes[1].set_yticks(range(3), ["80% early blight", "80% late blight", "80% healthy"])
+    axes[1].invert_yaxis()
+    axes[1].set_xlabel("Gain from CORAL (points), 100 photographs")
+    figure.legend(loc="outside upper left", frameon=False, ncols=3, handlelength=1.2)
+    save(figure, "adaptation")
+
+
+def calibration_figure(results):
+    """Reliability of the stated probabilities of the baseline and of the final method."""
+    figure, axes = plt.subplots(1, 2, figsize=(8.2, 3.9), sharex=True, sharey=True, layout="constrained")
+    for ax, name in zip(axes, ("test", "replication"), strict=True):
+        ax.plot([33, 100], [33, 100], color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
+        for role, color in (("baseline", BLUE), ("final", ORANGE)):
+            bins = np.array(results["reliability"][results["focus"][role]][name])
+            legend = role.capitalize() if ax is axes[0] else None
+            ax.plot(*(100 * bins.T), color=color, lw=2, marker="o", ms=6, mec="white", mew=1, label=legend)
+        ax.set_title(SETS[name], fontsize=10, color=INK, loc="left")
+        ax.set_xlabel("Stated probability (%)")
+        ax.grid(True, axis="both")
+        ax.set_ylim(0, 101)
+    axes[0].set_ylabel("Observed accuracy (%)", color=QUIET)
+    figure.legend(loc="outside upper left", frameon=False, ncols=2, handlelength=1.2)
+    save(figure, "reliability")
+
+
+def main():
+    names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability")
+    results = {name: load(name) for name in names}
+    with plt.rc_context(STYLE):
+        cells_figure(results, "training_images", IMAGES, Cell)
+        cells_figure(results, "alignment", MAPS, lambda n, m: Cell(n, "all", m))
+        risk_figure(results)
+        changes_figure(results)
+        adaptation_figure(results)
+        calibration_figure(results)
+
+
+if __name__ == "__main__":
+    main()

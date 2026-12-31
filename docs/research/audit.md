@@ -1,0 +1,57 @@
+# Audit of the repository and the data
+
+This document records the state of the project before the study on domain shift. It covers the reproduction of the baseline, the integrity of the data, the statistical methodology and the engineering. The data audit uses no classifier, so it does not influence the evaluation that the [protocol](protocol.md) defines. The counts are produced by `python -m potato_leaf.shift.audit` and are stored in `research/results/audit.json`.
+
+## 1. Baseline
+
+The baseline is the served recipe: a frozen MobileNetV3 representation, four augmented versions of each PlantVillage photograph, and a linear classifier with an L2 penalty of 100. Continuous integration rebuilds it from the public data on every change and compares 1,404 values with the committed results. The last complete run before this audit reproduced all of them. The accuracy is 98.3% on held-out leaves, 96.7% on replaced backgrounds and 56.3% on the 222 PlantDoc images. These results are preserved in `results/` and in the [technical report](../report.md), and the study adds its results in a separate directory.
+
+## 2. PlantVillage
+
+The potato subset contains 2,152 photographs of 538 leaves, with four photographs of each leaf and 38 healthy leaves. All files differ in content. A search for copies, described in Section 5, finds no photograph that occurs under two leaf identifiers. The leaf is therefore a valid unit for partitioning.
+
+The classes were photographed in separate sessions. Eight border pixels predict the class with an accuracy of 85.0%, and holding out blocks of the acquisition sequence reduces the accuracy of the served recipe by 1.0 percentage points relative to held-out leaves. The background is thus a feature that predicts the class in the source domain only. The licence is CC BY-SA 3.0.
+
+## 3. PlantDoc
+
+PlantDoc contains 117 images labelled early blight and 105 labelled late blight. It contains no healthy potato leaf, so it does not support any statement about the healthy class. The images originate from search engines and were labelled according to the pages on which they appeared (Singh et al., 2020). The licence is CC BY 4.0.
+
+Seven photographs occur in both classes, and a further three occur twice in one class. The file names state the disease for 133 images. Of the 117 images in the class early blight, 13 have file names that refer to late blight, and of the 105 images in the class late blight, one refers to early blight. At least six images in the class early blight and one in the class late blight refer to tomato. The conflicts are concentrated in the class early blight, so the error rate of the labels differs between the classes.
+
+The images were inspected repeatedly during the development of the baseline, and their results were known when the present study was planned. PlantDoc is therefore not an independent test set. The study reports results on it as exploratory, both for all images and for the subset without copies, conflicts and other species.
+
+## 4. Field collections from Tanzania
+
+TANZANIA
+
+## 5. Method for the detection of copies
+
+Two files are identical if their SHA-256 checksums agree. Copies that were resized, compressed, mirrored or rotated by a right angle are identified in two steps. Pairs of images are candidates if their perceptual hashes, which contain the signs of the 63 lowest frequencies of the discrete cosine transform, differ in at most 10 bits in one of five orientations. A candidate pair counts as one photograph if the correlation of the grey images at 64 by 64 pixels is at least 0.95. The second step is necessary for PlantVillage, where single leaves on a uniform background have similar hashes. On PlantDoc the correlations of the candidates are either above 0.98 or below 0.81, so the result does not depend on the exact threshold. The ten pairs above the threshold were confirmed by visual inspection. The method does not detect copies with a different crop, and the counts are lower bounds. Linked photographs form groups, and a group is never divided between partitions.
+
+## 6. Leakage
+
+Photographs of one PlantVillage leaf never occur in both training and test sets of the baseline. The scaling of the features, the principal components, the calibration of the support vector machine and the novelty test are fitted on the training leaves of each fold. PlantDoc was not used for training or for the selection of a hyperparameter in the baseline.
+
+Three residual sources of optimism remain. The hyperparameters of the baseline were chosen by investigators who had access to all PlantVillage photographs. The thresholds of the promotion rules were chosen with knowledge of the results of the compared recipes. The perturbations used for testing resemble those used for augmentation. The [technical report](../report.md) states the first two, and the third is the reason for an evaluation on data from other sources.
+
+## 7. Statistical methodology
+
+The confidence intervals of the baseline are obtained by resampling leaves, and the promotion tests treat the leaf as the unit. The dependence between the folds of the cross-validation is acknowledged, and its effect on the error rate was estimated by simulation.
+
+The intervals for PlantDoc treat the 222 images as independent, although it contains copies. The study replaces them by intervals that resample groups. The accuracy on PlantDoc depends on the class proportions and is not comparable with the accuracy on a collection that contains three classes. The study uses the balanced accuracy.
+
+The novelty test rejects 99.3% of the PlantDoc images. A classifier that abstains on these images has nearly no coverage outside the laboratory. The rejection rate therefore demonstrates the detection of the shift and does not demonstrate a reliable classification of field photographs. The study evaluates risk and coverage together.
+
+## 8. Engineering
+
+The audit examined the points raised in earlier reviews. The identifier of a model is a checksum of its content, the evidence for a promotion must contain exactly the leaves of the manifest with their true classes, intermediate images are bounded by the size of the input, malformed records stop the monitor with a distinct exit code, and the web application obtains its predictions from the monitored service. Each of these properties is verified by a test. The documentation states that a party with write access to the registry, the checkpoint and MLflow can modify the history.
+
+Two defects were found and corrected during this audit. Photographs from many mobile phones contain a second image, such as a depth map, and the decoder reports them as a separate format. The service did not recognize this format and returned an internal error. It now processes the first image, and a test covers the case. The documentation of the monitor stated an error probability of 5% for the test with labels, whereas the configuration uses 1%. The documentation was corrected.
+
+## 9. Claims
+
+The documents of the baseline claim neither a diagnostic accuracy in the field nor readiness for agronomic use. The audit found one statement that exceeded the evidence. The README stated that the service recognizes the difference between laboratory and field photographs. It was replaced by the measured rejection rates.
+
+## 10. Consequences for the study
+
+The study requires an external data set with all three classes, with documented acquisition and with labels that were not derived from web pages. The Tanzanian collections satisfy these requirements after the removal of copies and conflicting labels. Their classes are confounded with the date of acquisition and with the framing of the photograph. A classifier that was trained on PlantVillage cannot have learned these associations. They can nevertheless change its measured accuracy, if a property that is specific to one class in the collection resembles a property on which the classifier depends. The protocol therefore samples the two blights from the same days, in equal numbers of groups. The healthy photographs originate from other days, and results for the healthy class are interpreted with this limitation. A method that uses target labels can learn the associations directly, so its accuracy is an upper bound.

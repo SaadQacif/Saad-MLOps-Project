@@ -7,13 +7,17 @@ of PlantVillage, all of which are in the repository.
 import json
 
 import numpy as np
+import pandas as pd
 
 from .. import CLASSES
 from ..config import load_params
 from ..data import load_manifest
+from ..predict import checksum
 from . import metrics
-from .collect import targets
+from .audit import PLANTDOC
+from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
+from .gate import External, decide
 from .models import NETWORKS, Cell, matrix
 from .represent import HOME, PROPERTIES, first_photographs
 from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage
@@ -21,6 +25,7 @@ from .study import choose, hypotheses, right, table
 
 RESULTS = HOME / "results"
 SETS = ("selection", "calibration", "test", "replication")
+EXPLORATORY = ("plantdoc", "plantdoc, confirmed")
 
 
 class Stored:
@@ -39,17 +44,27 @@ class Stored:
         self.targets, self.partition = rows, rows.partition.to_numpy()
         self.classes = np.array([CLASSES.index(c) for c in rows.label])
         self.groups = rows.group.to_numpy()
+        self.plantdoc = pd.read_csv(PLANTDOC)
 
     def rows(self, name):
+        if name in EXPLORATORY:
+            return np.ones(len(self.plantdoc), bool) if name == "plantdoc" else self.plantdoc.confirmed.to_numpy()
         return self.partition == name
 
     def set(self, name):
         rows = self.rows(name)
+        if name in EXPLORATORY:
+            chosen = self.plantdoc[rows]
+            return {
+                "labels": np.array([CLASSES.index(c) for c in chosen.label]),
+                "groups": chosen.group.to_numpy(),
+            }
         return {"labels": self.classes[rows], "groups": self.groups[rows]}
 
     def p(self, cell, name):
         """Probabilities of a cell on one partition, normalised again after storage in single precision."""
-        p = self.arrays[f"{cell.name}/target"][self.rows(name)].astype(np.float64)
+        where = "plantdoc" if name in EXPLORATORY else "target"
+        p = self.arrays[f"{cell.name}/{where}"][self.rows(name)].astype(np.float64)
         return p / p.sum(axis=1, keepdims=True)
 
     def held_out(self, cell, version="color"):
@@ -163,6 +178,13 @@ def calibration(stored, cell, level, seed=0):
     return found
 
 
+def reliability(p, labels, bins=10):
+    """Mean stated probability and observed accuracy in bins that hold equal numbers of photographs."""
+    stated, correct = p.max(axis=1), right(p, labels)
+    parts = np.array_split(np.argsort(stated, kind="stable"), bins)
+    return [[round(float(stated[b].mean()), 4), round(float(correct[b].mean()), 4)] for b in parts]
+
+
 def novelty(stored):
     """Share of the photographs that the novelty test rejects at two levels, for each network."""
     found = {}
@@ -212,22 +234,43 @@ def errors(stored, cell, name):
     }
 
 
+def promotion(stored, new, old, selected, rules):
+    """The decision on the external criteria, with the thresholds that were certified for the risk of the rules."""
+
+    def evidence(cell):
+        found = next(c["threshold"] for c in selected[cell.name]["certified"] if c["risk"] == rules["risk"])
+        cost = stored.records[cell.network]["features"]["one image on one thread"]
+        photographs = stored.targets.sha256.to_numpy(dtype=str)[stored.rows("test")]
+        threshold = 2.0 if found is None else found  # without a certified threshold the model answers nothing
+        measured = (threshold, cost["latency_ms"], cost["memory_mb"])
+        return External(cell.name, checksum(TARGETS), photographs, stored.p(cell, "test"), *measured)
+
+    decision = decide(evidence(new), evidence(old), rules, TARGETS, (new.name, old.name))
+    return {"candidate": new.name, "served": old.name, "promoted": decision.release, "checks": decision.checks}
+
+
 def main():
     settings = load_params(HOME / "params.yaml")
     stored, cells = Stored(), matrix()
-    sets = {name: stored.set(name) for name in SETS}
-    found = {cell: {name: stored.p(cell, name) for name in SETS} for cell in cells}
+    sets = {name: stored.set(name) for name in SETS + EXPLORATORY}
+    found = {cell: {name: stored.p(cell, name) for name in sets} for cell in cells}
     from_source = source_table(stored)
     final = choose(found, sets["selection"]["labels"])
     by_source = max(cells, key=lambda c: (from_source[c.name]["color"]["value"], -cells.index(c)))
     focus = {"baseline": Cell("mobilenet"), "final": final, "chosen on PlantVillage": by_source}
+    selected = {c.name: selective(stored, c, settings["selective"]) for c in dict.fromkeys(focus.values())}
     results = {
         "matrix": table(found, sets),
         "source": from_source,
         "hypotheses": {n: hypotheses(found, n, **sets[n]) for n in ("test", "replication")},
         "focus": {k: c.name for k, c in focus.items()},
-        "selective": {c.name: selective(stored, c, settings["selective"]) for c in {**dict.fromkeys(focus.values())}},
+        "selective": selected,
+        "promotion": promotion(stored, final, focus["baseline"], selected, settings["promotion"]),
         "calibration": {c.name: calibration(stored, c, settings["conformal"]) for c in dict.fromkeys(focus.values())},
+        "reliability": {
+            c.name: {n: reliability(stored.p(c, n), sets[n]["labels"]) for n in ("test", "replication")}
+            for c in dict.fromkeys(focus.values())
+        },
         "novelty": novelty(stored),
         "counterfactual": counterfactual(stored),
         "errors": {

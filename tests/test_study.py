@@ -8,7 +8,7 @@ import pytest
 
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
-from potato_leaf.shift import experiment, summarise
+from potato_leaf.shift import experiment, figures, summarise
 from potato_leaf.shift.collect import targets
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
@@ -33,6 +33,7 @@ def simulated(seed):
             name = f"{partition}{k}"
             rows.append((partition, name, f"{partition}-{k // 6}", CLASSES[k // 6 % 3]))
     table = pd.DataFrame(rows, columns=["partition", "file", "group", "label"])
+    table["sha256"] = [f"{i:064x}" for i in range(len(table))]
     y = np.array([CLASSES.index(c) for c in table.label])
     target = 1.5 * (centres[y] + rng.normal(size=(len(y), WIDTH))) + 5 * np.eye(1, WIDTH)  # towards the first class
     versions = ("color", "segmented", "swapped", "camera", "photometric", "swapped_test")
@@ -52,15 +53,29 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         arrays = {f"{c.name}/{key}": v for c in cells for key, v in evaluate(c, data, SETTINGS).items()}
         arrays |= {f"scores/{key}": v for key, v in experiment.distance_scores(data, novelty).items()}
         np.savez(parts / f"{network}.npz", **arrays, properties=np.random.default_rng(k).random((len(table), 4)))
-        (parts / f"{network}.json").write_text(json.dumps({"distances": experiment.distances(data)}))
+        cost = {"one image on one thread": {"latency_ms": 20.0, "memory_mb": 300}}
+        design = DESIGN | {"sizes": [30, 90]}
+        measured = experiment.sensitivity(data, network, SETTINGS, design, lambda *a, **k: None)
+        record = {"distances": experiment.distances(data), "features": cost, "sensitivity": measured}
+        (parts / f"{network}.json").write_text(json.dumps(record))
     monkeypatch.setattr(summarise, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(summarise, "load_manifest", lambda: manifest)
     monkeypatch.setattr(summarise, "targets", lambda: table)
+    table.to_csv(tmp_path / "targets.csv")
+    monkeypatch.setattr(summarise, "TARGETS", tmp_path / "targets.csv")
+    web = pd.DataFrame({"label": table.label[:40], "group": np.arange(40) // 2, "confirmed": np.arange(40) % 2 == 0})
+    web.to_csv(tmp_path / "plantdoc.csv")
+    monkeypatch.setattr(summarise, "PLANTDOC", tmp_path / "plantdoc.csv")
     monkeypatch.setattr(summarise.Stored.__init__, "__defaults__", (parts,))
     summarise.main()
+    monkeypatch.setattr(figures, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
+    figures.main()
+    assert len(list((tmp_path / "figures").glob("*.png"))) == 6
     found = {p.stem: json.loads(p.read_text()) for p in (tmp_path / "results").glob("*.json")}
     assert set(found["matrix"]) == {c.name for c in matrix()}
     assert found["matrix"]["mobilenet/all/none/linear"]["test"]["photographs"] == SIZES["test"]
+    assert found["matrix"]["mobilenet/all/none/linear"]["plantdoc, confirmed"]["photographs"] == 20
     tested = found["hypotheses"]["test"]
     assert set(tested) == {"H1 representation", "H2 background randomization", "H3 covariance alignment"}
     assert tested["H3 covariance alignment"]["difference"] > 0.05, "only the first two moments moved"
@@ -74,6 +89,9 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         assert entry["threshold"] is None or 0 <= entry["test"]["coverage"] <= 1
     sets = found["calibration"][found["focus"]["baseline"]]["test"]["conformal"]
     assert sets["target"]["coverage"] > 0.75
+    decision = found["promotion"]
+    assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
+    assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
     changes = found["counterfactual"]["dinov2/all/none/linear"]
     assert set(changes) == {"unchanged", *FACTORS}
     assert all(changes[f]["change"]["difference"] <= 0.05 for f in FACTORS), "noise does not help"

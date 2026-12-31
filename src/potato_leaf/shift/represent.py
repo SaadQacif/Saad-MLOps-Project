@@ -8,6 +8,7 @@ import json
 import os
 import platform
 import resource
+import subprocess
 import sys
 import time
 
@@ -104,11 +105,8 @@ def main(name):
     arrays["plantdoc"] = features(network, field_photos()[0], opened)
     images, seconds = sum(map(len, arrays.values())), time.time() - begun
 
-    single, example, times = Embedder(path, threads=1), network_input(squares[0])[None], []
-    for _ in range(40):
-        begin = time.perf_counter()
-        single(example)
-        times.append(1000 * (time.perf_counter() - begin))
+    measuring = [sys.executable, "-m", "potato_leaf.shift.cost", str(path)]
+    cost = json.loads(subprocess.run(measuring, check=True, capture_output=True, text=True).stdout)
     record = {
         "outputs": int(arrays["target"].shape[1]),
         "images": int(images),
@@ -116,9 +114,9 @@ def main(name):
         "seconds_for_the_export": round(begun - started),
         "difference_from_torch": difference,
         "file_mb": round(path.stat().st_size / 2**20, 1),
-        "latency_ms_one_thread": round(float(np.median(times)), 1),
         "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024),
         "machine": machine(),
+        "one image on one thread": cost,
     }
     np.savez(FEATURES / f"{name}.npz", **{k: v.astype(np.float32) for k, v in arrays.items()}, properties=measured)
     (FEATURES / f"{name}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")

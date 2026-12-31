@@ -1,0 +1,199 @@
+{
+ "plantvillage": {
+  "photographs": 2152,
+  "classes": {
+   "early_blight": 1000,
+   "healthy": 152,
+   "late_blight": 1000
+  },
+  "identical_files": 0,
+  "near_duplicate_pairs": 0,
+  "photographs_with_a_near_duplicate": 0,
+  "groups": 2152,
+  "near_duplicate_pairs_with_different_labels": 0,
+  "photographs_with_conflicting_labels": 0,
+  "quality_quantiles_5_50_95": {
+   "width": {
+    "early_blight": [
+     256.0,
+     256.0,
+     256.0
+    ],
+    "healthy": [
+     256.0,
+     256.0,
+     256.0
+    ],
+    "late_blight": [
+     256.0,
+     256.0,
+     256.0
+    ]
+   },
+   "height": {
+    "early_blight": [
+     256.0,
+     256.0,
+     256.0
+    ],
+    "healthy": [
+     256.0,
+     256.0,
+     256.0
+    ],
+    "late_blight": [
+     256.0,
+     256.0,
+     256.0
+    ]
+   },
+   "brightness": {
+    "early_blight": [
+     118.1,
+     137.4,
+     153.4
+    ],
+    "healthy": [
+     113.6,
+     126.8,
+     146.3
+    ],
+    "late_blight": [
+     99.2,
+     116.8,
+     136.0
+    ]
+   },
+   "contrast": {
+    "early_blight": [
+     38.2,
+     47.7,
+     56.8
+    ],
+    "healthy": [
+     31.5,
+     41.1,
+     49.0
+    ],
+    "late_blight": [
+     27.1,
+     38.6,
+     51.4
+    ]
+   },
+   "sharpness": {
+    "early_blight": [
+     4133.8,
+     6975.9,
+     10389.4
+    ],
+    "healthy": [
+     3262.8,
+     6881.6,
+     11983.8
+    ],
+    "late_blight": [
+     949.4,
+     3559.9,
+     7406.2
+    ]
+   }
+  },
+  "groups_with_several_leaves": 0
+ },
+ "plantdoc": {
+  "photographs": 222,
+  "classes": {
+   "early_blight": 117,
+   "late_blight": 105
+  },
+  "identical_files": 5,
+  "near_duplicate_pairs": 10,
+  "photographs_with_a_near_duplicate": 20,
+  "groups": 212,
+  "near_duplicate_pairs_with_different_labels": 7,
+  "photographs_with_conflicting_labels": 14,
+  "quality_quantiles_5_50_95": {
+   "width": {
+    "early_blight": [
+     305.6,
+     677.0,
+     2892.6
+    ],
+    "late_blight": [
+     322.6,
+     779.0,
+     2768.0
+    ]
+   },
+   "height": {
+    "early_blight": [
+     260.0,
+     533.0,
+     2076.8
+    ],
+    "late_blight": [
+     241.8,
+     521.0,
+     2012.8
+    ]
+   },
+   "brightness": {
+    "early_blight": [
+     70.2,
+     113.4,
+     164.5
+    ],
+    "late_blight": [
+     68.5,
+     114.4,
+     168.8
+    ]
+   },
+   "contrast": {
+    "early_blight": [
+     32.3,
+     49.6,
+     72.1
+    ],
+    "late_blight": [
+     28.8,
+     48.4,
+     70.7
+    ]
+   },
+   "sharpness": {
+    "early_blight": [
+     195.1,
+     641.2,
+     1533.1
+    ],
+    "late_blight": [
+     172.5,
+     562.0,
+     1633.4
+    ]
+   }
+  },
+  "file_names": {
+   "disease": {
+    "early_blight": {
+     "none": 53,
+     "early_blight": 50,
+     "late_blight": 13,
+     "both": 1
+    },
+    "late_blight": {
+     "none": 36,
+     "late_blight": 67,
+     "early_blight": 1,
+     "both": 1
+    }
+   },
+   "other subject": {
+    "early_blight": 7,
+    "late_blight": 2
+   }
+  }
+ }
+}

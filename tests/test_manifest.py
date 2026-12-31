@@ -109,3 +109,82 @@ def test_a_group_with_two_classes_is_left_out():
 def test_the_assignment_does_not_depend_on_chance():
     table = photographs(1)
     pd.testing.assert_frame_equal(manifest.assign(table, table), manifest.assign(table, table))
+
+
+def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
+    """Copies, a photograph in two classes, a broken file, and a second collection that is read by range requests."""
+    import json
+
+    from PIL import Image
+
+    rng = np.random.default_rng(0)
+
+    def photo(taken):
+        image = Image.fromarray(rng.integers(0, 256, (8, 8, 3), dtype=np.uint8)).resize((320, 240), Image.BICUBIC)
+        notes, data = Image.Exif(), io.BytesIO()
+        notes[306] = taken
+        image.save(data, "JPEG", exif=notes if taken else b"", quality=90)
+        return data.getvalue()
+
+    days = {
+        "earlyblt": ["2023:02:15", "2023:01:27", "2023:02:02", "2023:02:23"],
+        "lateblt": ["2023:02:14", "2023:01:27", "2023:02:02", "2023:02:23"],
+        "healthy": ["2023:01:08", "2023:01:17", "2023:01:21", "2023:01:25"],
+    }
+    files = {}
+    for kind, chosen in days.items():
+        for day in chosen:
+            for k in range(8):
+                files[f"{kind}/{kind}{len(files)}.jpg"] = photo(f"{day} 10:{k:02d}:00")
+    names = list(files)
+    files["earlyblt/earlyblt900.jpg"] = files[names[0]]  # a copy
+    files["lateblt/lateblt901.jpg"] = files[names[1]]  # the same photograph in another class
+    files["healthy/healthy902.jpg"] = files[names[-1]][:500]  # cut short
+    archives = {}
+    for kind in days:
+        with zipfile.ZipFile(tmp_path / f"{kind}.zip", "w") as f:
+            [f.writestr(n, d) for n, d in files.items() if n.startswith(kind)]
+        archives[f"{kind}.zip"] = (tmp_path / f"{kind}.zip").read_bytes()
+    for kind in ("EARLYBLT", "LATEBLT", "HEALTHY"):
+        with zipfile.ZipFile(tmp_path / f"{kind}_1.zip", "w") as f:
+            for k in range(20):
+                taken = "" if kind == "HEALTHY" else f"2024:12:13 09:{k:02d}:00"
+                f.writestr(f"{kind}_1/{kind.lower()}{k}.JPG", photo(taken))
+        archives[f"{kind}_1.zip"] = (tmp_path / f"{kind}_1.zip").read_bytes()
+
+    def download(file, folder):
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / file["key"]).write_bytes(archives[file["key"]])
+        return folder / file["key"]
+
+    def remote(file):
+        data = archives[file["key"]]
+        return collect.RemoteArchive("x", len(data), lambda _, start, end: data[start:end])
+
+    records = {1: [k for k in archives if "_" not in k], 2: [k for k in archives if "_" in k]}
+    settings = {
+        "tanzania-2023": {"record": 1, "gap": 10},
+        "tanzania-2025": {"record": 2, "every": 2, "gap": 30, "block": 2},
+    }
+    monkeypatch.setattr(manifest, "api", lambda record: [{"key": k} for k in records[record]])
+    monkeypatch.setattr(manifest, "download", download)
+    monkeypatch.setattr(manifest, "archive", remote)
+    monkeypatch.setattr(manifest, "load_params", lambda _: {"collections": settings})
+    monkeypatch.setattr(manifest, "WORK", tmp_path / "work")
+    monkeypatch.setattr(manifest, "TARGETS", tmp_path / "data/targets.csv")
+    monkeypatch.setattr(manifest, "COUNTS", tmp_path / "results/collections.json")
+    monkeypatch.setattr("sys.argv", ["manifest"])
+    manifest.main()
+    table, about = collect.targets(manifest.TARGETS), json.loads(manifest.COUNTS.read_text())
+    assert set(table.partition) == {"adaptation", "selection", "calibration", "test", "replication"}
+    assert about["tanzania-2023"]["unreadable"] == 1
+    assert about["tanzania-2023"]["contents_with_several_classes"] == 1
+    assert about["tanzania-2023"]["identical_to_another_file"]["early_blight"] == 1
+    assert about["tanzania-2025"]["distinct"] == {"early_blight": 10, "healthy": 10, "late_blight": 10}
+    assert about["tanzania-2025"]["groups"]["healthy"] == 6, "blocks of two neighbouring numbers"
+    assert names[1].split("/")[1] not in set(table.file), "its class is unknown"
+    monkeypatch.setattr("sys.argv", ["manifest", "--verify"])
+    manifest.main()
+    manifest.TARGETS.write_text("another manifest")
+    with pytest.raises(SystemExit):
+        manifest.main()

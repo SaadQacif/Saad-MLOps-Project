@@ -21,6 +21,7 @@ from .audit import components, describe_all, described_or_none, near_pairs
 from .collect import READERS, TARGETS, api, archive, download, extract_all, photographs
 
 WORK = ROOT / "research/collections"
+COUNTS = ROOT / "research/results/collections.json"
 SEED = 2026
 PER_GROUP = 5  # photographs of one group that a partition may hold
 SHARES = {"selection": 0.15, "calibration": 0.30, "test": 0.55}
@@ -122,6 +123,31 @@ def distinct(described, labels, **more):
     return table.drop_duplicates("sha256").reset_index(drop=True)
 
 
+def counts(described, labels, table, pairs, unreadable=0):
+    """What the audit reports about one collection. `table` holds the distinct photographs."""
+    contents = pd.DataFrame({"sha256": [d["sha256"] for d in described], "label": list(labels)})
+    files, classes = contents.label.value_counts(), contents.groupby("sha256").label.nunique()
+    different = [(i, j) for i, j in pairs if table.label.iloc[i] != table.label.iloc[j]]
+    return {
+        "unreadable": unreadable,
+        "readable": files.to_dict(),
+        "identical_to_another_file": (
+            files - contents.drop_duplicates(["sha256", "label"]).label.value_counts()
+        ).to_dict(),
+        "contents_with_several_classes": int((classes > 1).sum()),
+        "distinct": table.label.value_counts().to_dict(),
+        "near_duplicate_pairs": len(pairs),
+        "near_duplicate_pairs_with_different_classes": len(different),
+        "groups": table.groupby("label").group.nunique().to_dict(),
+        "days": {c: part.day.value_counts().sort_index().to_dict() for c, part in table.groupby("label")},
+        "cameras": table.camera.value_counts().to_dict(),
+        "quantiles_5_50_95": {
+            c: {k: np.quantile(part[k], [0.05, 0.5, 0.95]).round(1).tolist() for k in ("brightness", "sharpness")}
+            for c, part in table.groupby("label")
+        },
+    }
+
+
 def day_of(taken):
     return taken.str.slice(0, 10).str.replace(":", "-")
 
@@ -129,7 +155,7 @@ def day_of(taken):
 def first_table(record, gap):
     """All photographs of the collection of 2023, whose files name the class."""
     folder = WORK / "tanzania-2023"
-    described, labels, archives, files = [], [], [], []
+    described, labels, archives, files, unreadable = [], [], [], [], 0
     for file in api(record):
         path = download(file, folder)
         where = extract_all(path, folder / path.stem)
@@ -137,7 +163,8 @@ def first_table(record, gap):
         names = sorted(where.rglob("*.jpg"))
         found = describe_all(names)
         good = [i for i, d in enumerate(found) if d is not None]
-        print(file["key"], len(names), "files,", len(names) - len(good), "unreadable", flush=True)
+        unreadable += len(names) - len(good)
+        print(file["key"], len(names), "files", flush=True)
         described += [found[i] for i in good]
         files += [names[i].name for i in good]
         archives += [file["key"]] * len(good)
@@ -145,8 +172,9 @@ def first_table(record, gap):
         shutil.rmtree(where)
     table = distinct(described, labels, archive=archives, file=files)
     kept = [described[i] for i in table.position]
-    table = table.assign(day=day_of(table.taken))
-    return table.assign(group=grouped(table, near_pairs(kept), bursts(table.taken, gap))), kept
+    pairs, table = near_pairs(kept), table.assign(day=day_of(table.taken))
+    table = table.assign(group=grouped(table, pairs, bursts(table.taken, gap)))
+    return table, kept, counts(described, labels, table, pairs, unreadable)
 
 
 def second_table(record, setting):
@@ -157,7 +185,9 @@ def second_table(record, setting):
         with archive(file) as content:
             entries = [(int(re.findall(r"\d+", Path(e.filename).stem)[-1]), e) for e in photographs(content)]
         rows += [(label, number, file["key"], e.filename, e.CRC) for number, e in entries]
-    table = pd.DataFrame(rows, columns=["label", "number", "archive", "file", "crc"]).drop_duplicates("crc")
+    table = pd.DataFrame(rows, columns=["label", "number", "archive", "file", "crc"])
+    all_files = {"files": table.label.value_counts().to_dict(), "contents_by_crc": int(table.crc.nunique())}
+    table = table.drop_duplicates("crc")
     table = table.sort_values(["label", "number", "archive"])
     table = table[table.groupby("label").cumcount() % setting["every"] == 0].reset_index(drop=True)
     described, files = [None] * len(table), {f["key"]: f for f in api(record)}
@@ -177,35 +207,39 @@ def second_table(record, setting):
         list(pool.map(look, table.groupby("archive")))
     good = [i for i, d in enumerate(described) if d is not None]
     table, described = table.iloc[good].reset_index(drop=True), [described[i] for i in good]
-    more = {k: table[k].to_numpy() for k in ("archive", "file", "number")}
-    table = distinct(described, table.label, **more)
+    labels, more = table.label.to_numpy(), {k: table[k].to_numpy() for k in ("archive", "file", "number")}
+    table = distinct(described, labels, **more)
     kept = [described[i] for i in table.position]
     # The healthy photographs have no capture time. Neighbouring numbers stand for it.
     order = table.groupby("label").number.rank(method="first").to_numpy().astype(int) // setting["block"]
     blocks = np.where(table.taken == "", -1 - order, bursts(table.taken, setting["gap"]))
-    table = table.assign(day=day_of(table.taken))
-    return table.assign(group=grouped(table, near_pairs(kept), blocks)), kept
+    pairs, table = near_pairs(kept), table.assign(day=day_of(table.taken))
+    table = table.assign(group=grouped(table, pairs, blocks))
+    return table, kept, all_files | counts(described, labels, table, pairs)
 
 
 def main():
     settings = load_params(ROOT / "research/params.yaml")["collections"]
-    first, seen = first_table(settings["tanzania-2023"]["record"], settings["tanzania-2023"]["gap"])
-    second, new = second_table(settings["tanzania-2025"]["record"], settings["tanzania-2025"])
+    first, seen, about_first = first_table(settings["tanzania-2023"]["record"], settings["tanzania-2023"]["gap"])
+    second, new, about_second = second_table(settings["tanzania-2025"]["record"], settings["tanzania-2025"])
     linked = {j - len(seen) for i, j in near_pairs(seen + new) if i < len(seen) <= j}
     linked |= set(np.flatnonzero(second.sha256.isin(first.sha256)))
-    print(len(linked), "photographs of the second collection also lie in the first")
     second = second[~second.group.isin(second.group.iloc[sorted(linked)])]
-    table = assign(first, second)
-    text = table.to_csv(index=False, lineterminator="\n")
-    counts = table.groupby(["partition", "label"]).agg(photographs=("file", "size"), groups=("group", "nunique"))
-    print(json.dumps({"first": len(first), "second": len(second)}), counts.to_string(), sep="\n")
+    table, about = assign(first, second), {"tanzania-2023": about_first, "tanzania-2025": about_second}
+    about["photographs of the second collection that also lie in the first"] = len(linked)
+    outputs = {
+        TARGETS: table.to_csv(index=False, lineterminator="\n"),
+        COUNTS: json.dumps(about, indent=1, sort_keys=True) + "\n",
+    }
+    print(table.groupby(["partition", "label"]).agg(photographs=("file", "size"), groups=("group", "nunique")))
+    for path, text in outputs.items():
+        if "--verify" not in sys.argv:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+        elif path.read_text(encoding="utf-8") != text:
+            raise SystemExit(f"The collections give another content than {path.name} in the repository.")
     if "--verify" in sys.argv:
-        if TARGETS.read_text(encoding="utf-8") != text:
-            raise SystemExit("The collections give another manifest than research/data/targets.csv.")
-        print("The manifest is reproduced exactly.")
-    else:
-        TARGETS.parent.mkdir(parents=True, exist_ok=True)
-        TARGETS.write_text(text, encoding="utf-8")
+        print("The manifest and the counts are reproduced exactly.")
 
 
 if __name__ == "__main__":

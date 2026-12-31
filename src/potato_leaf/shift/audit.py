@@ -1,12 +1,21 @@
 """Duplicates, label conflicts and image quality of a collection of photographs. No classifier is used."""
 
 import hashlib
+import json
 import re
 import urllib.parse
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
+import pandas as pd
 from PIL import Image, ImageOps
+
+from .. import CLASSES
+from ..config import ROOT
+from ..data import field_photos, load_manifest, photo_path
+
+PLANTDOC = ROOT / "research/data/plantdoc.csv"  # `confirmed` marks single photographs whose name states their class
 
 SIDE = 32
 COSINES = np.cos(np.pi * (2 * np.arange(SIDE) + 1) * np.arange(SIDE)[:, None] / (2 * SIDE))
@@ -153,3 +162,46 @@ def summary(described, labels):
         "photographs_with_conflicting_labels": len({i for pair in crossing for i in pair}),
         "quality_quantiles_5_50_95": quality,
     }, groups
+
+
+def names_against_classes(names, labels):
+    """How the diseases in the file names agree with the classes of the photographs."""
+    stated = [disease_in_name(n) for n in names]
+    return {
+        "disease": {
+            str(c): dict(Counter(d for (d, _), label in zip(stated, labels, strict=True) if label == c))
+            for c in np.unique(labels)
+        },
+        "other subject": {
+            str(c): sum(bool(o) for (_, o), label in zip(stated, labels, strict=True) if label == c)
+            for c in np.unique(labels)
+        },
+    }
+
+
+def main():
+    """The audit of the two data sets of the baseline. `potato_leaf.shift.manifest` audits the field collections."""
+    manifest = load_manifest()
+    described = describe_all([photo_path(row, "color") for row in manifest.itertuples()])
+    plantvillage, groups = summary(described, manifest.label)
+    leaves = manifest.leaf_id.to_numpy()
+    plantvillage["groups_with_several_leaves"] = sum(len(set(leaves[groups == g])) > 1 for g in np.unique(groups))
+    paths, labels = field_photos()
+    names = np.array(CLASSES)[labels]
+    described = describe_all(paths)
+    plantdoc, groups = summary(described, names)
+    rows = pd.DataFrame({"file": [p.name for p in paths], "label": names, "group": groups})
+    stated = [disease_in_name(n) for n in rows.file]
+    agree = np.array([d == c and not o for (d, o), c in zip(stated, names, strict=True)])
+    single = (rows.groupby("group").label.transform("nunique") == 1) & ~rows.duplicated("group")
+    rows = rows.assign(sha256=[d["sha256"] for d in described], confirmed=agree & single)
+    PLANTDOC.parent.mkdir(parents=True, exist_ok=True)
+    rows.to_csv(PLANTDOC, index=False, lineterminator="\n")
+    plantdoc["file_names"] = names_against_classes([p.name for p in paths], names)
+    target = ROOT / "research/results/audit.json"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps({"plantvillage": plantvillage, "plantdoc": plantdoc}, indent=1) + "\n", "utf-8")
+
+
+if __name__ == "__main__":
+    main()

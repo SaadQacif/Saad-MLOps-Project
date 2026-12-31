@@ -5,15 +5,16 @@ networks:
     name: mobilenetv3_large_100
     weights: https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-weights/mobilenetv3_large_100_ra-f55367f5.pth
     sha256: f55367f56f62fa6115a03033835fd60ef3094a1e0fdce6f38a5c97cbab27295f
+    legacy: true  # stored before the safe format of torch
   resnet50:
     name: resnet50
     weights: https://github.com/huggingface/pytorch-image-models/releases/download/v0.1-rsb-weights/resnet50_a1_0-14fe96d1.pth
     sha256: 14fe96d1f9fb311a60490082d2077e6e60427dcfe21839ddf934cce948f72b0f
-    legacy: true  # stored before the safe format of torch
+    legacy: true
   dinov2:
     name: vit_small_patch14_dinov2
     weights: https://dl.fbaipublicfiles.com/dinov2/dinov2_vits14/dinov2_vits14_pretrain.pth
-    sha256: UNKNOWN
+    sha256: b938bf1bc15cd2ec0feacfe3a1bb553fe8ea9ca46a7e1d8d00217f29aef60cd9
     options: { img_size: 224 }
 
 collections:  # Zenodo records, both under CC BY 4.0
@@ -41,3 +42,12 @@ sensitivity:
   skewed: 100  # photographs, 80 of one class and 10 of each other class
   labelled: [30, 90, 300, 900]
   draws: 5
+
+promotion:  # docs/research/promotion.md
+  alpha: 0.05
+  class_loss: 0.05
+  brier_loss: 0.02
+  risk: 0.1
+  coverage: 0.5
+  latency_ms: 200
+  memory_mb: 1000
