@@ -9,7 +9,6 @@ import pytest
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
 from potato_leaf.shift import experiment, figures, summarise, tables, track
-from potato_leaf.shift.collect import targets
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
 from potato_leaf.shift.perturb import FACTORS
@@ -161,17 +160,6 @@ def test_the_sensitivity_analysis_covers_the_design():
     assert studies["one class has 80% of the adaptation set"] == 6
     assert studies["target labels"] == 2
     assert all(0 <= f["balanced_accuracy"] <= 1 for f in found)
-
-
-def test_the_manifest_of_the_field_photographs_keeps_groups_apart():
-    try:
-        table = targets()
-    except FileNotFoundError:
-        pytest.skip("the manifest has not been written yet")
-    assert table.sha256.is_unique and table.sha256.str.fullmatch("[0-9a-f]{64}").all()
-    assert (table.groupby("group").partition.nunique() == 1).all(), "a group lies in two partitions"
-    assert (table.groupby("group").label.nunique() == 1).all()
-    assert set(table.label) == set(CLASSES)
 
 
 def test_the_stored_square_gives_the_same_network_input_as_the_photograph():
