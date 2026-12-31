@@ -1,0 +1,70 @@
+# The server that shows the experiments and the released models. `python -m potato_leaf.track` fills it
+# through `kubectl port-forward`. The service never needs it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: potato-leaf-mlflow
+  labels: { app: potato-leaf-mlflow }
+spec:
+  replicas: 1
+  strategy: { type: Recreate } # two servers cannot share the volume
+  selector:
+    matchLabels: { app: potato-leaf-mlflow }
+  template:
+    metadata:
+      labels: { app: potato-leaf-mlflow }
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: mlflow
+          image: potato-leaf-mlflow
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 5000 }]
+          startupProbe:
+            httpGet: { path: /health, port: 5000 }
+            periodSeconds: 3
+            failureThreshold: 40
+          readinessProbe:
+            httpGet: { path: /health, port: 5000 }
+          livenessProbe:
+            httpGet: { path: /health, port: 5000 }
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts:
+            - { name: data, mountPath: /srv/data }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: data
+          persistentVolumeClaim: { claimName: potato-leaf-mlflow }
+        - name: tmp
+          emptyDir: { sizeLimit: 1Gi }
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: potato-leaf-mlflow
+spec:
+  accessModes: [ReadWriteOnce]
+  resources: { requests: { storage: 5Gi } }
+---
+# The server has no login, so nobody in the cluster reaches it, and it opens no connection itself.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: potato-leaf-mlflow
+spec:
+  podSelector:
+    matchLabels: { app: potato-leaf-mlflow }
+  policyTypes: [Ingress, Egress]

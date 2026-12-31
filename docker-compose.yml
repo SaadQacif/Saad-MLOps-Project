@@ -1,4 +1,7 @@
-# `python -m potato_leaf.release` writes the served model to .env, which Compose reads.
+# `docker compose up --build` starts the service, the web app and Prometheus. `python -m potato_leaf.release`
+# writes the served model to .env, which Compose reads. `docker compose up --build mlflow` starts the
+# server for `python -m potato_leaf.track`. Prometheus, MLflow and port 9000 of the service, which gives its
+# health and its metrics, have no login and answer on this machine only.
 x-hardened: &hardened
   read_only: true
   tmpfs: ["/tmp:size=256m"]
@@ -13,13 +16,31 @@ services:
     build: { context: ., target: api, args: { MODEL: "${MODEL:?release a model first}" } }
     image: potato-leaf-api:${MODEL}
     environment: [POTATO_LEAF_TOKEN]
-    ports: ["8000:8000"]
+    ports: ["8000:8000", "127.0.0.1:9000:9000"]
     volumes: ["log:/srv/log"]
+    networks: { default: { aliases: [potato-leaf-metrics] } }
   app:
     <<: *hardened
     build: { context: ., target: app, args: { MODEL: "${MODEL:?release a model first}" } }
     image: potato-leaf-app:${MODEL}
     ports: ["8501:8501"]
+  prometheus:
+    <<: *hardened
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - prometheus:/prometheus
+  mlflow:
+    <<: *hardened
+    profiles: [tracking]
+    build: { context: ., target: mlflow }
+    image: potato-leaf-mlflow:2.0.0
+    ports: ["127.0.0.1:5000:5000"]
+    volumes: ["mlflow:/srv/data"]
 
 volumes:
   log:
+  prometheus:
+  mlflow:

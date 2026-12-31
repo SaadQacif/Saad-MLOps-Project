@@ -16,9 +16,6 @@ spec:
   template:
     metadata:
       labels: { app: potato-leaf-api }
-      annotations:
-        prometheus.io/scrape: "true"
-        prometheus.io/port: "9000"
     spec:
       automountServiceAccountToken: false
       terminationGracePeriodSeconds: 40
@@ -73,6 +70,17 @@ spec:
   selector: { app: potato-leaf-api }
   ports: [{ port: 80, targetPort: 8000 }]
 ---
+# leads Prometheus to every pod, also to one that has stopped answering
+apiVersion: v1
+kind: Service
+metadata:
+  name: potato-leaf-metrics
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector: { app: potato-leaf-api }
+  ports: [{ port: 9000 }]
+---
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata:
@@ -94,6 +102,6 @@ spec:
   policyTypes: [Ingress, Egress]
   ingress:
     - ports: [{ port: 8000 }]
-    - from: [{ namespaceSelector: {} }]
+    - from: [{ podSelector: { matchLabels: { app: potato-leaf-prometheus } } }]
       ports: [{ port: 9000 }]
   egress: []

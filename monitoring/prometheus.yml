@@ -1,0 +1,7 @@
+# Used by Docker Compose and Kubernetes. In both, the name potato-leaf-metrics leads to every instance
+# of the service, whose metrics are on port 9000.
+global: { scrape_interval: 15s, evaluation_interval: 15s }
+rule_files: [alerts.yaml]
+scrape_configs:
+  - job_name: potato-leaf
+    dns_sd_configs: [{ names: [potato-leaf-metrics], type: A, port: 9000, refresh_interval: 10s }]

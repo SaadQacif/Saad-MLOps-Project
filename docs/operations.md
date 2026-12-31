@@ -12,7 +12,7 @@ docker compose up --build                  # build and start the released model
 
 The second command writes the identifier of the served model to `.env`. Compose builds the images from the copy in the registry and tags them with that identifier, so the tag of a running container names its model. The images install the exact packages of `uv.lock`, whose checksums are compared, on a base image named by its digest.
 
-On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl apply -k k8s` rolls it out. Two pods serve requests, and an old pod stops only when a new one has answered its health check for five seconds. The pods run without root, on a read-only disk, without a service account, and a network policy forbids them to open connections. The cluster must have a network plugin that enforces such policies.
+On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl apply -k k8s` rolls it out. The same command starts the web app, Prometheus and MLflow. The images have to be in a registry that the cluster can read, and `images` in the same file takes its address. Two pods of the service answer requests, and an old pod stops only when a new one has answered its health check for five seconds. The pods run without root, on a read-only disk, without a service account, and a network policy forbids them to open connections. The cluster must have a network plugin that enforces such policies.
 
 ## Going back
 
@@ -32,7 +32,7 @@ The service has no encryption of its own. Outside a private network it belongs b
 
 ## Alerts
 
-`monitoring/alerts.yaml` holds the rules for Prometheus, and `promtool test rules monitoring/alerts_test.yaml` tests them.
+Prometheus comes with Docker Compose, on port 9090 of the same machine, and with Kubernetes, where `kubectl port-forward -n potato-leaf deployment/potato-leaf-prometheus 9090` opens it. It asks every instance of the service for its numbers four times a minute. `monitoring/alerts.yaml` holds the rules, and `promtool test rules monitoring/alerts_test.yaml` tests them. An alert is shown on the server's page. To send it to people, name your Alertmanager in `monitoring/prometheus.yml` and allow the connection in `monitoring/server.yaml`.
 
 | Alert | What it means | What to do |
 |---|---|---|
@@ -42,7 +42,7 @@ The service has no encryption of its own. Outside a private network it belongs b
 | Busy | more than 1% of the photographs are refused | add pods |
 | Slow | one answer in twenty takes longer than a second | add pods or processor time |
 
-A change of the photographs is not proof of a loss of accuracy. Only labels show that, and the monitor tests them against the promised 95%.
+Every pod follows the photographs that it receives itself, so two pods together need about twice as many for an alarm as one. A change of the photographs is not proof of a loss of accuracy. Only labels show that, and the monitor tests them against the promised 95%.
 
 ## When things break
 
@@ -57,4 +57,5 @@ A change of the photographs is not proof of a loss of accuracy. Only labels show
 | The log cannot be written | the answer is given and the failure is counted [`test_service.py`] |
 | A prediction hangs for 30 seconds | the health check fails, and Kubernetes restarts the pod [`test_service.py`] |
 | A pod is killed without warning | the other pod answers; requests in flight are lost and should be repeated [`check_kubernetes.py`] |
+| Prometheus or MLflow stops | the service and the releases continue, since neither needs them; both keep their records on a volume [`check_kubernetes.py` for MLflow] |
 | The log has a line of another form | the monitor stops with exit code 2 and gives no verdict [`test_monitor.py`] |

@@ -1,0 +1,68 @@
+# The web app. It holds the released model itself and does not call the service.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: potato-leaf-app
+  labels: { app: potato-leaf-app }
+spec:
+  replicas: 1
+  progressDeadlineSeconds: 120
+  revisionHistoryLimit: 5
+  strategy:
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  selector:
+    matchLabels: { app: potato-leaf-app }
+  template:
+    metadata:
+      labels: { app: potato-leaf-app }
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: app
+          image: potato-leaf-app
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8501 }]
+          startupProbe:
+            httpGet: { path: /_stcore/health, port: 8501 }
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /_stcore/health, port: 8501 }
+          livenessProbe:
+            httpGet: { path: /_stcore/health, port: 8501 }
+            timeoutSeconds: 5
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }
+            limits: { memory: 1Gi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: [ALL] }
+          volumeMounts: [{ name: tmp, mountPath: /tmp }]
+      volumes:
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: potato-leaf-app
+spec:
+  selector: { app: potato-leaf-app }
+  ports: [{ port: 80, targetPort: 8501 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: potato-leaf-app
+spec:
+  podSelector:
+    matchLabels: { app: potato-leaf-app }
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports: [{ port: 8501 }]
+  egress: []
