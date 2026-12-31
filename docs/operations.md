@@ -1,78 +1,78 @@
-# Running the service
+# Operations
 
-This page covers what an operator needs: how a model reaches users, how to go back, what the alerts mean, and how the service behaves when something breaks. Each behaviour described here is exercised by a test, named in brackets.
+This page describes the deployment of a model, the promotion of a release, rollback, alerting and the behaviour of the service under faults. Each behaviour is verified by an automated test, whose file is given in brackets.
 
-## From a trained model to a running service
+## Build and deployment
 
 ```bash
-dvc repro                                  # train and evaluate
-python -m potato_leaf.release propose      # compare with the served model and release or reject
+dvc repro                                  # training and evaluation
+python -m potato_leaf.release propose      # promotion decision against the served model
 docker compose up --build                  # build and start the released model
 ```
 
-The second command writes the identifier of the served model to `.env`. Compose builds the image of the service from the copy in the registry and tags it with that identifier. The container compares this name with the model it finds and does not start with another one. The identifier is computed from the content of the model, so it changes with the last digit of any number. A model that is trained again on another kind of processor can therefore carry another identifier, while CI checks that the measured results agree. The web app holds no model. It asks the service about every photograph, so the log, the metrics and the monitor miss nothing. The images install the exact packages of `uv.lock`, whose checksums are compared, on a base image named by its digest.
+The second command writes the identifier of the served model to `.env`. Docker Compose builds the service image from the copy of the model in the registry and tags it with this identifier. At startup the container verifies that the identifier matches the model it contains and terminates otherwise. The identifier is a checksum of the model content and depends on every stored value. Training on a different processor architecture may therefore produce a different identifier, while continuous integration verifies that the evaluation results agree. The web application does not contain a model and obtains every prediction from the service, so the logs, the metrics and the monitor include all requests. The images install the exact package versions of `uv.lock`, whose checksums are verified, on a base image that is identified by its digest.
 
-On Kubernetes the same tag goes into `k8s/kustomization.yaml`, and `kubectl apply -k k8s` rolls it out. The same command starts the web app, Prometheus and MLflow. The images have to be in a registry that the cluster can read, and `images` in the same file takes its address. Two pods of the service answer requests, and an old pod stops only when a new one has answered its health check for five seconds. The pods run without root, on a read-only disk and without a service account. A network policy forbids the pods of the service to open connections, and lets the web app look up addresses and reach the service, but no other pod and nothing outside the cluster. Kubernetes always lets a pod reach the node it runs on. The cluster must have a network plugin that enforces such policies.
+For Kubernetes, the identifier is entered in `k8s/kustomization.yaml`, and `kubectl apply -k k8s` deploys the inference service, the web application, Prometheus and MLflow. The images must be available in a registry that is accessible to the cluster, whose address is set under `images` in the same file. Two replicas of the inference service process requests. During an update, a pod is terminated only after its replacement has passed its health check for five seconds. The pods run without root privileges, with a read-only file system and without a service account. Network policies prevent the inference service from opening connections and restrict the web application to name resolution and the inference service. Kubernetes always permits traffic between a pod and its node. The policies require a network plugin that enforces them.
 
-## A public release
+## Public release
 
-The workflow Release, started by hand under Actions, repeats every check on the chosen commit. It then publishes the very images and the model that were tested, together with `kubernetes.yaml`, in which every image is named by its digest, and with checksums. GitHub signs a statement of which workflow and which commit built them, and `gh attestation verify` checks it. The version comes from `pyproject.toml`, and a version that exists already is refused. Every action used on the way is pinned to a commit.
+The workflow Release is started manually under Actions and repeats all tests on the selected commit. It then publishes the tested images and the tested model, together with checksums and a file `kubernetes.yaml` in which every image is identified by its digest. GitHub signs a provenance attestation that records the workflow and the commit, and `gh attestation verify` verifies it. The version is defined in `pyproject.toml`, and an existing version is not overwritten. All actions used by the workflows are pinned to a commit.
 
-The page at https://saadqacif.github.io/Saad-MLOps-Project/ runs the released model in the visitor's browser. CI writes it with `python -m potato_leaf.page`, tries it in Chrome against the answers of the service, and publishes it when all other checks have passed. It has no server that could fail or be flooded, and it sees no photograph. Its button Explain covers one square of the photograph after the other with the mean colour, measures how far the log odds of the answer fall, and leaves the parts bright whose loss costs the answer most.
+The demonstration at https://saadqacif.github.io/Saad-MLOps-Project/ executes the released model in the browser of the visitor. Continuous integration generates it with `python -m potato_leaf.page`, compares its predictions in Chrome with those of the service, and publishes it after all other tests have passed. It has no server component and does not transmit images. The function Explain computes an occlusion sensitivity map. It replaces one square of the image at a time by the mean colour and displays the resulting decrease in the log odds of the predicted class.
 
-## Going back
+## Rollback
 
-`python -m potato_leaf.release rollback --reason "..."` serves the model that was served before and withdraws the present one for good. The images are then built and rolled out as above. When minutes matter, `kubectl rollout undo deployment/potato-leaf-api -n potato-leaf` returns to the previous pods at once, and the registry follows afterwards. [`tests/test_release.py`, `tests/check_kubernetes.py`]
+The command `python -m potato_leaf.release rollback --reason "..."` restores the previously served model and withdraws the current one permanently. The images are then built and deployed as described above. For an immediate rollback, `kubectl rollout undo deployment/potato-leaf-api -n potato-leaf` restores the previous pods, and the registry is updated afterwards. [`tests/test_release.py`, `tests/check_kubernetes.py`]
 
-## Settings
+## Configuration
 
-| Variable | Meaning | In the container |
+| Variable | Definition | Value in the container |
 |---|---|---|
-| `POTATO_LEAF_LOG` | file for one line per answer, or `-` for the standard output | a volume in Compose, `-` in Kubernetes |
-| `POTATO_LEAF_TOKEN` | when set, `/predict` asks for it as a bearer token | unset |
-| `POTATO_LEAF_SLOTS` | photographs handled at the same time | 2 |
-| `POTATO_LEAF_THREADS` | processor threads for each photograph | 1 |
+| `POTATO_LEAF_LOG` | file for one record per prediction, or `-` for standard output | a volume in Compose, `-` in Kubernetes |
+| `POTATO_LEAF_TOKEN` | bearer token required by `/predict`, if set | unset |
+| `POTATO_LEAF_SLOTS` | number of images processed concurrently | 2 |
+| `POTATO_LEAF_THREADS` | processor threads per image | 1 |
 | `POTATO_LEAF_ADMIN_PORT` | second port for `/health` and `/metrics` | 9000 |
-| `POTATO_LEAF_MODEL` | the only model that the service may start with | the model that the image was built for |
-| `POTATO_LEAF_API` | for the web app, the address of the service | `http://api:8000` in Compose, `http://potato-leaf-api` in Kubernetes |
+| `POTATO_LEAF_MODEL` | identifier of the only model that the service accepts | the model for which the image was built |
+| `POTATO_LEAF_API` | address of the inference service, for the web application | `http://api:8000` in Compose, `http://potato-leaf-api` in Kubernetes |
 
-The service has no encryption of its own. Outside a private network it belongs behind a proxy that provides HTTPS and limits the number of requests from one address, and the token should be set. The web app reads the same token and sends it along.
+The service does not provide transport encryption. Outside a private network it should be deployed behind a reverse proxy that provides HTTPS and limits the request rate, and the token should be set. The web application reads the same token and includes it in its requests.
 
-## Memory
+## Memory requirements
 
-The memory of the service has a limit that follows from the largest uploads. The size and the shape of a photograph are checked before any pixel is decoded. A JPEG may have 50 megapixels, and a PNG or WebP 16. One side may be at most eight times as long as the other. Only the centre square is resized, so no image on the way is larger than the photograph. Decoding then takes at most 400 MB, for a progressive JPEG with four colours, or 250 MB for a WebP. Two photographs at a time make 800 MB. The process itself needs about 150 MB, and sixteen uploads of 15 MB that wait in `/tmp`, which counts as memory, another 240 MB. The sum is about 1,200 MB, and the container may use 1,536.
+The memory limit is derived from the largest accepted inputs. The dimensions of an image are validated before its pixels are decoded. JPEG images are limited to 50 megapixels, PNG and WebP images to 16 megapixels, and the aspect ratio to 8. Only the central square is resampled, so no intermediate image exceeds the size of the input. Decoding requires at most 400 MB for a progressive JPEG with four colour channels and 250 MB for a WebP image. Two concurrent images require 800 MB, the process itself about 150 MB, and sixteen pending uploads of 15 MB, which are stored in memory under `/tmp`, another 240 MB. The total is approximately 1,200 MB, and the limit of the container is 1,536 MB.
 
-This works only if the memory of a photograph is given back when its answer is sent. The C library keeps large blocks for each thread by default, so the image sets `MALLOC_MMAP_THRESHOLD_`, which makes it return every block above 1 MB. The load test sends the most expensive uploads from 200 clients at once. The process then stayed below 950 MB, and no request was left without an answer. [`benchmark.py`, `test_service.py`]
+This calculation assumes that the memory of an image is released after its prediction. By default the C library retains large blocks for each thread. The image therefore sets `MALLOC_MMAP_THRESHOLD_`, so that blocks above 1 MB are returned to the operating system. In a load test with the most expensive inputs from 200 clients, resident memory remained below 950 MB and every request received a response. [`benchmark.py`, `test_service.py`]
 
 ## Alerts
 
-Prometheus comes with Docker Compose, on port 9090 of the same machine, and with Kubernetes, where `kubectl port-forward -n potato-leaf deployment/potato-leaf-prometheus 9090` opens it. It asks every instance of the service for its numbers four times a minute. `monitoring/alerts.yaml` holds the rules, and `promtool test rules monitoring/alerts_test.yaml` tests them. An alert is shown on the server's page. To send it to people, name your Alertmanager in `monitoring/prometheus.yml` and allow the connection in `monitoring/server.yaml`.
+Prometheus is included in the Docker Compose configuration on port 9090 and in the Kubernetes deployment, where `kubectl port-forward -n potato-leaf deployment/potato-leaf-prometheus 9090` provides access. It collects the metrics of every instance four times per minute. The alerting rules are defined in `monitoring/alerts.yaml` and tested with `promtool test rules monitoring/alerts_test.yaml`. Alerts are displayed by the Prometheus server. Notifications require the address of an Alertmanager in `monitoring/prometheus.yml` and a corresponding network permission in `monitoring/server.yaml`.
 
-| Alert | What it means | What to do |
+| Alert | Condition | Response |
 |---|---|---|
-| Down | no instance is reachable | read the log of the pods; a bundle that fails its checksum or its test image names the reason and stops |
-| Photographs changed | recent photographs do not look like the training photographs | look at who sends what; collect labels and run `python -m potato_leaf.monitor --log ... --labels ...`; retrain if the new kind is here to stay |
-| Failing | errors while predicting or while writing the log | read the log; answers continue when only the log fails |
-| Busy | more than 1% of the photographs are refused | add pods |
-| Slow | one answer in twenty takes longer than a second | add pods or processor time |
+| Down | no instance is reachable | inspect the logs of the pods; a model that fails its checksum or its reference prediction reports the reason and terminates |
+| Photographs changed | the sequential test has detected a distribution shift | determine the origin of the images; collect labels and run `python -m potato_leaf.monitor --log ... --labels ...`; retrain if the shift is persistent |
+| Failing | errors during prediction or logging | inspect the logs; predictions continue if only logging fails |
+| Busy | more than 1% of the requests are rejected because of load | increase the number of replicas |
+| Slow | the 95th percentile of the latency exceeds one second | increase the number of replicas or the processor limit |
 
-Every pod follows the photographs that it receives itself, so two pods together need about twice as many for an alarm as one. A change of the photographs is not proof of a loss of accuracy. Only labels show that, and the monitor tests them against the promised 95%.
+Each replica monitors only the images that it receives, so the detection delay in terms of total traffic increases approximately in proportion to the number of replicas. A detected shift does not imply a decrease in accuracy. The accuracy can be assessed only with labels, for which the monitor tests the hypothesis that it is at least 95%.
 
-The service also counts how often the SVM, the MLP and the random forest give another label than the answer, as `potato_leaf_disagreements_total`. There is no alert on it. A share that rises tells the operator which photographs to look at, and it shows on real traffic how the candidates compare before one of them is proposed.
+The metric `potato_leaf_disagreements_total` counts the images for which the support vector machine, the multilayer perceptron or the random forest disagrees with the served prediction. No alert is defined for it. An increase identifies images that merit inspection and provides a comparison of the candidate models on production traffic.
 
-## When things break
+## Incident response and recovery
 
-| What breaks | What happens |
+| Fault | System behaviour |
 |---|---|
-| A file of the model is damaged | the service refuses to start, and Kubernetes keeps the old pods [`check_kubernetes.py`] |
-| A library or processor changes the model's answers | the answer to a drawn test image differs from the stored one, and the service refuses to start [`test_service.py`] |
-| The registry is locked, damaged, cut short or unreachable | the release command stops with exit code 2 and the service continues [`test_release.py`] |
-| The disk fails during a release | the history holds the whole decision or none of it [`test_release.py`] |
-| More requests arrive than can be handled | a photograph waits for at most a second and is then refused with status 503 and a time to try again [`test_service.py`, `benchmark.py`] |
-| An upload is cut off, is no photograph, is too large or is a long thin strip | status 400; size and shape are checked before the pixels are decoded [`test_service.py`] |
-| The service stops while the web app runs | the web app says that the service cannot be reached and answers again when it is back [`test_app.py`] |
-| The log cannot be written | the answer is given and the failure is counted [`test_service.py`] |
-| A prediction hangs for 30 seconds | the health check fails, and Kubernetes restarts the pod [`test_service.py`] |
-| A pod is killed without warning | the other pod answers; requests in flight are lost and should be repeated [`check_kubernetes.py`] |
-| Prometheus or MLflow stops | the service and the releases continue, since neither needs them; both keep their records on a volume [`check_kubernetes.py` for MLflow] |
-| The log has a line of another form | the monitor stops with exit code 2 and gives no verdict [`test_monitor.py`] |
+| Corrupted model file | the service terminates at startup, and Kubernetes retains the previous pods [`check_kubernetes.py`] |
+| Numerical deviation caused by a library or processor | the prediction for a synthetic reference image differs from the stored value, and the service terminates at startup [`test_service.py`] |
+| Registry locked, corrupted, truncated or unreachable | the release command terminates with exit code 2, and the service is not affected [`test_release.py`] |
+| Disk failure during a release | the history contains either the complete decision or no part of it [`test_release.py`] |
+| Request rate above capacity | a request waits for at most one second and is then rejected with status 503 and a retry interval [`test_service.py`, `benchmark.py`] |
+| Truncated, invalid or oversized upload, or an extreme aspect ratio | the request is rejected with status 400 or 413; the dimensions are validated before decoding [`test_service.py`] |
+| Inference service unavailable while the web application is running | the web application reports the failure and resumes operation when the service is available [`test_app.py`] |
+| Log not writable | the prediction is returned, and the failure is counted [`test_service.py`] |
+| Prediction not completed within 30 seconds | the health check fails, and Kubernetes restarts the pod [`test_service.py`] |
+| Pod terminated without notice | the other replica processes new requests; requests in progress are lost and must be repeated [`check_kubernetes.py`] |
+| Prometheus or MLflow unavailable | predictions and releases are not affected; both components store their records on a volume [`check_kubernetes.py` for MLflow] |
+| Malformed record in the prediction log | the monitor terminates with exit code 2 and does not return a result [`test_monitor.py`] |

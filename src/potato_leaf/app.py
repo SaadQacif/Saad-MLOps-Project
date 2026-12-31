@@ -29,16 +29,16 @@ if upload:
     left.image(upload)
     shares = pd.Series({NAMES[k]: v for k, v in answer["probabilities"].items()})
     if answer["familiar"]:
-        right.metric("Most likely", NAMES[answer["label"]], f"{shares.max():.0%}", delta_color="off")
+        right.metric("Prediction", NAMES[answer["label"]], f"{shares.max():.0%}", delta_color="off")
         right.bar_chart(shares, horizontal=True)
         place = right
     else:
-        right.metric("Most likely", "No reliable answer")
+        right.metric("Prediction", "No diagnosis")
         right.warning(
-            "This photograph does not look like the ones the model learned from, which show one leaf on "
-            "a plain sheet. On such photographs the model is often wrong."
+            "The novelty test rejects this image as out of distribution. The model was trained on single leaves "
+            "on a uniform background and is not reliable for other images."
         )
-        place = right.expander("Show the model's guess anyway")
+        place = right.expander("Show prediction")
         place.bar_chart(shares, horizontal=True)
     others = pd.DataFrame(
         {
@@ -47,6 +47,6 @@ if upload:
             if kind in answer["others"]
         }
     )
-    place.caption("Other classifiers on the same MobileNet features. They never change the answer.")
+    place.caption("Outputs of the other classifiers on the same representation. They do not affect the prediction.")
     place.table(others.T)
     st.caption(f"Model {answer['model']}")

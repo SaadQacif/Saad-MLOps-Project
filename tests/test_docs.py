@@ -27,14 +27,14 @@ def page(name):
 
 
 MODELS = {
-    "MobileNet with a linear layer (served)": "network, all versions",
-    "MobileNet with an SVM": "network, svm",
-    "MobileNet with an MLP": "network, mlp",
-    "MobileNet with a random forest": "network, forest",
-    "Descriptors with an SVM": "descriptors",
-    "Descriptors with an MLP": "descriptors, mlp",
-    "Descriptors with a random forest": "descriptors, forest",
-    "Eight border pixels with a random forest": "border pixels",
+    "MobileNetV3, linear (served)": "network, all versions",
+    "MobileNetV3, SVM": "network, svm",
+    "MobileNetV3, MLP": "network, mlp",
+    "MobileNetV3, random forest": "network, forest",
+    "Descriptors, SVM": "descriptors",
+    "Descriptors, MLP": "descriptors, mlp",
+    "Descriptors, random forest": "descriptors, forest",
+    "Eight border pixels, random forest": "border pixels",
 }
 
 
@@ -44,7 +44,7 @@ def comparison(evaluation):
         model, web = evaluation["models"][name], evaluation["field"].get(name)
         cells = [model["color"]["accuracy"], model.get("swapped_test", {}).get("accuracy")]
         cells += [model["color"]["healthy_recall"], web and web["accuracy"]]
-        yield " | ".join([f"| {title}", *(interval(c) if c else "not measured" for c in cells)]) + " |"
+        yield " | ".join([f"| {title}", *(interval(c) if c else "not evaluated" for c in cells)]) + " |"
 
 
 @pytest.fixture(scope="module")
@@ -63,25 +63,25 @@ def test_readme(results):
     checks = results["release"]["cross_validation"]
     largest = max(r["memory_mb"] for r in results["benchmark"]["largest accepted"])
     quoted = [
-        f"right for {percent(served['color']['accuracy']['value'])}% of photographs "
-        f"(95% interval {span(served['color']['accuracy'])})",
-        f"right for {percent(field['value'])}% ({span(field)})",
-        f"marks {percent(monitor['flagged']['field'])}% of the web photographs",
-        f"only {percent(monitor['flagged']['color'])}% of new leaves",
-        f"model scores {percent(models['network, leaves mixed']['color']['accuracy']['value'])}%",
-        f"held out it scores {percent(evaluation['unseen_stretches']['accuracy']['value'])}%",
-        f"right for {percent(models['border pixels']['color']['accuracy']['value'])}% of the photographs",
-        f"falls from {percent(originals['color']['accuracy']['value'])}% to "
+        f"accuracy of the served model is {percent(served['color']['accuracy']['value'])}% "
+        f"(95% confidence interval {span(served['color']['accuracy'])})",
+        f"collected from the web, it is {percent(field['value'])}% ({span(field)})",
+        f"rejects {percent(monitor['flagged']['field'])}% of the PlantDoc images and "
+        f"{percent(monitor['flagged']['color'])}% of the images of held-out PlantVillage leaves",
+        f"estimated accuracy to {percent(models['network, leaves mixed']['color']['accuracy']['value'])}%",
+        f"acquisition sequence reduces it to {percent(evaluation['unseen_stretches']['accuracy']['value'])}%",
+        f"attains an accuracy of {percent(models['border pixels']['color']['accuracy']['value'])}%",
+        f"decreases from {percent(originals['color']['accuracy']['value'])}% to "
         f"{percent(originals['swapped_test']['accuracy']['value'])}%",
-        f"{percent(checks['accuracy']['errors'])}% and {percent(checks['recall, healthy']['errors'])}% of them",
-        f"accepts below {-(-largest // 50) * 50:,.0f} MB",
+        f"{percent(checks['accuracy']['errors'])}% and {percent(checks['recall, healthy']['errors'])}% of the data",
+        f"below {-(-largest // 50) * 50:,.0f} MB for the most expensive inputs",
         *comparison(evaluation),
-        f"lets through {100 * simulation['released_despite_loss_plain'][at_20]:.0f}% of the models",
-        f"after a median of {monitor['changes']['field']['median']:.0f}, and a stream with a quarter of them "
-        f"after {monitor['changes']['field, 25%']['median']:.0f}",
-        f"about {results['benchmark']['256 pixels'][1]['answers_per_second']:.0f} of them per second",
-        f"lost {results['kubernetes']['killed pod']['failed']} of",
-        f"raised the alert {results['kubernetes']['monitoring']['seconds_until_the_alert']} seconds after them",
+        f"accepts {100 * simulation['released_despite_loss_plain'][at_20]:.0f}% of the candidates",
+        f"after a median of {monitor['changes']['field']['median']:.0f} images on streams of PlantDoc images, "
+        f"and after a median of {monitor['changes']['field, 25%']['median']:.0f} images",
+        f"throughput is {results['benchmark']['256 pixels'][1]['answers_per_second']:.0f} images per second",
+        f"caused {results['kubernetes']['killed pod']['failed']} failures in",
+        f"alert was raised {results['kubernetes']['monitoring']['seconds_until_the_alert']} seconds after",
     ]
     for sentence in quoted:
         assert sentence in readme, sentence
@@ -102,12 +102,13 @@ def test_model_card_and_report(results):
         assert " | ".join(interval(models[n][condition]["accuracy"]) for n in names) in report
     simulation = results["release"]["simulation"]
     at_limit = simulation["loss_of_healthy_recall"].index(load_params()["release"]["loss"]["recall, healthy"])
-    assert f"released in {percent(simulation['released_despite_loss'][at_limit])}% of the cases" in report
+    assert f"promoted in {percent(simulation['released_despite_loss'][at_limit])}% of the runs" in report
     for row in comparison(results["evaluation"]):
         assert row in report
     monitor = results["evaluation"]["monitor"]
-    for name in ("field", "swapped_test", "blurred", "field, 25%"):
-        assert re.search(rf"(after|of) {monitor['changes'][name]['median']:.0f}\b", report), name
+    delays = {"field": "PlantDoc", "swapped_test": "replaced", "blurred": "blurred", "field, 25%": "a stream"}
+    for name, change in delays.items():
+        assert re.search(rf"\b{monitor['changes'][name]['median']:.0f} (images )?for {change}", report), name
 
 
 def test_statistics_and_rules(results):
@@ -124,10 +125,8 @@ def test_statistics_and_rules(results):
     rules = load_params()["release"]
     assert [evidence_needed(rules, k) for k in (1, 2, 3)] == pytest.approx([40, 120, 240])
     assert "40, then 120, then 240" in text
-    limits = page("docs/promotion.md")
-    assert (
-        f"less than 3 points for the blights, {100 * rules['loss']['recall, healthy']:.0f} for healthy leaves" in limits
-    )
+    margin = f"{100 * rules['loss']['recall, healthy']:.0f} for healthy leaves"
+    assert f"less than 3 percentage points for the blights, {margin}" in page("docs/promotion.md")
     assert f"smallest value is $`b_1 = {simultaneous_bounds(269, 0.95)[0]:.3f}`$, against $`p = {1 / 270:.3f}`$" in text
 
 

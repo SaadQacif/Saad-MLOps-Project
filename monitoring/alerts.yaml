@@ -8,16 +8,16 @@ groups:
         annotations: { summary: No instance of the service is reachable. }
       - alert: PotatoLeafPhotographsChanged
         expr: sum(increase(potato_leaf_change_alarms_total[1h])) > 0
-        annotations: { summary: Recent photographs do not look like the training photographs. }
+        annotations: { summary: The sequential test has detected a distribution shift in the submitted images. }
       - alert: PotatoLeafFailing
         expr: sum by (place) (rate(potato_leaf_failures_total[5m])) > 0
         for: 5m
-        annotations: { summary: "The service fails while handling photographs ({{ $labels.place }})." }
+        annotations: { summary: "Errors during the processing of images ({{ $labels.place }})." }
       - alert: PotatoLeafBusy
         expr: sum(rate(potato_leaf_refused_total{reason="busy"}[5m])) > 0.01 * sum(rate(potato_leaf_answers_total[5m]))
         for: 5m
-        annotations: { summary: More than 1% of the photographs are refused because the service is full. }
+        annotations: { summary: More than 1% of the requests are rejected because of load. }
       - alert: PotatoLeafSlow
         expr: histogram_quantile(0.95, sum by (le) (rate(potato_leaf_answer_seconds_bucket[5m]))) > 1
         for: 10m
-        annotations: { summary: One answer in twenty takes more than a second. }
+        annotations: { summary: The 95th percentile of the latency exceeds one second. }

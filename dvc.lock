@@ -116,12 +116,12 @@ stages:
       size: 4549
     - path: src/potato_leaf/predict.py
       hash: md5
-      md5: c301fe1bf163abc7c7cb9e4c8da8eb80
-      size: 6798
+      md5: f5e8780e3a046a9b3e1f843e87dbc5de
+      size: 6950
     - path: src/potato_leaf/recipes.py
       hash: md5
-      md5: 2e763620a09d13f8b3d937e8bae04a43
-      size: 2792
+      md5: 36ca907e2677e24b85d60a36ed1fe6a2
+      size: 2705
     - path: src/potato_leaf/train.py
       hash: md5
       md5: 2aef245889808cf0f915fabe1232c441
@@ -162,7 +162,7 @@ stages:
     outs:
     - path: artifacts/bundle
       hash: md5
-      md5: 3ef515bf42007ac5be62859322bbec96.dir
+      md5: cebe5014d8d9256ba9cd326c4692acc8.dir
       size: 24195401
       nfiles: 7
   evaluate:
@@ -206,8 +206,8 @@ stages:
       size: 4549
     - path: src/potato_leaf/recipes.py
       hash: md5
-      md5: 2e763620a09d13f8b3d937e8bae04a43
-      size: 2792
+      md5: 36ca907e2677e24b85d60a36ed1fe6a2
+      size: 2705
     - path: src/potato_leaf/release.py
       hash: md5
       md5: 9c3934e3e2a4037b0997cf0dfd0ef7c7
@@ -291,25 +291,25 @@ stages:
       size: 47872
     - path: src/potato_leaf/report.py
       hash: md5
-      md5: be115fdc1ac797fffac90bff1d601f2f
-      size: 7644
+      md5: 55612be6233a84b23df0756523309a36
+      size: 7595
     outs:
     - path: results/accuracy.png
       hash: md5
-      md5: bfaa1a877f8e3390691666c07beff960
-      size: 121983
+      md5: d50908b5c810b17e4937bf782a3025c8
+      size: 108780
     - path: results/classifiers.png
       hash: md5
-      md5: d56e6b33a4506ab0f77b45c77f1305c8
-      size: 123340
+      md5: ab19617c5f93edbbdf8b21a812d5baee
+      size: 120717
     - path: results/monitor.png
       hash: md5
-      md5: 0d2c3fac69c9775441dca84d69706c04
-      size: 103499
+      md5: 8fc5c57e30d88e55373a0c788503671e
+      size: 105630
     - path: results/release.png
       hash: md5
-      md5: 31e78fc9c9dff1824f4382814dec215a
-      size: 117477
+      md5: 4d01c966d2b3784896673fa48286b0b9
+      size: 122896
   gate:
     cmd: python -m potato_leaf.gate
     deps:
@@ -440,8 +440,8 @@ stages:
       size: 9154
     - path: src/potato_leaf/recipes.py
       hash: md5
-      md5: 2e763620a09d13f8b3d937e8bae04a43
-      size: 2792
+      md5: 36ca907e2677e24b85d60a36ed1fe6a2
+      size: 2705
     - path: src/potato_leaf/release.py
       hash: md5
       md5: 9c3934e3e2a4037b0997cf0dfd0ef7c7

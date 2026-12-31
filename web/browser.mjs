@@ -65,19 +65,19 @@ try {
   await page.click("#reset");
   await page.click("#send-laboratory");
   await settled();
-  assert.deepEqual([await text("seen"), await text("alarm")], ["12", "No change found"]);
+  assert.deepEqual([await text("seen"), await text("alarm")], ["12", "No shift detected"]);
   await page.click("#send-background");
   await settled();
-  assert.match(await text("alarm"), /^Alarm at photo/);
+  assert.match(await text("alarm"), /^Alarm at image/);
 
   await view("diagnose");
   const upload = await page.$("#file");
   await upload.uploadFile(join(site, "model.json"));
   await settled();
-  assert.equal(await text("label"), "No answer");
+  assert.equal(await text("label"), "No prediction");
   await upload.uploadFile(join(site, Object.keys(answers)[0]));
   await settled();
-  assert.notEqual(await text("label"), "No answer");
+  assert.notEqual(await text("label"), "No prediction");
 
   // every view fits a phone and a large window, and on a phone the answer to an example is in view
   for (const [name, width, height, example] of [["phone", 360, 780, -1], ["dark", 1000, 860, 0], ["", 1280, 860, 4]]) {

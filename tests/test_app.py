@@ -59,7 +59,7 @@ def test_app_names_the_disease_and_the_service_records_it(app, service):
 def test_app_gives_no_answer_for_an_unfamiliar_photograph(app):
     app.file_uploader[0].upload("noise.png", noise(), "image/png").run()
     assert not app.exception
-    assert app.metric[0].value == "No reliable answer"
+    assert app.metric[0].value == "No diagnosis"
     assert len(app.warning) == 1
 
 

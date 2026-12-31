@@ -6,11 +6,11 @@ import { Predictor, Watch } from "./model.js";
 const MAX_RATIO = 8; // the limits of the service
 const MAX_PIXELS = { "image/jpeg": 50_000_000, "image/png": 16_000_000, "image/webp": 16_000_000 };
 const NAMES = { early_blight: "Early blight", late_blight: "Late blight", healthy: "Healthy" };
-const CLASSIFIERS = { linear: "Linear layer", svm: "SVM", mlp: "MLP", forest: "Random forest" };
+const CLASSIFIERS = { linear: "Linear", svm: "SVM", mlp: "MLP", forest: "Random forest" };
 const TESTS = {
-  new_leaves: ["New leaves", "Leaves that the model has never seen, on the usual grey sheet."],
-  new_background: ["New background", "The same leaves with a random picture behind them."],
-  web: ["Web photos", "Photographs collected from the web, by many people and cameras."],
+  new_leaves: ["Held-out leaves", "PlantVillage leaves that were excluded from training, on the original background."],
+  new_background: ["Replaced background", "The same leaves on random backgrounds."],
+  web: ["Web images", "PlantDoc images, collected from the web."],
 };
 const REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project";
 const $ = (id) => document.getElementById(id);
@@ -94,7 +94,7 @@ async function start() {
   for (const node of all("main button, #file")) node.disabled = false;
   $("invite").hidden = true;
   $("status").textContent = "Model ready";
-  $("status").title = `Model ${predictor.info.version}. Its files match their checksums and it repeats the stored test answer.`;
+  $("status").title = `Model ${predictor.info.version}. Its files match their checksums and it repeats the reference prediction.`;
   document.body.classList.add("ready");
   const first = predictor.info.examples.findIndex((e) => e.label === "late_blight" && e.kind === "laboratory");
   await handle(() => tryExample(first));
@@ -110,13 +110,13 @@ async function decode(file) {
     if (!(file.type in MAX_PIXELS)) throw new TypeError(file.type);
     bitmap = await createImageBitmap(file, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   } catch {
-    throw new Error("The file is not a readable JPEG, PNG or WebP photograph.");
+    throw new Error("The file is not a valid JPEG, PNG or WebP image.");
   }
   const { width, height } = bitmap;
   const limit = MAX_PIXELS[file.type];
-  if (width * height > limit) throw new Error(`A photograph in this format may have ${limit / 1e6} megapixels at most.`);
+  if (width * height > limit) throw new Error(`Images in this format are limited to ${limit / 1e6} megapixels.`);
   if (Math.max(width, height) > MAX_RATIO * Math.min(width, height))
-    throw new Error(`One side of the photograph is more than ${MAX_RATIO} times as long as the other.`);
+    throw new Error(`The aspect ratio exceeds the limit of ${MAX_RATIO}.`);
   const canvas = new OffscreenCanvas(width, height);
   const context = canvas.getContext("2d", { willReadFrequently: true });
   context.drawImage(bitmap, 0, 0);
@@ -136,7 +136,7 @@ async function answer(file, caption) {
   const result = await predictor.predict(image), milliseconds = performance.now() - begin;
   current = { image, result, url: URL.createObjectURL(file) };
   $("photo").src = current.url;
-  $("photo").alt = "The chosen photograph";
+  $("photo").alt = "Selected image";
   $("photo").hidden = false;
   $("caption").textContent = caption;
   $("drop").classList.remove("new");
@@ -158,7 +158,7 @@ async function handle(work) {
   } catch (error) {
     $("answer").dataset.kind = "unknown";
     $("known").replaceChildren(icon("alert"), "Not a usable file");
-    $("label").textContent = "No answer";
+    $("label").textContent = "No prediction";
     $("advice").textContent = error.message;
     $("ring").toggleAttribute("hidden", true);
     $("reveal").hidden = true;
@@ -174,11 +174,11 @@ function showAnswer(result, milliseconds) {
   const { label, probabilities, familiar, familiarity } = result;
   $("answer").dataset.answer = JSON.stringify(result);
   $("answer").dataset.kind = familiar ? label : "unknown";
-  $("known").replaceChildren(icon(familiar ? "check" : "alert"), familiar ? "Familiar photo" : "Unfamiliar photo");
-  $("label").textContent = familiar ? NAMES[label] : "Not sure";
+  $("known").replaceChildren(icon(familiar ? "check" : "alert"), familiar ? "In distribution" : "Out of distribution");
+  $("label").textContent = familiar ? NAMES[label] : "No diagnosis";
   $("advice").textContent = familiar
-    ? "It looks like the photographs that the model learned from."
-    : `It is unlike the training photographs. On photos from the web the model is right only ${percent(results.classifiers[classifier].web.value, 0)} of the time.`;
+    ? "The image is consistent with the training distribution."
+    : `The image is out of distribution. The accuracy on web images is only ${percent(results.classifiers[classifier].web.value, 0)}.`;
   $("ring").toggleAttribute("hidden", !familiar);
   $("reveal").hidden = familiar;
   $("diagnose").classList.toggle("hush", !familiar);
@@ -194,14 +194,14 @@ function showAnswer(result, milliseconds) {
     row.lastChild.textContent = percent(probabilities[name]);
   });
   $("time").textContent = `in ${Math.round(milliseconds)} ms on your device`;
-  $("facts").textContent = `${familiarity.toPrecision(2)}, and unfamiliar below ${false_alarm}`;
+  $("facts").textContent = `p = ${familiarity.toPrecision(2)}, rejected below ${false_alarm}`;
   $("meter").style.setProperty("--place", `${(100 * (Math.log10(familiarity) + 3)) / 3}%`);
 
   const votes = [[classifier, probabilities], ...others.map((kind) => [kind, result.others[kind]])];
   $("votes").replaceChildren(...votes.map(([kind, p]) =>
     make("li", { "data-kind": best(p) }, make("span", {}, CLASSIFIERS[kind]), make("span", {}, percent(p[best(p)], 0)), make("b", {}, NAMES[best(p)]))));
   const agree = votes.filter(([, p]) => best(p) === label).length;
-  showGaps(`${agree} of ${votes.length}`, "classifiers give the same answer");
+  showGaps(`${agree} of ${votes.length}`, "classifiers agree");
 }
 
 $("reveal").addEventListener("click", () => {
@@ -212,7 +212,7 @@ $("reveal").addEventListener("click", () => {
 function showExamples() {
   const place = { laboratory: 0, background: 0 };
   $("examples").append(...predictor.info.examples.map(({ file, label, kind }, i) => {
-    const alt = `${NAMES[label]}${kind === "background" ? ", new background" : ""}`;
+    const alt = `${NAMES[label]}${kind === "background" ? ", replaced background" : ""}`;
     const button = make("button", { type: "button", class: "leaf", "aria-pressed": "false", title: alt }, make("img", { src: file, alt }));
     button.style.gridArea = `${kind === "laboratory" ? 1 : 2} / ${++place[kind]}`;
     button.addEventListener("click", () => handle(() => tryExample(i)));
@@ -294,7 +294,7 @@ function showTests() {
     return make("li", { "data-classifier": kind }, name, make("i"), make("span", { class: "value" }));
   }));
   showRace();
-  showGaps("4 answers", "to every photograph");
+  showGaps("4 outputs", "for every image");
 
   function showRace() {
     for (const button of $("tests").children) button.setAttribute("aria-pressed", String(button.dataset.test === test));
@@ -313,9 +313,9 @@ const tile = (title, figure, text, strong) =>
 function showGaps(figure, text) {
   const { results } = predictor.info;
   $("gaps").replaceChildren(
-    tile("Your last photo", figure, text, true),
-    tile("Unfamiliar web photos caught", percent(results.flagged_web), "so the app says when it is not sure"),
-    tile("Good photos stopped by mistake", percent(results.flagged_new_leaves), "of new leaves on the usual sheet"),
+    tile("Your last image", figure, text, true),
+    tile("Web images rejected", percent(results.flagged_web), "by the novelty test"),
+    tile("Held-out leaves rejected", percent(results.flagged_new_leaves), "nominal level 1%"),
   );
 }
 
@@ -337,7 +337,7 @@ function showMonitor() {
   $("seen").textContent = steps.length;
   $("money").textContent = format(steps.at(-1)?.level ?? 1 / predictor.info.mean_run);
   $("state").classList.toggle("raised", alarms.length > 0);
-  $("alarm").textContent = alarms.length ? `Alarm at photo ${alarms.join(" and ")}` : steps.length ? "No change found" : "No photograph yet";
+  $("alarm").textContent = alarms.length ? `Alarm at image ${alarms.join(" and ")}` : steps.length ? "No shift detected" : "No image yet";
   $("stream").replaceChildren(...steps.slice(-40).map((s) => make("img", { src: s.url, alt: "", class: s.familiar ? "" : "odd" })));
   drawChart();
 }
@@ -353,7 +353,7 @@ function drawChart() {
     make("text", { x: left - 10, y: y(10 ** d) + 4, "text-anchor": "end" }, `${(10 ** (d + 4)).toLocaleString("en")}×`),
   ]);
   parts.push(make("text", { x: left + 6, y: y(1) - 9, class: "name" }, "alarm"));
-  parts.push(make("text", { x: left, y: height - 6 }, "first photo"), make("text", { x: width - right, y: height - 6, "text-anchor": "end" }, `photo ${count}`));
+  parts.push(make("text", { x: left, y: height - 6 }, "image 1"), make("text", { x: width - right, y: height - 6, "text-anchor": "end" }, `image ${count}`));
   const point = (i) => `${x(i).toFixed(1)},${y(steps[i].level).toFixed(1)}`;
   // after an alarm the bets start again, and so does the line
   const runs = steps.reduce((runs, s, i) => ((!i || steps[i - 1].alarm ? runs.push([i]) : runs.at(-1).push(i)), runs), []);
@@ -362,7 +362,7 @@ function drawChart() {
     parts.push(make("path", { class: "area", d: `M${x(run[0])},${floor}L${line}L${x(run.at(-1))},${floor}Z` }), make("path", { class: "path", d: `M${line}` }));
   }
   steps.forEach((s, i) => {
-    const tip = make("title", {}, `Photo ${i + 1}: ${format(s.level)}`);
+    const tip = make("title", {}, `Image ${i + 1}: ${format(s.level)}`);
     parts.push(make("circle", { cx: x(i), cy: y(s.level), r: s.alarm ? 8 : 5, class: s.alarm ? "alarm" : "" }, tip));
   });
   $("chart").replaceChildren(...parts);
@@ -388,9 +388,9 @@ function showAbout() {
   const day = (time) => new Date(time).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
   const range = (r) => `95% interval ${percent(r.low)} to ${percent(r.high)}`;
   $("figures").append(
-    tile("Right on new leaves", percent(new_leaves.value), range(new_leaves), true),
-    tile("Right on web photos", percent(web.value), range(web)),
-    tile("Web photos marked unfamiliar", percent(results.flagged_web), "the app then says that it is not sure"),
+    tile("Accuracy, held-out leaves", percent(new_leaves.value), range(new_leaves), true),
+    tile("Accuracy, web images", percent(web.value), range(web)),
+    tile("Web images rejected", percent(results.flagged_web), "no diagnosis is displayed for them"),
   );
   $("step-photos").textContent = `${results.photographs.toLocaleString("en")} photos of ${results.leaves} leaves`;
   $("version").textContent = `Model ${version}, released on ${day(released)}. Page built on ${day(built)}${commit ? ` from commit ${commit.slice(0, 7)}` : ""}.`;

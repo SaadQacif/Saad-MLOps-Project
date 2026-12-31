@@ -37,13 +37,13 @@ def recipes(params):
         found[file] = Recipe(name, title, source_, classifier, tuple(versions), settings, fingerprint(parts))
 
     kinds = {"linear": "linear layer", "svm": "SVM", "mlp": "MLP", "forest": "random forest"}
-    add("released", "network, all versions", "MobileNet with a linear layer")
+    add("released", "network, all versions", "MobileNetV3, linear")
     for kind in KINDS:
         if kind != train["classifier"]:
             add(
                 kind,
                 f"network, {kind}",
-                f"MobileNet with {'an' if kind != 'forest' else 'a'} {kinds[kind]}",
+                f"MobileNetV3, {kinds[kind]}",
                 classifier=kind,
             )
     versions = tuple(params["descriptors"]["versions"])
@@ -52,10 +52,10 @@ def recipes(params):
         ("descriptors_mlp", "descriptors, mlp", "mlp"),
         ("descriptors_forest", "descriptors, forest", "forest"),
     ):
-        title = f"Descriptors with {'an' if kind != 'forest' else 'a'} {kinds[kind]}"
+        title = f"Descriptors, {kinds[kind]}"
         add(file, name, title, "descriptors", kind, versions)
-    add("color_only", "network, color only", "MobileNet, original photographs only", versions=("color",))
+    add("color_only", "network, color only", "MobileNetV3, original photographs only", versions=("color",))
     plain = tuple(v for v in network if v != "camera")
-    add("no_camera", "network, no camera changes", "MobileNet, without the camera changes", versions=plain)
-    add("stronger_penalty", "network, stronger penalty", "MobileNet, ten times the penalty", alpha=1000)
+    add("no_camera", "network, no camera changes", "MobileNetV3, without photometric changes", versions=plain)
+    add("stronger_penalty", "network, stronger penalty", "MobileNetV3, tenfold penalty", alpha=1000)
     return found

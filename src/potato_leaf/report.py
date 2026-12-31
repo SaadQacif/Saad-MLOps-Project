@@ -10,12 +10,12 @@ BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
 CLASS_COLORS = {"early_blight": BLUE, "late_blight": ORANGE, "healthy": AQUA}
 INK, QUIET, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 CONDITIONS = {
-    "color": "New leaves, original photograph",
-    "rotated": "New leaves, turned by 90 degrees",
-    "darker": "New leaves, 40% darker",
-    "blurred": "New leaves, blurred",
-    "swapped_test": "New leaves, new background",
-    "field": "Web photographs (PlantDoc)",
+    "color": "Held-out leaves, original",
+    "rotated": "Held-out leaves, rotated by 90 degrees",
+    "darker": "Held-out leaves, 40% less light",
+    "blurred": "Held-out leaves, blurred",
+    "swapped_test": "Held-out leaves, replaced background",
+    "field": "PlantDoc",
 }
 STYLE = {
     "font.size": 10,
@@ -40,8 +40,8 @@ STYLE = {
 def accuracy_figure(results):
     figure, ax = plt.subplots(figsize=(8.2, 4.1), layout="constrained")
     series = {
-        "Trained on all four versions of each photograph": ("network, all versions", BLUE, -0.15),
-        "Trained on the original photographs only": ("network, color only", ORANGE, 0.15),
+        "Trained with all augmentations": ("network, all versions", BLUE, -0.15),
+        "Trained on original photographs only": ("network, color only", ORANGE, 0.15),
     }
     for legend, (model, color, shift) in series.items():
         values = [
@@ -70,7 +70,7 @@ def accuracy_figure(results):
     ax.set_yticks(range(len(CONDITIONS)), CONDITIONS.values())
     ax.invert_yaxis()
     ax.set_xlim(40, 101)
-    ax.set_xlabel("Photographs classified correctly (%), with 95% intervals")
+    ax.set_xlabel("Accuracy (%) with 95% confidence interval")
     figure.legend(loc="outside upper left", frameon=False, ncols=1, handletextpad=0.4)
     figure.savefig(RESULTS / "accuracy.png")
     plt.close(figure)
@@ -79,17 +79,17 @@ def accuracy_figure(results):
 def classifiers_figure(results):
     """Every kind of classifier on the network and on the descriptors, on three kinds of photographs."""
     rows = {
-        "MobileNet, linear layer (served)": "network, all versions",
-        "MobileNet, SVM": "network, svm",
-        "MobileNet, MLP": "network, mlp",
-        "MobileNet, random forest": "network, forest",
+        "MobileNetV3, linear (served)": "network, all versions",
+        "MobileNetV3, SVM": "network, svm",
+        "MobileNetV3, MLP": "network, mlp",
+        "MobileNetV3, random forest": "network, forest",
         "Descriptors, SVM": "descriptors",
         "Descriptors, MLP": "descriptors, mlp",
         "Descriptors, random forest": "descriptors, forest",
     }
     figure, ax = plt.subplots(figsize=(8.2, 4.3), layout="constrained")
-    series = {"New leaves": ("color", BLUE), "New leaves, new background": ("swapped_test", ORANGE)}
-    series["Web photographs (PlantDoc), MobileNet only"] = ("field", AQUA)
+    series = {"Held-out leaves": ("color", BLUE), "Held-out leaves, replaced background": ("swapped_test", ORANGE)}
+    series["PlantDoc, MobileNetV3 only"] = ("field", AQUA)
     for legend, (condition, color) in series.items():
         if condition == "field":
             values = [results["field"].get(name, {}).get("accuracy") for name in rows.values()]
@@ -105,7 +105,7 @@ def classifiers_figure(results):
     ax.set_yticks(range(len(rows)), rows)
     ax.invert_yaxis()
     ax.set_xlim(40, 101)
-    ax.set_xlabel("Photographs classified correctly (%), with 95% intervals")
+    ax.set_xlabel("Accuracy (%) with 95% confidence interval")
     figure.legend(loc="outside upper left", frameon=False, ncols=1, handletextpad=0.4)
     figure.savefig(RESULTS / "classifiers.png")
     plt.close(figure)
@@ -113,14 +113,14 @@ def classifiers_figure(results):
 
 def monitor_figure(results):
     names = {
-        "field": "All from the web",
-        "swapped_test": "All on new backgrounds",
-        "blurred": "All blurred",
-        "field, 25%": "A quarter from the web",
-        "swapped_test, 25%": "A quarter on new backgrounds",
-        "blurred, 25%": "A quarter blurred",
-        "field, 10%": "A tenth from the web",
-        "rotated": "All turned by 90 degrees",
+        "field": "PlantDoc, 100%",
+        "swapped_test": "Replaced background, 100%",
+        "blurred": "Blurred, 100%",
+        "field, 25%": "PlantDoc, 25%",
+        "swapped_test, 25%": "Replaced background, 25%",
+        "blurred, 25%": "Blurred, 25%",
+        "field, 10%": "PlantDoc, 10%",
+        "rotated": "Rotated by 90 degrees, 100%",
     }
     changes = results["monitor"]["changes"]
     figure, ax = plt.subplots(figsize=(8.2, 3.6), layout="constrained")
@@ -138,7 +138,7 @@ def monitor_figure(results):
     ax.set_xlim(1.5, 1000)
     ax.set_xticks([2, 5, 10, 20, 50, 100, 200, 500, 1000], ["2", "5", "10", "20", "50", "100", "200", "500", "1000"])
     ax.minorticks_off()
-    ax.set_xlabel("Photographs until the alarm (median, and line to the 90th percentile)")
+    ax.set_xlabel("Detection delay in images (median and 90th percentile)")
     figure.savefig(RESULTS / "monitor.png")
     plt.close(figure)
 
@@ -146,14 +146,14 @@ def monitor_figure(results):
 def release_figure(results):
     simulation = results["simulation"]
     panels = (
-        ("loss_of_healthy_recall", "released_despite_loss", "Better on average, but loses healthy leaves"),
-        ("gain_of_mean_accuracy", "released_after_gain", "Better on average, and loses nothing"),
+        ("loss_of_healthy_recall", "released_despite_loss", "Higher mean accuracy, lower recall on healthy leaves"),
+        ("gain_of_mean_accuracy", "released_after_gain", "Higher mean accuracy, no deterioration"),
     )
-    axes_titles = ("Recall of healthy leaves lost (points)", "Mean accuracy gained (points)")
+    axes_titles = ("Loss of recall on healthy leaves (percentage points)", "Gain in mean accuracy (percentage points)")
     figure, axes = plt.subplots(1, 2, figsize=(8.2, 3.5), layout="constrained", sharey=True)
     for ax, (x, y, title), label in zip(axes, panels, axes_titles, strict=True):
         points = [100 * v for v in simulation[x]]
-        for key, color, name in ((y, BLUE, "The rules used here"), (f"{y}_plain", ORANGE, "Release if more accurate")):
+        for key, color, name in ((y, BLUE, "Proposed procedure"), (f"{y}_plain", ORANGE, "Mean accuracy only")):
             ax.plot(points, [100 * v for v in simulation[key]], color=color, lw=2, label=name, solid_capstyle="round")
         ax.set_title(title, loc="left", fontsize=10, color=INK)
         ax.set_xlabel(label)
@@ -161,7 +161,7 @@ def release_figure(results):
         ax.set_ylim(-2, 102)
         ax.grid(True, axis="y")
         ax.grid(False, axis="x")
-    axes[0].set_ylabel("Released in simulation (%)")
+    axes[0].set_ylabel("Promotion probability (%)")
     figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper left", frameon=False, ncols=2)
     figure.savefig(RESULTS / "release.png")
     plt.close(figure)

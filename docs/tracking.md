@@ -1,27 +1,27 @@
-# Experiments and released models in MLflow
+# Experiment tracking with MLflow
 
-`python -m potato_leaf.track` writes what the pipeline has measured and what the registry has decided into MLflow, where recipes can be compared side by side and a released model can be loaded by name. MLflow decides nothing. The [release rules](promotion.md) act on the evidence files and the registry, and MLflow repeats the outcome, so a mistake or an outage there never changes what is served. `tests/test_track.py` checks the statements on this page.
+The command `python -m potato_leaf.track` records the evaluated recipes and the decisions of the registry in MLflow, where recipes can be compared and a released model can be loaded by name. MLflow has no influence on the deployment. The [promotion rules](promotion.md) are applied to the evidence files and the registry, and MLflow stores a copy of the outcome, so an error or an outage of MLflow does not affect the served model. `tests/test_track.py` verifies the statements on this page.
 
-## What is recorded
+## Recorded information
 
-| In MLflow | Content |
+| MLflow entity | Content |
 |---|---|
-| Run | one measured training recipe, with its settings, its identifier and the commit of the code |
-| Dataset of the run | the photographs, with the address and commit they come from and the checksum of the manifest |
-| Metrics of the run | every quantity of the release rules, and the 95% intervals of accuracy and recall under each condition |
-| File of the run | `evidence.npz`, the score of every held-out leaf, from which each release decision can be repeated |
-| Model version | a released model with its signature, an example, the exact packages and a copy of the code |
+| Run | one evaluated training recipe with its settings, its identifier and the commit of the code |
+| Dataset of the run | the photographs, with their source, commit and the checksum of the manifest |
+| Metrics of the run | all quantities of the promotion rules, and 95% confidence intervals of accuracy and recall under each condition |
+| Artifact of the run | `evidence.npz`, the scores of all held-out leaves, from which each promotion decision can be reproduced |
+| Model version | a released model with its signature, an input example, the exact package versions and a copy of the code |
 | Tag `state` | served, earlier or withdrawn, as in the registry |
-| Alias `served` | the version of the model that is served now |
-| Tag `history` of the model | the checksum of the last line of the registry's history |
+| Alias `served` | the model version that is currently served |
+| Tag `history` of the model | the checksum of the last record of the registry history |
 
-A run is recorded only if its settings produce the identifier that the evidence carries. Numbers of one recipe can therefore not end up beside the settings of another. The ten recipes are the linear layer, the SVM, the MLP and the random forest on the network, the last three on the measured descriptors, and three variations of the training photographs and the penalty.
+A run is recorded only if its settings reproduce the identifier in the evidence, so results cannot be associated with the settings of another recipe. The ten recipes comprise the linear classifier, the support vector machine, the multilayer perceptron and the random forest on the MobileNetV3 representation, the last three on the image descriptors, and three variations of the augmentation and the penalty.
 
-## What holds
+## Consistency
 
-The command can be repeated at any time. A run is found again by a checksum of its evidence and a model by its identifier, so a repetition adds nothing. After each run of the command the alias names the model that the registry serves, also after a rollback, and also when somebody had moved the alias by hand. The command then downloads the served version and compares its files with the registry. `--check` does only this comparison, and exit code 2 says that the two disagree. The command also refuses a history that no longer contains the last line which MLflow has seen.
+The command is idempotent. Runs are identified by a checksum of their evidence and models by their identifier, so a repetition adds no records. After each execution, the alias refers to the model that the registry serves, including after a rollback or a manual change of the alias. The command then downloads the served version and compares its files with the registry. The option `--check` performs only this comparison and terminates with exit code 2 if the two disagree. The command also refuses a history that no longer contains the last record known to MLflow.
 
-The model in MLflow predicts through the same code as the service, starts with the same checksum comparison and test answer, and gives the same probabilities. Its table also has the label that each of the other classifiers gives.
+The model in MLflow uses the same inference code as the service, performs the same verification at startup and returns the same probabilities. Its output also contains the predictions of the other classifiers.
 
 ```python
 import mlflow, pandas as pd
@@ -30,9 +30,9 @@ model = mlflow.pyfunc.load_model("models:/potato-leaf@served")
 model.predict(pd.DataFrame({"image": [open("leaf.jpg", "rb").read()]}))
 ```
 
-## Where it runs
+## Deployment
 
-Without a server the records go to `mlflow.db` in the project folder, and `mlflow server --backend-store-uri sqlite:///mlflow.db` shows them. A server that lasts comes with the project, for Docker Compose and for Kubernetes.
+Without a server, the records are stored in `mlflow.db` in the project directory, and `mlflow server --backend-store-uri sqlite:///mlflow.db` displays them. A persistent server is included for Docker Compose and Kubernetes.
 
 ```bash
 docker compose up -d --build mlflow
@@ -40,4 +40,4 @@ export MLFLOW_TRACKING_URI=http://localhost:5000
 python -m potato_leaf.track
 ```
 
-The server has no login. Compose opens it on the local machine only. On Kubernetes no pod may reach it, and `kubectl port-forward -n potato-leaf deployment/potato-leaf-mlflow 5000` opens it for whoever holds the cluster's credentials. Its records are on a volume and survive a replaced pod, which `tests/check_kubernetes.py` tries. The usage statistics that MLflow sends to its authors are switched off, both in the server and in the command.
+The server does not authenticate its users. Docker Compose exposes it on the local machine only. In Kubernetes it is not accessible to other pods, and `kubectl port-forward -n potato-leaf deployment/potato-leaf-mlflow 5000` provides access to users with cluster credentials. The records are stored on a volume and persist when the pod is replaced, which `tests/check_kubernetes.py` verifies. The transmission of usage statistics by MLflow is disabled in the server and in the command.
