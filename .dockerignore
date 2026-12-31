@@ -1,6 +1,7 @@
 *
 !pyproject.toml
+!uv.lock
 !README.md
 !params.yaml
 !src/potato_leaf/*.py
-!artifacts/bundle
+!registry/models

@@ -5,9 +5,8 @@ Run with `streamlit run src/potato_leaf/app.py`.
 
 import pandas as pd
 import streamlit as st
-from PIL import Image, UnidentifiedImageError
 
-from potato_leaf.predict import Predictor
+from potato_leaf.predict import PhotoError, Predictor, open_photo
 
 NAMES = {"early_blight": "Early blight", "late_blight": "Late blight", "healthy": "Healthy"}
 
@@ -24,10 +23,10 @@ st.write("Upload a photograph of one potato leaf, taken from above on a plain ba
 upload = st.file_uploader("Photograph", type=["jpg", "jpeg", "png", "webp"])
 if upload:
     try:
-        image = Image.open(upload)
+        image = open_photo(upload)
         result = load()([image])[0]
-    except (UnidentifiedImageError, OSError):
-        st.error("This file is not a readable photograph.")
+    except PhotoError as error:
+        st.error(str(error))
         st.stop()
     left, right = st.columns(2)
     left.image(image)

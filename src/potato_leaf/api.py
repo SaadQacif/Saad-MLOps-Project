@@ -2,71 +2,143 @@
 
 POST /predict   one photograph in the form field "image"
 GET  /health    the service is up and which model it serves
-GET  /metrics   counts and latency for Prometheus
+GET  /metrics   counts, latency and the change monitor, for Prometheus
+
+Settings come from the environment. POTATO_LEAF_LOG is the file that receives one line per answer,
+or "-" for the standard output. POTATO_LEAF_TOKEN, when set, has to be sent as a bearer token with
+every photograph. POTATO_LEAF_SLOTS is the number of photographs handled at the same time, and
+POTATO_LEAF_THREADS the number of processor threads for each of them. POTATO_LEAF_ADMIN_PORT opens a
+second port for /health and /metrics, which still answers when the first one is full.
 """
 
+import hmac
 import json
 import os
+import sys
 import threading
 import time
+import uuid
 from dataclasses import asdict
 from datetime import UTC, datetime
-from pathlib import Path
 
 from flask import Flask, jsonify, request
-from PIL import Image, UnidentifiedImageError
-from prometheus_client import CONTENT_TYPE_LATEST, CollectorRegistry, Counter, Histogram, generate_latest
+from prometheus_client import (
+    CONTENT_TYPE_LATEST,
+    CollectorRegistry,
+    Counter,
+    Gauge,
+    Histogram,
+    ProcessCollector,
+    generate_latest,
+)
+from werkzeug.serving import make_server
 
-from .config import ROOT
-from .predict import Predictor
+from .bets import Watch
+from .config import ROOT, load_params
+from .predict import PhotoError, Predictor, open_photo
 
 MAX_BYTES = 15 * 1024 * 1024
-Image.MAX_IMAGE_PIXELS = 60_000_000
+WAIT = 1.0  # seconds that a photograph may wait for a free slot
+STUCK = 30.0  # seconds after which a photograph in work means that the service hangs
+BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5)
 
 
-def create_app(predictor=None, log=None):
+class Metrics:
+    def __init__(self, version):
+        self.registry = CollectorRegistry()
+        ProcessCollector(registry=self.registry)
+        common = {"namespace": "potato_leaf", "registry": self.registry}
+        self.answers = Counter("answers", "Photographs answered", ["label", "familiar"], **common)
+        self.refused = Counter("refused", "Requests refused, by reason", ["reason"], **common)
+        self.failures = Counter("failures", "Errors inside the service, by place", ["place"], **common)
+        self.seconds = Histogram("answer_seconds", "Time to answer", buckets=BUCKETS, **common)
+        self.alarms = Counter("change_alarms", "Alarms that the photographs have changed", **common)
+        self.evidence = Gauge("change_evidence", "Evidence of a change; an alarm is raised at 1", **common)
+        Gauge("model_info", "The served model", ["version"], **common).labels(version).set(1)
+        for reason in ("photo", "size", "busy", "token"):
+            self.refused.labels(reason)
+        for place in ("predict", "log"):
+            self.failures.labels(place)
+
+
+def create_app(predictor=None, log=None, token=None, slots=None):
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = MAX_BYTES
-    predictor = predictor or Predictor()
-    log = Path(log or os.environ.get("POTATO_LEAF_LOG", ROOT / "predictions.jsonl"))
-    lock = threading.Lock()
-    registry = CollectorRegistry()
-    predictions = Counter("predictions", "Predictions served", ["label", "familiar"], registry=registry)
-    rejected = Counter("rejected_uploads", "Uploads that were not a readable photograph", registry=registry)
-    seconds = Histogram("prediction_seconds", "Time to answer one photograph", registry=registry)
+    predictor = predictor or Predictor(threads=int(os.environ.get("POTATO_LEAF_THREADS", 1)))
+    log = str(log or os.environ.get("POTATO_LEAF_LOG") or ROOT / "predictions.jsonl")
+    token = token or os.environ.get("POTATO_LEAF_TOKEN")
+    free = threading.BoundedSemaphore(int(slots or os.environ.get("POTATO_LEAF_SLOTS", 2)))
+    metrics, watch, lock = Metrics(predictor.version), Watch(load_params()["monitor"]["mean_run"]), threading.Lock()
+    in_work = {}  # thread and the time at which it started on its photograph
+
+    def refuse(reason, message, code, **headers):
+        metrics.refused.labels(reason).inc()
+        return jsonify(error=message), code, headers
+
+    def record(answer):
+        """Update the monitor and write the log. The log holds the answer and never the photograph."""
+        line = json.dumps({"time": datetime.now(UTC).isoformat(timespec="milliseconds"), **answer}) + "\n"
+        with lock:
+            if watch.add(answer["familiarity"])[0]:
+                metrics.alarms.inc()
+            metrics.evidence.set(watch.level[0])
+            try:
+                if log == "-":
+                    sys.stdout.write(line)
+                    sys.stdout.flush()
+                else:
+                    with open(log, "a", encoding="utf-8") as f:
+                        f.write(line)
+            except OSError:
+                # An answer is worth more to the user than its log line, so the failure is counted.
+                metrics.failures.labels("log").inc()
 
     @app.post("/predict")
     def predict():
+        if token and not hmac.compare_digest(
+            request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
+        ):
+            return refuse("token", "Send the access token.", 401, **{"WWW-Authenticate": "Bearer"})
+        start = time.perf_counter()
         upload = request.files.get("image")
         if upload is None:
-            rejected.inc()
-            return jsonify(error='Send one photograph in the form field "image".'), 400
-        start = time.perf_counter()
+            return refuse("photo", 'Send one photograph in the form field "image".', 400)
+        if not free.acquire(timeout=WAIT):
+            return refuse("busy", "The service is busy. Try again shortly.", 503, **{"Retry-After": "2"})
+        in_work[threading.get_ident()] = time.monotonic()
         try:
-            with Image.open(upload.stream) as image:
-                image.load()
-                result = asdict(predictor([image])[0])
-        except (UnidentifiedImageError, OSError, SyntaxError, Image.DecompressionBombError):
-            rejected.inc()
-            return jsonify(error="The file is not a readable photograph."), 400
-        seconds.observe(time.perf_counter() - start)
-        predictions.labels(result["label"], str(result["familiar"]).lower()).inc()
-        # The log keeps the answer and never the photograph.
-        record = {"time": datetime.now(UTC).isoformat(timespec="seconds"), **result}
-        with lock, log.open("a", encoding="utf-8") as f:
-            f.write(json.dumps(record) + "\n")
-        return jsonify(result)
+            result = asdict(predictor([open_photo(upload.stream)])[0])
+        except PhotoError as error:
+            return refuse("photo", str(error), 400)
+        finally:
+            del in_work[threading.get_ident()]
+            free.release()
+        answer = {"id": uuid.uuid4().hex, **result}
+        metrics.seconds.observe(time.perf_counter() - start)
+        metrics.answers.labels(result["label"], str(result["familiar"]).lower()).inc()
+        record(answer)
+        return jsonify(answer)
 
     @app.get("/health")
     def health():
-        return jsonify(status="ok", model=predictor.version, classes=predictor.classes)
+        stuck = any(time.monotonic() - start > STUCK for start in list(in_work.values()))
+        status = "stuck" if stuck else "ok"
+        return jsonify(status=status, model=predictor.version, classes=predictor.classes), 503 if stuck else 200
 
     @app.get("/metrics")
-    def metrics():
-        return generate_latest(registry), 200, {"Content-Type": CONTENT_TYPE_LATEST}
+    def show_metrics():
+        return generate_latest(metrics.registry), 200, {"Content-Type": CONTENT_TYPE_LATEST}
 
     @app.errorhandler(413)
     def too_large(_):
-        return jsonify(error=f"The file is larger than {MAX_BYTES // 2**20} MB."), 413
+        return refuse("size", f"The file is larger than {MAX_BYTES // 2**20} MB.", 413)
 
+    @app.errorhandler(500)
+    def broken(_):
+        metrics.failures.labels("predict").inc()
+        return jsonify(error="The service could not answer."), 500
+
+    if port := os.environ.get("POTATO_LEAF_ADMIN_PORT"):
+        server = make_server("0.0.0.0", int(port), app, threaded=True)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
     return app

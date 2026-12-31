@@ -1,12 +1,24 @@
+# `python -m potato_leaf.release` writes the served model to .env, which Compose reads.
+x-hardened: &hardened
+  read_only: true
+  tmpfs: ["/tmp:size=256m"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 1g
+  restart: unless-stopped
+
 services:
   api:
-    build: { context: ., target: api }
-    image: potato-leaf-api
+    <<: *hardened
+    build: { context: ., target: api, args: { MODEL: "${MODEL:?release a model first}" } }
+    image: potato-leaf-api:${MODEL}
+    environment: [POTATO_LEAF_TOKEN]
     ports: ["8000:8000"]
     volumes: ["log:/srv/log"]
   app:
-    build: { context: ., target: app }
-    image: potato-leaf-app
+    <<: *hardened
+    build: { context: ., target: app, args: { MODEL: "${MODEL:?release a model first}" } }
+    image: potato-leaf-app:${MODEL}
     ports: ["8501:8501"]
 
 volumes:

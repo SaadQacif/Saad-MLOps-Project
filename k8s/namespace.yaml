@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: potato-leaf
+  labels:
+    # the cluster refuses any pod here that could run as root or gain privileges
+    pod-security.kubernetes.io/enforce: restricted

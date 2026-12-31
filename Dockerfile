@@ -1,24 +1,46 @@
 # Two images from one file: `--target api` for the service and `--target app` for the web app.
-# The build expects artifacts/bundle, which `dvc repro` writes.
-FROM python:3.12-slim AS base
+# MODEL names a model in the registry, which `python -m potato_leaf.release propose` fills.
+ARG PYTHON=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+
+FROM ${PYTHON} AS build
 WORKDIR /srv
-ENV PYTHONUNBUFFERED=1 POTATO_LEAF_ROOT=/srv POTATO_LEAF_LOG=/srv/log/predictions.jsonl
-COPY pyproject.toml README.md params.yaml ./
+ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1
+RUN pip install --no-cache-dir uv==0.11.32
+COPY pyproject.toml uv.lock README.md ./
 COPY src ./src
-COPY artifacts/bundle ./artifacts/bundle
-RUN useradd --uid 10001 leaf && mkdir log && chown leaf log
+
+# uv installs the exact files named in uv.lock and compares their checksums
+FROM build AS build-api
+RUN uv sync --frozen --no-editable --extra serve
+
+FROM build AS build-app
+RUN uv sync --frozen --no-editable --extra app
+
+FROM ${PYTHON} AS base
+WORKDIR /srv
+ENV PATH=/srv/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 POTATO_LEAF_ROOT=/srv
+# one thread per matrix product; the requests themselves run in parallel
+ENV OPENBLAS_NUM_THREADS=1
+RUN useradd --uid 10001 --no-create-home leaf && mkdir log && chown leaf log
+COPY params.yaml ./
+USER 10001
 
 FROM base AS app
-RUN pip install --no-cache-dir ".[app]"
-USER leaf
+COPY --from=build-app /srv/.venv ./.venv
+COPY src/potato_leaf/app.py ./app.py
+ENV HOME=/tmp
 EXPOSE 8501
 HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8501/_stcore/health')"]
-CMD ["streamlit", "run", "src/potato_leaf/app.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0", "--browser.gatherUsageStats=false"]
+ARG MODEL
+COPY registry/models/${MODEL:?} ./artifacts/bundle
 
 FROM base AS api
-RUN pip install --no-cache-dir ".[serve]"
-USER leaf
-EXPOSE 8000
-HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
-# one process with threads, so that /metrics counts every request
-CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=4", "potato_leaf.api:create_app()"]
+COPY --from=build-api /srv/.venv ./.venv
+ENV POTATO_LEAF_LOG=/srv/log/predictions.jsonl POTATO_LEAF_ADMIN_PORT=9000
+EXPOSE 8000 9000
+HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9000/health')"]
+# one process with threads, so that /metrics counts every request and the monitor sees every photograph
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=16", "--worker-tmp-dir=/dev/shm", "potato_leaf.api:create_app()"]
+ARG MODEL
+COPY registry/models/${MODEL:?} ./artifacts/bundle

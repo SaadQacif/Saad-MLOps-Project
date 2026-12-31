@@ -2,32 +2,43 @@
 
 import io
 import json
+import shutil
+import threading
 
 import numpy as np
 import pytest
 from PIL import Image
 
 from potato_leaf import CLASSES
-from potato_leaf.config import EMBEDDINGS, PLANTVILLAGE
+from potato_leaf.api import create_app
+from potato_leaf.config import BUNDLE, EMBEDDINGS, PLANTVILLAGE, load_params
 from potato_leaf.data import load_manifest, photo_path
+from potato_leaf.images import preprocess
+from potato_leaf.monitor import check_photographs, read_log
+from potato_leaf.predict import BundleError, Predictor, drawn_leaf, open_photo
 
 pytestmark = pytest.mark.artifacts
+EXPECTED = [-0.1877, 0.4819, 0.0449, 0.8104, 0.3998, 0.9252, -0.9192, 0.2402, -0.7587]
 
 
 @pytest.fixture
 def client(predictor, tmp_path):
-    from potato_leaf.api import create_app
-
-    app = create_app(predictor, tmp_path / "log.jsonl")
-    app.config["TESTING"] = True
-    return app.test_client(), tmp_path / "log.jsonl"
+    return create_app(predictor, tmp_path / "log.jsonl").test_client(), tmp_path / "log.jsonl"
 
 
-def send(client, image, format="PNG"):
+def encode(image, format="PNG", **options):
     data = io.BytesIO()
-    image.save(data, format)
-    data.seek(0)
-    return client.post("/predict", data={"image": (data, "leaf.png")})
+    image.save(data, format, **options)
+    return data.getvalue()
+
+
+def send(client, content, **headers):
+    return client.post("/predict", data={"image": (io.BytesIO(content), "leaf")}, headers=headers)
+
+
+def metric(client, name):
+    lines = client.get("/metrics").get_data(as_text=True).splitlines()
+    return float(next(x for x in lines if x.startswith(f"potato_leaf_{name}")).split()[-1])
 
 
 @pytest.mark.skipif(not PLANTVILLAGE.exists(), reason="photographs not downloaded")
@@ -60,10 +71,10 @@ def test_answer_does_not_depend_on_the_batch(predictor, leaf):
 
 def test_answer_has_the_documented_fields(client, leaf):
     http, log = client
-    answer = send(http, leaf[0])
+    answer = send(http, encode(leaf[0]))
     assert answer.status_code == 200
     body = answer.get_json()
-    assert set(body) == {"label", "probabilities", "familiarity", "familiar", "model"}
+    assert set(body) == {"id", "label", "probabilities", "familiarity", "familiar", "model"}
     assert abs(sum(body["probabilities"].values()) - 1) < 1e-6
     assert body["label"] in CLASSES
     record = json.loads(log.read_text())
@@ -78,34 +89,126 @@ def test_images_that_are_not_leaves_are_flagged(predictor):
     assert not any(p.familiar for p in predictor(noise + flat))
 
 
-def test_bad_uploads_are_refused(client):
+def test_uploads_that_are_not_photographs_are_refused(client):
     http, log = client
     assert http.post("/predict").status_code == 400
-    assert http.post("/predict", data={"image": (io.BytesIO(b"not a photo"), "a.jpg")}).status_code == 400
-    buffer = io.BytesIO()
-    Image.new("RGB", (400, 400), "green").save(buffer, "JPEG")
-    cut = io.BytesIO(buffer.getvalue()[:200])
-    assert http.post("/predict", data={"image": (cut, "a.jpg")}).status_code == 400
-    big = io.BytesIO(b"0" * (15 * 1024 * 1024 + 1))
-    assert http.post("/predict", data={"image": (big, "a.jpg")}).status_code == 413
+    photo = encode(Image.new("RGB", (400, 400), "green"), "JPEG")
+    for content in (b"", b"not a photo", photo[:200], encode(Image.new("RGB", (50, 50)), "GIF")):
+        assert send(http, content).status_code == 400
+    assert send(http, b"0" * (15 * 2**20 + 1)).status_code == 413
+    assert metric(http, 'refused_total{reason="photo"}') == 5
+    assert metric(http, 'refused_total{reason="size"}') == 1
     assert not log.exists()
 
 
-def test_health_and_metrics(client, leaf, predictor):
-    http, _ = client
-    send(http, leaf[0])
-    assert http.get("/health").get_json()["model"] == predictor.version
-    assert 'predictions_total{familiar="' in http.get("/metrics").get_data(as_text=True)
+def test_a_small_file_with_too_many_pixels_is_refused_before_decoding(client, monkeypatch):
+    """A flat image of 60 megapixels fits in a few kilobytes and would take 180 MB in memory."""
+    content = encode(Image.new("1", (10000, 6000)), "PNG")
+    assert len(content) < 20_000
+    monkeypatch.setattr("PIL.ImageFile.ImageFile.load", lambda _: pytest.fail("The pixels were decoded."))
+    answer = send(client[0], content)
+    assert answer.status_code == 400
+    assert "50 megapixels" in answer.get_json()["error"]
 
 
-def test_a_changed_file_is_refused(predictor, tmp_path):
-    import shutil
+def test_a_large_photograph_gives_the_same_answer_when_it_is_decoded_at_reduced_size(predictor, leaf):
+    content = encode(leaf[0].resize((6000, 6000), Image.Resampling.BICUBIC), "JPEG", quality=95)
+    reduced = open_photo(io.BytesIO(content))
+    assert max(reduced.size) < 2000
+    full, quick = predictor([Image.open(io.BytesIO(content)), reduced])
+    np.testing.assert_allclose(list(quick.probabilities.values()), list(full.probabilities.values()), atol=0.02)
 
-    from potato_leaf.config import BUNDLE
-    from potato_leaf.predict import Predictor
 
-    shutil.copytree(BUNDLE, tmp_path / "bundle")
-    with open(tmp_path / "bundle/head.npz", "ab") as f:
+def test_token(predictor, leaf, tmp_path):
+    http = create_app(predictor, tmp_path / "log.jsonl", token="secret").test_client()
+    photo = encode(leaf[0])
+    assert send(http, photo).status_code == 401
+    assert send(http, photo, Authorization="Bearer wrong").status_code == 401
+    assert send(http, photo, Authorization="Bearer secret").status_code == 200
+    assert http.get("/health").status_code == 200
+
+
+def test_a_full_service_answers_at_once_that_it_is_busy(predictor, leaf, tmp_path, monkeypatch):
+    monkeypatch.setattr("potato_leaf.api.WAIT", 0.05)
+    started, finish = threading.Event(), threading.Event()
+
+    class Slow:
+        version, classes = predictor.version, predictor.classes
+
+        def __call__(self, images):
+            started.set()
+            finish.wait(10)
+            return predictor(images)
+
+    app, photo, answers = create_app(Slow(), tmp_path / "log.jsonl", slots=1), encode(leaf[0]), []
+    first = threading.Thread(target=lambda: answers.append(send(app.test_client(), photo)))
+    first.start()
+    started.wait(10)
+    refused = send(app.test_client(), photo)
+    assert refused.status_code == 503
+    assert refused.headers["Retry-After"] == "2"
+    assert app.test_client().get("/health").status_code == 200
+    monkeypatch.setattr("potato_leaf.api.STUCK", 0.0)
+    assert app.test_client().get("/health").status_code == 503
+    finish.set()
+    first.join()
+    assert answers[0].status_code == 200
+    assert send(app.test_client(), photo).status_code == 200
+    assert app.test_client().get("/health").status_code == 200
+
+
+def test_an_error_inside_the_model_is_counted_and_frees_its_slot(predictor, leaf, tmp_path):
+    class Broken:
+        version, classes = predictor.version, predictor.classes
+
+        def __call__(self, images):
+            raise RuntimeError("the model failed")
+
+    http = create_app(Broken(), tmp_path / "log.jsonl", slots=1).test_client()
+    for _ in range(3):
+        answer = send(http, encode(leaf[0]))
+        assert answer.status_code == 500
+        assert "the model failed" not in answer.get_data(as_text=True)
+    assert metric(http, 'failures_total{place="predict"}') == 3
+
+
+def test_answers_continue_when_the_log_cannot_be_written(predictor, leaf, tmp_path):
+    http = create_app(predictor, tmp_path / "missing" / "log.jsonl").test_client()
+    assert send(http, encode(leaf[0])).status_code == 200
+    assert metric(http, 'failures_total{place="log"}') == 1
+
+
+def test_the_service_reports_a_change_of_photographs(client):
+    """Drawings instead of leaves raise the alarm within a few uploads, in the service and from its log."""
+    http, log = client
+    rng = np.random.default_rng(0)
+    assert metric(http, "change_alarms_total") == 0
+    for _ in range(8):
+        assert send(http, encode(Image.fromarray(rng.integers(0, 256, (64, 64, 3), dtype=np.uint8)))).status_code == 200
+    assert metric(http, "change_alarms_total") >= 1
+    report = check_photographs(read_log(log), load_params()["monitor"])
+    assert report["alarms"] == metric(http, "change_alarms_total")
+    assert report["unfamiliar"] == 8
+
+
+def test_a_bundle_that_was_changed_or_does_not_work_here_is_refused(tmp_path):
+    shutil.copytree(BUNDLE, tmp_path / "a")
+    info = json.loads((tmp_path / "a/bundle.json").read_text())
+    (tmp_path / "a/bundle.json").write_text(json.dumps(info | {"test_card": [0.2, 0.3, 0.5]}))
+    with pytest.raises(BundleError, match="test image"):
+        Predictor(tmp_path / "a")
+    with open(tmp_path / "a/head.npz", "ab") as f:
         f.write(b"x")
-    with pytest.raises(RuntimeError, match="checksum"):
-        Predictor(tmp_path / "bundle")
+    with pytest.raises(BundleError, match="checksum"):
+        Predictor(tmp_path / "a")
+    (tmp_path / "a/novelty.npz").unlink()
+    with pytest.raises(BundleError, match="cannot be read"):
+        Predictor(tmp_path / "a")
+
+
+def test_preprocessing_has_not_changed():
+    """Values recorded for the drawn test image: the mean and spread of each channel, and three pixels."""
+    x = preprocess(drawn_leaf())
+    assert (x.dtype, x.shape) == (np.float32, (3, 224, 224))
+    found = [*x.mean(axis=(1, 2)), *x.std(axis=(1, 2)), *x[:, 60, 90]]
+    np.testing.assert_allclose(found, EXPECTED, atol=2e-3)

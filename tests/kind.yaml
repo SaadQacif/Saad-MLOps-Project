@@ -1,0 +1,12 @@
+# A one-node Kubernetes cluster inside Docker, with the service reachable on localhost:30080.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    image: kindest/node:v1.34.0
+    extraPortMappings: [{ containerPort: 30080, hostPort: 30080 }]
+# lets the cluster start on machines that forbid lowering a process's out-of-memory score
+containerdConfigPatches:
+  - |-
+    [plugins."io.containerd.cri.v1.runtime"]
+      restrict_oom_score_adj = true
