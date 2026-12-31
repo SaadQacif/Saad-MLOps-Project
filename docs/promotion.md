@@ -1,6 +1,6 @@
 # Statistical model promotion
 
-The served model is changed only by `python -m potato_leaf.release`. The command compares a candidate with the served model, appends the decision to a history that is linked by checksums, and records the identifier of the served model for the container build. This page defines the decision rules. `tests/test_release.py` verifies them on random sequences of releases, rejections, rollbacks and disk failures.
+The served model is changed only by `python -m potato_leaf.release`. The command compares a candidate with the served model, appends the decision to a history that is linked by checksums, and records the identifier of the served model for the container build. This page defines the decision rules. `tests/test_release.py` verifies them on random sequences of releases, rejections, rollbacks and disk failures. For a model that is intended for photographs from the field, the study on domain shift defines [external criteria](research/promotion.md) that apply in addition.
 
 ## Evidence
 

@@ -80,6 +80,12 @@ def test_the_audit_quotes_its_counts(results):
         assert f"{number:,}" in audit, number
 
 
+def test_every_class_agrees_with_the_names_of_the_archive_and_of_the_file():
+    names = {"early_blight": "EARLYBLT", "late_blight": "LATEBLT", "healthy": "HEALTHY"}
+    for row in targets().itertuples():
+        assert row.archive.upper().startswith(names[row.label]) and row.file.upper().startswith(names[row.label])
+
+
 def test_no_partition_shares_a_photograph_or_a_group():
     table = targets()
     assert table.sha256.is_unique
@@ -125,3 +131,32 @@ def test_mlflow_receives_every_cell_once(tmp_path, monkeypatch, results):
     for run in runs:
         measured = results["matrix"][run.data.tags["cell"]]["test"]["balanced_accuracy"]
         assert run.data.metrics["test.balanced_accuracy"] == measured
+
+
+@STUDIED
+def test_the_other_documents_quote_the_study(results):
+    matrix, source, served = results["matrix"], results["source"], results["focus"]["baseline"]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for cell in (served, results["focus"]["final"], "dinov2/all/none/linear", "dinov2/all/mean/linear"):
+        values = [source[cell]["color"], *(matrix[cell][n]["interval"] for n in tables.COLLECTIONS)]
+        assert " | ".join(tables.interval(v) for v in values) in readme, cell
+    tested = results["hypotheses"]
+    first, second = (abs(100 * tested[n]["H1 representation"]["difference"]) for n in tables.COLLECTIONS)
+    assert f"by {first:.1f} and {second:.1f} percentage points" in readme
+    limit = next(c for c in results["selective"][served]["certified"] if c["risk"] == 0.2)
+    for name in tables.COLLECTIONS:
+        assert f"{tables.percent(limit[name]['risk'])}%" in readme
+        assert f"{tables.percent(results['novelty']['mobilenet'][name]['0.01'])}%" in readme
+        row = [tables.interval(matrix[served][name]["interval"]), *map(tables.percent, matrix[served][name]["recall"])]
+        assert " | ".join(row) in (ROOT / "docs/model_card.md").read_text(encoding="utf-8")
+        assert tables.percent(matrix[served][name]["interval"]["value"]) in (ROOT / "docs/report.md").read_text("utf-8")
+
+
+@STUDIED
+def test_the_baseline_and_the_study_describe_the_same_model(results):
+    """The study computes the features and the classifier again, and both agree with the results of the pipeline."""
+    evaluation = json.loads((ROOT / "results/evaluation.json").read_text(encoding="utf-8"))
+    served = results["matrix"][results["focus"]["baseline"]]["plantdoc"]["accuracy"]
+    assert served == pytest.approx(evaluation["field"]["network, all versions"]["accuracy"]["value"], abs=1e-4)
+    rejected = results["novelty"]["mobilenet"]["plantdoc"]["0.01"]
+    assert rejected == pytest.approx(evaluation["monitor"]["flagged"]["field"], abs=0.02)

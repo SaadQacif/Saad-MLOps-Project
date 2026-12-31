@@ -24,11 +24,18 @@ All estimates refer to leaves that were excluded from training. The 95% confiden
 
 On 222 PlantDoc images of the two blights, the accuracy is 56.3% (49.6 to 62.6). The labels of PlantDoc contain errors that prevent a more precise conclusion, as described in the [data sheet](data_sheet.md).
 
+The [study on domain shift](research/report.md) evaluated the model on photographs from farms in Tanzania with a protocol that was fixed in advance. The intervals are obtained by resampling groups of photographs.
+
+| Field collection | Balanced accuracy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
+|---|---|---|---|---|
+| Tanzania 2023, 642 photographs | 77.3 (73.0 to 81.6) | 86.0 | 70.1 | 75.7 |
+| Tanzania 2025, 1,638 photographs | 47.9 (45.0 to 50.9) | 16.7 | 64.7 | 62.5 |
+
 When contiguous blocks of the acquisition sequence are held out, the accuracy on original photographs is 97.3% (96.2 to 98.2). The expected calibration error on held-out leaves is 0.0055. This calibration does not extend to images from other sources.
 
 ## Limitations
 
-The accuracy on PlantDoc is close to random assignment between the two blights, and the predicted probabilities remain high. The novelty test rejects 99.3% of the PlantDoc images and 0.6% of the images of held-out PlantVillage leaves. A small p-value indicates a deviation from the training distribution. A large p-value does not imply a correct prediction. The model has no class for other diseases, pests or species and assigns such images to one of the three classes. On PlantVillage, the most frequent error with practical consequences is the classification of late blight with small lesions as healthy.
+The accuracy in the field differs between collections and is considerably lower than on PlantVillage. In the collection of 2025, the model confuses the two blights more often than a random assignment would, and the most confident predictions are the least accurate. The probabilities are not calibrated for field photographs. The accuracy on PlantDoc is close to random assignment between the two blights, and the predicted probabilities remain high. The novelty test rejects 99.3% of the PlantDoc images and 0.6% of the images of held-out PlantVillage leaves. A small p-value indicates a deviation from the training distribution. A large p-value does not imply a correct prediction. The model has no class for other diseases, pests or species and assigns such images to one of the three classes. On PlantVillage, the most frequent error with practical consequences is the classification of late blight with small lesions as healthy.
 
 ## Risks
 
