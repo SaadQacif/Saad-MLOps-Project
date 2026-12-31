@@ -41,17 +41,17 @@ tests:
       - eval_time: 30m
         alertname: PotatoLeafPhotographsChanged
         exp_alerts:
-          - exp_annotations: { summary: Recent photographs do not look like the training photographs. }
+          - exp_annotations: { summary: The sequential test has detected a distribution shift in the submitted images. }
       - eval_time: 30m
         alertname: PotatoLeafFailing
         exp_alerts:
           - exp_labels: { place: log }
-            exp_annotations: { summary: The service fails while handling photographs (log). }
+            exp_annotations: { summary: Errors during the processing of images (log). }
       - eval_time: 30m
         alertname: PotatoLeafBusy
         exp_alerts:
-          - exp_annotations: { summary: More than 1% of the photographs are refused because the service is full. }
+          - exp_annotations: { summary: More than 1% of the requests are rejected because of load. }
       - eval_time: 30m
         alertname: PotatoLeafSlow
         exp_alerts:
-          - exp_annotations: { summary: One answer in twenty takes more than a second. }
+          - exp_annotations: { summary: The 95th percentile of the latency exceeds one second. }

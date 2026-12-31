@@ -4,6 +4,7 @@ import json
 import re
 
 import pytest
+import yaml
 
 from potato_leaf.config import RESULTS, ROOT, load_params
 from potato_leaf.novelty import simultaneous_bounds
@@ -140,3 +141,16 @@ def test_every_link_inside_the_repository_works():
     for path in [ROOT / "README.md", *(ROOT / "docs").glob("*.md")]:
         for target in re.findall(r"\]\((?!https?://)([^)#]+)", path.read_text(encoding="utf-8")):
             assert (path.parent / target).exists(), f"{path.name} links to {target}"
+
+
+def test_the_alert_tests_expect_the_texts_of_the_alerts():
+    """promtool runs only on GitHub. This finds a changed text before that."""
+    rules = yaml.safe_load((ROOT / "monitoring/alerts.yaml").read_text(encoding="utf-8"))
+    tests = yaml.safe_load((ROOT / "monitoring/alerts_test.yaml").read_text(encoding="utf-8"))
+    texts = {r["alert"]: r["annotations"]["summary"] for g in rules["groups"] for r in g["rules"] if "alert" in r}
+    for case in (c for t in tests["tests"] for c in t.get("alert_rule_test", [])):
+        for expected in case.get("exp_alerts") or []:
+            text = texts[case["alertname"]]
+            for name, value in (expected.get("exp_labels") or {}).items():
+                text = text.replace("{{ $labels." + name + " }}", value)
+            assert expected["exp_annotations"]["summary"] == text
