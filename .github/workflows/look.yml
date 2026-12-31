@@ -5,10 +5,16 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
     steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: df -h / /mnt | cat; nproc; free -g | head -2; pip install -q pillow numpy scipy
       - run: |
-          for u in ptz377bwb8/files/00525dca-ad54-4393-ad52-78e12a8a4d67 v4w72bsts5/files/e5edcf03-1734-4f75-87e0-895f08727b19; do
-            curl -sSL -m 60 -D head.txt -o body -w '%{http_code} %{size_download} %{num_redirects}\n' "https://data.mendeley.com/public-files/datasets/$u/file_downloaded"
-            grep -iE '^(HTTP|server|content-type|cf-mitigated|location)' head.txt | cut -c1-150; file body; head -c 600 body | strings | head -8; sha256sum body; sleep 3
-          done
+          mkdir -p photos zips; cd zips
+          curl -sS "https://zenodo.org/api/records/8286529" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['license'], [(f['key'],f['size'],f['checksum']) for f in d['files']])"
+          for f in earlyblt healthy lateblt; do curl -sSL --retry 4 -C - -o $f.zip -w "$f %{http_code} %{size_download} %{time_total}s\n" "https://zenodo.org/api/records/8286529/files/$f.zip/content" & done; wait
+          md5sum *.zip
+          for f in *.zip; do unzip -l $f | sed -n '1,6p;$p'; (cd ../photos && mkdir -p ${f%.zip} && unzip -q -o ../zips/$f -d ${f%.zip}); rm $f; done
+          curl -sS "https://zenodo.org/api/records/17553016" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['license'], d['metadata']['description'][:3000]); print([(f['key'],f['size']) for f in d['files']])"
+      - run: find photos -type d | head -20; find photos -type f ! -iname '*.jp*g' | head -20; du -sh photos
+      - run: python3 look.py
