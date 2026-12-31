@@ -3,29 +3,32 @@ on: push
 permissions:
   contents: read
 jobs:
-  first:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        kind: [HEALTHY, EARLYBLT, LATEBLT]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: pip install -q pillow numpy
+      - run: python3 -u sample2.py ${{ matrix.kind }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.kind }}
+          path: ${{ matrix.kind }}.pkl
+          retention-days: 5
+  merge:
+    needs: sample
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - run: pip install -q pillow numpy
-      - run: |
-          mkdir -p photos zips; cd zips
-          for f in earlyblt healthy lateblt; do curl -sSL --retry 6 --retry-all-errors -C - -o $f.zip "https://zenodo.org/api/records/8286529/files/$f.zip/content" & done; wait
-          echo "b548e41ecf600700d75ec51ac5bdd293  earlyblt.zip
-          06d7c7f1c0ef778bb8dd0dd4786ef57f  healthy.zip
-          59f0e1dbe4a223bc7921e1766edd4f23  lateblt.zip" | md5sum -c
-          for f in *.zip; do unzip -q -o $f -d ../photos; rm $f; done
-      - run: python3 -u first.py
-      - run: ls unique | wc -l; du -sh unique
-      - uses: actions/cache/save@v4
+      - uses: actions/cache/restore@v4
         with:
           path: unique
           key: tanzania-unique-1
-  second:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: pip install -q pillow numpy
-      - run: python3 -u second.py
+          fail-on-cache-miss: true
+      - uses: actions/download-artifact@v4
+      - run: python3 -u merge.py
