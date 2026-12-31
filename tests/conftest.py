@@ -26,3 +26,14 @@ def leaf():
         pixels[(x - cx) ** 2 + (y - cy) ** 2 < 120] = (90, 60, 40)
     pixels += rng.normal(0, 8, pixels.shape)
     return Image.fromarray(pixels.clip(0, 255).astype(np.uint8)), inside
+
+
+@pytest.fixture
+def store(tmp_path, monkeypatch):
+    """MLflow with an empty store that no other test sees."""
+    mlflow = pytest.importorskip("mlflow")
+    uri = f"sqlite:///{(tmp_path / 'mlflow.db').as_posix()}"
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", uri)
+    mlflow.set_tracking_uri(uri)
+    yield mlflow
+    mlflow.set_tracking_uri(None)

@@ -114,19 +114,12 @@ def test_formulas_of_the_documents_are_in_the_form_that_github_renders():
 
 
 @STUDIED
-def test_mlflow_receives_every_cell_once(tmp_path, monkeypatch, results):
-    mlflow = pytest.importorskip("mlflow")
+def test_mlflow_receives_every_cell_once(store, results):
     from potato_leaf.shift import track
 
-    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{(tmp_path / 'runs.db').as_posix()}")
-    before = mlflow.get_tracking_uri()
-    try:
-        mlflow.set_tracking_uri(f"sqlite:///{(tmp_path / 'runs.db').as_posix()}")
-        track.main()
-        track.main()
-        runs = mlflow.search_runs(experiment_names=[track.NAME], output_format="list")
-    finally:
-        mlflow.set_tracking_uri(before)
+    track.main()
+    track.main()
+    runs = store.search_runs(experiment_names=[track.NAME], output_format="list")
     assert sorted(r.data.tags["cell"] for r in runs) == sorted(results["matrix"])
     for run in runs:
         measured = results["matrix"][run.data.tags["cell"]]["test"]["balanced_accuracy"]

@@ -42,7 +42,7 @@ def simulated(seed):
     return arrays | {"target": target, "plantdoc": target[:40]}, manifest, table
 
 
-def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
+def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     parts = tmp_path / "results/parts"
     parts.mkdir(parents=True)
     _, manifest, table = simulated(0)
@@ -88,10 +88,9 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     assert len(list((tmp_path / "figures").glob("*.png"))) == 7
     monkeypatch.setattr(track, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(track, "TARGETS", tmp_path / "targets.csv")
-    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{tmp_path}/mlflow.db")
     track.main()
     track.main()
-    runs = track.mlflow.search_runs(experiment_names=[track.NAME])
+    runs = store.search_runs(experiment_names=[track.NAME])
     assert len(runs) == len(matrix()), "a repeated call adds nothing"
     found = {p.stem: json.loads(p.read_text()) for p in (tmp_path / "results").glob("*.json")}
     assert set(found["matrix"]) == {c.name for c in matrix()}
