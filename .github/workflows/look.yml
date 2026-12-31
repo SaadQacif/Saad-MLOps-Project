@@ -3,18 +3,29 @@ on: push
 permissions:
   contents: read
 jobs:
-  look:
+  first:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - run: df -h / /mnt | cat; nproc; free -g | head -2; pip install -q pillow numpy scipy
+      - run: pip install -q pillow numpy
       - run: |
           mkdir -p photos zips; cd zips
-          curl -sS "https://zenodo.org/api/records/8286529" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['license'], [(f['key'],f['size'],f['checksum']) for f in d['files']])"
-          for f in earlyblt healthy lateblt; do curl -sSL --retry 4 -C - -o $f.zip -w "$f %{http_code} %{size_download} %{time_total}s\n" "https://zenodo.org/api/records/8286529/files/$f.zip/content" & done; wait
-          md5sum *.zip
-          for f in *.zip; do unzip -l $f | sed -n '1,6p;$p'; (cd ../photos && mkdir -p ${f%.zip} && unzip -q -o ../zips/$f -d ${f%.zip}); rm $f; done
-          curl -sS "https://zenodo.org/api/records/17553016" | python3 -c "import json,sys; d=json.load(sys.stdin); print(d['metadata']['license'], d['metadata']['description'][:3000]); print([(f['key'],f['size']) for f in d['files']])"
-      - run: find photos -type d | head -20; find photos -type f ! -iname '*.jp*g' | head -20; du -sh photos
-      - run: python3 look.py
+          for f in earlyblt healthy lateblt; do curl -sSL --retry 6 --retry-all-errors -C - -o $f.zip "https://zenodo.org/api/records/8286529/files/$f.zip/content" & done; wait
+          echo "b548e41ecf600700d75ec51ac5bdd293  earlyblt.zip
+          06d7c7f1c0ef778bb8dd0dd4786ef57f  healthy.zip
+          59f0e1dbe4a223bc7921e1766edd4f23  lateblt.zip" | md5sum -c
+          for f in *.zip; do unzip -q -o $f -d ../photos; rm $f; done
+      - run: python3 -u first.py
+      - run: ls unique | wc -l; du -sh unique
+      - uses: actions/cache/save@v4
+        with:
+          path: unique
+          key: tanzania-unique-1
+  second:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - run: pip install -q pillow numpy
+      - run: python3 -u second.py
