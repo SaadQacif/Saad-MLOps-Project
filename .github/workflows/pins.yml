@@ -21,6 +21,7 @@ jobs:
           mkdir site; ls -la published; tar -xf "$(find published -type f | head -1)" -C site || cp -r published/* site/
           cp code/web/index.html code/web/style.css code/web/app.js code/web/model.js site/
           npm ci --prefix code/web --silent
+          fc-match system-ui; fc-match sans-serif; node trial/measure.mjs
           node code/web/browser.mjs site trial/expected.json page.png
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
