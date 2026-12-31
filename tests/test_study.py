@@ -8,7 +8,7 @@ import pytest
 
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
-from potato_leaf.shift import experiment, figures, summarise, track
+from potato_leaf.shift import experiment, figures, summarise, tables, track
 from potato_leaf.shift.collect import targets
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
@@ -56,6 +56,7 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         arrays |= {"properties": rng.random((len(table), 4)), "severity": rng.random(len(data.first))}
         np.savez(parts / f"{network}.npz", **arrays)
         cost = {"one image on one thread": {"latency_ms": 20.0, "memory_mb": 300}}
+        cost |= {"outputs": WIDTH, "file_mb": 1.0, "seconds": 60}
         design = DESIGN | {"sizes": [30, 90]}
         measured = experiment.sensitivity(data, network, SETTINGS, design, lambda *a, **k: None)
         record = {
@@ -102,6 +103,9 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         assert entry["threshold"] is None or 0 <= entry["test"]["coverage"] <= 1
     sets = found["calibration"][found["focus"]["baseline"]]["test"]["conformal"]
     assert sets["target"]["coverage"] > 0.75
+    monkeypatch.setattr(tables, "RESULTS", tmp_path / "results")
+    made = tables.everything(tables.load())
+    assert len(made) == 13 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
     decision = found["promotion"]
     assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
