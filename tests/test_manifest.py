@@ -100,10 +100,14 @@ def test_the_partitions_share_no_group_and_no_day_of_a_blight(seed):
     assert chosen["early_blight"].to_dict() == chosen["late_blight"].to_dict(), "the day does not separate the blights"
 
 
-def test_a_group_with_two_classes_is_left_out():
-    table = photographs()
-    table.loc[0, "group"] = table.group.max()
-    assert table.group.max() not in set(manifest.consistent(table).group)
+def test_near_duplicates_leave_one_photograph_and_no_conflict():
+    taken = ["2023:02:15 10:00:00", "2023:02:15 10:00:05", "2023:02:15 10:00:12", "2023:02:15 11:00:00", *[""] * 5]
+    labels = ["early_blight"] * 3 + ["late_blight"] + ["healthy"] * 5
+    table = pd.DataFrame({"taken": taken, "label": labels, "file": list("abcdefghi")})
+    found = manifest.organize(table, [(0, 1), (2, 3), (4, 8)], gap=10, block=2)
+    assert found.file.tolist() == ["a", "e", "f", "g", "h"], "b and i are copies, c and d carry two classes"
+    assert found.group.nunique() == 3, "one burst and two blocks of two"
+    assert found.day.tolist() == ["2023-02-15", "", "", "", ""]
 
 
 def test_the_assignment_does_not_depend_on_chance():
@@ -180,8 +184,8 @@ def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
     assert about["tanzania-2023"]["unreadable"] == 1
     assert about["tanzania-2023"]["contents_with_several_classes"] == 1
     assert about["tanzania-2023"]["identical_to_another_file"]["early_blight"] == 1
-    assert about["tanzania-2025"]["distinct"] == {"early_blight": 10, "healthy": 10, "late_blight": 10}
-    assert about["tanzania-2025"]["groups"]["healthy"] == 6, "blocks of two neighbouring numbers"
+    assert about["tanzania-2025"]["photographs"] == {"early_blight": 10, "healthy": 10, "late_blight": 10}
+    assert about["tanzania-2025"]["groups"]["healthy"] == 5, "blocks of two neighbouring numbers"
     assert names[1].split("/")[1] not in set(table.file), "its class is unknown"
     monkeypatch.setattr("sys.argv", ["manifest", "--verify"])
     manifest.main()

@@ -47,17 +47,22 @@ def bursts(taken, gap):
     return number
 
 
-def grouped(table, pairs, blocks):
-    """Groups that join the photographs of one block of one class and all near-duplicates."""
-    first, links = {}, list(pairs)
-    for i, key in enumerate(zip(table.label, blocks, strict=True)):
-        links.append((first.setdefault(key, i), i))
-    return components(len(table), links)
+def organize(table, pairs, gap, block=1):
+    """Keep one photograph of all that are near-duplicates, and number the groups of dependent photographs.
 
-
-def consistent(table):
-    """Leave out every group whose photographs carry more than one class."""
-    return table[table.groupby("group").label.transform("nunique") == 1]
+    Near-duplicates with several classes are left out. A group holds the photographs of one class that were taken in
+    one burst. Photographs without a capture time are grouped in blocks of `block` neighbours in the order of the rows.
+    """
+    copies = pd.Series(components(len(table), pairs))
+    labels = table.label.reset_index(drop=True)
+    table = table.assign(burst=bursts(table.taken, gap)).reset_index(drop=True)
+    table = table[~copies.duplicated() & (labels.groupby(copies).transform("nunique") == 1)]
+    untimed = table.taken == ""
+    blocks = table[untimed].groupby("label").cumcount() // block
+    keys = "taken " + table.burst.astype(str)
+    keys[untimed] = "block " + blocks.astype(str)
+    groups = pd.factorize(table.label + " " + keys)[0]
+    return table.assign(group=groups, day=day_of(table.taken)).drop(columns="burst").reset_index(drop=True)
 
 
 def in_rounds(table, rng, rounds=PER_GROUP):
@@ -76,7 +81,7 @@ def equal(table, rng):
 
 def split_first(table, rng):
     """Partitions of the first collection. A group and a day of a blight lie on one side of adaptation."""
-    table, parts = consistent(table), []
+    parts = []
     for label, days in ADAPTATION_DAYS.items():
         rows = table[(table.label == label) & table.day.isin(days)]
         parts.append(in_rounds(rows, rng).iloc[:ADAPTATION].assign(partition="adaptation"))
@@ -102,7 +107,7 @@ def split_first(table, rng):
 
 
 def split_second(table, rng):
-    return equal(consistent(table), rng).assign(partition="replication")
+    return equal(table, rng).assign(partition="replication")
 
 
 def assign(first, second):
@@ -123,8 +128,8 @@ def distinct(described, labels, **more):
     return table.drop_duplicates("sha256").reset_index(drop=True)
 
 
-def counts(described, labels, table, pairs, unreadable=0):
-    """What the audit reports about one collection. `table` holds the distinct photographs."""
+def counts(described, labels, table, pairs, organized, unreadable=0):
+    """What the audit reports about one collection, for `table` with the distinct contents and its `organized` part."""
     contents = pd.DataFrame({"sha256": [d["sha256"] for d in described], "label": list(labels)})
     files, classes = contents.label.value_counts(), contents.groupby("sha256").label.nunique()
     different = [(i, j) for i, j in pairs if table.label.iloc[i] != table.label.iloc[j]]
@@ -135,15 +140,16 @@ def counts(described, labels, table, pairs, unreadable=0):
             files - contents.drop_duplicates(["sha256", "label"]).label.value_counts()
         ).to_dict(),
         "contents_with_several_classes": int((classes > 1).sum()),
-        "distinct": table.label.value_counts().to_dict(),
+        "distinct_contents": table.label.value_counts().to_dict(),
         "near_duplicate_pairs": len(pairs),
         "near_duplicate_pairs_with_different_classes": len(different),
-        "groups": table.groupby("label").group.nunique().to_dict(),
-        "days": {c: part.day.value_counts().sort_index().to_dict() for c, part in table.groupby("label")},
-        "cameras": table.camera.value_counts().to_dict(),
+        "photographs": organized.label.value_counts().to_dict(),
+        "groups": organized.groupby("label").group.nunique().to_dict(),
+        "days": {c: part.day.value_counts().sort_index().to_dict() for c, part in organized.groupby("label")},
+        "cameras": organized.camera.value_counts().to_dict(),
         "quantiles_5_50_95": {
             c: {k: np.quantile(part[k], [0.05, 0.5, 0.95]).round(1).tolist() for k in ("brightness", "sharpness")}
-            for c, part in table.groupby("label")
+            for c, part in organized.groupby("label")
         },
     }
 
@@ -172,9 +178,9 @@ def first_table(record, gap):
         shutil.rmtree(where)
     table = distinct(described, labels, archive=archives, file=files)
     kept = [described[i] for i in table.position]
-    pairs, table = near_pairs(kept), table.assign(day=day_of(table.taken))
-    table = table.assign(group=grouped(table, pairs, bursts(table.taken, gap)))
-    return table, kept, counts(described, labels, table, pairs, unreadable)
+    pairs = near_pairs(kept)
+    organized = organize(table, pairs, gap)
+    return organized, kept, counts(described, labels, table, pairs, organized, unreadable)
 
 
 def second_table(record, setting):
@@ -210,21 +216,17 @@ def second_table(record, setting):
     labels, more = table.label.to_numpy(), {k: table[k].to_numpy() for k in ("archive", "file", "number")}
     table = distinct(described, labels, **more)
     kept = [described[i] for i in table.position]
-    # The healthy photographs have no capture time. Neighbouring numbers stand for it.
-    order = table.groupby("label").number.rank(method="first").to_numpy().astype(int) // setting["block"]
-    blocks = np.where(table.taken == "", -1 - order, bursts(table.taken, setting["gap"]))
-    pairs, table = near_pairs(kept), table.assign(day=day_of(table.taken))
-    table = table.assign(group=grouped(table, pairs, blocks))
-    return table, kept, all_files | counts(described, labels, table, pairs)
+    pairs = near_pairs(kept)
+    organized = organize(table, pairs, setting["gap"], setting["block"])
+    return organized, kept, all_files | counts(described, labels, table, pairs, organized)
 
 
 def main():
     settings = load_params(ROOT / "research/params.yaml")["collections"]
     first, seen, about_first = first_table(settings["tanzania-2023"]["record"], settings["tanzania-2023"]["gap"])
     second, new, about_second = second_table(settings["tanzania-2025"]["record"], settings["tanzania-2025"])
-    linked = {j - len(seen) for i, j in near_pairs(seen + new) if i < len(seen) <= j}
-    linked |= set(np.flatnonzero(second.sha256.isin(first.sha256)))
-    second = second[~second.group.isin(second.group.iloc[sorted(linked)])]
+    linked = {new[j - len(seen)]["sha256"] for i, j in near_pairs(seen + new) if i < len(seen) <= j}
+    second = second[~second.sha256.isin(linked)]
     table, about = assign(first, second), {"tanzania-2023": about_first, "tanzania-2025": about_second}
     about["photographs of the second collection that also lie in the first"] = len(linked)
     outputs = {
