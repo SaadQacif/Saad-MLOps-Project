@@ -142,19 +142,21 @@ c(t) = Q(s(X) \ge t), \qquad r(t) = Q\bigl( h(X) \ne Y \mid s(X) \ge t \bigr)
 
 A small selective risk at a small coverage does not constitute successful adaptation. A classifier that rejects nearly all target images may have a small risk on the remainder, while it provides no information for the images that were submitted. The study therefore reports the coverage with every selective risk, and for each class.
 
-A threshold that is selected on data requires a correction for the selection. The following procedure combines the test by betting of the [statistical methodology](../statistics.md) with the principle of fixed-sequence testing of Angelopoulos and co-authors (2021). It accounts for the dependence between images of the same acquisition group.
+A threshold that is selected on data requires a correction for the selection. The following procedure combines an exact binomial test with the principle of fixed-sequence testing of Angelopoulos and co-authors (2021). It accounts for the dependence between images of the same acquisition group.
 
-Let the calibration partition consist of $`G`$ groups that are drawn independently from the population of groups that is served. For group $`g`$ with images $`I_g`$ define
+Let the calibration partition consist of $`G`$ groups that are drawn independently from the population of groups that is served. One image is drawn uniformly at random from each group, independently of the scores and the labels. Let $`r(t)`$ be the selective risk of such an image, so that every group has the same weight. At the threshold $`t`$, let $`M(t)`$ be the number of drawn images that are answered and $`K(t)`$ the number of errors among them. For a risk limit $`r`$ define
 
 ```math
-Z_g(t) = \frac{1}{|I_g|} \sum_{i \in I_g} \mathbf 1\{ s(x_i) \ge t \} \bigl( \mathbf 1\{ h(x_i) \ne y_i \} - r \bigr) \in [-r, 1 - r] .
+p(t) = \mathbb P\bigl( \mathrm{Bin}(m, r) \le k \bigr) \quad \text{at } m = M(t),\ k = K(t), \qquad p(t) = 1 \text{ if } M(t) = 0 .
 ```
 
-With each group weighted equally, the selective risk at $`t`$ is at most $`r`$ if and only if $`\mathbb E Z_g(t) \le 0`$, provided that the coverage is positive. Let $`t_1 > t_2 > \dots > t_m`$ be thresholds that are fixed in advance. Let $`E_j`$ be an e-value for the hypothesis $`H_j : \mathbb E Z_g(t_j) \ge 0`$, computed from $`-Z_1(t_j), \dots, -Z_G(t_j)`$ by the test for a mean with margin zero.
+Let $`t_1 > t_2 > \dots > t_m`$ be thresholds that are fixed in advance, and let $`H_j`$ be the hypothesis $`r(t_j) \ge r`$.
 
-**Proposition 5** (derived). *Let $`\hat t`$ be the last threshold in the sequence before the first $`j`$ with $`E_j < 1/\alpha`$. The probability that $`\hat t`$ exists and that its selective risk is at least $`r`$ is at most $`\alpha`$.*
+**Proposition 5** (derived). *Let $`\hat t`$ be the last threshold in the sequence before the first $`j`$ with $`p(t_j) > \alpha`$. The probability that $`\hat t`$ exists and that its selective risk is at least $`r`$ is at most $`\alpha`$.*
 
-*Proof.* Let $`j_0`$ be the smallest index for which $`H_{j_0}`$ is true. If the selective risk at $`\hat t = t_j`$ is at least $`r`$, then $`H_j`$ is true and $`j \ge j_0`$. The procedure reaches $`t_j`$ only if $`E_i \ge 1/\alpha`$ for all $`i \le j`$, in particular for $`i = j_0`$. The index $`j_0`$ is determined by the population and not by the sample, so the probability of this event is at most $`\mathbb P(E_{j_0} \ge 1/\alpha) \le \alpha`$ by Markov's inequality and the validity of the e-value for independent groups under $`H_{j_0}`$. $`\blacksquare`$
+*Proof.* The drawn images are independent and identically distributed. Conditionally on $`M(t_j) = m`$, the number of errors $`K(t_j)`$ therefore follows the distribution $`\mathrm{Bin}(m, r(t_j))`$. Under $`H_j`$ this distribution is stochastically larger than $`\mathrm{Bin}(m, r)`$, so $`\mathbb P(p(t_j) \le \alpha \mid M(t_j) = m) \le \alpha`$ for every $`m`$, and the same bound holds without the condition. Let $`j_0`$ be the smallest index for which $`H_{j_0}`$ is true. If the selective risk at $`\hat t = t_j`$ is at least $`r`$, then $`H_j`$ is true and $`j \ge j_0`$. The procedure reaches $`t_j`$ only if $`p(t_i) \le \alpha`$ for all $`i \le j`$, in particular for $`i = j_0`$. The index $`j_0`$ is determined by the population and not by the sample, so the probability of this event is at most $`\alpha`$. $`\blacksquare`$
+
+The test is conditional on the drawn image of each group and does not use the others. A test on the means of all images of a group is also valid, but the available tests for bounded means require considerably more groups than the exact binomial test. At a limit of $`r`$ and without a single error, at least $`\log \alpha / \log(1 - r)`$ answered groups are necessary, which is 59 for $`r = 0.05`$, 29 for $`r = 0.1`$ and 14 for $`r = 0.2`$ at $`\alpha = 0.05`$.
 
 The guarantee holds for the domain from which the calibration groups were drawn. It does not extend to another region, camera or season. A threshold calibrated on the source gives no guarantee on the target.
 

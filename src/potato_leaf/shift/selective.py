@@ -8,8 +8,6 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from ..bets import e_value
-
 
 def confidence(probabilities):
     """Scores computed from the class probabilities. A higher score means a more confident answer."""
@@ -81,21 +79,23 @@ def coverage_at_risk(correct, score, risk):
     return float(allowed.max()) if len(allowed) else 0.0
 
 
-def certified_threshold(correct, score, groups, grid, risk, alpha):
-    """The lowest threshold of `grid` whose selective risk is shown to be at most `risk`, or None.
+def certified_threshold(correct, score, groups, grid, risk, alpha, seed=0):
+    """The lowest threshold of `grid` whose selective risk is shown to be below `risk`, or None.
 
-    For a threshold t let z_g be the mean over group g of (error - risk) * answered. The selective risk is at most
-    `risk` exactly when E z_g <= 0, with groups weighted equally. The thresholds are tested from the strictest to the
-    loosest, and the first failure ends the search. This keeps the probability that the returned threshold violates
-    the limit at or below `alpha`, if the groups are independent draws from the population that is served.
+    One random photograph represents each group. Among the ones that are answered at a threshold, the number of errors
+    is binomial, so an exact test applies. The thresholds are tested from the strictest to the loosest, and the first
+    failure ends the search. This keeps the probability that the returned threshold violates the limit at or below
+    `alpha`, if the groups are independent draws from the population that is served.
     """
+    from scipy.stats import binom
+
     correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)
-    names, index = np.unique(groups, return_inverse=True)
-    size = np.bincount(index)
+    mixed = np.random.default_rng(seed).permutation(len(score))
+    drawn = mixed[np.unique(np.asarray(groups)[mixed], return_index=True)[1]]
     found = None
     for threshold in sorted(set(grid), reverse=True):
-        loss = np.where(score >= threshold, ~correct - risk, 0.0)
-        if e_value(-np.bincount(index, loss) / size) < 1 / alpha:
+        answered = drawn[score[drawn] >= threshold]
+        if not len(answered) or binom.cdf(np.sum(~correct[answered]), len(answered), risk) > alpha:
             break
-        found = threshold
+        found = float(threshold)
     return found

@@ -114,8 +114,8 @@ def selective(stored, cell, settings):
     calibration = stored.set("calibration")
     score = stored.scores(cell, "calibration")["maximum"]
     correct = right(stored.p(cell, "calibration"), calibration["labels"])
-    quantiles = np.arange(0.05, 0.951, 0.05)
-    grid = np.quantile(stored.scores(cell, "selection")["maximum"], quantiles)
+    # The strictest threshold keeps half of the photographs. Fewer answers would leave too few groups for a test.
+    grid = np.quantile(stored.scores(cell, "selection")["maximum"], np.arange(0.05, 0.501, 0.05))
     for risk in settings["risks"]:
         threshold = certified_threshold(correct, score, calibration["groups"], grid, risk, settings["alpha"])
         entry = {"risk": risk, "threshold": threshold}
