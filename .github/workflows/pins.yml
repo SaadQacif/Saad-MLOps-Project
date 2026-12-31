@@ -1,19 +1,27 @@
-name: Try the network policy
+name: Try the page on a phone
 on:
   push:
     branches: [action-pins]
 permissions:
   contents: read
+  actions: read
 jobs:
-  try:
+  page:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { path: trial }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { ref: rebuild-pipeline, path: code }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with: { name: github-pages, path: published, run-id: 52904682757, github-token: "${{ github.token }}" }
       - run: |
-          kind create cluster --name t --config tests/kind.yaml --wait 120s
-          kubectl apply -f try.yaml
-          kubectl -n potato-leaf wait --for=condition=Ready pod --all --timeout=90s
-          sleep 5
-          dns=$(kubectl -n kube-system get svc kube-dns -o jsonpath={.spec.clusterIP})
-          for p in potato-leaf-api potato-leaf-app; do echo "== from $p"; kubectl -n potato-leaf exec -i $p -- python - $dns < try.py || true; done
-          kubectl -n kube-system logs -l app=kindnet --tail=20 || true
+          mkdir site && tar -xf published/artifact.tar -C site
+          cp code/web/index.html code/web/style.css code/web/app.js code/web/model.js site/
+          npm ci --prefix code/web --silent
+          node code/web/browser.mjs site trial/expected.json page.png
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with: { name: pictures, path: "page*.png", retention-days: 1 }
