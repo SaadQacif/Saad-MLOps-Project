@@ -5,7 +5,13 @@ permissions:
 jobs:
   look:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/cache@v4
+        with:
+          path: photos
+          key: field-photos-1
+      - run: sudo apt-get install -qq -y libarchive-tools > /dev/null; pip install -q pillow numpy scipy
+      - run: python3 fetch.py
       - run: python3 look.py
