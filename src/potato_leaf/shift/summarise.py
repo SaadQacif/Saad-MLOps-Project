@@ -91,6 +91,22 @@ def source_table(stored):
     return found
 
 
+def contrasts(found, sets, focus):
+    """Paired differences that the protocol treats as descriptive: the selected method, and each network by itself."""
+    pairs = {"selected method against baseline": (focus["final"], focus["baseline"])}
+    pairs["selection on the target against selection on PlantVillage"] = focus["final"], focus["chosen on PlantVillage"]
+    for n in NETWORKS:
+        pairs[f"{n}: random backgrounds against original images"] = Cell(n, "background"), Cell(n, "original")
+        pairs[f"{n}: CORAL against no alignment"] = Cell(n, "all", "coral"), Cell(n)
+    return {
+        title: {
+            name: metrics.compare(*(right(found[c][name], sets[name]["labels"]) for c in pair), **sets[name])
+            for name in ("test", "replication")
+        }
+        for title, pair in pairs.items()
+    }
+
+
 def selective(stored, cell, settings):
     """Risk and coverage of all scores, and the thresholds certified on the calibration partition."""
     found = {"scores": {}, "certified": []}
@@ -278,6 +294,7 @@ def main():
         "matrix": table(found, sets),
         "source": from_source,
         "hypotheses": {n: hypotheses(found, n, **sets[n]) for n in ("test", "replication")},
+        "contrasts": contrasts(found, sets, focus),
         "focus": {k: c.name for k, c in focus.items()},
         "selective": selected,
         "promotion": promotion(stored, final, focus["baseline"], selected, settings["promotion"]),

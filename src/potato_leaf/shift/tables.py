@@ -76,6 +76,17 @@ def hypotheses(r):
     return table(head, rows)
 
 
+def contrasts(r):
+    """Descriptive differences with their intervals. They are not tests, so no p-values are given."""
+    head = ["Comparison", *(f"{c} (points)" for c in COLLECTIONS.values())]
+    rows = []
+    for title, entry in r["contrasts"].items():
+        network, _, rest = title.partition(": ")
+        name = f"{TITLES[network]}: {rest}" if rest else title[0].upper() + title[1:]
+        rows.append([name, *(points(entry[c]) for c in COLLECTIONS)])
+    return table(head, rows)
+
+
 def focus(r):
     """The compared methods without repetitions, each with all of its roles."""
     found = {}
@@ -187,7 +198,9 @@ def cost(r):
 
 
 def everything(r):
-    made = {f.__name__: f(r) for f in (images, alignments, machines, hypotheses, details, selective, certified)}
+    made = {
+        f.__name__: f(r) for f in (images, alignments, machines, hypotheses, contrasts, details, selective, certified)
+    }
     made |= {f.__name__: f(r) for f in (calibration, novelty, occlusion, promotion, cost)}
     return made | {f"confusion {n}": confusion(r, r["focus"]["final"], n) for n in COLLECTIONS}
 
