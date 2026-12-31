@@ -8,7 +8,7 @@ import pytest
 
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
-from potato_leaf.shift import experiment, figures, summarise, tables, track
+from potato_leaf.shift import experiment, figures, occlusion, summarise, tables, track
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
 from potato_leaf.shift.perturb import FACTORS
@@ -64,9 +64,14 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
             "sensitivity": measured,
         }
         (parts / f"{network}.json").write_text(json.dumps(record))
+        squares = (len(data.first), occlusion.CELLS**2)
+        odds = {a: rng.normal(size=(squares[0], squares[1] + 1)) for a in ("original", "background", "all")}
+        occlusion.store(network, odds, rng.random(squares), tmp_path / "results/occlusion")
     monkeypatch.setattr(summarise, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(summarise, "load_manifest", lambda: manifest)
     monkeypatch.setattr(summarise, "targets", lambda: table)
+    monkeypatch.setattr(occlusion, "load_manifest", lambda: manifest)
+    monkeypatch.setattr(occlusion, "OUTPUT", tmp_path / "results/occlusion")
     table.to_csv(tmp_path / "targets.csv")
     monkeypatch.setattr(summarise, "TARGETS", tmp_path / "targets.csv")
     web = pd.DataFrame({"label": table.label[:40], "group": np.arange(40) // 2, "confirmed": np.arange(40) % 2 == 0})
@@ -93,6 +98,8 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     assert set(tested) == {"H1 representation", "H2 background randomization", "H3 covariance alignment"}
     assert tested["H3 covariance alignment"]["difference"] > 0.05, "only the first two moments moved"
     assert all(v["p_holm"] >= v["p"] for v in tested.values())
+    alone = [found["contrasts"][f"{n}: CORAL against no alignment"]["test"]["difference"] for n in NETWORKS]
+    assert np.mean(alone) == pytest.approx(tested["H3 covariance alignment"]["difference"])
     assert (
         found["networks"]["dinov2"]["distances"]["coral"]["mmd2"]
         < 0.2 * (found["networks"]["dinov2"]["distances"]["none"]["mmd2"])
@@ -104,7 +111,7 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     assert sets["target"]["coverage"] > 0.75
     monkeypatch.setattr(tables, "RESULTS", tmp_path / "results")
     made = tables.everything(tables.load())
-    assert len(made) == 13 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
+    assert len(made) == 15 and all(text.count("\n") >= 3 and "nan" not in text for text in made.values())
     decision = found["promotion"]
     assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
