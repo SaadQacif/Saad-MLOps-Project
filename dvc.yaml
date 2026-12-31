@@ -34,11 +34,11 @@ stages:
     deps:
       - src/potato_leaf/bets.py
       - src/potato_leaf/feature_study.py
-      - src/potato_leaf/head.py
+      - src/potato_leaf/classifiers.py
       - data/manifest.csv
       - artifacts/embeddings.npz
       - artifacts/features.npz
-    params: [train, evaluate, descriptors]
+    params: [classifiers, evaluate]
     metrics:
       - results/features.json:
           cache: false
@@ -46,32 +46,32 @@ stages:
     cmd: python -m potato_leaf.train
     deps:
       - src/potato_leaf/train.py
-      - src/potato_leaf/head.py
+      - src/potato_leaf/classifiers.py
       - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
       - src/potato_leaf/predict.py
+      - src/potato_leaf/recipes.py
       - data/manifest.csv
       - artifacts/backbone.onnx
       - artifacts/embeddings.npz
-    params: [train, novelty, backbone]
+    params: [train, classifiers, novelty, backbone]
     outs: [artifacts/bundle]
   evaluate:
     cmd: python -m potato_leaf.evaluate
     deps:
       - src/potato_leaf/bets.py
       - src/potato_leaf/evaluate.py
-      - src/potato_leaf/feature_study.py
       - src/potato_leaf/features.py
-      - src/potato_leaf/head.py
+      - src/potato_leaf/classifiers.py
       - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
+      - src/potato_leaf/recipes.py
       - src/potato_leaf/release.py
-      - src/potato_leaf/train.py
       - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/embeddings.npz
       - artifacts/features.npz
-    params: [train, evaluate, descriptors, novelty, monitor, backbone]
+    params: [train, classifiers, evaluate, descriptors, novelty, monitor, backbone]
     outs: [artifacts/evidence]
     metrics:
       - results/evaluation.json:
@@ -81,9 +81,13 @@ stages:
     deps:
       - src/potato_leaf/bets.py
       - src/potato_leaf/release.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/recipes.py
       - src/potato_leaf/simulate.py
+      - data/manifest.csv
+      - artifacts/embeddings.npz
       - artifacts/evidence
-    params: [release]
+    params: [train, classifiers, evaluate, descriptors, novelty, backbone, release]
     metrics:
       - results/release.json:
           cache: false
@@ -92,6 +96,8 @@ stages:
     deps: [src/potato_leaf/report.py, results/evaluation.json, results/release.json]
     plots:
       - results/accuracy.png:
+          cache: false
+      - results/classifiers.png:
           cache: false
       - results/monitor.png:
           cache: false

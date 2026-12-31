@@ -30,11 +30,12 @@ from mlflow.models import ModelSignature
 from mlflow.types import ColSpec, Schema
 
 from . import CLASSES
-from .config import EVIDENCE, MANIFEST, RESULTS, ROOT, fingerprint, load_params, source
+from .classifiers import KINDS
+from .config import EVIDENCE, MANIFEST, RESULTS, ROOT, fingerprint, load_params
 from .data import load_manifest
 from .predict import BundleError, checksum, drawn_leaf, read_bundle
+from .recipes import recipes
 from .release import Evidence, Refused, Registry, views
-from .train import recipe
 
 NAME = "potato-leaf"
 SERVED = "served"
@@ -44,25 +45,10 @@ SIGNATURE = ModelSignature(
     outputs=Schema(
         [ColSpec("double", c) for c in CLASSES]
         + [ColSpec("string", "label"), ColSpec("double", "familiarity"), ColSpec("boolean", "familiar")]
-        + [ColSpec("string", "model")]
+        + [ColSpec("double", "familiarity_bound"), ColSpec("string", "model")]
+        + [ColSpec("string", f"label_{kind}", required=False) for kind in KINDS]
     ),
 )
-
-
-def recipes(params):
-    """The measured recipes: evidence file, name in results/evaluation.json, settings and identifier."""
-    train = params["train"]
-    changed = {
-        "released": ("network, all versions", {}),
-        "color_only": ("network, color only", {"versions": ["color"]}),
-        "no_camera": ("network, no camera changes", {"versions": [v for v in train["versions"] if v != "camera"]}),
-        "stronger_penalty": ("network, stronger penalty", {"alpha": 1000}),
-    }
-    for file, (name, change) in changed.items():
-        settings = {"kind": "network"} | train | change | {"backbone": params["backbone"]["name"]}
-        yield file, name, settings, recipe(params, settings["versions"], settings["alpha"])
-    settings = {"kind": "descriptors"} | params["descriptors"]
-    yield "descriptors", "descriptors", settings, fingerprint([params["descriptors"], source("features")])
 
 
 def code_version():
@@ -120,8 +106,8 @@ def record(experiment, name, evidence, settings, intervals=None):
 def register(client, experiment, registry, model):
     """Add a released model as a new version, attached to the run of the evidence that released it."""
     evidence, info = registry.evidence(model), read_bundle(registry.bundle(model))
-    settings = {"kind": "network", "versions": info["training_versions"], "alpha": info["alpha"]}
-    run = record(experiment, f"recipe of {model}", evidence, settings | {"backbone": info["backbone"]})
+    settings = {"input": "network", "classifier": info["classifier"], "versions": info["training_versions"]}
+    run = record(experiment, f"recipe of {model}", evidence, settings | info["settings"][info["classifier"]])
     example = io.BytesIO()
     drawn_leaf().save(example, "PNG")
     with mlflow.start_run(run_id=run):
@@ -151,12 +137,15 @@ def sync(registry):
     """Bring MLflow to the state that the history of the registry describes."""
     client, params, experiment = mlflow.MlflowClient(), load_params(), experiment_id()
     evaluation = json.loads((RESULTS / "evaluation.json").read_text(encoding="utf-8"))["models"]
-    for file, name, settings, identifier in recipes(params):
+    for file, recipe in recipes(params).items():
         evidence = Evidence.load(EVIDENCE / f"{file}.npz")
-        if evidence.recipe != identifier:
+        if evidence.recipe != recipe.identity:
             raise Refused(f"The evidence of {file} was measured with other settings. Run `dvc repro` first.")
-        record(experiment, name, evidence, settings, evaluation[name])
+        settings = {"input": recipe.source, "classifier": recipe.classifier, "versions": list(recipe.versions)}
+        settings |= recipe.settings[recipe.classifier]
+        record(experiment, recipe.name, evidence, settings, evaluation[recipe.name])
     with registry.lock():
+        check_history(client, registry)
         state = registry.state()
         released = {state.served: "served"} if state.served else {}
         released |= dict.fromkeys(state.earlier, "earlier") | dict.fromkeys(state.withdrawn, "withdrawn")
@@ -170,11 +159,29 @@ def sync(registry):
             client.set_model_version_tag(NAME, version.version, "state", released[model])
             if model == state.served:
                 client.set_registered_model_alias(NAME, SERVED, version.version)
+        if events := registry.events():
+            client.set_registered_model_tag(NAME, "history", events[-1]["sum"])
+
+
+def check_history(client, registry):
+    """Refuse a history that has lost decisions which MLflow has already seen.
+
+    MLflow keeps the checksum of the last line that it was shown. This copy lies outside the registry, so
+    cutting lines off the history is noticed even if somebody also replaced the registry's own checkpoint.
+    """
+    sums = [""] + [event["sum"] for event in registry.events()]
+    try:
+        seen = client.get_registered_model(NAME).tags.get("history", "")
+    except MlflowException:
+        return
+    if seen not in sums:
+        raise Refused("The history has lost decisions that MLflow has a record of.")
 
 
 def check(registry):
     """Refuse when MLflow and the registry name different models or hold different files."""
     client, served = mlflow.MlflowClient(), registry.state().served
+    check_history(client, registry)
     try:
         alias = client.get_model_version_by_alias(NAME, SERVED)
     except MlflowException as error:

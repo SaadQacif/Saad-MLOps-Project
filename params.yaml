@@ -11,13 +11,17 @@ backbone:
 
 train:
   versions: [color, segmented, swapped, camera]
-  alpha: 100  # strength of the L2 penalty
+  classifier: linear  # the served kind; the others are trained too and answer beside it
   seed: 0
 
-descriptors:  # support vector machine on the measured descriptors
+classifiers:  # common values, which were not searched for the best score
+  linear: { alpha: 100 }  # strength of the L2 penalty
+  svm: { C: 10, gamma: scale }
+  mlp: { hidden: 64, alpha: 1.0, epochs: 60 }
+  forest: { trees: 100, leaf: 2 }
+
+descriptors:
   versions: [color, camera]
-  C: 10
-  gamma: scale
 
 evaluate:
   alpha: [10, 30, 300, 1000]  # sensitivity only; the released value is never chosen from these
@@ -29,6 +33,7 @@ evaluate:
 novelty:
   neighbours: 5
   false_alarm: 0.01
+  confidence: 0.95  # that the monitor's p-values are valid for all later photographs at once
 
 monitor:
   mean_run: 10000  # photographs between two false alarms, on average, at least
@@ -39,7 +44,7 @@ monitor:
 # The rules of docs/promotion.md. Accuracy counts photographs of unseen leaves under one image
 # condition; recall is the share of one class that is recognised, averaged over the conditions.
 release:
-  alpha: 0.05
+  alpha: 0.05  # for all proposals on the same leaves together
   floor:  # every model must show at least this
     accuracy, color: 0.95
     accuracy, swapped_test: 0.93
@@ -57,4 +62,4 @@ release:
     accuracy, blurred: 0.02
     recall, early_blight: 0.03
     recall, late_blight: 0.03
-    recall, healthy: 0.12
+    recall, healthy: 0.15  # 38 leaves cannot show less, see docs/statistics.md

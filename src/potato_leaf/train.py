@@ -8,52 +8,49 @@ import numpy as np
 
 from . import CLASSES
 from .backbone import Embedder
-from .config import BACKBONE, BUNDLE, EMBEDDINGS, MANIFEST, fingerprint, load_params, source
+from .classifiers import KINDS, fit, stack
+from .config import BACKBONE, BUNDLE, EMBEDDINGS, MANIFEST, load_params
 from .data import load_manifest
-from .head import fit_head, stack
 from .images import preprocess
 from .novelty import fit_novelty
-from .predict import FILES, checksum, drawn_leaf
+from .predict import FILES, checksum, drawn_leaf, identity
+from .recipes import recipes
 
 
-def recipe(params, versions=None, alpha=None):
-    """Identifies everything that decides the trained model, apart from the photographs."""
-    train = params["train"]
-    train = train | {"versions": versions or train["versions"], "alpha": alpha or train["alpha"]}
-    return fingerprint([train, params["novelty"], params["backbone"], source("images"), source("head")])
-
-
-def build(folder=BUNDLE, versions=None, alpha=None):
-    """Fit one recipe on all leaves and write its bundle. Without arguments it is the recipe in params.yaml."""
+def build(folder=BUNDLE, name="released"):
+    """Fit one recipe on all leaves and write its bundle, with the other kinds of classifier beside it."""
     params = load_params()
-    train, novelty = params["train"], params["novelty"]
-    versions, alpha = versions or train["versions"], alpha or train["alpha"]
+    recipe, train, novelty = recipes(params)[name], params["train"], params["novelty"]
     manifest = load_manifest()
     labels, leaves = manifest.label.map(CLASSES.index).to_numpy(), manifest.leaf_id.to_numpy()
     with np.load(EMBEDDINGS) as arrays:
-        data = {v: arrays[v] for v in {*versions, "color"}}
+        data = {v: arrays[v] for v in {*recipe.versions, "color"}}
 
-    everything = np.arange(len(labels))
-    head = fit_head(*stack(data, versions, everything, labels), alpha)
-    familiar = fit_novelty(data["color"], labels, leaves, novelty["neighbours"], train["seed"])
+    rows = stack(data, recipe.versions, np.arange(len(labels)), labels, leaves)
+    fitted = {kind: fit(kind, *rows, recipe.settings, train["seed"]) for kind in KINDS}
+    familiar = fit_novelty(data["color"], leaves, novelty, train["seed"])
 
     folder = Path(folder)
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     shutil.copy(BACKBONE, folder / "backbone.onnx")
-    head.save(folder / "head.npz")
+    fitted[recipe.classifier].save(folder / "classifier.npz")
+    others = {kind: f"{kind}.npz" for kind in KINDS if kind != recipe.classifier}
+    for kind, file in others.items():
+        fitted[kind].save(folder / file)
     familiar.save(folder / "novelty.npz")
-    sums = {name: checksum(folder / name) for name in FILES}
-    answer = head.probabilities(Embedder(BACKBONE)(preprocess(drawn_leaf())[None]))[0]
+    sums = {file: checksum(folder / file) for file in (*FILES, *others.values())}
+    answer = fitted[recipe.classifier].probabilities(Embedder(BACKBONE)(preprocess(drawn_leaf())[None]))[0]
     info = {
-        "version": fingerprint([CLASSES, novelty["false_alarm"], sums]),
-        "recipe": recipe(params, versions, alpha),
+        "recipe": recipe.identity,
+        "classifier": recipe.classifier,
+        "others": others,
         "classes": CLASSES,
         "false_alarm": novelty["false_alarm"],
-        "alpha": alpha,
+        "settings": recipe.settings,
         "photographs": len(labels),
         "leaves": int(manifest.leaf_id.nunique()),
-        "training_versions": versions,
+        "training_versions": recipe.versions,
         "data": {k: params["data"][k] for k in ("source", "commit")},
         "backbone": params["backbone"]["name"],
         "licence": "CC BY-SA 3.0, as the training photographs",
@@ -61,6 +58,7 @@ def build(folder=BUNDLE, versions=None, alpha=None):
         "test_card": answer.tolist(),
         "sha256": sums,
     }
+    info = {"version": identity(info), **info}
     (folder / "bundle.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     return info
 

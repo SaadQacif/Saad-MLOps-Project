@@ -17,14 +17,12 @@ from threadpoolctl import threadpool_limits
 
 from . import CLASSES
 from .bets import Watch
-from .config import EMBEDDINGS, EVIDENCE, FEATURES, MANIFEST, RESULTS, fingerprint, load_params, source
+from .classifiers import fit, stack
+from .config import EMBEDDINGS, EVIDENCE, FEATURES, RESULTS, load_params
 from .data import load_manifest
-from .feature_study import make_classifier
-from .head import fit_head, stack
 from .novelty import fit_novelty
-from .predict import checksum
-from .release import CONDITIONS, Evidence
-from .train import recipe
+from .recipes import recipes
+from .release import CONDITIONS, Evidence, protocol
 
 TESTS = (*CONDITIONS, "segmented")
 ONE_HOT = np.eye(len(CLASSES))
@@ -68,21 +66,12 @@ class Study:
 
     def evidence(self, name, recipe, probabilities):
         """Save the scores of every held-out leaf in the form that release decisions need."""
-        setting = self.params["evaluate"]
         right = [(probabilities[c].argmax(axis=2) == self.labels).mean(axis=0) for c in CONDITIONS]
         frame = pd.DataFrame(dict(zip(CONDITIONS, right, strict=True)) | {"leaf": self.leaves, "label": self.labels})
         table = frame.groupby("leaf").mean()
-        protocol = [
-            checksum(MANIFEST),
-            setting["folds"],
-            setting["repeats"],
-            CONDITIONS,
-            source("images"),
-            source("versions"),
-        ]
         evidence = Evidence(
             recipe=recipe,
-            protocol=fingerprint(protocol),
+            protocol=protocol(self.params),
             leaves=table.index.to_numpy(dtype=str),
             labels=table.label.to_numpy(dtype=int),
             scores=table[list(CONDITIONS)].to_numpy(),
@@ -90,30 +79,29 @@ class Study:
         EVIDENCE.mkdir(parents=True, exist_ok=True)
         evidence.save(EVIDENCE / f"{name}.npz")
 
-    def head(self, versions, train, alpha=None):
-        return fit_head(*stack(self.data, versions, train, self.labels), alpha or self.params["train"]["alpha"])
+    def inputs(self, recipe):
+        return self.data if recipe.source == "network" else self.descriptors
 
-    def network_fold(self, versions, tests, repeat, train, test, alpha=None):
-        head = self.head(versions, train, alpha)
-        return repeat, test, {t: head.probabilities(self.data[t][test]) for t in tests}
+    def fit(self, recipe, train, seed=0, **changed):
+        """Train a recipe on some photographs. `changed` replaces settings of its classifier."""
+        kind = recipe.classifier
+        settings = recipe.settings | {kind: recipe.settings[kind] | changed}
+        rows = stack(self.inputs(recipe), recipe.versions, train, self.labels, self.leaves)
+        return fit(kind, *rows, settings, seed)
 
-    def descriptor_fold(self, repeat, train, test):
-        setting = self.params["descriptors"]
-        X, y = stack(self.descriptors, setting["versions"], train, self.labels)
-        model = make_classifier(setting).fit(X, y)
-        return repeat, test, {c: ONE_HOT[model.predict(self.descriptors[c][test])] for c in CONDITIONS}
+    def fold(self, recipe, tests, repeat, train, test, **changed):
+        model, data = self.fit(recipe, train, repeat, **changed), self.inputs(recipe)
+        return repeat, test, {t: model.probabilities(data[t][test]) for t in tests}
 
     def border_fold(self, repeat, train, test):
         model = RandomForestClassifier(300, random_state=repeat).fit(self.border[train], self.labels[train])
         return repeat, test, {"color": ONE_HOT[model.predict(self.border[test])]}
 
     def novelty_fold(self, repeat, train, test):
-        setting = self.params["novelty"]
-        model = fit_novelty(
-            self.data["color"][train], self.labels[train], self.leaves[train], setting["neighbours"], repeat
-        )
-        values = {t: model.p_value(self.data[t][test]) for t in TESTS}
-        return repeat, test, values | {"field": model.p_value(self.data["field"])}
+        """The p-values of held-out photographs, and the more careful ones that the monitor bets on."""
+        model = fit_novelty(self.data["color"][train], self.leaves[train], self.params["novelty"], repeat)
+        tests = {t: self.data[t][test] for t in TESTS} | {"field": self.data["field"]}
+        return repeat, test, {t: (model.p_value(x), model.bound(x)) for t, x in tests.items()}
 
     def collect(self, jobs):
         """Run the folds and return one array of shape (repeats, photographs, classes) per test set."""
@@ -160,10 +148,10 @@ def calibration_error(probabilities, labels, bins=15):
     return round(float(sum(gaps) / len(y)), 4)
 
 
-def field_test(study, versions, draws, seed):
+def field_test(study, recipe, draws, seed):
     """Apply the model fitted on all PlantVillage leaves to the PlantDoc photographs."""
-    head = study.head(versions, np.arange(len(study.labels)))
-    p, y = head.probabilities(study.data["field"]), study.field_labels
+    model = study.fit(recipe, np.arange(len(study.labels)))
+    p, y = model.probabilities(study.data["field"]), study.field_labels
     late = p[:, 1] / (p[:, 0] + p[:, 1])
     rng = np.random.default_rng(seed)
     out = {"photographs": len(y), "predicted": np.bincount(p.argmax(axis=1), minlength=3).tolist()}
@@ -188,7 +176,7 @@ def monitor_test(study, folds, seed, unchanged=20000, changed=1000, streams=40):
     """
     setting, level = study.params["monitor"], study.params["novelty"]["false_alarm"]
     names = ("color", "rotated", "darker", "blurred", "swapped_test", "field")
-    flagged = {n: round(float(np.mean(np.concatenate([p[n] for *_, p in folds]) < level)), 4) for n in names}
+    flagged = {n: round(float(np.mean(np.concatenate([p[n][0] for *_, p in folds]) < level)), 4) for n in names}
     rng = np.random.default_rng(seed)
 
     def follow(name, share, length):
@@ -198,8 +186,9 @@ def monitor_test(study, folds, seed, unchanged=20000, changed=1000, streams=40):
             photographs = np.argsort(study.leaves[test], kind="stable").reshape(-1, 4)
             size = (length, streams)
             pick = photographs[rng.integers(0, len(photographs), size), rng.integers(0, 4, size)]
-            other = rng.choice(p["field"], size) if name == "field" else p[name][pick]
-            draws.append(np.where(rng.random(size) < share, other, p["color"][pick]))
+            bounds = {n: p[n][1] for n in names}
+            other = rng.choice(bounds["field"], size) if name == "field" else bounds[name][pick]
+            draws.append(np.where(rng.random(size) < share, other, bounds["color"][pick]))
         draws = np.concatenate(draws, axis=1)
         watch = Watch(setting["mean_run"], draws.shape[1])
         alarms = np.array([watch.add(row) for row in draws])
@@ -230,46 +219,37 @@ def main():
     study = Study()
     setting = study.params["evaluate"]
     draws, seed, repeats = setting["bootstrap"], setting["seed"], range(setting["repeats"])
-    released = study.params["train"]["versions"]
+    known = recipes(study.params)
+    released, files = known["released"], {recipe.name: file for file, recipe in known.items()}
     all_folds = [(r, *fold) for r in repeats for fold in study.folds(r)]
     mixed_folds = [(r, *fold) for r in repeats for fold in study.folds(r, by_leaf=False)]
-    recipes = {
-        "network, all versions": ("released", released, None),
-        "network, color only": ("color_only", ["color"], None),
-        "network, no camera changes": ("no_camera", [v for v in released if v != "camera"], None),
-        "network, stronger penalty": ("stronger_penalty", released, 1000),
-    }
-
     runs = {
-        name: [delayed(study.network_fold)(versions, TESTS, *f, alpha) for f in all_folds]
-        for name, (_, versions, alpha) in recipes.items()
+        recipe.name: [
+            delayed(study.fold)(recipe, TESTS if recipe.source == "network" else CONDITIONS, *f) for f in all_folds
+        ]
+        for recipe in known.values()
     }
     runs |= {
-        "network, leaves mixed": [delayed(study.network_fold)(released, ["color"], *f) for f in mixed_folds],
-        "descriptors": [delayed(study.descriptor_fold)(*f) for f in all_folds],
+        "network, leaves mixed": [delayed(study.fold)(released, ["color"], *f) for f in mixed_folds],
         "border pixels": [delayed(study.border_fold)(*f) for f in all_folds],
     }
     results = {"photographs": len(study.labels), "leaves": len(set(study.leaves)), "models": {}}
     kept = {}
     for name, jobs in runs.items():
         kept[name] = study.collect(jobs)
-        if name in recipes:
-            file, versions, alpha = recipes[name]
-            study.evidence(file, recipe(study.params, versions, alpha), kept[name])
-        if name == "descriptors":
-            described = fingerprint([study.params["descriptors"], source("features")])
-            study.evidence("descriptors", described, kept[name])
+        if name in files:
+            study.evidence(files[name], known[files[name]].identity, kept[name])
         results["models"][name] = {
             test: summarise(p, study.labels, study.leaves, draws, seed) for test, p in kept[name].items()
         }
         print(name, {t: r["accuracy"]["value"] for t, r in results["models"][name].items()}, flush=True)
 
-    jobs = [delayed(study.network_fold)(released, ["color"], *f) for f in study.stretches()]
+    jobs = [delayed(study.fold)(released, ["color"], *f) for f in study.stretches()]
     results["unseen_stretches"] = summarise(study.collect(jobs)["color"][:1], study.labels, study.leaves, draws, seed)
     first = [f for f in all_folds if f[0] == 0]
     results["accuracy_by_alpha"] = {}
     for alpha in setting["alpha"]:
-        p = study.collect([delayed(study.network_fold)(released, ["color"], *f, alpha) for f in first])["color"][0]
+        p = study.collect([delayed(study.fold)(released, ["color"], *f, alpha=alpha) for f in first])["color"][0]
         results["accuracy_by_alpha"][str(alpha)] = round(float(np.mean(p.argmax(axis=1) == study.labels)), 4)
     best = kept["network, all versions"]["color"]
     results["calibration_error"] = calibration_error(best, study.labels)
@@ -279,8 +259,9 @@ def main():
         for t in range(3)
     ]
     results["field"] = {
-        n: field_test(study, v, draws, seed)
-        for n, v in {"network, all versions": released, "network, color only": ["color"]}.items()
+        recipe.name: field_test(study, recipe, draws, seed)
+        for file, recipe in known.items()
+        if recipe.source == "network" and file not in ("no_camera", "stronger_penalty")
     }
     folds = run(delayed(study.novelty_fold)(*f) for f in all_folds)
     results["monitor"] = monitor_test(study, folds, seed)

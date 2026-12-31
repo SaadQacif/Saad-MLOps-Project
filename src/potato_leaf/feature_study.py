@@ -18,10 +18,10 @@ from threadpoolctl import threadpool_limits
 
 from . import CLASSES
 from .bets import e_value
+from .classifiers import fit_linear
 from .config import EMBEDDINGS, FEATURES, RESULTS, load_params
 from .data import load_manifest
 from .features import FAMILIES, NAMES
-from .head import fit_head
 
 FOLDS = 5
 
@@ -62,7 +62,7 @@ class Study:
         """Share of right answers with a 95% interval from resampling leaves within each class."""
 
         def fold(train, test):
-            model = make_classifier(self.settings["descriptors"] | changed).fit(X[train], self.labels[train])
+            model = make_classifier(self.settings["classifiers"]["svm"] | changed).fit(X[train], self.labels[train])
             return test, model.predict(X[test]) == self.labels[test]
 
         return self.interval(self.average(fold))
@@ -84,13 +84,13 @@ class Study:
 
     def with_network(self, X):
         """Does the network gain from the descriptors? Both together get the same kind of classifier."""
-        alpha, width = self.settings["train"]["alpha"], self.embeddings.shape[1]
+        alpha, width = self.settings["classifiers"]["linear"]["alpha"], self.embeddings.shape[1]
         # the descriptors get as much total variance as the embedding, so that the penalty treats them alike
         scaled = (X - X.mean(axis=0)) / X.std(axis=0) * np.sqrt(width / X.shape[1])
 
         def judge(data):
             def fold(train, test):
-                head = fit_head(data[train], self.labels[train], alpha)
+                head = fit_linear(data[train], self.labels[train], alpha)
                 return test, head.probabilities(data[test]).argmax(axis=1) == self.labels[test]
 
             return pd.Series(self.average(fold)).groupby(self.leaves).mean().to_numpy()

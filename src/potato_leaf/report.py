@@ -76,6 +76,41 @@ def accuracy_figure(results):
     plt.close(figure)
 
 
+def classifiers_figure(results):
+    """Every kind of classifier on the network and on the descriptors, on three kinds of photographs."""
+    rows = {
+        "MobileNet, linear layer (served)": "network, all versions",
+        "MobileNet, SVM": "network, svm",
+        "MobileNet, MLP": "network, mlp",
+        "MobileNet, random forest": "network, forest",
+        "Descriptors, SVM": "descriptors",
+        "Descriptors, MLP": "descriptors, mlp",
+        "Descriptors, random forest": "descriptors, forest",
+    }
+    figure, ax = plt.subplots(figsize=(8.2, 4.3), layout="constrained")
+    series = {"New leaves": ("color", BLUE), "New leaves, new background": ("swapped_test", ORANGE)}
+    series["Web photographs (PlantDoc), MobileNet only"] = ("field", AQUA)
+    for legend, (condition, color) in series.items():
+        if condition == "field":
+            values = [results["field"].get(name, {}).get("accuracy") for name in rows.values()]
+        else:
+            values = [results["models"][name][condition]["accuracy"] for name in rows.values()]
+        for row, v in enumerate(values):
+            if v:
+                ax.plot([100 * v["low"], 100 * v["high"]], [row, row], color=color, lw=2, solid_capstyle="round")
+        known = [(100 * v["value"], row) for row, v in enumerate(values) if v]
+        ax.scatter(
+            *zip(*known, strict=True), s=75, color=color, edgecolor="white", linewidth=1.5, zorder=3, label=legend
+        )
+    ax.set_yticks(range(len(rows)), rows)
+    ax.invert_yaxis()
+    ax.set_xlim(40, 101)
+    ax.set_xlabel("Photographs classified correctly (%), with 95% intervals")
+    figure.legend(loc="outside upper left", frameon=False, ncols=1, handletextpad=0.4)
+    figure.savefig(RESULTS / "classifiers.png")
+    plt.close(figure)
+
+
 def monitor_figure(results):
     names = {
         "field": "All from the web",
@@ -91,11 +126,14 @@ def monitor_figure(results):
     figure, ax = plt.subplots(figsize=(8.2, 3.6), layout="constrained")
     for row, name in enumerate(names):
         median, p90 = changes[name]["median"], changes[name]["p90"]
-        ax.plot([median, p90], [row, row], color=BLUE, lw=2, solid_capstyle="round")
+        if median is None:
+            ax.annotate("no alarm within 1,000", (1000, row), va="center", ha="right", color=QUIET)
+            continue
+        ax.plot([median, p90 or 1000], [row, row], color=BLUE, lw=2, solid_capstyle="round")
         ax.scatter(median, row, s=75, color=BLUE, edgecolor="white", linewidth=1.5, zorder=3)
         ax.annotate(f"{median:.0f}", (median, row), (-8, 0), textcoords="offset points", va="center", ha="right")
     ax.set_yticks(range(len(names)), names.values())
-    ax.invert_yaxis()
+    ax.set_ylim(len(names) - 0.4, -0.6)
     ax.set_xscale("log")
     ax.set_xlim(1.5, 1000)
     ax.set_xticks([2, 5, 10, 20, 50, 100, 200, 500, 1000], ["2", "5", "10", "20", "50", "100", "200", "500", "1000"])
@@ -135,6 +173,7 @@ def main():
     simulation = json.loads((RESULTS / "release.json").read_text(encoding="utf-8"))
     with plt.rc_context(STYLE):
         accuracy_figure(results)
+        classifiers_figure(results)
         monitor_figure(results)
         release_figure(simulation)
 
