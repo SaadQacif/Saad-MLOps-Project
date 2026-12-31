@@ -98,6 +98,8 @@ class Source:
         with np.load(EMBEDDINGS) as arrays:
             x = arrays["color"] - arrays["color"].mean(axis=0)
         axes = np.linalg.svd(x, full_matrices=False)[2][:components]
+        # processors may turn an axis around, which would give other random data sets
+        axes *= np.sign(axes[np.arange(components), np.abs(axes).argmax(axis=1)])[:, None]
         x = x @ axes.T
         index = np.searchsorted(leaf, manifest.leaf_id)
         leaves = np.stack([np.bincount(index, x[:, j]) for j in range(components)], axis=1)

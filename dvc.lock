@@ -287,8 +287,8 @@ stages:
       size: 41078
     - path: results/release.json
       hash: md5
-      md5: 6343f7d437de00cad063334b8c15cac3
-      size: 47875
+      md5: 5046ef9800939fe9a2c05c5f6d5e3f36
+      size: 47872
     - path: src/potato_leaf/report.py
       hash: md5
       md5: be115fdc1ac797fffac90bff1d601f2f
@@ -448,8 +448,8 @@ stages:
       size: 19047
     - path: src/potato_leaf/simulate.py
       hash: md5
-      md5: 615a66cbf38c0060255dcd6d684f801e
-      size: 10432
+      md5: e50868b5c462362ad7b9decdea27a49a
+      size: 10609
     params:
       params.yaml:
         backbone:
@@ -520,5 +520,5 @@ stages:
     outs:
     - path: results/release.json
       hash: md5
-      md5: 6343f7d437de00cad063334b8c15cac3
-      size: 47875
+      md5: 5046ef9800939fe9a2c05c5f6d5e3f36
+      size: 47872

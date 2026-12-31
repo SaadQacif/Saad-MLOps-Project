@@ -42,10 +42,10 @@ The size of the effect was measured. A distribution with the class means of the 
 
 | Check | Forbidden loss (points) | Passed at level 5% | At most, with 95% confidence |
 |---|---|---|---|
-| Accuracy | 3.0 | 0.8% of 500 | 1.8% |
-| Recall of healthy leaves | 15.8 | 0.2% of 500 | 1.0% |
+| Accuracy | 3.0 | 1.0% of 500 | 2.1% |
+| Recall of healthy leaves | 16.0 | 0.0% of 500 | 0.6% |
 
-The errors stay below the level that the theorem would allow for independent leaves. The spread of the mean difference was 1.06 and 0.82 times what independent leaves would give, so the dependence is small on data like these. This is a measurement. It is no proof, and it covers linear classifiers on normally distributed embeddings.
+The errors stay below the level that the theorem would allow for independent leaves. The spread of the mean difference was 1.09 and 0.78 times what independent leaves would give, so the dependence is small on data like these. This is a measurement. It is no proof, and it covers linear classifiers on normally distributed embeddings.
 
 ## What 38 leaves can show
 

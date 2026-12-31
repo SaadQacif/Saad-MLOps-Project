@@ -1585,16 +1585,16 @@
     "data_sets": 500,
     "level": 0.05,
     "accuracy": {
-      "loss": 0.0297,
-      "errors": 0.008,
-      "errors_at_most": 0.0182,
-      "spread": 1.06
+      "loss": 0.0299,
+      "errors": 0.01,
+      "errors_at_most": 0.0209,
+      "spread": 1.094
     },
     "recall, healthy": {
-      "loss": 0.1576,
-      "errors": 0.002,
-      "errors_at_most": 0.0095,
-      "spread": 0.824
+      "loss": 0.1602,
+      "errors": 0.0,
+      "errors_at_most": 0.006,
+      "spread": 0.783
     }
   }
 }

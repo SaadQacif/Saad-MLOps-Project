@@ -49,7 +49,7 @@ W = \prod_{i=1}^{n} \Bigl( 1 + \frac{b}{1 - m} (x_i + m) \Bigr), \qquad 0 < b < 
 
 has expectation at most one if the leaves are independent and the new model really loses $`m`$ or more. It then reaches $`1/\alpha`$ with probability at most $`\alpha`$, for any number of leaves. A new model is released only if it passes such a test for every class and every condition, and also improves on average. Each further proposal on the same leaves needs more evidence, so that all of them together release a harmful model with probability at most 5%.
 
-The scores used here come from cross-validation, where the leaves are not quite independent. What this does to the error was therefore measured, on 500 simulated data sets for each of two checks, with the same protocol. A loss at the limit passed a check at the level of 5% in 0.8% and 0.2% of them. [The proofs and their conditions](docs/statistics.md) have a page of their own.
+The scores used here come from cross-validation, where the leaves are not quite independent. What this does to the error was therefore measured, on 500 simulated data sets for each of two checks, with the same protocol. A loss at the limit passed a check at the level of 5% in 1.0% and 0.0% of them. [The proofs and their conditions](docs/statistics.md) have a page of their own.
 
 In simulation, the usual rule of releasing whatever is more accurate lets through 90% of the models that lose 20 points of the recall of healthy leaves. These rules let through none in 2,000 runs.
 
