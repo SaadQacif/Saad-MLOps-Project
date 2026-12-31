@@ -168,7 +168,7 @@ def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
     records = {1: [k for k in archives if "_" not in k], 2: [k for k in archives if "_" in k]}
     settings = {
         "tanzania-2023": {"record": 1, "gap": 10},
-        "tanzania-2025": {"record": 2, "every": 2, "gap": 30, "block": 2},
+        "tanzania-2025": {"record": 2, "every": 2, "start": 1, "gap": 30, "block": 2},
     }
     monkeypatch.setattr(manifest, "api", lambda record: [{"key": k} for k in records[record]])
     monkeypatch.setattr(manifest, "download", download)

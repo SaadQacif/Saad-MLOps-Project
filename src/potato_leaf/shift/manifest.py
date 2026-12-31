@@ -193,9 +193,9 @@ def second_table(record, setting):
         rows += [(label, number, file["key"], e.filename, e.CRC) for number, e in entries]
     table = pd.DataFrame(rows, columns=["label", "number", "archive", "file", "crc"])
     all_files = {"files": table.label.value_counts().to_dict(), "contents_by_crc": int(table.crc.nunique())}
-    table = table.drop_duplicates("crc")
-    table = table.sort_values(["label", "number", "archive"])
-    table = table[table.groupby("label").cumcount() % setting["every"] == 0].reset_index(drop=True)
+    table = table.sort_values(["label", "number", "archive"]).drop_duplicates("crc")
+    order = table.groupby("label").cumcount()
+    table = table[order % setting["every"] == setting["start"]].reset_index(drop=True)
     described, files = [None] * len(table), {f["key"]: f for f in api(record)}
     folder.mkdir(parents=True, exist_ok=True)
 
