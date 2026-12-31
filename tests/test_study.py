@@ -8,7 +8,7 @@ import pytest
 
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
-from potato_leaf.shift import experiment, figures, summarise
+from potato_leaf.shift import experiment, figures, summarise, track
 from potato_leaf.shift.collect import targets
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, matrix
@@ -52,11 +52,17 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
         cells = [c for c in matrix() if c.network == network]
         arrays = {f"{c.name}/{key}": v for c in cells for key, v in evaluate(c, data, SETTINGS).items()}
         arrays |= {f"scores/{key}": v for key, v in experiment.distance_scores(data, novelty).items()}
-        np.savez(parts / f"{network}.npz", **arrays, properties=np.random.default_rng(k).random((len(table), 4)))
+        rng = np.random.default_rng(k)
+        arrays |= {"properties": rng.random((len(table), 4)), "severity": rng.random(len(data.first))}
+        np.savez(parts / f"{network}.npz", **arrays)
         cost = {"one image on one thread": {"latency_ms": 20.0, "memory_mb": 300}}
         design = DESIGN | {"sizes": [30, 90]}
         measured = experiment.sensitivity(data, network, SETTINGS, design, lambda *a, **k: None)
-        record = {"distances": experiment.distances(data), "features": cost, "sensitivity": measured}
+        record = {
+            "distances": experiment.distances(data),
+            "features": cost | {"features": network},
+            "sensitivity": measured,
+        }
         (parts / f"{network}.json").write_text(json.dumps(record))
     monkeypatch.setattr(summarise, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(summarise, "load_manifest", lambda: manifest)
@@ -72,6 +78,13 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch):
     monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
     figures.main()
     assert len(list((tmp_path / "figures").glob("*.png"))) == 6
+    monkeypatch.setattr(track, "RESULTS", tmp_path / "results")
+    monkeypatch.setattr(track, "TARGETS", tmp_path / "targets.csv")
+    monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{tmp_path}/mlflow.db")
+    track.main()
+    track.main()
+    runs = track.mlflow.search_runs(experiment_names=[track.NAME])
+    assert len(runs) == len(matrix()), "a repeated call adds nothing"
     found = {p.stem: json.loads(p.read_text()) for p in (tmp_path / "results").glob("*.json")}
     assert set(found["matrix"]) == {c.name for c in matrix()}
     assert found["matrix"]["mobilenet/all/none/linear"]["test"]["photographs"] == SIZES["test"]
@@ -170,3 +183,16 @@ def test_the_stored_square_gives_the_same_network_input_as_the_photograph():
     leaf[:56] = (120, 110, 100)
     brightness, contrast, sharpness, green = properties(leaf)
     assert green == 0.75 and contrast > 0 and sharpness > 0 and 100 < brightness < 125
+
+
+def test_the_features_are_named_by_what_they_depend_on(tmp_path, monkeypatch):
+    from potato_leaf.shift import represent
+
+    listed = tmp_path / "targets.csv"
+    listed.write_text("one manifest")
+    monkeypatch.setattr(represent, "TARGETS", listed)
+    names = {n: represent.identifier(n) for n in NETWORKS}
+    assert len(set(names.values())) == len(NETWORKS)
+    assert represent.identifier("dinov2") == names["dinov2"]
+    listed.write_text("another manifest")
+    assert represent.identifier("dinov2") != names["dinov2"]

@@ -213,6 +213,21 @@ def counterfactual(stored):
     return found
 
 
+def by_severity(stored, cell):
+    """Recall of the diseased leaves by quarter of the visible damage, unchanged and under three controlled changes."""
+    labels, severity = stored.labels[stored.first], stored.arrays["mobilenet/severity"]
+    prefix, found = f"{cell.name}/changed/", {}
+    chosen = {"unchanged": stored.held_out(cell)[stored.first]}
+    for name in ("background: foliage", "framing: 60% of the leaf", "scale: 40% on foliage"):
+        chosen[name] = stored.arrays[prefix + name]
+    for c in range(2):
+        rows = np.flatnonzero(labels == c)
+        quarters = np.array_split(rows[np.argsort(severity[rows], kind="stable")], 4)
+        found[CLASSES[c]] = {k: [float(right(p[q], labels[q]).mean()) for q in quarters] for k, p in chosen.items()}
+        found[CLASSES[c]]["damaged share"] = [float(severity[q].mean()) for q in quarters]
+    return found
+
+
 def errors(stored, cell, name):
     """How the error rate of a cell depends on properties of the image, within and across the classes."""
     rows, measured = stored.targets[stored.rows(name)], stored.arrays["mobilenet/properties"][stored.rows(name)]
@@ -273,6 +288,7 @@ def main():
         },
         "novelty": novelty(stored),
         "counterfactual": counterfactual(stored),
+        "severity": {Cell(n).name: by_severity(stored, Cell(n)) for n in NETWORKS},
         "errors": {
             c.name: {n: errors(stored, c, n) for n in ("test", "replication")} for c in dict.fromkeys(focus.values())
         },

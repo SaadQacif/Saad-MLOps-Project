@@ -25,7 +25,8 @@ MAPS = {
     "coral": "CORAL",
     "transport": "Transport",
 }
-SETS = {"source": "PlantVillage, held-out leaves", "test": "Tanzania 2023, test", "replication": "Tanzania 2025"}
+SETS = {"source": "PlantVillage, held-out", "test": "Tanzania 2023, test", "replication": "Tanzania 2025"}
+ROLES = {"baseline": "Baseline", "final": "Final method", "chosen on PlantVillage": "Chosen on PlantVillage"}
 
 
 def load(name):
@@ -69,11 +70,11 @@ def risk_figure(results):
     figure, axes = plt.subplots(1, 2, figsize=(9.2, 3.8), sharey=True, layout="constrained")
     labels = {}
     for role, cell in results["focus"].items():
-        labels.setdefault(cell, []).append(role)
+        labels.setdefault(cell, []).append(ROLES[role])
     for ax, name in zip(axes, ("test", "replication"), strict=True):
         for (cell, roles), color in zip(labels.items(), SERIES.values(), strict=False):
             curve = results["selective"][cell]["scores"]["maximum"][name]["curve"]
-            legend = " and ".join(roles).capitalize() if ax is axes[0] else None
+            legend = " and ".join(roles) if ax is axes[0] else None
             ax.plot(np.arange(1, 101), 100 * np.array(curve), color=color, lw=2, label=legend)
         ax.axhline(10, color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
         ax.set_title(SETS[name], fontsize=10, color=INK, loc="left")
@@ -152,7 +153,7 @@ def calibration_figure(results):
         ax.plot([33, 100], [33, 100], color=QUIET, lw=1, ls=(0, (3, 3)), zorder=0)
         for role, color in (("baseline", BLUE), ("final", ORANGE)):
             bins = np.array(results["reliability"][results["focus"][role]][name])
-            legend = role.capitalize() if ax is axes[0] else None
+            legend = ROLES[role] if ax is axes[0] else None
             ax.plot(*(100 * bins.T), color=color, lw=2, marker="o", ms=6, mec="white", mew=1, label=legend)
         ax.set_title(SETS[name], fontsize=10, color=INK, loc="left")
         ax.set_xlabel("Stated probability (%)")

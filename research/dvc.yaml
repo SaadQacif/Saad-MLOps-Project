@@ -1,0 +1,64 @@
+# The study on domain shift. Run it with `dvc repro research/dvc.yaml` from the root of the repository, after `dvc repro`.
+# The features are stored in research/features under a name that depends on all of their inputs, and are reused.
+stages:
+  manifest:
+    wdir: ..
+    frozen: true # downloads both collections completely; `dvc repro -f manifest` or the Research workflow verifies it
+    cmd: python -m potato_leaf.shift.manifest --verify
+    deps: [src/potato_leaf/shift/manifest.py, research/data/targets.csv]
+  audit:
+    wdir: ..
+    cmd: python -m potato_leaf.shift.audit
+    deps: [src/potato_leaf/shift/audit.py, data/manifest.csv]
+    outs:
+      - research/data/plantdoc.csv: { cache: false }
+      - research/results/audit.json: { cache: false }
+  photographs:
+    wdir: ..
+    cmd:
+      - python -m potato_leaf.shift.collect
+      - python -m potato_leaf.shift.represent prepare
+    deps: [src/potato_leaf/shift/collect.py, src/potato_leaf/images.py, research/data/targets.csv]
+    outs: [research/photographs/squares.npz]
+  network:
+    foreach: [mobilenet, resnet50, dinov2]
+    do:
+      wdir: ..
+      cmd:
+        - python -m potato_leaf.shift.represent ${item}
+        - python -m potato_leaf.shift.experiment ${item}
+      deps:
+        - src/potato_leaf/shift/experiment.py
+        - src/potato_leaf/shift/models.py
+        - src/potato_leaf/shift/align.py
+        - src/potato_leaf/shift/perturb.py
+        - src/potato_leaf/shift/represent.py
+        - src/potato_leaf/shift/networks.py
+        - research/data/targets.csv
+        - research/photographs/squares.npz
+      params:
+        - research/params.yaml: ["networks.${item}", sensitivity]
+      outs:
+        - research/results/parts/${item}.npz: { cache: false }
+        - research/results/parts/${item}.json: { cache: false }
+  summary:
+    wdir: ..
+    cmd:
+      - python -m potato_leaf.shift.summarise
+      - python -m potato_leaf.shift.figures
+    deps:
+      - src/potato_leaf/shift/summarise.py
+      - src/potato_leaf/shift/study.py
+      - src/potato_leaf/shift/metrics.py
+      - src/potato_leaf/shift/selective.py
+      - src/potato_leaf/shift/gate.py
+      - src/potato_leaf/shift/figures.py
+      - research/results/parts
+      - research/data/targets.csv
+      - research/data/plantdoc.csv
+    params:
+      - research/params.yaml: [selective, conformal, promotion]
+    outs:
+      - research/results/figures: { cache: false }
+      - research/results/matrix.json: { cache: false }
+      - research/results/hypotheses.json: { cache: false }

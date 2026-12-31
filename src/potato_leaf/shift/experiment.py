@@ -18,7 +18,7 @@ from .align import align, mmd_test, proxy_distance
 from .collect import targets
 from .metrics import balanced_accuracy
 from .models import ALIGNMENTS, AUGMENTATIONS, Cell, fitted, matrix, stack, train
-from .represent import FEATURES, HOME, first_photographs
+from .represent import HOME, first_photographs, stored
 from .selective import Distances
 
 PARTS = HOME / "results/parts"
@@ -169,11 +169,12 @@ def sensitivity(data, network, settings, design, note=print):
 
 def main(network):
     params, settings = load_params(HOME / "params.yaml"), load_params()
-    with np.load(FEATURES / f"{network}.npz") as arrays:
+    path = stored(network)
+    with np.load(path) as arrays:
         arrays = dict(arrays)
-    data, measured = Data(arrays, load_manifest(), targets()), arrays["properties"]
+    data = Data(arrays, load_manifest(), targets())
     PARTS.mkdir(parents=True, exist_ok=True)
-    arrays, seconds = {"properties": measured}, {}
+    arrays, seconds = {k: arrays[k] for k in ("properties", "severity")}, {}
     for cell in (c for c in matrix() if c.network == network):
         started = time.time()
         arrays |= {f"{cell.name}/{k}": v for k, v in evaluate(cell, data, settings["classifiers"]).items()}
@@ -181,7 +182,7 @@ def main(network):
         print(cell.name, seconds[cell.name], "s", flush=True)
     arrays |= {f"scores/{k}": v for k, v in distance_scores(data, settings["novelty"]).items()}
     record = {
-        "features": json.loads((FEATURES / f"{network}.json").read_text(encoding="utf-8")),
+        "features": json.loads(path.with_suffix(".json").read_text(encoding="utf-8")),
         "seconds": seconds,
         "distances": distances(data),
         "sensitivity": sensitivity(data, network, settings["classifiers"], params["sensitivity"]),

@@ -11,22 +11,25 @@ import resource
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from ..backbone import Embedder
-from ..config import ROOT, load_params
+from ..config import MANIFEST, ROOT, fingerprint, load_params, source
 from ..data import field_photos, load_manifest, photo_path
 from ..images import MEAN, STD, preprocess, vary_camera
+from ..predict import checksum
 from ..versions import versions
-from .collect import place, targets
+from .collect import TARGETS, place, targets
 from .networks import export, features
 from .perturb import perturbed
 
 HOME = ROOT / "research"
 FEATURES = HOME / "features"
 SQUARES = HOME / "photographs/squares.npz"
+CODE = ("represent.py", "networks.py", "perturb.py")
 PROPERTIES = ("brightness", "contrast", "sharpness", "green")
 
 
@@ -78,6 +81,25 @@ def first_photographs(manifest):
     return manifest.drop_duplicates("leaf_id")
 
 
+def severity(row):
+    """Share of the leaf that is not green in the segmented photograph, as a measure of the visible damage."""
+    with Image.open(photo_path(row, "segmented")) as image:
+        colors = np.asarray(image.convert("RGB")).reshape(-1, 3).astype(int)
+    leaf = colors[colors.max(axis=1) > 12]
+    return np.mean(leaf[:, 1] <= leaf[:, 0])
+
+
+def identifier(name):
+    """Names the features by everything they depend on: weights, images, manifests and the code that prepares them."""
+    code = [source("images"), source("versions"), *(Path(__file__).with_name(f).read_text("utf-8") for f in CODE)]
+    data = [checksum(MANIFEST), checksum(TARGETS), load_params()["data"]]
+    return fingerprint([load_params(HOME / "params.yaml")["networks"][name], data, code])
+
+
+def stored(name):
+    return FEATURES / f"{name}-{identifier(name)}.npz"
+
+
 def machine():
     """What the measured times and the memory depend on."""
     model = platform.processor()
@@ -89,8 +111,12 @@ def machine():
 
 def main(name):
     params = load_params(HOME / "params.yaml")["networks"][name]
+    target = stored(name)
+    if target.exists():
+        print(f"{target.name} is up to date")
+        return
     FEATURES.mkdir(parents=True, exist_ok=True)
-    path, started = FEATURES / f"{name}.onnx", time.time()
+    path, started = target.with_suffix(".onnx"), time.time()
     difference = export(params, path)
     network, manifest = Embedder(path), load_manifest()
     begun = time.time()
@@ -99,8 +125,9 @@ def main(name):
     rows = first_photographs(manifest)
     found = features(network, zip(rows.index, rows.itertuples(), strict=True), changed, batch=16)
     arrays |= {f"changed/{k}": v for k, v in found.items()}
-    with np.load(SQUARES) as stored:
-        squares, measured = stored["squares"], stored["properties"]
+    with np.load(SQUARES) as prepared:
+        squares, measured = prepared["squares"], prepared["properties"]
+    more = {"properties": measured, "severity": np.array([severity(row) for row in rows.itertuples()])}
     arrays["target"] = features(network, squares, network_input)
     arrays["plantdoc"] = features(network, field_photos()[0], opened)
     images, seconds = sum(map(len, arrays.values())), time.time() - begun
@@ -108,6 +135,7 @@ def main(name):
     measuring = [sys.executable, "-m", "potato_leaf.shift.cost", str(path)]
     cost = json.loads(subprocess.run(measuring, check=True, capture_output=True, text=True).stdout)
     record = {
+        "features": target.stem,
         "outputs": int(arrays["target"].shape[1]),
         "images": int(images),
         "seconds": round(seconds),
@@ -118,8 +146,8 @@ def main(name):
         "machine": machine(),
         "one image on one thread": cost,
     }
-    np.savez(FEATURES / f"{name}.npz", **{k: v.astype(np.float32) for k, v in arrays.items()}, properties=measured)
-    (FEATURES / f"{name}.json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+    np.savez(target, **{k: v.astype(np.float32) for k, v in arrays.items()}, **more)
+    target.with_suffix(".json").write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
     print(json.dumps(record))
 
 
