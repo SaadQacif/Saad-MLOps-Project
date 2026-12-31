@@ -2,8 +2,9 @@
 
     python tests/benchmark.py http://localhost:8000 [--seconds 8] [--save "description of the machine"]
 
-Clients send photographs one after another without a pause. Two kinds are sent: the 256-pixel photographs
-of the data set, and the same photographs enlarged to 12 megapixels, as a phone would send them.
+Clients send photographs one after another without a pause. Three kinds are sent: the 256-pixel photographs
+of the data set, the same photographs enlarged to 12 megapixels, as a phone would send them, and the images
+that need the most memory among all that the service accepts.
 """
 
 import argparse
@@ -33,6 +34,20 @@ def enlarge(photo):
     data = io.BytesIO()
     Image.open(io.BytesIO(photo)).resize((3464, 3464), Image.Resampling.BICUBIC).save(data, "JPEG", quality=90)
     return data.getvalue()
+
+
+def costly():
+    """A progressive JPEG with four colours, plain and as a file of 14 MB, and the largest WebP and PNG."""
+    images = []
+    for mode, size, options in (
+        ("CMYK", 7071, {"format": "JPEG", "progressive": True, "subsampling": 0}),
+        ("RGBA", 4000, {"format": "WEBP"}),
+        ("RGBA", 4000, {"format": "PNG"}),
+    ):
+        data = io.BytesIO()
+        Image.new(mode, (size, size)).save(data, **options)
+        images.append(data.getvalue())
+    return [images[0].ljust(14 * 2**20, b"0"), *images]
 
 
 def health(url):
@@ -65,6 +80,9 @@ def load(url, admin, bodies, clients, seconds):
                     times.append(time.perf_counter() - start)
             except urllib.error.HTTPError as error:
                 codes[error.code] += 1
+                time.sleep(0.1)
+            except OSError:
+                codes["no answer"] += 1
                 time.sleep(0.1)
 
     def watch():
@@ -103,7 +121,8 @@ def main():
     rows = load_manifest().sample(16, random_state=0).itertuples()
     small = [photo_path(row, "color").read_bytes() for row in rows]
     results = {"machine": args.save, "seconds_per_test": args.seconds}
-    for name, photos in {"256 pixels": small, "12 megapixels": [enlarge(p) for p in small[:4]]}.items():
+    kinds = {"256 pixels": small, "12 megapixels": [enlarge(p) for p in small[:4]], "largest accepted": costly()}
+    for name, photos in kinds.items():
         results[name] = []
         for clients in args.clients:
             results[name].append(load(args.url, args.admin, [body(p) for p in photos], clients, args.seconds))

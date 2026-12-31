@@ -7,13 +7,23 @@ import pytest
 
 from potato_leaf.monitor import main
 
+GOOD = {
+    "id": "x",
+    "label": "healthy",
+    "familiarity": 0.5,
+    "familiar": True,
+    "familiarity_bound": 0.6,
+    "model": "a",
+}
+
 
 @pytest.fixture
 def write(tmp_path):
     def make(p_values, model="a", labels=None, start=0):
         with open(tmp_path / "log.jsonl", "a", encoding="utf-8") as f:
             for i, p in enumerate(p_values, start):
-                record = {"id": str(i), "label": "healthy", "familiarity": p, "familiar": p >= 0.01, "model": model}
+                record = GOOD | {"id": str(i), "familiarity": p, "familiar": p >= 0.01, "model": model}
+                record["familiarity_bound"] = p
                 f.write(json.dumps(record) + "\n")
         if labels:
             text = "id,label\n" + "".join(f"{i},{label}\n" for i, label in enumerate(labels))
@@ -53,9 +63,11 @@ def test_unchanged_and_changed_photographs(write, run):
 
 @pytest.mark.parametrize(
     "line",
-    ["not json", "[]", '{"label": "healthy"}', '{"id": "x", "label": "tomato", "familiarity": 0.5, "model": "a"}']
-    + [f'{{"id": "x", "label": "healthy", "familiarity": {p}, "model": "a"}}' for p in ("0", "1.2", '"high"', "null")]
-    + ['{"id": "0", "label": "healthy", "familiarity": 0.5, "model": "a"}'],
+    ["not json", "[]", "null", "{}"]
+    + [json.dumps({k: v for k, v in GOOD.items() if k != missing}) for missing in GOOD]
+    + [json.dumps(GOOD | {"id": "0"}), json.dumps(GOOD | {"id": 7}), json.dumps(GOOD | {"label": "tomato"})]
+    + [json.dumps(GOOD | {"label": ["healthy"]}), json.dumps(GOOD | {"familiar": "yes"})]
+    + [json.dumps(GOOD | {n: p}) for n in ("familiarity", "familiarity_bound") for p in (0, 1.2, "high", None, True)],
 )
 def test_a_log_of_another_form_gives_no_verdict(write, run, tmp_path, line):
     write([0.5] * 40)

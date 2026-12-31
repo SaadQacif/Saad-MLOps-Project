@@ -15,14 +15,16 @@ services:
     <<: *hardened
     build: { context: ., target: api, args: { MODEL: "${MODEL:?release a model first}" } }
     image: potato-leaf-api:${MODEL}
+    mem_limit: 1536m # docs/operations.md adds up what the largest uploads need
     environment: [POTATO_LEAF_TOKEN]
     ports: ["8000:8000", "127.0.0.1:9000:9000"]
     volumes: ["log:/srv/log"]
     networks: { default: { aliases: [potato-leaf-metrics] } }
   app:
     <<: *hardened
-    build: { context: ., target: app, args: { MODEL: "${MODEL:?release a model first}" } }
-    image: potato-leaf-app:${MODEL}
+    build: { context: ., target: app }
+    image: potato-leaf-app:2.1.0
+    environment: { POTATO_LEAF_API: "http://api:8000", POTATO_LEAF_TOKEN: }
     ports: ["8501:8501"]
   prometheus:
     <<: *hardened
@@ -36,7 +38,7 @@ services:
     <<: *hardened
     profiles: [tracking]
     build: { context: ., target: mlflow }
-    image: potato-leaf-mlflow:2.0.0
+    image: potato-leaf-mlflow:2.1.0
     ports: ["127.0.0.1:5000:5000"]
     volumes: ["mlflow:/srv/data"]
 

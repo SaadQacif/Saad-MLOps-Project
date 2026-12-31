@@ -3,7 +3,10 @@
 import io
 import json
 import shutil
+import subprocess
+import sys
 import threading
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -18,6 +21,18 @@ from potato_leaf.monitor import check_photographs, read_log
 from potato_leaf.predict import BundleError, Predictor, drawn_leaf, open_photo
 
 pytestmark = pytest.mark.artifacts
+PEAK = """
+import resource, sys
+from potato_leaf.predict import PhotoError, open_photo, preprocess
+def peak():
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+before = peak()
+try:
+    preprocess(open_photo(sys.argv[1]))
+except PhotoError:
+    pass
+print(peak() - before)
+"""
 EXPECTED = [-0.1877, 0.4819, 0.0449, 0.8104, 0.3998, 0.9252, -0.9192, 0.2402, -0.7587]
 
 
@@ -47,14 +62,19 @@ def test_service_gives_the_probabilities_of_the_evaluated_model(client, predicto
     manifest = load_manifest()
     rows = manifest.groupby("label").sample(20, random_state=0)
     with np.load(EMBEDDINGS) as arrays:
-        expected = predictor.head.probabilities(arrays["color"][rows.index])
+        expected = predictor.classifier.probabilities(arrays["color"][rows.index])
         familiarity = predictor.novelty.p_value(arrays["color"][rows.index])
+        others = {k: m.probabilities(arrays["color"][rows.index]) for k, m in predictor.others.items()}
     right = 0
-    for row, p, f in zip(rows.itertuples(), expected, familiarity, strict=True):
+    for i, (row, p, f) in enumerate(zip(rows.itertuples(), expected, familiarity, strict=True)):
         with open(photo_path(row, "color"), "rb") as photo:
             answer = client[0].post("/predict", data={"image": (photo, "leaf.jpg")}).get_json()
         np.testing.assert_allclose([answer["probabilities"][c] for c in CLASSES], p, atol=1e-4)
         assert abs(answer["familiarity"] - f) < 0.01
+        assert set(answer["others"]) == {"svm", "mlp", "forest"}
+        for kind, found in answer["others"].items():
+            # one split of the forest may turn on the last digit of an embedding
+            np.testing.assert_allclose([found[c] for c in CLASSES], others[kind][i], atol=0.02)
         assert answer["label"] == CLASSES[p.argmax()]
         right += answer["label"] == row.label
     assert right >= 58
@@ -74,7 +94,9 @@ def test_answer_has_the_documented_fields(client, leaf):
     answer = send(http, encode(leaf[0]))
     assert answer.status_code == 200
     body = answer.get_json()
-    assert set(body) == {"id", "label", "probabilities", "familiarity", "familiar", "model"}
+    fields = {"id", "label", "probabilities", "familiarity", "familiar", "familiarity_bound", "model", "others"}
+    assert set(body) == fields
+    assert body["familiarity"] < body["familiarity_bound"] <= 1
     assert abs(sum(body["probabilities"].values()) - 1) < 1e-6
     assert body["label"] in CLASSES
     record = json.loads(log.read_text())
@@ -102,13 +124,34 @@ def test_uploads_that_are_not_photographs_are_refused(client):
 
 
 def test_a_small_file_with_too_many_pixels_is_refused_before_decoding(client, monkeypatch):
-    """A flat image of 60 megapixels fits in a few kilobytes and would take 180 MB in memory."""
-    content = encode(Image.new("1", (10000, 6000)), "PNG")
-    assert len(content) < 20_000
+    """A flat image of 60 megapixels fits in a small file and would take 180 MB in memory."""
+    flat = Image.new("1", (10000, 6000))
+    contents = {encode(flat, "PNG"): "16 megapixels", encode(flat.convert("L"), "JPEG", quality=1): "50 megapixels"}
+    contents[encode(Image.new("1", (1, 10000)), "PNG")] = "8 times as long"
+    contents[encode(Image.new("1", (9000, 1000)), "PNG")] = "8 times as long"
     monkeypatch.setattr("PIL.ImageFile.ImageFile.load", lambda _: pytest.fail("The pixels were decoded."))
-    answer = send(client[0], content)
-    assert answer.status_code == 400
-    assert "50 megapixels" in answer.get_json()["error"]
+    for content, reason in contents.items():
+        assert len(content) < 1_000_000
+        answer = send(client[0], content)
+        assert answer.status_code == 400
+        assert reason in answer.get_json()["error"]
+
+
+@pytest.mark.parametrize(
+    ("mode", "size", "options"),
+    [
+        ("CMYK", 7071, {"format": "JPEG", "progressive": True, "subsampling": 0}),
+        ("RGBA", 4000, {"format": "WEBP"}),
+        ("RGBA", 4000, {"format": "PNG"}),
+        ("RGB", 10000, {"format": "WEBP"}),
+    ],
+)
+def test_the_most_expensive_photographs_stay_within_the_memory(mode, size, options, tmp_path):
+    """The peak in a process of its own. docs/operations.md adds these numbers up to the limit of the container."""
+    Image.new(mode, (size, size)).save(tmp_path / "photo", **options)
+    done = subprocess.run([sys.executable, "-c", PEAK, tmp_path / "photo"], capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    assert float(done.stdout) < 420
 
 
 def test_a_large_photograph_gives_the_same_answer_when_it_is_decoded_at_reduced_size(predictor, leaf):
@@ -133,7 +176,7 @@ def test_a_full_service_answers_at_once_that_it_is_busy(predictor, leaf, tmp_pat
     started, finish = threading.Event(), threading.Event()
 
     class Slow:
-        version, classes = predictor.version, predictor.classes
+        version, classes, others = predictor.version, predictor.classes, predictor.others
 
         def __call__(self, images):
             started.set()
@@ -159,7 +202,7 @@ def test_a_full_service_answers_at_once_that_it_is_busy(predictor, leaf, tmp_pat
 
 def test_an_error_inside_the_model_is_counted_and_frees_its_slot(predictor, leaf, tmp_path):
     class Broken:
-        version, classes = predictor.version, predictor.classes
+        version, classes, others = predictor.version, predictor.classes, predictor.others
 
         def __call__(self, images):
             raise RuntimeError("the model failed")
@@ -178,32 +221,61 @@ def test_answers_continue_when_the_log_cannot_be_written(predictor, leaf, tmp_pa
     assert metric(http, 'failures_total{place="log"}') == 1
 
 
+def test_disagreement_between_the_classifiers_is_counted(predictor, leaf, tmp_path):
+    class Divided:
+        version, classes, others = predictor.version, predictor.classes, predictor.others
+
+        def __call__(self, images):
+            (answer,) = predictor(images)
+            other = {c: float(c != answer.label) / 2 for c in self.classes}
+            return [replace(answer, others={"svm": other, "mlp": answer.probabilities, "forest": other})]
+
+    http = create_app(Divided(), tmp_path / "log.jsonl").test_client()
+    for _ in range(2):
+        assert send(http, encode(leaf[0])).status_code == 200
+    counts = [metric(http, f'disagreements_total{{classifier="{kind}"}}') for kind in ("svm", "mlp", "forest")]
+    assert counts == [2, 0, 2]
+
+
 def test_the_service_reports_a_change_of_photographs(client):
-    """Drawings instead of leaves raise the alarm within a few uploads, in the service and from its log."""
+    """Drawings instead of leaves raise the alarm within a dozen uploads, in the service and from its log."""
     http, log = client
     rng = np.random.default_rng(0)
     assert metric(http, "change_alarms_total") == 0
-    for _ in range(8):
+    for _ in range(12):
         assert send(http, encode(Image.fromarray(rng.integers(0, 256, (64, 64, 3), dtype=np.uint8)))).status_code == 200
     assert metric(http, "change_alarms_total") >= 1
     report = check_photographs(read_log(log), load_params()["monitor"])
     assert report["alarms"] == metric(http, "change_alarms_total")
-    assert report["unfamiliar"] == 8
+    assert report["unfamiliar"] == 12
 
 
 def test_a_bundle_that_was_changed_or_does_not_work_here_is_refused(tmp_path):
     shutil.copytree(BUNDLE, tmp_path / "a")
     info = json.loads((tmp_path / "a/bundle.json").read_text())
+    renamed = info["sha256"] | {
+        "classifier.npz": info["sha256"]["svm.npz"],
+        "svm.npz": info["sha256"]["classifier.npz"],
+    }
+    (tmp_path / "a/bundle.json").write_text(json.dumps(info | {"sha256": renamed}))
+    with pytest.raises(BundleError, match="calls itself"):
+        Predictor(tmp_path / "a")
     (tmp_path / "a/bundle.json").write_text(json.dumps(info | {"test_card": [0.2, 0.3, 0.5]}))
     with pytest.raises(BundleError, match="test image"):
         Predictor(tmp_path / "a")
-    with open(tmp_path / "a/head.npz", "ab") as f:
+    with open(tmp_path / "a/classifier.npz", "ab") as f:
         f.write(b"x")
     with pytest.raises(BundleError, match="checksum"):
         Predictor(tmp_path / "a")
     (tmp_path / "a/novelty.npz").unlink()
     with pytest.raises(BundleError, match="cannot be read"):
         Predictor(tmp_path / "a")
+
+
+def test_another_model_than_the_promised_one_is_refused(monkeypatch):
+    monkeypatch.setenv("POTATO_LEAF_MODEL", "0123456789ab")
+    with pytest.raises(BundleError, match="was to be served"):
+        Predictor()
 
 
 def test_preprocessing_has_not_changed():

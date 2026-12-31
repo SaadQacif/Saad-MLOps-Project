@@ -4,12 +4,14 @@
     python tests/check_kubernetes.py MODEL
 
 The images that `docker compose --profile tracking build` makes have to exist. The script checks that
-Prometheus finds the service and reports photographs from the web, and that MLflow keeps its records when
-its pod is replaced. Then, while a client sends photographs without a pause, it moves to a second model,
-tries a model with a damaged file, rolls back, and kills a pod. It writes results/kubernetes.json.
+the web app asks the service, that Prometheus finds the service and reports photographs from the web, and
+that MLflow keeps its records when its pod is replaced. Then, while a client sends photographs without a
+pause, it moves to a second model, tries a model with a damaged file, rolls back, and kills a pod. It writes
+results/kubernetes.json.
 """
 
 import argparse
+import base64
 import json
 import os
 import subprocess
@@ -28,8 +30,10 @@ from potato_leaf.config import BUNDLE, FIELD, RESULTS, ROOT
 from potato_leaf.data import load_manifest, photo_path
 from potato_leaf.train import build
 
+APP = "potato-leaf-app:2.1.0"
 URL, NAME, SPACE, CLUSTER = "http://localhost:30080", "potato-leaf-api", "potato-leaf", "potato-leaf"
-NODE, MLFLOW = f"{CLUSTER}-control-plane", "potato-leaf-mlflow:2.0.0"
+NODE, MLFLOW = f"{CLUSTER}-control-plane", "potato-leaf-mlflow:2.1.0"
+ASK = "import base64, sys; from potato_leaf.client import ask; print(ask(base64.b64decode(sys.stdin.read()))['id'])"
 NODE_PORT = f"""
 apiVersion: v1
 kind: Service
@@ -96,6 +100,23 @@ def check_monitoring():
     return {"instances": 2, "quiet_before": quiet, "seconds_until_the_alert": seconds}
 
 
+def check_app():
+    """The web app gets its answer from the service, which counts and records the photograph."""
+    pods = kubectl("get", "pods", "-l", f"app={NAME}", "-o", "name").stdout.split()
+    read = "import urllib.request as u; print(u.urlopen('http://localhost:9000/metrics').read().decode())"
+
+    def count():
+        lines = "".join(python(pod, read).stdout for pod in pods).splitlines()
+        return sum(float(line.split()[-1]) for line in lines if line.startswith("potato_leaf_answers_total"))
+
+    before = count()
+    photo = base64.b64encode(photo_path(next(load_manifest().itertuples()), "color").read_bytes()).decode()
+    number = kubectl("exec", "-i", "deployment/potato-leaf-app", "--", "python", "-c", ASK, text=photo).stdout.strip()
+    assert count() == before + 1, "The service did not count the photograph from the web app."
+    assert any(number in kubectl("logs", pod).stdout for pod in pods), "The service did not record the photograph."
+    return {"counted_and_recorded_by_the_service": True}
+
+
 def check_tracking():
     """MLflow receives the experiments and still agrees with the registry after its pod is replaced."""
 
@@ -145,22 +166,23 @@ class Client(threading.Thread):
 def derive(model, tag, prepare):
     """An image like that of `model`, with files of the bundle replaced by those that `prepare` writes."""
     with tempfile.TemporaryDirectory() as folder:
-        tag = prepare(Path(folder) / "bundle") or tag
-        (Path(folder) / "Dockerfile").write_text(f"FROM {NAME}:{model}\nCOPY bundle/ ./artifacts/bundle/\n")
+        name = prepare(Path(folder) / "bundle")
+        tag, setting = (name, f"ENV POTATO_LEAF_MODEL={name}\n") if name else (tag, "")
+        (Path(folder) / "Dockerfile").write_text(f"FROM {NAME}:{model}\nCOPY bundle/ ./artifacts/bundle/\n{setting}")
         run("docker", "build", "-q", "-t", f"{NAME}:{tag}", folder)
     return tag
 
 
 def second_model(folder):
-    return build(folder, versions=["color"])["version"]
+    return build(folder, "svm")["version"]
 
 
 def damaged_model(folder):
     """The released classifier with one changed bit."""
     folder.mkdir()
-    content = bytearray((BUNDLE / "head.npz").read_bytes())
+    content = bytearray((BUNDLE / "classifier.npz").read_bytes())
     content[len(content) // 2] ^= 1
-    (folder / "head.npz").write_bytes(content)
+    (folder / "classifier.npz").write_bytes(content)
 
 
 def main():
@@ -171,7 +193,7 @@ def main():
     following = derive(args.model, None, second_model)
     derive(args.model, "damaged", damaged_model)
     images = [f"{NAME}:{tag}" for tag in (args.model, following, "damaged")]
-    run("kind", "load", "docker-image", *images, f"potato-leaf-app:{args.model}", MLFLOW, "--name", CLUSTER)
+    run("kind", "load", "docker-image", *images, APP, MLFLOW, "--name", CLUSTER)
 
     run("docker", "exec", NODE, "mkdir", "-p", "/manifests")
     for folder in ("k8s", "monitoring"):
@@ -189,13 +211,16 @@ def main():
     dns = run("docker", "exec", NODE, "kubectl", "-n", "kube-system", "get", "service",
               "kube-dns", "-o", "jsonpath={.spec.clusterIP}").stdout  # fmt: skip
     connect = f"import socket; socket.create_connection(('{dns}', 53), 3)"
+    # the web app may ask for addresses and reach the service, but not the interface of the cluster
+    elsewhere = "import socket; socket.create_connection(('kubernetes.default.svc', 443), 3)"
     closed = "timed out" in python(pod, connect).stderr
+    closed &= "timed out" in python("deployment/potato-leaf-app", elsewhere).stderr
     if not closed and not args.no_network_rules:
-        raise SystemExit("The pod can open connections, although the network policy forbids it.")
-    print("the pod runs without root on a read-only disk; it", "cannot" if closed else "CAN", "open connections")
+        raise SystemExit("A pod can open connections, although the network policy forbids it.")
+    print("the pod runs without root on a read-only disk; it", "cannot" if closed else "CAN", "open other connections")
 
     client, facts = Client(), {"outgoing_connections_blocked": closed}
-    facts |= {"monitoring": check_monitoring(), "tracking": check_tracking()}
+    facts |= {"web_app": check_app(), "monitoring": check_monitoring(), "tracking": check_tracking()}
     print(facts, flush=True)
     client.start()
 

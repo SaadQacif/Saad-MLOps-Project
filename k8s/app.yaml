@@ -1,4 +1,4 @@
-# The web app. It holds the released model itself and does not call the service.
+# The web app. It holds no model and sends every photograph to the service.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -26,6 +26,11 @@ spec:
           image: potato-leaf-app
           imagePullPolicy: IfNotPresent
           ports: [{ containerPort: 8501 }]
+          env:
+            - { name: POTATO_LEAF_API, value: "http://potato-leaf-api" }
+            - name: POTATO_LEAF_TOKEN
+              valueFrom:
+                secretKeyRef: { name: potato-leaf-token, key: token, optional: true }
           startupProbe:
             httpGet: { path: /_stcore/health, port: 8501 }
             periodSeconds: 2
@@ -55,6 +60,7 @@ spec:
   selector: { app: potato-leaf-app }
   ports: [{ port: 80, targetPort: 8501 }]
 ---
+# The app may look up the address of the service and call it, and open no other connection.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -65,4 +71,10 @@ spec:
   policyTypes: [Ingress, Egress]
   ingress:
     - ports: [{ port: 8501 }]
-  egress: []
+  egress:
+    - to: [{ podSelector: { matchLabels: { app: potato-leaf-api } } }]
+      ports: [{ port: 8000 }]
+    - to:
+        - namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: kube-system } }
+          podSelector: { matchLabels: { k8s-app: kube-dns } }
+      ports: [{ port: 53, protocol: UDP }, { port: 53, protocol: TCP }]

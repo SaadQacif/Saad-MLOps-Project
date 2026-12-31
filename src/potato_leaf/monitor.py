@@ -27,6 +27,22 @@ class Unusable(Exception):
     pass
 
 
+def is_record(record):
+    """Does the record have every field that this module reads, with a possible value?"""
+
+    def share(value):
+        return isinstance(value, int | float) and not isinstance(value, bool) and 0 < value <= 1
+
+    return (
+        isinstance(record, dict)
+        and all(isinstance(record.get(name), str) and record[name] for name in ("id", "model"))
+        and record.get("label") in CLASSES
+        and share(record.get("familiarity"))
+        and share(record.get("familiarity_bound"))
+        and isinstance(record.get("familiar"), bool)
+    )
+
+
 def read_log(path):
     """Read every record and refuse the log at the first one that does not have the expected form."""
     try:
@@ -36,13 +52,12 @@ def read_log(path):
     records = {}
     for number, line in enumerate(lines, 1):
         try:
-            r = json.loads(line)
-            good = r["label"] in CLASSES and 0 < r["familiarity"] <= 1 and r["id"] not in records and r["model"]
-        except (ValueError, KeyError, TypeError):
-            good = False
-        if not good:
+            record = json.loads(line)
+        except ValueError:
+            record = None
+        if not is_record(record) or record["id"] in records:
             raise Unusable(f"Line {number} of the log is not a prediction record.")
-        records[r["id"]] = r
+        records[record["id"]] = record
     return list(records.values())
 
 
@@ -50,7 +65,7 @@ def check_photographs(records, settings):
     """Has the kind of photograph changed since the latest model was put into service?"""
     records = [r for r in records if r["model"] == records[-1]["model"]] if records else []
     watch = Watch(settings["mean_run"])
-    alarms = [number for number, r in enumerate(records, 1) if watch.add(r["familiarity"])[0]]
+    alarms = [number for number, r in enumerate(records, 1) if watch.add(r["familiarity_bound"])[0]]
     quiet = "no change found" if len(records) >= settings["fewest"] else "too few predictions"
     return {
         "status": "changed" if alarms else quiet,

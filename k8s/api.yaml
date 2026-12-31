@@ -52,7 +52,7 @@ spec:
             preStop: { sleep: { seconds: 5 } }
           resources:
             requests: { cpu: 250m, memory: 512Mi }
-            limits: { memory: 1Gi }
+            limits: { memory: 1536Mi } # docs/operations.md adds up what the largest uploads need
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

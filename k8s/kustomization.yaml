@@ -1,5 +1,5 @@
 # kubectl apply -k k8s
-# The image tag is the identifier of the released model, so a rollout and a rollback name a model.
+# The tag of the service is the identifier of the released model, so a rollout and a rollback name a model.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: potato-leaf
@@ -8,6 +8,6 @@ images:
   - name: potato-leaf-api
     newTag: MODEL
   - name: potato-leaf-app
-    newTag: MODEL
+    newTag: 2.1.0
   - name: potato-leaf-mlflow
-    newTag: 2.0.0
+    newTag: 2.1.0

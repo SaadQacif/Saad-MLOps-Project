@@ -2,7 +2,7 @@
 
 POST /predict   one photograph in the form field "image"
 GET  /health    the service is up and which model it serves
-GET  /metrics   counts, latency and the change monitor, for Prometheus
+GET  /metrics   counts, latency, the change monitor and the disagreement between classifiers, for Prometheus
 
 Settings come from the environment. POTATO_LEAF_LOG is the file that receives one line per answer,
 or "-" for the standard output. POTATO_LEAF_TOKEN, when set, has to be sent as a bearer token with
@@ -44,19 +44,24 @@ BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5)
 
 
 class Metrics:
-    def __init__(self, version):
+    def __init__(self, version, others):
         self.registry = CollectorRegistry()
         ProcessCollector(registry=self.registry)
         common = {"namespace": "potato_leaf", "registry": self.registry}
         self.answers = Counter("answers", "Photographs answered", ["label", "familiar"], **common)
         self.refused = Counter("refused", "Requests refused, by reason", ["reason"], **common)
         self.failures = Counter("failures", "Errors inside the service, by place", ["place"], **common)
+        self.disagreements = Counter(
+            "disagreements", "Photographs on which another classifier gives another label", ["classifier"], **common
+        )
         self.seconds = Histogram("answer_seconds", "Time to answer", buckets=BUCKETS, **common)
         self.alarms = Counter("change_alarms", "Alarms that the photographs have changed", **common)
         self.evidence = Gauge("change_evidence", "Evidence of a change; an alarm is raised at 1", **common)
         Gauge("model_info", "The served model", ["version"], **common).labels(version).set(1)
         for reason in ("photo", "size", "busy", "token"):
             self.refused.labels(reason)
+        for kind in others:
+            self.disagreements.labels(kind)
         for place in ("predict", "log"):
             self.failures.labels(place)
 
@@ -68,7 +73,11 @@ def create_app(predictor=None, log=None, token=None, slots=None):
     log = str(log or os.environ.get("POTATO_LEAF_LOG") or ROOT / "predictions.jsonl")
     token = token or os.environ.get("POTATO_LEAF_TOKEN")
     free = threading.BoundedSemaphore(int(slots or os.environ.get("POTATO_LEAF_SLOTS", 2)))
-    metrics, watch, lock = Metrics(predictor.version), Watch(load_params()["monitor"]["mean_run"]), threading.Lock()
+    metrics, watch, lock = (
+        Metrics(predictor.version, predictor.others),
+        Watch(load_params()["monitor"]["mean_run"]),
+        threading.Lock(),
+    )
     in_work = {}  # thread and the time at which it started on its photograph
 
     def refuse(reason, message, code, **headers):
@@ -79,7 +88,7 @@ def create_app(predictor=None, log=None, token=None, slots=None):
         """Update the monitor and write the log. The log holds the answer and never the photograph."""
         line = json.dumps({"time": datetime.now(UTC).isoformat(timespec="milliseconds"), **answer}) + "\n"
         with lock:
-            if watch.add(answer["familiarity"])[0]:
+            if watch.add(answer["familiarity_bound"])[0]:
                 metrics.alarms.inc()
             metrics.evidence.set(watch.level[0])
             try:
@@ -116,6 +125,9 @@ def create_app(predictor=None, log=None, token=None, slots=None):
         answer = {"id": uuid.uuid4().hex, **result}
         metrics.seconds.observe(time.perf_counter() - start)
         metrics.answers.labels(result["label"], str(result["familiar"]).lower()).inc()
+        for kind, probabilities in result["others"].items():
+            if max(probabilities, key=probabilities.get) != result["label"]:
+                metrics.disagreements.labels(kind).inc()
         record(answer)
         return jsonify(answer)
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "potato-leaf"
-version = "2.0.0"
+version = "2.1.0"
 description = "Potato leaf disease classifier with leaf-level evaluation, field testing, serving and monitoring"
 readme = "README.md"
 requires-python = ">=3.12"
