@@ -34,8 +34,8 @@ def allowed(name, value):
         return max(0.1, 0.25 * value)
     if name.endswith("/evidence_of_a_gain"):
         return 0.2 * value
-    if "/simulation/" in name:
-        return 0.03  # shares of 2,000 random runs
+    if "/simulation/" in name or "/cross_validation/" in name:
+        return 0.03  # shares of random runs
     return max(0.01, 0.02 * value) if "/shift/" in name else 0.01
 
 

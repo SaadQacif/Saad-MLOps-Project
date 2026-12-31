@@ -1,0 +1,52 @@
+"""The files around the code name the same version, and a release names every image by its digest."""
+
+import hashlib
+import json
+import re
+import runpy
+import tomllib
+
+import pytest
+
+from potato_leaf.config import RESULTS, ROOT
+
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+
+
+def test_every_file_names_the_same_version():
+    kustomize = (ROOT / "k8s/kustomization.yaml").read_text()
+    assert kustomize.count(f"newTag: {VERSION}") == 2
+    for name in ("docker-compose.yml", "tests/check_kubernetes.py", ".github/workflows/test.yml"):
+        found = re.findall(r"potato-leaf-(?:app|mlflow):(\d[\d.]*)", (ROOT / name).read_text())
+        assert found and set(found) == {VERSION}, name
+
+
+def test_release_files(tmp_path):
+    tested, digest = tmp_path / "tested", "sha256:" + "0" * 63
+    tested.mkdir()
+    (tested / "model").write_text("abc\n")
+    (tested / "potato-leaf-model-abc.tar.gz").write_bytes(b"bundle")
+    (tested / "evaluation.json").write_text((RESULTS / "evaluation.json").read_text())
+    images = {
+        f"potato-leaf-{x}": f"ghcr.io/owner/potato-leaf-{x}@{digest}{i}" for i, x in enumerate(("api", "app", "mlflow"))
+    }
+    (tmp_path / "images.txt").write_text("\n".join(images.values()))
+    manifests = (
+        "".join(f"        image: {name}:1\n" for name in images) + f"        image: prom/prometheus:v3@{digest}9\n"
+    )
+    write = runpy.run_path(str(ROOT / ".github/release.py"))["write"]
+    write(tested, tmp_path / "images.txt", tmp_path / "out", manifests)
+
+    written = (tmp_path / "out/kubernetes.yaml").read_text()
+    assert re.findall(r"image: (\S+)", written)[:3] == list(images.values())
+    sums = dict(reversed(line.split("  ")) for line in (tmp_path / "out/subjects.txt").read_text().splitlines())
+    assert sums["kubernetes.yaml"] == hashlib.sha256(written.encode()).hexdigest()
+    assert sums["ghcr.io/owner/potato-leaf-app"] == "0" * 63 + "1"
+    right = json.loads((RESULTS / "evaluation.json").read_text())["models"]["network, all versions"]["color"][
+        "accuracy"
+    ]
+    notes = (tmp_path / "out/notes.md").read_text()
+    assert f"{100 * right['value']:.1f}% of photographs of new leaves" in notes
+    assert images["potato-leaf-api"] in notes
+    with pytest.raises(AssertionError):
+        write(tested, tmp_path / "images.txt", tmp_path / "again", "image: potato-leaf-api:1\n")

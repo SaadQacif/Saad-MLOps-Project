@@ -1,0 +1,107 @@
+# Every check of the project. ci.yml calls it for each change and release.yml before a release.
+name: Test
+
+on:
+  workflow_call:
+    inputs:
+      keep:
+        description: Keep the tested images and the released model for the calling workflow
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PROMETHEUS: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
+
+jobs:
+  # Rebuild everything from the public photographs, compare it with the results in the repository,
+  # release the model, and run that model in containers, in a Kubernetes cluster and in Chrome.
+  pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      UV_FROZEN: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Make room for the libraries and images
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
+      - name: Install the locked packages
+        run: |
+          pip install uv==0.11.32
+          uv sync --all-extras
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+          npm ci --prefix web
+      - name: Lint
+        run: ruff check . && ruff format --check .
+      - name: Rebuild every result
+        run: dvc repro --force
+      - name: Compare with the committed results
+        run: python tests/compare_results.py
+      - name: Release the model
+        run: python -m potato_leaf.release propose
+      # The pages quote the committed results, which may differ from these in the last digit.
+      - name: Tests, including the notebooks
+        run: git restore results && pytest -q
+      - name: Write the page and try it in Chrome
+        run: python -m potato_leaf.page && python tests/check_page.py site
+      - name: Alert rules
+        run: docker run --rm -v "$PWD/monitoring:/rules" -w /rules --entrypoint promtool "$PROMETHEUS" test rules alerts_test.yaml
+      - name: Build and start the containers
+        run: |
+          docker compose --profile tracking build
+          docker compose --profile tracking up -d --wait --wait-timeout 120
+      - name: Compare the served answers with the evaluated model
+        run: python tests/check_container.py http://localhost:8000 --app
+      - name: Short load test
+        run: python tests/benchmark.py http://localhost:8000 --seconds 5
+      - name: Record the experiments and the release in MLflow
+        run: MLFLOW_TRACKING_URI=http://localhost:5000 python -m potato_leaf.track
+      - name: Logs of the containers
+        if: failure()
+        run: docker compose --profile tracking logs --tail=100
+      - name: Break the service in a Kubernetes cluster
+        run: |
+          docker compose --profile tracking down
+          kind create cluster --name potato-leaf --config tests/kind.yaml --wait 180s
+          python tests/check_kubernetes.py "$(cut -d= -f2 .env)"
+      - name: Keep the page
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - name: Pack the tested images and the released model
+        if: inputs.keep
+        run: |
+          mkdir tested && model=$(cut -d= -f2 .env) && echo "$model" > tested/model
+          docker save "potato-leaf-api:$model" potato-leaf-app:2.1.0 potato-leaf-mlflow:2.1.0 | zstd -q -T0 -o tested/images.tar.zst
+          tar -czf "tested/potato-leaf-model-$model.tar.gz" -C registry models/"$model" history.jsonl
+          cp results/evaluation.json results/release.json tested/
+      - name: Keep them
+        if: inputs.keep
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested
+          path: tested
+          retention-days: 3
+          compression-level: 0
+
+  # Compare the locked packages of the three images with the public list of vulnerabilities.
+  packages:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: "3.12"
+      # CVE-2026-137940 needs Pillow's ImageMath, which nothing here uses. No fixed version exists yet.
+      - run: |
+          pip install uv==0.11.32
+          uv export --frozen --extra serve --extra app --extra track --no-emit-project -q -o requirements.txt
+          uvx pip-audit==2.10.1 -r requirements.txt --require-hashes --disable-pip --ignore-vuln CVE-2026-137940
