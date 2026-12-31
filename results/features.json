@@ -1,0 +1,132 @@
+{
+  "descriptors": {
+    "colour": 9,
+    "lesions": 9,
+    "texture": 15,
+    "shape": 3
+  },
+  "reliability": {
+    "lightness_mean": 0.638,
+    "lightness_std": 0.758,
+    "lightness_skew": 0.631,
+    "red_green_mean": 0.943,
+    "red_green_std": 0.911,
+    "red_green_skew": 0.919,
+    "yellow_blue_mean": 0.923,
+    "yellow_blue_std": 0.913,
+    "yellow_blue_skew": 0.769,
+    "lesion_share": 0.926,
+    "lesion_count": 0.69,
+    "lesion_largest": 0.892,
+    "lesion_evenness": 0.676,
+    "lesion_at_margin": 0.508,
+    "lesion_spread": 0.64,
+    "lesion_darkness": 0.563,
+    "lesion_browning": 0.815,
+    "edge_yellowness": 0.87,
+    "contrast": 0.691,
+    "homogeneity": 0.588,
+    "energy": 0.519,
+    "correlation": 0.692,
+    "contrast_growth": 0.713,
+    "pattern_0": 0.605,
+    "pattern_1": 0.455,
+    "pattern_2": 0.493,
+    "pattern_3": 0.59,
+    "pattern_4": 0.559,
+    "pattern_5": 0.609,
+    "pattern_6": 0.63,
+    "pattern_7": 0.483,
+    "pattern_8": 0.63,
+    "pattern_9": 0.591,
+    "solidity": 0.715,
+    "circularity": 0.608,
+    "margin_roughness": 0.595
+  },
+  "shift": {
+    "darker": {
+      "colour": 1.025,
+      "lesions": 0.284,
+      "texture": 0.157,
+      "shape": 0.178
+    },
+    "blurred": {
+      "colour": 0.288,
+      "lesions": 0.125,
+      "texture": 9.711,
+      "shape": 0.206
+    },
+    "given": {
+      "colour": 0.507,
+      "lesions": 0.419,
+      "texture": 1.587,
+      "shape": 0.564
+    }
+  },
+  "accuracy": {
+    "all": {
+      "value": 0.9839,
+      "low": 0.9773,
+      "high": 0.9897
+    },
+    "only colour": {
+      "value": 0.9406,
+      "low": 0.9281,
+      "high": 0.952
+    },
+    "only lesions": {
+      "value": 0.9426,
+      "low": 0.9286,
+      "high": 0.9553
+    },
+    "only texture": {
+      "value": 0.84,
+      "low": 0.8221,
+      "high": 0.8578
+    },
+    "only shape": {
+      "value": 0.538,
+      "low": 0.5104,
+      "high": 0.5647
+    },
+    "without colour": {
+      "value": 0.9698,
+      "low": 0.961,
+      "high": 0.9779
+    },
+    "without lesions": {
+      "value": 0.9582,
+      "low": 0.9472,
+      "high": 0.968
+    },
+    "without texture": {
+      "value": 0.9831,
+      "low": 0.9768,
+      "high": 0.9887
+    },
+    "without shape": {
+      "value": 0.9841,
+      "low": 0.9772,
+      "high": 0.99
+    },
+    "all, leaf cut out by the authors": {
+      "value": 0.9905,
+      "low": 0.9858,
+      "high": 0.9945
+    },
+    "oriented gradients": {
+      "value": 0.8569,
+      "low": 0.8395,
+      "high": 0.8728
+    }
+  },
+  "accuracy_by_C": {
+    "1": 0.9821,
+    "100": 0.9838
+  },
+  "network": {
+    "alone": 0.987,
+    "with_descriptors": 0.9901,
+    "evidence_of_a_gain": 2.7
+  }
+}

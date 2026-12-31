@@ -13,3 +13,5 @@ __pycache__/
 /mlruns/
 /mlflow.db
 /predictions.jsonl
+/registry/
+/.env

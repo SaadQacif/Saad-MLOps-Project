@@ -1,15 +1,13 @@
-"""Draw the two figures of the README from results/evaluation.json."""
+"""Draw the figures of the README and the technical report from the measured results."""
 
 import json
 
-import matplotlib
-
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from .config import RESULTS
 
-BLUE, ORANGE = "#257de0", "#f47230"
+BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
+CLASS_COLORS = {"early_blight": BLUE, "late_blight": ORANGE, "healthy": AQUA}
 INK, QUIET, GRID, AXIS = "#191919", "#666666", "#e7e7e7", "#c2c2c2"
 CONDITIONS = {
     "color": "New leaves, original photograph",
@@ -80,35 +78,65 @@ def accuracy_figure(results):
 
 def monitor_figure(results):
     names = {
-        "color": "No change",
-        "darker": "All 40% darker",
-        "rotated": "All turned by 90 degrees",
-        "blurred_quarter": "A quarter blurred",
-        "blurred": "All blurred",
-        "swapped_test": "All on new backgrounds",
-        "field_quarter": "A quarter from the web",
         "field": "All from the web",
+        "swapped_test": "All on new backgrounds",
+        "blurred": "All blurred",
+        "field, 25%": "A quarter from the web",
+        "swapped_test, 25%": "A quarter on new backgrounds",
+        "blurred, 25%": "A quarter blurred",
+        "field, 10%": "A tenth from the web",
+        "rotated": "All turned by 90 degrees",
     }
-    monitor = results["monitor"]
-    values = [100 * monitor["alarms"][n] for n in names]
+    changes = results["monitor"]["changes"]
     figure, ax = plt.subplots(figsize=(8.2, 3.6), layout="constrained")
-    ax.barh(range(len(names)), values, height=0.55, color=BLUE)
-    for row, value in enumerate(values):
-        ax.annotate(f"{value:.1f}%", (value, row), (5, 0), textcoords="offset points", va="center", color=INK)
+    for row, name in enumerate(names):
+        median, p90 = changes[name]["median"], changes[name]["p90"]
+        ax.plot([median, p90], [row, row], color=BLUE, lw=2, solid_capstyle="round")
+        ax.scatter(median, row, s=75, color=BLUE, edgecolor="white", linewidth=1.5, zorder=3)
+        ax.annotate(f"{median:.0f}", (median, row), (-8, 0), textcoords="offset points", va="center", ha="right")
     ax.set_yticks(range(len(names)), names.values())
     ax.invert_yaxis()
-    ax.set_xlim(0, 109)
-    ax.set_xticks(range(0, 101, 20))
-    ax.set_xlabel(f"Windows of {monitor['window']} photographs that raise an alarm (%)")
+    ax.set_xscale("log")
+    ax.set_xlim(1.5, 1000)
+    ax.set_xticks([2, 5, 10, 20, 50, 100, 200, 500, 1000], ["2", "5", "10", "20", "50", "100", "200", "500", "1000"])
+    ax.minorticks_off()
+    ax.set_xlabel("Photographs until the alarm (median, and line to the 90th percentile)")
     figure.savefig(RESULTS / "monitor.png")
     plt.close(figure)
 
 
+def release_figure(results):
+    simulation = results["simulation"]
+    panels = (
+        ("loss_of_healthy_recall", "released_despite_loss", "Better on average, but loses healthy leaves"),
+        ("gain_of_mean_accuracy", "released_after_gain", "Better on average, and loses nothing"),
+    )
+    axes_titles = ("Recall of healthy leaves lost (points)", "Mean accuracy gained (points)")
+    figure, axes = plt.subplots(1, 2, figsize=(8.2, 3.5), layout="constrained", sharey=True)
+    for ax, (x, y, title), label in zip(axes, panels, axes_titles, strict=True):
+        points = [100 * v for v in simulation[x]]
+        for key, color, name in ((y, BLUE, "The rules used here"), (f"{y}_plain", ORANGE, "Release if more accurate")):
+            ax.plot(points, [100 * v for v in simulation[key]], color=color, lw=2, label=name, solid_capstyle="round")
+        ax.set_title(title, loc="left", fontsize=10, color=INK)
+        ax.set_xlabel(label)
+        ax.set_xlim(0, 1.03 * points[-1])
+        ax.set_ylim(-2, 102)
+        ax.grid(True, axis="y")
+        ax.grid(False, axis="x")
+    axes[0].set_ylabel("Released in simulation (%)")
+    figure.legend(*axes[0].get_legend_handles_labels(), loc="outside upper left", frameon=False, ncols=2)
+    figure.savefig(RESULTS / "release.png")
+    plt.close(figure)
+
+
 def main():
+    plt.switch_backend("Agg")  # writes files and needs no screen
     results = json.loads((RESULTS / "evaluation.json").read_text(encoding="utf-8"))
+    simulation = json.loads((RESULTS / "release.json").read_text(encoding="utf-8"))
     with plt.rc_context(STYLE):
         accuracy_figure(results)
         monitor_figure(results)
+        release_figure(simulation)
 
 
 if __name__ == "__main__":

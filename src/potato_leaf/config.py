@@ -1,5 +1,7 @@
-"""Settings from params.yaml and the paths shared by the pipeline stages."""
+"""Settings from params.yaml, the paths shared by the pipeline stages, and content identifiers."""
 
+import hashlib
+import json
 import os
 from pathlib import Path
 
@@ -12,10 +14,23 @@ PLANTVILLAGE = RAW / "plantvillage"
 FIELD = RAW / "field"
 BACKBONE = ROOT / "artifacts/backbone.onnx"
 EMBEDDINGS = ROOT / "artifacts/embeddings.npz"
+FEATURES = ROOT / "artifacts/features.npz"
+EVIDENCE = ROOT / "artifacts/evidence"
 BUNDLE = Path(os.environ.get("POTATO_LEAF_BUNDLE", ROOT / "artifacts/bundle"))
+REGISTRY = ROOT / "registry"
 RESULTS = ROOT / "results"
 
 
 def load_params(path=None):
     with open(path or ROOT / "params.yaml", encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+def fingerprint(value):
+    """A short name for a value: the start of the SHA-256 checksum of its JSON form."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:12]
+
+
+def source(module):
+    """The text of one module of this package, so that a change of code changes the fingerprint."""
+    return Path(__file__).with_name(f"{module}.py").read_text(encoding="utf-8")

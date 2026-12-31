@@ -1,40 +1,33 @@
 """Measure the model on leaves, backgrounds and field photographs that it has not seen.
 
-Every fold keeps the four photographs of a leaf together. The network's classifier has one setting,
-fixed in params.yaml, and the baselines choose theirs inside the training folds. Intervals come from
-resampling leaves, because the photographs of one leaf are not independent.
+Every fold keeps the four photographs of a leaf together. The settings of every classifier are fixed
+in params.yaml and never chosen from these results. Intervals come from resampling leaves, because
+the photographs of one leaf are not independent.
 """
 
 import json
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
-from PIL import Image
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import roc_auc_score
-from sklearn.model_selection import GridSearchCV, StratifiedGroupKFold, StratifiedKFold
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import StandardScaler
-from sklearn.svm import SVC
+from sklearn.model_selection import StratifiedGroupKFold, StratifiedKFold
 from threadpoolctl import threadpool_limits
 
 from . import CLASSES
-from .config import EMBEDDINGS, RESULTS, load_params
-from .data import load_manifest, photo_path
-from .features import border_pixels, describe
+from .bets import Watch
+from .config import EMBEDDINGS, EVIDENCE, FEATURES, MANIFEST, RESULTS, fingerprint, load_params, source
+from .data import load_manifest
+from .feature_study import make_classifier
 from .head import fit_head, stack
-from .monitor import check
 from .novelty import fit_novelty
+from .predict import checksum
+from .release import CONDITIONS, Evidence
+from .train import recipe
 
-TESTS = ("color", "segmented", "swapped_test", "rotated", "darker", "blurred")
-
-
-def measure(job):
-    function, path = job
-    with Image.open(path) as image:
-        return function(image)
+TESTS = (*CONDITIONS, "segmented")
+ONE_HOT = np.eye(len(CLASSES))
 
 
 def run(jobs):
@@ -47,23 +40,55 @@ class Study:
     def __init__(self):
         self.params = load_params()
         manifest = load_manifest()
+        self.manifest = manifest
         self.labels = manifest.label.map(CLASSES.index).to_numpy()
         self.leaves = manifest.leaf_id.to_numpy()
         with np.load(EMBEDDINGS) as arrays:
             self.data = {name: arrays[name] for name in arrays.files}
         self.field_labels = self.data.pop("field_labels")
-        rows = list(manifest.itertuples())
-        with ProcessPoolExecutor() as pool:
-            jobs = [(describe, photo_path(r, "segmented")) for r in rows]
-            jobs += [(border_pixels, photo_path(r, "color")) for r in rows]
-            values = list(pool.map(measure, jobs, chunksize=32))
-        self.descriptors, self.border = np.stack(values[: len(rows)]), np.stack(values[len(rows) :])
+        with np.load(FEATURES) as arrays:
+            self.descriptors = {name: arrays[name] for name in (*CONDITIONS, "camera")}
+            self.border = arrays["border"]
 
     def folds(self, repeat, by_leaf=True):
         kind = StratifiedGroupKFold if by_leaf else StratifiedKFold
         split = kind(self.params["evaluate"]["folds"], shuffle=True, random_state=repeat)
         groups = self.leaves if by_leaf else None
         return list(split.split(self.labels, self.labels, groups))
+
+    def stretches(self):
+        """Folds that hold out whole stretches of the shooting sequence, given by the camera's file numbers."""
+        number = self.manifest.photo.str.extract(r"(\d+)\D*$")[0].astype(int)
+        leaves = pd.DataFrame({"leaf": self.leaves, "label": self.labels, "number": number})
+        leaves = leaves.groupby("leaf").agg(label=("label", "first"), number=("number", "median"))
+        place = leaves.groupby("label").number.rank(method="first") - 1
+        size, folds = leaves.groupby("label").label.transform("size"), self.params["evaluate"]["folds"]
+        stretch = pd.Series(self.leaves).map((place * folds // size).astype(int)).to_numpy()
+        return [(0, np.flatnonzero(stretch != k), np.flatnonzero(stretch == k)) for k in range(folds)]
+
+    def evidence(self, name, recipe, probabilities):
+        """Save the scores of every held-out leaf in the form that release decisions need."""
+        setting = self.params["evaluate"]
+        right = [(probabilities[c].argmax(axis=2) == self.labels).mean(axis=0) for c in CONDITIONS]
+        frame = pd.DataFrame(dict(zip(CONDITIONS, right, strict=True)) | {"leaf": self.leaves, "label": self.labels})
+        table = frame.groupby("leaf").mean()
+        protocol = [
+            checksum(MANIFEST),
+            setting["folds"],
+            setting["repeats"],
+            CONDITIONS,
+            source("images"),
+            source("versions"),
+        ]
+        evidence = Evidence(
+            recipe=recipe,
+            protocol=fingerprint(protocol),
+            leaves=table.index.to_numpy(dtype=str),
+            labels=table.label.to_numpy(dtype=int),
+            scores=table[list(CONDITIONS)].to_numpy(),
+        )
+        EVIDENCE.mkdir(parents=True, exist_ok=True)
+        evidence.save(EVIDENCE / f"{name}.npz")
 
     def head(self, versions, train, alpha=None):
         return fit_head(*stack(self.data, versions, train, self.labels), alpha or self.params["train"]["alpha"])
@@ -72,17 +97,15 @@ class Study:
         head = self.head(versions, train, alpha)
         return repeat, test, {t: head.probabilities(self.data[t][test]) for t in tests}
 
-    def baseline_fold(self, name, repeat, train, test):
-        if name == "descriptors":
-            X = self.descriptors
-            inner = StratifiedGroupKFold(3, shuffle=True, random_state=repeat)
-            grid = {"svc__C": [1, 3, 10, 30], "svc__gamma": [0.01, 0.03, 0.1]}
-            model = GridSearchCV(make_pipeline(StandardScaler(), SVC()), grid, cv=inner)
-            model.fit(X[train], self.labels[train], groups=self.leaves[train])
-        else:
-            X = self.border
-            model = RandomForestClassifier(300, random_state=repeat).fit(X[train], self.labels[train])
-        return repeat, test, {"color": np.eye(len(CLASSES))[model.predict(X[test])]}
+    def descriptor_fold(self, repeat, train, test):
+        setting = self.params["descriptors"]
+        X, y = stack(self.descriptors, setting["versions"], train, self.labels)
+        model = make_classifier(setting).fit(X, y)
+        return repeat, test, {c: ONE_HOT[model.predict(self.descriptors[c][test])] for c in CONDITIONS}
+
+    def border_fold(self, repeat, train, test):
+        model = RandomForestClassifier(300, random_state=repeat).fit(self.border[train], self.labels[train])
+        return repeat, test, {"color": ONE_HOT[model.predict(self.border[test])]}
 
     def novelty_fold(self, repeat, train, test):
         setting = self.params["novelty"]
@@ -158,40 +181,49 @@ def field_test(study, versions, draws, seed):
     return out
 
 
-def monitor_test(study, folds, draws, seed):
-    """How often the novelty flag and the window check fire with and without a change."""
-    values = {}
-    for _, test, result in folds:
-        for name, p in result.items():
-            values.setdefault(name, []).append((test, p))
-    level, setting = study.params["novelty"]["false_alarm"], study.params["monitor"]
-    flagged = {n: round(float(np.mean(np.concatenate([p for _, p in v]) < level)), 4) for n, v in values.items()}
+def monitor_test(study, folds, seed, unchanged=20000, changed=1000, streams=40):
+    """Follow streams of photographs of unseen leaves, with and without a change, through the monitor.
 
+    Each stream belongs to one fold and draws one photograph of a random held-out leaf at a time.
+    """
+    setting, level = study.params["monitor"], study.params["novelty"]["false_alarm"]
+    names = ("color", "rotated", "darker", "blurred", "swapped_test", "field")
+    flagged = {n: round(float(np.mean(np.concatenate([p[n] for *_, p in folds]) < level)), 4) for n in names}
     rng = np.random.default_rng(seed)
-    alarms = {}
-    for name in ("color", "darker", "blurred", "rotated", "swapped_test", "field"):
-        for share in (1.0,) if name == "color" else (0.25, 1.0):
-            fired = 0
-            for _ in range(draws):
-                k = rng.integers(len(folds))
-                test, usual = values["color"][k]
-                # one photograph from each of `window` different unseen leaves
-                order = rng.permutation(len(test))
-                _, first = np.unique(study.leaves[test][order], return_index=True)
-                pick = order[rng.permutation(first)[: setting["window"]]]
-                window = usual[pick].copy()
-                changed = rng.random(len(pick)) < share
-                source = values[name][k][1]
-                window[changed] = rng.choice(source, changed.sum()) if name == "field" else source[pick][changed]
-                fired += check(window, setting["alpha"])["alarm"]
-            alarms[name if share == 1.0 else f"{name}_quarter"] = round(fired / draws, 4)
-    return {
+
+    def follow(name, share, length):
+        """Alarms of each fold's streams, and the number of photographs until each stream's first alarm."""
+        draws = []
+        for _, test, p in folds:
+            photographs = np.argsort(study.leaves[test], kind="stable").reshape(-1, 4)
+            size = (length, streams)
+            pick = photographs[rng.integers(0, len(photographs), size), rng.integers(0, 4, size)]
+            other = rng.choice(p["field"], size) if name == "field" else p[name][pick]
+            draws.append(np.where(rng.random(size) < share, other, p["color"][pick]))
+        draws = np.concatenate(draws, axis=1)
+        watch = Watch(setting["mean_run"], draws.shape[1])
+        alarms = np.array([watch.add(row) for row in draws])
+        first = np.where(alarms.any(axis=0), alarms.argmax(axis=0) + 1, np.inf)
+        return alarms.sum(axis=0).reshape(len(folds), streams).mean(axis=1), first
+
+    quiet, _ = follow("color", 0.0, unchanged)
+    per = 10000 / unchanged
+    result = {
         "level": level,
         "flagged": flagged,
-        "window": setting["window"],
-        "alpha": setting["alpha"],
-        "alarms": alarms,
+        "mean_run": setting["mean_run"],
+        "false_alarms_per_10000": round(float(quiet.mean() * per), 3),
+        "false_alarms_per_10000_worst_fold": round(float(quiet.max() * per), 3),
+        "changes": {},
     }
+    for name in names[1:]:
+        for share in (1.0, 0.25, 0.1) if name == "field" else (1.0, 0.25):
+            _, first = follow(name, share, changed)
+            entry = {q: float(np.quantile(first, v, method="higher")) for q, v in (("median", 0.5), ("p90", 0.9))}
+            entry = {k: v if np.isfinite(v) else None for k, v in entry.items()}
+            within = {f"within_{n}": round(float(np.mean(first <= n)), 4) for n in (32, 100, changed)}
+            result["changes"][name if share == 1 else f"{name}, {share:.0%}"] = entry | within
+    return result
 
 
 def main():
@@ -201,22 +233,39 @@ def main():
     released = study.params["train"]["versions"]
     all_folds = [(r, *fold) for r in repeats for fold in study.folds(r)]
     mixed_folds = [(r, *fold) for r in repeats for fold in study.folds(r, by_leaf=False)]
+    recipes = {
+        "network, all versions": ("released", released, None),
+        "network, color only": ("color_only", ["color"], None),
+        "network, no camera changes": ("no_camera", [v for v in released if v != "camera"], None),
+        "network, stronger penalty": ("stronger_penalty", released, 1000),
+    }
 
     runs = {
-        "network, all versions": [delayed(study.network_fold)(released, TESTS, *f) for f in all_folds],
-        "network, color only": [delayed(study.network_fold)(["color"], TESTS, *f) for f in all_folds],
+        name: [delayed(study.network_fold)(versions, TESTS, *f, alpha) for f in all_folds]
+        for name, (_, versions, alpha) in recipes.items()
+    }
+    runs |= {
         "network, leaves mixed": [delayed(study.network_fold)(released, ["color"], *f) for f in mixed_folds],
-        "descriptors": [delayed(study.baseline_fold)("descriptors", *f) for f in all_folds],
-        "border pixels": [delayed(study.baseline_fold)("border", *f) for f in all_folds],
+        "descriptors": [delayed(study.descriptor_fold)(*f) for f in all_folds],
+        "border pixels": [delayed(study.border_fold)(*f) for f in all_folds],
     }
     results = {"photographs": len(study.labels), "leaves": len(set(study.leaves)), "models": {}}
     kept = {}
     for name, jobs in runs.items():
         kept[name] = study.collect(jobs)
+        if name in recipes:
+            file, versions, alpha = recipes[name]
+            study.evidence(file, recipe(study.params, versions, alpha), kept[name])
+        if name == "descriptors":
+            described = fingerprint([study.params["descriptors"], source("features")])
+            study.evidence("descriptors", described, kept[name])
         results["models"][name] = {
             test: summarise(p, study.labels, study.leaves, draws, seed) for test, p in kept[name].items()
         }
         print(name, {t: r["accuracy"]["value"] for t, r in results["models"][name].items()}, flush=True)
+
+    jobs = [delayed(study.network_fold)(released, ["color"], *f) for f in study.stretches()]
+    results["unseen_stretches"] = summarise(study.collect(jobs)["color"][:1], study.labels, study.leaves, draws, seed)
     first = [f for f in all_folds if f[0] == 0]
     results["accuracy_by_alpha"] = {}
     for alpha in setting["alpha"]:
@@ -234,15 +283,10 @@ def main():
         for n, v in {"network, all versions": released, "network, color only": ["color"]}.items()
     }
     folds = run(delayed(study.novelty_fold)(*f) for f in all_folds)
-    results["monitor"] = monitor_test(study, folds, draws, seed)
+    results["monitor"] = monitor_test(study, folds, seed)
     RESULTS.mkdir(exist_ok=True)
     (RESULTS / "evaluation.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
-    print(
-        json.dumps(
-            {k: results[k] for k in ("accuracy_by_alpha", "calibration_error", "confusion", "field", "monitor")},
-            indent=1,
-        )
-    )
+    print(json.dumps({k: v for k, v in results.items() if k != "models"}, indent=1))
 
 
 if __name__ == "__main__":

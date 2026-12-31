@@ -1,0 +1,33 @@
+{
+  "outgoing_connections_blocked": false,
+  "no change": {
+    "seconds": 5,
+    "answered": 246,
+    "failed": 0
+  },
+  "new model": {
+    "finished": true,
+    "seconds": 15,
+    "answered": 540,
+    "failed": 0
+  },
+  "damaged model": {
+    "finished": false,
+    "seconds": 31,
+    "reason_in_the_log": true,
+    "answered": 1069,
+    "failed": 0
+  },
+  "rollback": {
+    "finished": true,
+    "seconds": 0,
+    "answered": 103,
+    "failed": 0
+  },
+  "killed pod": {
+    "finished": true,
+    "seconds": 7,
+    "answered": 297,
+    "failed": 3
+  }
+}

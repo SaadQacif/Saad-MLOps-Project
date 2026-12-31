@@ -14,46 +14,86 @@ stages:
     deps:
       - src/potato_leaf/embed.py
       - src/potato_leaf/images.py
+      - src/potato_leaf/versions.py
       - data/manifest.csv
       - data/raw/plantvillage
       - data/raw/field
       - artifacts/backbone.onnx
     outs: [artifacts/embeddings.npz]
+  features:
+    cmd: python -m potato_leaf.features
+    deps:
+      - src/potato_leaf/features.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/versions.py
+      - data/manifest.csv
+      - data/raw/plantvillage
+    outs: [artifacts/features.npz]
+  feature_study:
+    cmd: python -m potato_leaf.feature_study
+    deps:
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/feature_study.py
+      - src/potato_leaf/head.py
+      - data/manifest.csv
+      - artifacts/embeddings.npz
+      - artifacts/features.npz
+    params: [train, evaluate, descriptors]
+    metrics:
+      - results/features.json:
+          cache: false
   train:
     cmd: python -m potato_leaf.train
     deps:
       - src/potato_leaf/train.py
       - src/potato_leaf/head.py
+      - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
       - data/manifest.csv
       - artifacts/backbone.onnx
       - artifacts/embeddings.npz
-    params: [train, novelty]
+    params: [train, novelty, backbone]
     outs: [artifacts/bundle]
   evaluate:
     cmd: python -m potato_leaf.evaluate
     deps:
+      - src/potato_leaf/bets.py
       - src/potato_leaf/evaluate.py
+      - src/potato_leaf/feature_study.py
       - src/potato_leaf/features.py
       - src/potato_leaf/head.py
+      - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
-      - src/potato_leaf/monitor.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/train.py
+      - src/potato_leaf/versions.py
       - data/manifest.csv
-      - data/raw/plantvillage
       - artifacts/embeddings.npz
-    params: [train, evaluate, novelty, monitor]
+      - artifacts/features.npz
+    params: [train, evaluate, descriptors, novelty, monitor, backbone]
+    outs: [artifacts/evidence]
     metrics:
       - results/evaluation.json:
           cache: false
+  simulate:
+    cmd: python -m potato_leaf.simulate
+    deps:
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/simulate.py
+      - artifacts/evidence
+    params: [release]
+    metrics:
+      - results/release.json:
+          cache: false
   report:
     cmd: python -m potato_leaf.report
-    deps: [src/potato_leaf/report.py, results/evaluation.json]
+    deps: [src/potato_leaf/report.py, results/evaluation.json, results/release.json]
     plots:
       - results/accuracy.png:
           cache: false
       - results/monitor.png:
           cache: false
-  gate:
-    cmd: python -m potato_leaf.gate
-    deps: [src/potato_leaf/gate.py, results/evaluation.json]
-    params: [gate]
+      - results/release.png:
+          cache: false

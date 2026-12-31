@@ -14,6 +14,11 @@ train:
   alpha: 100  # strength of the L2 penalty
   seed: 0
 
+descriptors:  # support vector machine on the measured descriptors
+  versions: [color, camera]
+  C: 10
+  gamma: scale
+
 evaluate:
   alpha: [10, 30, 300, 1000]  # sensitivity only; the released value is never chosen from these
   folds: 5
@@ -26,12 +31,30 @@ novelty:
   false_alarm: 0.01
 
 monitor:
-  window: 32
+  mean_run: 10000  # photographs between two false alarms, on average, at least
+  fewest: 30       # with fewer predictions or labels the monitor gives no verdict
+  accuracy: 0.95   # labelled predictions are tested against this level
   alpha: 0.01
 
-# A model is released only when every line holds. Lower bounds are 95% bounds over leaves.
-gate:
-  unseen_leaves_balanced_accuracy_lower: 0.95
-  unseen_leaves_healthy_recall_lower: 0.80
-  new_background_accuracy_lower: 0.93
-  monitor_false_alarm_upper: 0.02
+# The rules of docs/promotion.md. Accuracy counts photographs of unseen leaves under one image
+# condition; recall is the share of one class that is recognised, averaged over the conditions.
+release:
+  alpha: 0.05
+  floor:  # every model must show at least this
+    accuracy, color: 0.95
+    accuracy, swapped_test: 0.93
+    accuracy, rotated: 0.95
+    accuracy, darker: 0.92
+    accuracy, blurred: 0.92
+    recall, early_blight: 0.92
+    recall, late_blight: 0.92
+    recall, healthy: 0.80
+  loss:  # a new model must show that it loses less than this against the served one
+    accuracy, color: 0.02
+    accuracy, swapped_test: 0.02
+    accuracy, rotated: 0.02
+    accuracy, darker: 0.02
+    accuracy, blurred: 0.02
+    recall, early_blight: 0.03
+    recall, late_blight: 0.03
+    recall, healthy: 0.12
