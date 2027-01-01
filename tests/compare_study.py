@@ -26,6 +26,7 @@ from potato_leaf.shift.summarise import RESULTS
 # Arrays: the largest difference for a single photograph, and the largest mean difference for one array.
 PROBABILITY, MEAN = 0.005, 0.0005
 SCORE = 0.001  # relative difference of a distance, of a similarity or of a property of the photograph
+RANK = 0.01  # a p-value of the novelty test, which moves in steps of 0.0023 to 0.0046 when two scores change places
 OTHER_CLASS = 0.002  # share of the photographs to which one method assigns another class
 
 # Numbers in the result files. Every number that no set below names is compared with the limit of a measure.
@@ -143,6 +144,7 @@ def array_differences(name, old, new):
             yield Difference(where, "missing array", np.inf, 0.0, "holds answers for other photographs")
             continue
         gap = np.abs(a - b)[known]
+        novelty = name.startswith("reference") or key.endswith("novelty_p") or key == "familiarity"
         if a.ndim == 2 and a.shape[1] == 3 and "properties" not in key:
             rows = known.all(axis=1)
             moved = float((a[rows].argmax(axis=1) != b[rows].argmax(axis=1)).mean())
@@ -152,6 +154,9 @@ def array_differences(name, old, new):
             yield Difference(where, "probability", float(gap.max()), PROBABILITY, text)
             text = f"the probabilities differ by {gap.mean():.5f} on average"
             yield Difference(where, "mean difference of the probabilities", float(gap.mean()), MEAN, text)
+        elif novelty:
+            text = f"a p-value differs by {gap.max():.4f}"
+            yield Difference(where, "p-value of the novelty test", float(gap.max()), RANK, text)
         elif name.startswith("occlusion"):  # the change of the log-odds by one covered square
             yield Difference(where, "influence of a square", float(gap.max()), SHARE, f"differs by {gap.max():.4f}")
         else:
@@ -218,13 +223,14 @@ def main(record=None):
     print(
         tables.table(head, [[k, f"{n:,}", f"{size:.2g}", f"{limit:.2g}", where] for k, n, size, limit, where in rows])
     )
-    if problems := [f"{d.where}: {d.kind}, {d.text}" for d in found if d.excessive]:
-        raise SystemExit("\n".join([f"\n{len(problems)} differences exceed their limits:", *problems[:100]]))
-    print("\nAll numbers agree with the repository within their limits, and all conclusions are the same.")
+    problems = [f"{d.where}: {d.kind}, {d.text}" for d in found if d.excessive]
     if record:
         kinds = {k: {"comparisons": n, "largest": size, "limit": limit} for k, n, size, limit, _ in rows}
         with open(record, "w", encoding="utf-8") as f:
-            f.write(json.dumps(origin() | {"differences": kinds}, indent=1) + "\n")
+            f.write(json.dumps(origin() | {"excessive": len(problems), "differences": kinds}, indent=1) + "\n")
+    if problems:
+        raise SystemExit("\n".join([f"\n{len(problems)} differences exceed their limits:", *problems[:100]]))
+    print("\nAll numbers agree with the repository within their limits, and all conclusions are the same.")
 
 
 if __name__ == "__main__":
