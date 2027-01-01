@@ -15,7 +15,7 @@ from potato_leaf.config import ROOT, load_params
 
 SOURCE = ROOT / "src/potato_leaf"
 # The registry imports the evaluation on field photographs only for a release in that scope, which no stage asks for.
-NOT_REACHED = {("release", "shift.gate"), ("release", "shift.measure")}
+NOT_REACHED = {("release", "shift.gate"), ("release", "shift.measure"), ("release", "shift.review")}
 STAGES = {
     f"{file}:{name}": stage
     for file in ("dvc.yaml", "research/dvc.yaml")
