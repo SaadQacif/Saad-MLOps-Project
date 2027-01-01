@@ -168,6 +168,7 @@ stages:
       - src/potato_leaf/recipes.py
       - src/potato_leaf/release.py
       - src/potato_leaf/scope.py
+      - src/potato_leaf/signature.py
       - src/potato_leaf/shift/__init__.py
       - src/potato_leaf/shift/align.py
       - src/potato_leaf/shift/audit.py
@@ -225,6 +226,7 @@ stages:
       - src/potato_leaf/release.py
       - src/potato_leaf/report.py
       - src/potato_leaf/scope.py
+      - src/potato_leaf/signature.py
       - src/potato_leaf/shift/__init__.py
       - src/potato_leaf/shift/align.py
       - src/potato_leaf/shift/audit.py

@@ -2,7 +2,8 @@
 
 `labels.py` prepares the photographs and the forms. `labels approve` writes the review, a file with every single answer
 of every expert and the name of the person who is responsible for it. The registry keeps this file and computes the
-agreement from the answers, so no summary has to be believed. docs/research/labels.md describes the procedure.
+agreement from the answers, so no summary has to be believed. docs/research/labels.md describes the procedure, and
+Section 9 of docs/research/theory.md proves the certificate.
 """
 
 import csv
@@ -16,25 +17,44 @@ from .. import CLASSES
 from ..predict import checksum
 from ..release import Refused
 
-SEED = 20270101
 ANSWERS = (*CLASSES, "other", "cannot tell")
 
 
-def place(*names):
-    """A position in an order that follows from the content of the photographs, and that nobody can choose."""
-    return hashlib.sha256(" ".join([str(SEED), *sorted(names)]).encode()).hexdigest()
+def place(seed, name):
+    """The position of a photograph in an order that depends on the seed. Without the seed nobody can foresee it."""
+    return hashlib.sha256(f"{seed} {name}".encode()).hexdigest()
 
 
-def drawn(rows, groups):
-    """One photograph of `groups` groups of every class in every collection, as the rows of the manifest state them."""
-    members = {}
+def domains(rows):
+    """The rows of every class in every collection. The labels of each of these sets have to be confirmed alone."""
+    found = {}
     for row in rows:
-        members.setdefault((row.get("collection", ""), row["label"]), {}).setdefault(row["group"], []).append(row)
-    found = []
-    for classes in members.values():
-        order = sorted(classes.values(), key=lambda group: place(*(r["sha256"] for r in group)))
-        found += [min(group, key=lambda r: place(r["sha256"])) for group in order[:groups]]
-    return sorted(found, key=lambda r: place(r["sha256"]))
+        found.setdefault((row.get("collection", ""), row["label"]), []).append(row)
+    return dict(sorted(found.items()))
+
+
+def drawn(rows, number, seed):
+    """`number` photographs of every class in every collection, or all of them if there are fewer.
+
+    Each photograph of such a set has the same chance, whatever its group, and none is drawn twice.
+    """
+    chosen = [sorted(part, key=lambda r: place(seed, r["sha256"]))[:number] for part in domains(rows).values()]
+    return sorted((r for part in chosen for r in part), key=lambda r: place(seed, r["sha256"]))
+
+
+def lower_share(confirmed, shown, size, alpha):
+    """The exact lower confidence limit for the share of `size` photographs that the experts would confirm.
+
+    `shown` of them were drawn at random without replacement, and `confirmed` of these were confirmed. The number of
+    confirmed photographs in the sample then has a hypergeometric distribution, whether or not the photographs depend
+    on each other. The limit is the smallest share that does not make the observed number improbable.
+    """
+    from scipy.stats import hypergeom
+
+    if not 0 <= confirmed <= shown <= size or not shown:
+        raise ValueError("Expected 0 <= confirmed <= shown <= size and at least one photograph that was shown.")
+    numbers = np.arange(confirmed, size - shown + confirmed + 1)  # what the sample leaves possible
+    return float(numbers[hypergeom.sf(confirmed - 1, size, numbers, shown) > alpha][0] / size)
 
 
 def majority(votes):
@@ -48,15 +68,15 @@ def read(manifest):
         return list(csv.DictReader(f))
 
 
-def check(review, manifest, rules):
+def check(review, manifest, rules, seed, attempt=1):
     """Decide from the single answers whether the published labels of the test partition are confirmed.
 
-    For every class, the share of the groups whose published label the majority confirms has to lie above the limit,
-    by the exact lower confidence limit of a binomial share. A photograph without a majority counts as not confirmed.
-    The photographs are the ones that `drawn` names, so no expert and no investigator can choose easy ones.
+    For every class in every collection, the share of the photographs whose published label the majority confirms has
+    to lie above the limit. A photograph without a majority counts as not confirmed. The photographs are the ones that
+    `drawn` names with the seed of the registry, so no expert and no investigator can choose easy ones. All sets have
+    to pass, so good labels of one collection cannot make up for bad ones of another. `attempt` counts the samples that
+    the registry has drawn so far, and the levels of all attempts together do not exceed `alpha`.
     """
-    from scipy.stats import beta
-
     try:
         experts, approved = review["experts"], review["approved_by"].strip()
         date.fromisoformat(review["date"])
@@ -68,21 +88,26 @@ def check(review, manifest, rules):
         raise Refused("The review of the labels belongs to another manifest.")
     if len({name.strip().lower() for name in experts}) < rules["experts"]:
         raise Refused(f"The review of the labels needs the answers of at least {rules['experts']} experts.")
-    asked, checks = drawn([r for r in read(manifest) if r["partition"] == "test"], rules["groups"]), []
+    test = domains(r for r in read(manifest) if r["partition"] == "test")
+    for collection in {c for c, _ in test}:
+        if missing := [label for label in CLASSES if (collection, label) not in test]:
+            raise Refused(f"The test partition has no photograph of the class {missing[0]} {collection}".strip() + ".")
+    asked = drawn([r for part in test.values() for r in part], rules["photographs"], seed)
     for name, answers in experts.items():
         if not all(answers.get(r["sha256"]) in ANSWERS for r in asked):
             raise Refused(f"The review lacks a permitted answer of {name} for a photograph that had to be shown.")
-    for label in CLASSES:
-        rows = [r for r in asked if r["label"] == label]
-        if len(rows) < rules["groups"]:
-            raise Refused(f"The test partition has fewer than {rules['groups']} groups of the class {label}.")
-        confirmed = sum(majority([a[r["sha256"]] for a in experts.values()]) == label for r in rows)
-        lower = float(beta.ppf(rules["alpha"], confirmed, len(rows) - confirmed + 1)) if confirmed else 0.0
+    checks, level = [], rules["alpha"] / (attempt * (attempt + 1))
+    for (collection, label), shown in domains(asked).items():
+        confirmed = sum(majority([a[r["sha256"]] for a in experts.values()]) == label for r in shown)
+        size = len(test[collection, label])
+        lower = lower_share(confirmed, len(shown), size, level)
+        name = f"{label}, {collection}" if collection else label
         checks.append(
             {
-                "check": f"published label confirmed, {label}: above {rules['agreement']:.0%}",
-                "value": round(confirmed / len(rows), 4),
-                "groups": len(rows),
+                "check": f"published label confirmed, {name}: above {rules['agreement']:.0%}",
+                "value": round(confirmed / len(shown), 4),
+                "photographs": len(shown),
+                "of": size,
                 "lower": round(lower, 4),
                 "passed": lower > rules["agreement"],
             }

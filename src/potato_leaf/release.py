@@ -2,14 +2,16 @@
 
     python -m potato_leaf.release propose               compare the new model with the served one
                                                         (--scope field --photographs FOLDER for use on farms)
+    python -m potato_leaf.release sample --manifest ..  draw the photographs whose labels the experts review
     python -m potato_leaf.release declare --manifest .. --review .. --bundle ..
                                                         fix the candidates for a set of new field photographs
     python -m potato_leaf.release rollback --reason ..  go back to the model served before
     python -m potato_leaf.release status                show the served model and the history
                                                         (--accept-history after a lost checkpoint)
 
-Exit codes: 0 the command took effect, 1 the new model was rejected, 2 nothing could be decided and
-nothing changed. docs/promotion.md states the rules.
+Every decision about the field is signed by an approver, with --approver and --key. Exit codes: 0 the command took
+effect, 1 the new model or the labels were rejected, 2 nothing could be decided and nothing changed.
+docs/promotion.md states the rules.
 """
 
 import argparse
@@ -17,6 +19,7 @@ import contextlib
 import csv
 import json
 import os
+import secrets
 import shutil
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
@@ -24,9 +27,9 @@ from pathlib import Path
 
 import numpy as np
 
-from . import CLASSES
+from . import CLASSES, signature
 from .bets import e_value
-from .config import BUNDLE, EVIDENCE, MANIFEST, REGISTRY, ROOT, fingerprint, load_params, source
+from .config import BUNDLE, EVIDENCE, MANIFEST, REGISTRY, ROOT, digest, fingerprint, load_params, source
 from .predict import BundleError, checksum, read_bundle
 from .scope import FIELD, LABORATORY, SCOPES
 
@@ -34,6 +37,7 @@ CONDITIONS = ("color", "swapped_test", "rotated", "darker", "blurred")
 
 
 TARGETS, LIMITS = ROOT / "research/data/targets.csv", ROOT / "research/params.yaml"  # of the study in research/
+APPROVERS = ROOT / "research/approvers"  # who may sign decisions about the field, in the format of OpenSSH
 ACCEPT = "Compare it with another record, such as MLflow, and then run `status --accept-history`."
 
 
@@ -160,6 +164,8 @@ class State:
 
     `plan` is the event that declared the candidates for the field photographs, as long as it can be used. It ends
     with the first change of the served model, because its candidates are compared with the one served before.
+    The candidates are numbered through all declarations, and the samples for the review of the labels through all
+    manifests. The errors of all of them together therefore stay below one limit, however long the registry is used.
     """
 
     served: str | None = None
@@ -168,6 +174,10 @@ class State:
     withdrawn: frozenset = frozenset()
     plan: dict | None = None
     evaluated: frozenset = frozenset()  # candidates of the plan
+    before: int = 0  # candidates of all earlier declarations
+    total: int = 0  # candidates of all declarations
+    samples: tuple = ()  # manifests whose labels were to be reviewed, in their order
+    closed: frozenset = frozenset()  # manifests with a complete review
 
     def refusal(self, model, scope):
         """Why this model cannot be released in this scope, or None."""
@@ -180,13 +190,13 @@ class State:
         return None
 
     def position(self, model):
-        """The place of a model among the declared candidates, from 1. Its level of error depends on this place."""
+        """The place of a model among all candidates that were ever declared, from 1. It decides the level of error."""
         names = [c["model"] for c in self.plan["candidates"]] if self.plan else []
         if model not in names:
             raise Refused(f"Model {model} was not declared as a candidate before the evaluation on field photographs.")
         if model in self.evaluated:
             raise Refused(f"Model {model} was already evaluated on these field photographs.")
-        return names.index(model) + 1
+        return self.before + names.index(model) + 1
 
 
 def external_record(event):
@@ -199,7 +209,7 @@ def external_record(event):
 
 def replay(events):
     """The state after a list of events. An event that the rules do not allow stops the replay."""
-    state, manifests = State(), set()
+    state = State()
     for event in events:
         action, model, scope = event["action"], event["model"], event.get("scope", LABORATORY)
         if scope not in SCOPES:
@@ -212,12 +222,19 @@ def replay(events):
             if terms != tuple(state.plan[k] for k in ("manifest", "review", "model")):
                 raise Refused("The history evaluates a candidate for the field on other terms than declared.")
             state = replace(state, evaluated=state.evaluated | {model})
-        if action == "declare":
+        if action == "sample":
+            if event["manifest"] in state.samples or len(event["seed"]) < 32:
+                raise Refused("The history draws photographs for the review of the labels a second time.")
+            state = replace(state, samples=(*state.samples, event["manifest"]))
+        elif action in ("declare", "decline"):
             names = [c["model"] for c in event["candidates"]]
-            if event["manifest"] in manifests or model != state.served or not names or len(set(names)) < len(names):
+            known = event["manifest"] in state.samples and event["manifest"] not in state.closed
+            if not known or model != state.served or not names or len(set(names)) < len(names):
                 raise Refused("The history holds a declaration of candidates that the rules do not allow.")
-            manifests.add(event["manifest"])
-            state = replace(state, plan=event, evaluated=frozenset())
+            state = replace(state, closed=state.closed | {event["manifest"]})
+            if action == "declare":
+                total = state.total + len(names)
+                state = replace(state, plan=event, evaluated=frozenset(), before=state.total, total=total)
         elif action == "release":
             if reason := state.refusal(model, scope):
                 raise Refused(f"The history holds a release that the rules do not allow. {reason}")
@@ -230,16 +247,24 @@ def replay(events):
                     raise Refused(f"The history releases {model} for the field without the comparison that it needs.")
             earlier = tuple(e for e in state.earlier if e != (model, scope))
             earlier += ((state.served, state.scope),) if state.served else ()
-            state = State(model, scope, earlier, state.withdrawn)
+            state = replace(state, served=model, scope=scope, earlier=earlier, plan=None, evaluated=frozenset())
         elif action == "rollback":
             if not state.earlier or (model, scope) != state.earlier[-1]:
                 raise Refused("The history holds a rollback with no model to return to.")
+            if (state.scope == FIELD) != (event.get("withdrawn") == FIELD):
+                raise Refused("The history withdraws a model for the field without saying so.")
             # a model that leaves the service is withdrawn completely, and one that stays loses the wider scope
             gone = {(state.served, state.scope)} | ({(state.served, LABORATORY)} if model != state.served else set())
-            state = State(model, scope, state.earlier[:-1], state.withdrawn | gone)
+            state = replace(state, served=model, scope=scope, earlier=state.earlier[:-1], plan=None)
+            state = replace(state, withdrawn=state.withdrawn | gone, evaluated=frozenset())
         elif action != "reject":
             raise Refused(f"The history holds an unknown action, {action!r}.")
     return state
+
+
+def concerns_field(event):
+    """Does the event need the signature of an approver?"""
+    return FIELD in (event.get("scope"), event.get("withdrawn"))
 
 
 def write(path, text):
@@ -263,15 +288,29 @@ class Registry:
     `manifest` lists the photographs from the laboratory. `examined` are manifests of field photographs whose results
     are known to the people who develop the models, such as the one of the study. None of their photographs can support
     a release. `limits` is the file with the external criteria, so a proposal cannot bring easier ones.
+
+    The checksums show whether the history is complete and unchanged. They do not show who wrote it. Every line about
+    the field therefore carries the signature of one of the `approvers`. `signer` is the name and the private key of the
+    person who gives the present command.
     """
 
-    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST, examined=(TARGETS,), limits=LIMITS):
+    def __init__(
+        self,
+        folder=REGISTRY,
+        pointer=None,
+        manifest=MANIFEST,
+        examined=(TARGETS,),
+        limits=LIMITS,
+        approvers=APPROVERS,
+        signer=None,
+    ):
         self.folder = Path(folder)
         self.history = self.folder / "history.jsonl"
         self.pointer = Path(pointer or ROOT / ".env")
         self.checkpoint = self.pointer.with_name(".release-checkpoint")
         self.clearance = self.folder / "served.json"
         self.manifest, self.examined, self.limits = manifest, tuple(examined), limits
+        self.approvers, self.signer, self.signed = approvers, signer, set()
 
     @contextlib.contextmanager
     def lock(self):
@@ -299,10 +338,39 @@ class Registry:
         before = ""
         for number, event in enumerate(events, 1):
             content = {k: v for k, v in event.items() if k != "sum"}
-            if event.get("before") != before or event.get("sum") != fingerprint(content):
+            if event.get("before") != before or event.get("sum") != digest(content):
                 raise Refused(f"Line {number} of the history was changed, or a line before it is missing.")
+            if concerns_field(event):
+                self.check_signature(event, number)
             before = event["sum"]
         return events
+
+    def check_signature(self, event, number):
+        """Refuse a line about the field that no approver signed. The checksum of the line covers the signature."""
+        known = event["sum"], checksum(self.approvers) if Path(self.approvers).exists() else None
+        if known in self.signed:
+            return
+        content = {k: v for k, v in event.items() if k not in ("sum", "signature")}
+        text, names = json.dumps(content, sort_keys=True), (event.get("signature"), event.get("approver"))
+        try:
+            signature.verify(text, *names, self.approvers, event["time"])
+        except signature.Invalid as error:
+            raise Refused(f"Line {number} of the history decides about the field without authority. {error}") from error
+        self.signed.add(known)
+
+    def sign(self, event):
+        """Add the name of the approver and the signature, which covers the line and the checksum of the one before."""
+        self.need_signer()
+        event = event | {"approver": self.signer[0]}
+        try:
+            event["signature"] = signature.sign(json.dumps(event, sort_keys=True), self.signer[1])
+        except signature.Invalid as error:
+            raise Refused(str(error)) from error
+        return event
+
+    def need_signer(self):
+        if self.signer is None:
+            raise Refused("A decision about the field needs the signature of an approver (--approver and --key).")
 
     def events(self):
         """The history, if it also reaches as far as the checkpoint."""
@@ -332,8 +400,11 @@ class Registry:
         self.mark(events)
         event = {"time": datetime.now(UTC).isoformat(timespec="seconds"), **event}
         event["before"] = events[-1]["sum"] if events else ""
-        events.append(event | {"sum": fingerprint(event)})
+        event = self.sign(event) if concerns_field(event) else event
+        events.append(event | {"sum": digest(event)})
         replay(events)
+        if concerns_field(event):
+            self.check_signature(events[-1], len(events))  # the key may belong to nobody on the list
         write(self.history, "".join(json.dumps(e) + "\n" for e in events))
 
     def point(self):
@@ -401,13 +472,33 @@ class Registry:
 
     def check_plan(self, plan):
         """The stored manifest of a plan, if its labels were reviewed and its test photographs had not been examined."""
+        manifest = self.check_unseen(plan)
+        if failed := Decision(False, self.check_labels(plan)).failed:
+            raise Refused(f"The review of the labels does not support a release for the field: {', '.join(failed)}.")
+        return manifest
+
+    def check_labels(self, plan):
+        """The criteria for the labels of a plan, computed from the stored answers of the experts."""
+        from .shift import review
+
+        samples = [e for e in self.events() if e["action"] == "sample"]
+        found = [(i, e["seed"]) for i, e in enumerate(samples, 1) if e["manifest"] == plan["manifest"]]
+        if not found:
+            raise Refused("The registry has not drawn the photographs for the review of these labels.")
+        folder, rules = self.folder / "evidence", load_params(self.limits)["review"]
+        answers = review.load(folder / f"{plan['review']}.json", plan["review"])
+        return review.check(answers, folder / f"{plan['manifest']}.csv", rules, found[0][1], found[0][0])
+
+    def check_unseen(self, plan):
+        """The stored manifest of a plan, if nobody had examined its test photographs before."""
         from .shift import review
 
         folder, rows, earlier = self.folder / "evidence", {}, [*plan["examined"]]
         for event in self.events():
-            if event.get("manifest") == plan["manifest"]:
-                break
-            earlier += [event["manifest"]] if event["action"] == "declare" else []
+            if event["action"] == "declare":
+                if event["manifest"] == plan["manifest"]:
+                    break
+                earlier.append(event["manifest"])
         for name in (plan["manifest"], *earlier):
             path = folder / f"{name}.csv"
             if not path.exists() or checksum(path) != name:
@@ -416,20 +507,40 @@ class Registry:
         known = {r["sha256"] for name in earlier for r in rows[name]}
         if seen := sum(r["partition"] == "test" and r["sha256"] in known for r in rows[plan["manifest"]]):
             raise Refused(f"{seen} photographs of the test partition were examined before this declaration.")
-        manifest = folder / f"{plan['manifest']}.csv"
-        answers = review.load(folder / f"{plan['review']}.json", plan["review"])
-        checks = review.check(answers, manifest, load_params(self.limits)["review"])
-        if failed := [c["check"] for c in checks if not c["passed"]]:
-            raise Refused(f"The review of the labels does not support a release for the field: {', '.join(failed)}.")
-        return manifest
+        return folder / f"{plan['manifest']}.csv"
+
+    def keep(self, manifest):
+        """Copy the manifests that a decision refers to, and return their checksums."""
+        folder = self.folder / "evidence"
+        folder.mkdir(parents=True, exist_ok=True)
+        for path in (manifest, *self.examined):
+            shutil.copyfile(path, folder / f"{checksum(path)}.csv")
+        return {"manifest": checksum(manifest), "examined": [checksum(m) for m in self.examined]}
+
+    def sample(self, manifest):
+        """Draw the photographs whose labels the experts review, and return the seed of the draw.
+
+        The seed is a random number that exists only after the manifest is fixed. Nobody can therefore arrange the
+        manifest or the files so that easy photographs are drawn. A manifest is sampled once.
+        """
+        with self.lock(), unchanged_on_error():
+            self.need_signer()
+            event = {"action": "sample", "model": self.state().served, "scope": FIELD, "failed": []}
+            event |= self.keep(manifest) | {"seed": secrets.token_hex(16)}
+            self.check_unseen(event)
+            self.record(event)
+            self.point()
+            return event["seed"]
 
     def declare(self, bundles, manifest, review):
         """Fix the candidates, their order, the limits and the served model before any of them is evaluated.
 
         The order decides how much evidence each candidate needs. After this step no other candidate can be evaluated
-        on these photographs, so what the evaluation reveals cannot influence which models are compared.
+        on these photographs, so what the evaluation reveals cannot influence which models are compared. The first
+        complete review of the labels counts. If it does not confirm them, the manifest cannot be used any more.
         """
         with self.lock(), unchanged_on_error():
+            self.need_signer()
             state, folder = self.state(), self.folder / "evidence"
             if state.served is None:
                 raise Refused("A model has to be released for the laboratory first.")
@@ -437,16 +548,17 @@ class Registry:
                 {"model": read_bundle(b)["version"], "bundle": checksum(Path(b) / "bundle.json")} for b in bundles
             ]
             event = {"action": "declare", "model": state.served, "scope": FIELD, "candidates": candidates}
-            event |= {"manifest": checksum(manifest), "review": checksum(review), "failed": []}
-            event |= {"examined": [checksum(m) for m in self.examined]}
+            event |= self.keep(manifest) | {"review": checksum(review), "failed": []}
             event |= {"limits": load_params(self.limits)["promotion"]}
-            folder.mkdir(parents=True, exist_ok=True)
-            for path in (manifest, *self.examined):
-                shutil.copyfile(path, folder / f"{checksum(path)}.csv")
             shutil.copyfile(review, folder / f"{event['review']}.json")
-            self.check_plan(event)
+            self.check_unseen(event)
+            checks = self.check_labels(event)
+            decision = Decision(all(c["passed"] for c in checks), checks)
+            if not decision.release:
+                event |= {"action": "decline", "failed": decision.failed}
             self.record(event)
             self.point()
+            return decision
 
     def store(self, bundle, model):
         """Copy a bundle into the registry and return the checksum of its description."""
@@ -504,13 +616,16 @@ class Registry:
         measurement from outside is accepted. The served model can be proposed for the field as well.
         """
         with self.lock(), unchanged_on_error():
+            if photographs:
+                self.need_signer()
             info, scope = read_bundle(bundle), FIELD if photographs else LABORATORY
             model, state, events = info["version"], self.state(), self.events()
             if reason := state.refusal(model, scope):
                 raise Refused(reason)
             if scope == FIELD:
-                declared = state.position(model), checksum(Path(bundle) / "bundle.json")
-                if state.plan["candidates"][declared[0] - 1]["bundle"] != declared[1]:
+                state.position(model)  # refuses a model that was not declared
+                description = {"model": model, "bundle": checksum(Path(bundle) / "bundle.json")}
+                if description not in state.plan["candidates"]:
                     raise Refused(f"The description of model {model} is not the one that was declared.")
             if state.served:
                 self.verify(state.served)
@@ -567,7 +682,8 @@ class Registry:
             self.verify(model)
             self.check_external(self.release_of(model, scope))
             event = {"action": "rollback", "model": model, "replaces": state.served, "reason": reason}
-            self.record(event | ({"scope": scope} if scope != LABORATORY else {}))
+            event |= {"scope": scope} if scope != LABORATORY else {}
+            self.record(event | ({"withdrawn": state.scope} if state.scope != LABORATORY else {}))
             self.point()
             return model
 
@@ -585,21 +701,27 @@ def unchanged_on_error():
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Release, reject or withdraw a model.")
     commands = parser.add_subparsers(dest="command", required=True)
-    propose = commands.add_parser("propose")
+    signed = argparse.ArgumentParser(add_help=False)
+    signed.add_argument("--approver", help="the name in research/approvers, for decisions about the field")
+    signed.add_argument("--key", type=Path, help="the private key of OpenSSH that belongs to this name")
+    propose = commands.add_parser("propose", parents=[signed])
     propose.add_argument("--bundle", type=Path, default=BUNDLE)
     propose.add_argument("--evidence", type=Path, default=EVIDENCE / "released.npz")
     propose.add_argument("--scope", choices=SCOPES, default=LABORATORY)
     propose.add_argument("--photographs", type=Path, default=ROOT / "research/photographs")
-    declare = commands.add_parser("declare")
+    sample = commands.add_parser("sample", parents=[signed])
+    sample.add_argument("--manifest", type=Path, required=True, help="the field photographs, with their partitions")
+    declare = commands.add_parser("declare", parents=[signed])
     declare.add_argument("--manifest", type=Path, required=True, help="the field photographs, with their partitions")
     declare.add_argument("--review", type=Path, required=True, help="written by `shift.labels approve`")
     declare.add_argument("--bundle", type=Path, nargs="+", default=[BUNDLE], help="the candidates in their order")
-    commands.add_parser("rollback").add_argument("--reason", required=True)
+    commands.add_parser("rollback", parents=[signed]).add_argument("--reason", required=True)
     commands.add_parser("status").add_argument(
         "--accept-history", action="store_true", help="trust the history as it is and write a new checkpoint"
     )
     args = parser.parse_args(argv)
-    registry = Registry()
+    signer = (args.approver, args.key) if getattr(args, "key", None) and args.approver else None
+    registry = Registry(signer=signer)
     try:
         if args.command == "propose":
             photographs = args.photographs if args.scope == FIELD else None
@@ -611,10 +733,16 @@ def main(argv=None):
             state = registry.state()
             print("released" if decision.release else "rejected", "| serving", state.served, "| scope", state.scope)
             return 0 if decision.release else 1
-        if args.command == "declare":
-            registry.declare(args.bundle, args.manifest, args.review)
-            print("declared", *(c["model"] for c in registry.state().plan["candidates"]))
+        if args.command == "sample":
+            print("seed", registry.sample(args.manifest))
             return 0
+        if args.command == "declare":
+            decision = registry.declare(args.bundle, args.manifest, args.review)
+            for c in decision.checks:
+                print(f"{'pass' if c['passed'] else 'FAIL'}  {c['check']}  (at least {c['lower']:.1%})")
+            names = [c["model"] for c in registry.events()[-1]["candidates"]]
+            print("declared" if decision.release else "declined", *names)
+            return 0 if decision.release else 1
         if args.command == "rollback":
             print("serving", registry.rollback(args.reason))
             return 0

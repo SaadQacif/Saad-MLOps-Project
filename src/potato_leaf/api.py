@@ -12,7 +12,9 @@ Settings come from the environment. POTATO_LEAF_LOG is the file that receives on
 or "-" for the standard output. POTATO_LEAF_TOKEN, when set, has to be sent as a bearer token with
 every photograph. POTATO_LEAF_SLOTS is the number of photographs handled at the same time, and
 POTATO_LEAF_THREADS the number of processor threads for each of them. POTATO_LEAF_ADMIN_PORT opens a
-second port for /health and /metrics, which still answers when the first one is full. POTATO_LEAF_SCOPE
+second port, which offers /health and /metrics and nothing else, and still answers when the first one is
+full. The first port then has no /metrics. POTATO_LEAF_UPLOAD_SECONDS limits the time for one request
+(see `server`). POTATO_LEAF_SCOPE
 is `laboratory` or `field`. In the second case the service starts only with a model that the registry
 has released for photographs from farms, and it applies the abstention threshold of that release.
 """
@@ -37,7 +39,6 @@ from prometheus_client import (
     ProcessCollector,
     generate_latest,
 )
-from werkzeug.serving import make_server
 
 from .bets import Watch
 from .config import ROOT, load_params
@@ -78,7 +79,7 @@ class Metrics:
 
 
 def create_app(predictor=None, log=None, token=None, slots=None, diagnostics=None):
-    app = Flask(__name__)
+    app = Flask(__name__, static_folder=None)
     app.config["MAX_CONTENT_LENGTH"] = MAX_BYTES
     predictor = predictor or Predictor(threads=int(os.environ.get("POTATO_LEAF_THREADS", 1)))
     log = str(log or os.environ.get("POTATO_LEAF_LOG") or ROOT / "predictions.jsonl")
@@ -156,14 +157,12 @@ def create_app(predictor=None, log=None, token=None, slots=None, diagnostics=Non
         def diagnose():
             return answer(lambda found: public(found) | {"diagnostics": asdict(found)})
 
-    @app.get("/health")
     def health():
         stuck = any(time.monotonic() - start > STUCK for start in list(in_work.values()))
         status = "stuck" if stuck else "ok"
         about = {"model": predictor.version, "scope": predictor.scope, "classes": predictor.classes}
         return jsonify(status=status, **about), 503 if stuck else 200
 
-    @app.get("/metrics")
     def show_metrics():
         return generate_latest(metrics.registry), 200, {"Content-Type": CONTENT_TYPE_LATEST}
 
@@ -176,7 +175,14 @@ def create_app(predictor=None, log=None, token=None, slots=None, diagnostics=Non
         metrics.failures.labels("predict").inc()
         return jsonify(error="The service could not answer."), 500
 
+    app.get("/health")(health)
     if port := os.environ.get("POTATO_LEAF_ADMIN_PORT"):
-        server = make_server("0.0.0.0", int(port), app, threaded=True)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        from .server import AdminServer
+
+        admin = Flask("admin", static_folder=None)
+        admin.get("/health")(health)
+        admin.get("/metrics")(show_metrics)
+        AdminServer("0.0.0.0", int(port), admin).start()
+    else:
+        app.get("/metrics")(show_metrics)
     return app

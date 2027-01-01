@@ -203,7 +203,7 @@ def sample(tmp_path, monkeypatch):
         shade, exif = zlib.crc32(name.encode()) % 200, Image.Exif()
         exif[0x0132], exif[0x0112] = "2023:02:15 10:00:00", 6  # the time of the photograph, and a turned camera
         Image.new("RGB", (40, 30), (shade, 90, 90)).save(tmp_path / f"originals/{name}.jpg", exif=exif)
-    monkeypatch.setattr(labels, "GROUPS", 4)
+    monkeypatch.setattr(labels, "NUMBER", 4)
     labels.main(["draw", str(tmp_path / "kit"), *manifest_of(tmp_path), "--photographs", str(tmp_path / "originals")])
     return tmp_path / "kit"
 
@@ -219,9 +219,10 @@ def returned(folder, expert, change=lambda label, i: label):
     labels.write_table(folder / f"form-{expert}.csv", [("photograph", "class", "remark"), *rows])
 
 
-def test_the_sample_hides_the_published_label_and_holds_one_photograph_of_a_group(sample):
+def test_the_sample_hides_the_published_label_and_holds_equal_numbers_of_every_class(sample):
     key = pd.read_csv(sample / "key.csv", dtype=str)
-    assert len(key) == 2 * 3 * 4 == key.group.nunique() == len(list((sample / "photographs").iterdir()))
+    assert len(key) == 2 * 3 * 4 == key.sha256.nunique() == len(list((sample / "photographs").iterdir()))
+    assert set(key.groupby(["collection", "label"]).size()) == {4}
     assert set(key.collection) == {"tanzania-2023", "tanzania-2025"} and not key.label.is_monotonic_increasing
     text = (sample / "form.csv").read_text()
     assert not any(word in text for word in (*CLASSES, "tanzania", *key.sha256, *key.group))
@@ -257,23 +258,28 @@ def test_the_approved_review_holds_every_answer_and_passes_the_check_of_the_regi
     key = pd.read_csv(sample / "key.csv", dtype=str)
     assert found["approved_by"] == "A. Name" and set(found["experts"]["a"]) == set(key.sha256)
     assert sum(a != b for a, b in zip(found["experts"]["a"].values(), found["experts"]["c"].values(), strict=True)) == 1
-    rules = {"experts": 3, "groups": 4, "agreement": 0.3, "alpha": 0.05}
-    checks = review.check(found, manifest, rules)
+    rules = {"experts": 3, "photographs": 4, "agreement": 0.5, "alpha": 0.1}
+    checks = review.check(found, manifest, rules, labels.SEED)
     assert [c["passed"] for c in checks] == [True] * 3
-    assert checks[0]["lower"] == pytest.approx(0.05 ** (1 / 4), abs=1e-4)
-    assert not any(c["passed"] for c in review.check(found, manifest, rules | {"agreement": 0.5}))
-    with pytest.raises(Refused, match="fewer than 7 groups|permitted answer"):
-        review.check(found, manifest, rules | {"groups": 7})
-    assert load_params(summarise.HOME / "params.yaml")["review"]["groups"] == 40
+    # four of twelve photographs were confirmed, and with six right ones this has the probability 15/495
+    assert checks[0]["of"] == 12 and checks[0]["lower"] == round(7 / 12, 4)
+    assert not any(c["passed"] for c in review.check(found, manifest, rules | {"agreement": 0.6}, labels.SEED))
+    with pytest.raises(Refused, match="permitted answer"):
+        review.check(found, manifest, rules | {"photographs": 7}, labels.SEED)
+    with pytest.raises(Refused, match="permitted answer"):
+        review.check(found, manifest, rules, "another seed")
+    assert load_params(summarise.HOME / "params.yaml")["review"]["photographs"] == 40
 
 
-def test_the_drawn_photographs_follow_from_the_content_alone():
-    rows = [{"sha256": f"{i:064x}", "label": "healthy", "group": str(i // (1 + i % 3))} for i in range(60)]
-    found = review.drawn(rows, 10)
-    renamed = [r | {"group": f"g{r['group']}"} for r in reversed(rows)]
-    assert [r["sha256"] for r in review.drawn(renamed, 10)] == [r["sha256"] for r in found]
-    assert len({r["group"] for r in found}) == 10
-    assert [r for r in review.drawn(rows, 5)] == [r for r in found if r in review.drawn(rows, 5)]
+def test_the_drawn_photographs_follow_from_the_seed_and_the_content():
+    rows = [{"sha256": f"{i:064x}", "label": "healthy", "group": str(i // 3)} for i in range(60)]
+    found = review.drawn(rows, 10, "seed")
+    assert review.drawn(list(reversed(rows)), 10, "seed") == found and len(found) == 10
+    assert review.drawn(rows, 10, "other") != found and len(review.drawn(rows, 99, "seed")) == 60
+    times = np.zeros(60)
+    for seed in range(2000):
+        times[[int(r["sha256"], 16) for r in review.drawn(rows, 10, seed)]] += 1
+    assert np.abs(times / 2000 - 1 / 6).max() < 0.04  # every photograph has the same chance
 
 
 def test_kappa_agrees_with_scikit_learn():

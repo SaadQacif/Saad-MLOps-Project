@@ -57,6 +57,6 @@ promotion:  # docs/research/promotion.md
 
 review:  # docs/research/labels.md, what a release for the field needs beside the measurements
   experts: 3
-  groups: 40  # of each class in the test partition
+  photographs: 40  # of each class from each collection in the test partition, drawn at random
   agreement: 0.8  # lower confidence limit of the share of published labels that the majority confirms
-  alpha: 0.05
+  alpha: 0.05  # for all samples that the registry ever draws together

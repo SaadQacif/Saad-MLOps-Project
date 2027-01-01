@@ -9,6 +9,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 0.26638836995123033,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -27,6 +28,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 0.576754376947146,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.004,
      "combined": null,
@@ -45,6 +47,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 7.987498596416987,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.604,
      "combined": null,
@@ -508,7 +511,12 @@
       "value": 0.12373737373737374,
       "low": 0.08375603260733665,
       "high": 0.16756144199409842
-     }
+     },
+     "risk_by_class": [
+      0.06097560975609756,
+      0.19047619047619047,
+      0.14150943396226415
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.7505555555555555,
@@ -523,7 +531,12 @@
       "value": 0.13619452564443263,
       "low": 0.08975901237600517,
       "high": 0.18494920477676846
-     }
+     },
+     "risk_by_class": [
+      0.09013438216978041,
+      0.19114688128772633,
+      0.1381909547738693
+     ]
     }
    },
    "replication": {
@@ -540,7 +553,12 @@
       "value": 0.5290482076637825,
       "low": 0.486587449518484,
       "high": 0.5692927254573834
-     }
+     },
+     "risk_by_class": [
+      0.9191919191919192,
+      0.28688524590163933,
+      0.31716417910447764
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.47709207807118253,
@@ -555,7 +573,12 @@
       "value": 0.4885490488623648,
       "low": 0.44381216020251524,
       "high": 0.5304363100488204
-     }
+     },
+     "risk_by_class": [
+      0.9214046822742474,
+      0.27551942186088535,
+      0.3167752442996742
+     ]
     }
    }
   },
@@ -567,7 +590,12 @@
      "low": 0.0,
      "high": 0.0
     },
-    "risk": null
+    "risk": null,
+    "risk_by_class": [
+     null,
+     null,
+     null
+    ]
    },
    "replication": {
     "coverage": {
@@ -575,7 +603,12 @@
      "low": 0.0,
      "high": 0.0
     },
-    "risk": null
+    "risk": null,
+    "risk_by_class": [
+     null,
+     null,
+     null
+    ]
    }
   }
  },
@@ -589,6 +622,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 0.6016036502088814,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -607,6 +641,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 1.9386701435791494,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.07,
      "combined": null,
@@ -625,6 +660,7 @@
     "sums over groups": 0.8116915352796297,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 89.64444555123016,
+    "groups of one plant": 1,
     "stability, group": {
      "found": 0.968,
      "combined": 0.8420727290167959,
@@ -1088,7 +1124,12 @@
       "value": 0.14629629629629629,
       "low": 0.10733282369035164,
       "high": 0.18795654739037373
-     }
+     },
+     "risk_by_class": [
+      0.15789473684210525,
+      0.16580310880829016,
+      0.10828025477707007
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.786984126984127,
@@ -1103,7 +1144,12 @@
       "value": 0.16638402110420203,
       "low": 0.1237446164779751,
       "high": 0.21108735081138044
-     }
+     },
+     "risk_by_class": [
+      0.21280552603613173,
+      0.1763157894736842,
+      0.09672131147540983
+     ]
     }
    },
    "replication": {
@@ -1120,7 +1166,12 @@
       "value": 0.6013745704467354,
       "low": 0.5763045960738797,
       "high": 0.625173158120569
-     }
+     },
+     "risk_by_class": [
+      0.9851576994434137,
+      0.15019762845849802,
+      0.6536585365853659
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.39916133860611475,
@@ -1135,7 +1186,12 @@
       "value": 0.5287863918874713,
       "low": 0.504851103773205,
       "high": 0.5533704985741796
-     }
+     },
+     "risk_by_class": [
+      0.9871595330739299,
+      0.14734950584007186,
+      0.6554487179487178
+     ]
     }
    }
   },
@@ -1151,7 +1207,12 @@
      "value": 0.11691542288557213,
      "low": 0.07979266577146876,
      "high": 0.16121109937433978
-    }
+    },
+    "risk_by_class": [
+     0.1342281879194631,
+     0.12883435582822086,
+     0.06666666666666667
+    ]
    },
    "replication": {
     "coverage": {
@@ -1163,7 +1224,12 @@
      "value": 0.6104702750665484,
      "low": 0.5829560665218237,
      "high": 0.637347698192611
-    }
+    },
+    "risk_by_class": [
+     0.9899799599198397,
+     0.11029411764705882,
+     0.6772727272727272
+    ]
    }
   }
  },
@@ -1177,6 +1243,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 0.48932333910261144,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -1195,6 +1262,7 @@
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 1.2268839657906123,
+    "groups of one plant": 0,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -1213,6 +1281,7 @@
     "sums over groups": 0.9289067148935897,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 23.874123057127704,
+    "groups of one plant": 1,
     "stability, group": {
      "found": 0.615,
      "combined": null,
@@ -1684,7 +1753,12 @@
       "value": 0.1308411214953271,
       "low": 0.08644912054059425,
       "high": 0.17964496873760363
-     }
+     },
+     "risk_by_class": [
+      0.046052631578947366,
+      0.028985507246376812,
+      1.0
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.6183333333333333,
@@ -1699,7 +1773,12 @@
       "value": 0.16179557564992736,
       "low": 0.1088829041550541,
       "high": 0.21851370561411987
-     }
+     },
+     "risk_by_class": [
+      0.09920497753197373,
+      0.028195488721804513,
+      1.0
+     ]
     }
    },
    "replication": {
@@ -1716,7 +1795,12 @@
       "value": 0.7598371777476255,
       "low": 0.7213035504030433,
       "high": 0.795233290849213
-     }
+     },
+     "risk_by_class": [
+      0.9951573849878934,
+      0.35135135135135137,
+      0.696078431372549
+     ]
     },
     "groups": {
      "balanced_accuracy": 0.36582115065697157,
@@ -1731,7 +1815,12 @@
       "value": 0.6943989518506387,
       "low": 0.6474937968981653,
       "high": 0.7378344366415562
-     }
+     },
+     "risk_by_class": [
+      0.9871509336988179,
+      0.35135135135135137,
+      0.6978260869565216
+     ]
     }
    }
   },
@@ -1747,7 +1836,12 @@
      "value": 0.1308411214953271,
      "low": 0.08644912054059425,
      "high": 0.17964496873760363
-    }
+    },
+    "risk_by_class": [
+     0.046052631578947366,
+     0.028985507246376812,
+     1.0
+    ]
    },
    "replication": {
     "coverage": {
@@ -1759,7 +1853,12 @@
      "value": 0.7598371777476255,
      "low": 0.7213035504030433,
      "high": 0.795233290849213
-    }
+    },
+    "risk_by_class": [
+     0.9951573849878934,
+     0.35135135135135137,
+     0.696078431372549
+    ]
    }
   }
  }

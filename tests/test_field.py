@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import shutil
+import subprocess
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -23,7 +24,7 @@ from potato_leaf import CLASSES, release
 from potato_leaf.api import create_app
 from potato_leaf.backbone import Embedder
 from potato_leaf.classifiers import Linear
-from potato_leaf.config import MANIFEST, ROOT, fingerprint, load_params
+from potato_leaf.config import MANIFEST, ROOT, digest, load_params
 from potato_leaf.images import preprocess
 from potato_leaf.novelty import fit_novelty
 from potato_leaf.predict import FILES, BundleError, Predictor, checksum, drawn_leaf, identity
@@ -39,6 +40,18 @@ STRANGE = (20, 20, 250)
 COST = {"latency_ms": 20.0, "memory_mb": 200}
 # with 38 healthy leaves, a third proposal cannot prove a loss of less than 15 points
 THIRD = RULES | {"loss": RULES["loss"] | {"recall, healthy": 0.2}}
+
+
+SHOWN = 30  # photographs of each class that the experts see
+
+
+def approver(folder, name):
+    """A person with a new key, who is added to the list of approvers in this folder."""
+    key = folder / f"key-{name}"
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "", "-f", str(key)], check=True)
+    with open(folder / "approvers", "a", encoding="utf-8") as f:
+        f.write(f'{name} namespaces="potato-leaf-registry" {key.with_suffix(".pub").read_text()}')
+    return name, key
 
 
 def photograph(color, rng):
@@ -65,9 +78,9 @@ def network(path):
     save(helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)], ir_version=8), path)
 
 
-def reviewed(listed, path, experts=("a", "b", "c"), answer=lambda label, expert, i: label, **more):
+def reviewed(listed, path, seed, experts=("a", "b", "c"), answer=lambda label, expert, i: label, **more):
     """The review of a manifest. `answer` decides what an expert says to the i-th photograph that was shown."""
-    asked = review.drawn([r for r in review.read(listed) if r["partition"] == "test"], 30)
+    asked = review.drawn([r for r in review.read(listed) if r["partition"] == "test"], SHOWN, seed)
     found = {"manifest": checksum(listed), "approved_by": "S. Qacif", "date": "2027-01-01"}
     found["experts"] = {e: {r["sha256"]: answer(r["label"], e, i) for i, r in enumerate(asked)} for e in experts}
     path.write_text(json.dumps(found | more))
@@ -97,11 +110,11 @@ class Farm:
                 csv.writer(f).writerows([("sha256", "label", "group", "partition"), *kept])
         params = yaml.safe_load((ROOT / "research/params.yaml").read_text(encoding="utf-8"))
         limits = params["promotion"] | {"group": 2, "timed": 4, "latency_ms": 2000, "class_loss": 0.2}
-        both = {"promotion": limits, "review": params["review"] | {"groups": 30}}
+        both = {"promotion": limits, "review": params["review"] | {"photographs": SHOWN}}
         (folder / "params.yaml").write_text(yaml.safe_dump(both))
         self.field = Field(folder / "photographs", folder / "targets.csv", folder / "params.yaml")
         self.later = folder / "later.csv"
-        self.reviews = {m: reviewed(m, m.with_suffix(".json")) for m in (self.field.manifest, self.later)}
+        self.signer = approver(folder, "saad")
         network(folder / "backbone.onnx")
         self.embedder = Embedder(folder / "backbone.onnx")
         self.leaves = np.repeat(np.arange(200), 2)
@@ -130,9 +143,15 @@ class Farm:
         (folder / "bundle.json").write_text(json.dumps({"version": identity(info), **info}))
         return folder
 
-    def declare(self, registry, *bundles, manifest=None):
+    def review(self, registry, listed, **answers):
+        """Let the registry draw the photographs, unless it has done so, and write the review of the experts."""
+        name, events = checksum(listed), registry.events()
+        drawn = [e["seed"] for e in events if e["action"] == "sample" and e["manifest"] == name]
+        return reviewed(listed, registry.folder / "r.json", *(drawn or [registry.sample(listed)]), **answers)
+
+    def declare(self, registry, *bundles, manifest=None, **answers):
         manifest = manifest or self.field.manifest
-        registry.declare(bundles, manifest, self.reviews[manifest])
+        return registry.declare(bundles, manifest, self.review(registry, manifest, **answers))
 
 
 @pytest.fixture(scope="module")
@@ -141,7 +160,8 @@ def farm(tmp_path_factory):
 
 
 def registry_of(farm, folder, examined=()):
-    return Registry(folder / "registry", folder / ".env", examined=examined, limits=farm.field.params)
+    people = {"approvers": farm.folder / "approvers", "signer": farm.signer}
+    return Registry(folder / "registry", folder / ".env", examined=examined, limits=farm.field.params, **people)
 
 
 @pytest.fixture
@@ -156,11 +176,13 @@ def service(registry, scope="field", **more):
     return Predictor(registry.bundle(model), 1, scope, **({"record": registry.clearance} | more))
 
 
-def append(registry, event):
-    """What somebody with access to the files can write: a line with fitting checksums, and a fitting checkpoint."""
+def append(registry, event, signed=True):
+    """What an approver can write by hand: a line with fitting checksums and a signature, and a fitting checkpoint."""
     events = registry.events()
+    event = {k: v for k, v in event.items() if k not in ("signature", "approver")}
     event = {"time": "2027-01-01T00:00:00+00:00", "failed": [], **event, "before": events[-1]["sum"]}
-    line = json.dumps(event | {"sum": fingerprint(event)}) + "\n"
+    event = registry.sign(event) if signed else event
+    line = json.dumps(event | {"sum": digest(event)}) + "\n"
     registry.history.write_text(registry.history.read_text() + line)
     registry.mark(registry.chain())
 
@@ -234,12 +256,15 @@ def test_photographs_that_were_examined_cannot_support_a_release(farm, tmp_path,
 
 
 def test_the_registry_of_the_repository_counts_the_photographs_of_the_study_as_examined(farm, tmp_path, monkeypatch):
-    registry = Registry(tmp_path / "registry", tmp_path / ".env")
+    people = {"approvers": farm.folder / "approvers", "signer": farm.signer}
+    registry = Registry(tmp_path / "registry", tmp_path / ".env", **people)
     registry.propose(farm.bundle("good"), evidence(0.965), RULES)
-    answers = reviewed(release.TARGETS, tmp_path / "review.json")
+    with pytest.raises(Refused, match="642 photographs of the test partition were examined"):
+        registry.sample(release.TARGETS)
+    answers = reviewed(release.TARGETS, tmp_path / "review.json", 0)
     with pytest.raises(Refused, match="642 photographs of the test partition were examined"):
         registry.declare([farm.bundle("good")], release.TARGETS, answers)
-    assert registry.state().plan is None
+    assert registry.state().plan is None and len(registry.events()) == 1
 
 
 @pytest.mark.parametrize(
@@ -251,22 +276,44 @@ def test_the_registry_of_the_repository_counts_the_photographs_of_the_study_as_e
         ({"date": "soon"}, "not complete"),
         ({"manifest": "0" * 64}, "another manifest"),
         ({"answer": lambda label, expert, i: "blight" if i == 7 else label}, "permitted answer of a"),
-        ({"answer": lambda label, expert, i: "cannot tell" if i % 4 == 0 and expert != "a" else label}, "not support"),
-        ({"answer": lambda label, expert, i: "late_blight"}, "confirmed, early_blight: above 80%, .*healthy"),
     ],
 )
-def test_labels_without_a_sufficient_review_stop_the_declaration(farm, registry, tmp_path, change, reason):
+def test_an_incomplete_review_changes_nothing(farm, registry, tmp_path, change, reason):
     good = farm.bundle("good")
     registry.propose(good, evidence(0.965), RULES)
     with pytest.raises(Refused, match=reason):
-        registry.declare([good], farm.field.manifest, reviewed(farm.field.manifest, tmp_path / "r.json", **change))
+        registry.declare([good], farm.field.manifest, farm.review(registry, farm.field.manifest, **change))
     (tmp_path / "r.json").write_text("[]")
     with pytest.raises(Refused, match="does not hold the answers"):
         registry.declare([good], farm.field.manifest, tmp_path / "r.json")
-    assert len(registry.events()) == 1
+    assert [e["action"] for e in registry.events()] == ["release", "sample"]
+    assert farm.declare(registry, good).release
 
 
-def test_a_few_doubtful_photographs_do_not_stop_the_declaration(farm, registry, tmp_path):
+@pytest.mark.parametrize(
+    "answer, failed",
+    [
+        (lambda label, expert, i: "cannot tell" if i % 4 == 0 and expert != "a" else label, {*CLASSES}),
+        (lambda label, expert, i: "late_blight", {"early_blight", "healthy"}),
+    ],
+)
+def test_the_first_complete_review_decides_about_the_labels(farm, registry, answer, failed):
+    """Labels that the experts do not confirm close the manifest, so nobody can ask until they are confirmed."""
+    good = farm.bundle("good")
+    registry.propose(good, evidence(0.965), RULES)
+    decision = farm.declare(registry, good, answer=answer)
+    assert not decision.release and all("lower" in c for c in decision.checks)
+    assert {next(c for c in CLASSES if c in name) for name in decision.failed} >= {*failed} - {"late_blight"}
+    assert registry.events()[-1]["action"] == "decline" and registry.state().plan is None
+    with pytest.raises(Refused, match="rules do not allow"):
+        farm.declare(registry, good)
+    with pytest.raises(Refused, match="a second time"):
+        registry.sample(farm.field.manifest)
+    with pytest.raises(Refused, match="not declared"):
+        registry.propose(good, None, RULES, farm.field.photographs)
+
+
+def test_a_few_doubtful_photographs_do_not_stop_the_declaration(farm, registry):
     """One expert may disagree everywhere, and two of 90 photographs may have no majority."""
 
     def answer(label, expert, i):
@@ -274,8 +321,150 @@ def test_a_few_doubtful_photographs_do_not_stop_the_declaration(farm, registry, 
 
     good = farm.bundle("good")
     registry.propose(good, evidence(0.965), RULES)
-    registry.declare([good], farm.field.manifest, reviewed(farm.field.manifest, tmp_path / "r.json", answer=answer))
+    assert farm.declare(registry, good, answer=answer).release
     assert registry.state().plan["candidates"][0]["model"] == version(good)
+
+
+def test_the_registry_draws_the_photographs_after_the_manifest_is_fixed(farm, tmp_path):
+    """Two registries draw other photographs from the same manifest, and a review without a draw is refused."""
+    first, second = (registry_of(farm, tmp_path / name) for name in "ab")
+    drawn = []
+    for registry in (first, second):
+        seed = registry.sample(farm.field.manifest)
+        rows = [r for r in review.read(farm.field.manifest) if r["partition"] == "test"]
+        drawn.append({r["sha256"] for r in review.drawn(rows, SHOWN, seed)})
+    assert len(drawn[0]) == len(drawn[1]) == 3 * SHOWN and drawn[0] != drawn[1]
+    first.propose(farm.bundle("good"), evidence(0.965), RULES)
+    guessed = reviewed(farm.later, tmp_path / "r.json", 0)
+    with pytest.raises(Refused, match="has not drawn"):
+        first.declare([farm.bundle("good")], farm.later, guessed)
+
+
+def test_every_collection_needs_its_own_confirmation(farm, tmp_path):
+    """Right labels of one collection cannot make up for wrong ones of another, and every class has to be there."""
+    rows, rng = [], np.random.default_rng(0)
+    for collection, label, i in ((c, k, i) for c in "ab" for k in CLASSES for i in range(100)):
+        rows.append((hashlib.sha256(rng.bytes(8)).hexdigest(), label, f"{collection}{label}{i}", "test", collection))
+    listed, rules = tmp_path / "m.csv", load_params(farm.field.params)["review"]
+    with open(listed, "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows([("sha256", "label", "group", "partition", "collection"), *rows])
+    where = {r[0]: r[4] for r in rows}
+
+    def decide(wrong, collections="ab"):
+        path = reviewed(listed, tmp_path / "r.json", "s")
+        found = json.loads(path.read_text())
+        for answers in found["experts"].values():
+            for i, name in enumerate(answers):
+                if where[name] in wrong and i % 3 == 0:
+                    answers[name] = "other"
+        return review.check(found, listed, rules, "s")
+
+    assert [c["passed"] for c in decide("")] == [True] * 6
+    found = decide("b")
+    assert [c["passed"] for c in found] == [True] * 3 + [False] * 3 and "late_blight, b" in found[5]["check"]
+    assert all(c["passed"] for c in review.check(json.loads((tmp_path / "r.json").read_text()), listed, rules, "s")[:3])
+    with open(listed, "w", newline="", encoding="utf-8") as f:
+        kept = [r for r in rows if (r[1], r[4]) != ("healthy", "b")]
+        csv.writer(f).writerows([("sha256", "label", "group", "partition", "collection"), *kept])
+    with pytest.raises(Refused, match="no photograph of the class healthy b"):
+        decide("")
+
+
+# Signatures -------------------------------------------------------------------------------------
+
+
+def test_every_decision_about_the_field_needs_the_signature_of_an_approver(farm, registry, tmp_path):
+    good = farm.bundle("good")
+    registry.propose(good, evidence(0.965), RULES)  # a release for the laboratory needs none
+    other = approver(tmp_path, "saad")  # the name of an approver with another key
+    for signer, reason in ((None, "needs the signature"), (other, "without authority"), (("eve", other[1]), "eve")):
+        registry.signer = signer
+        with pytest.raises(Refused, match=reason):
+            registry.sample(farm.field.manifest)
+    registry.signer = ("saad", tmp_path / "missing")
+    with pytest.raises(Refused, match="cannot sign"):
+        registry.sample(farm.field.manifest)
+    assert len(registry.events()) == 1
+    registry.signer = farm.signer
+    farm.declare(registry, good)
+    registry.propose(good, None, RULES, farm.field.photographs)
+    registry.signer = None
+    with pytest.raises(Refused, match="needs the signature"):
+        registry.rollback("without a key")
+    registry.signer = farm.signer
+    registry.rollback("test")
+    assert [e["action"] for e in registry.events() if "signature" in e] == ["sample", "declare", "release", "rollback"]
+
+
+def test_a_line_about_the_field_without_a_valid_signature_is_refused(farm, registry, tmp_path):
+    """Whoever can write all files can compute every checksum. Without the key of an approver that is not enough."""
+    good = farm.bundle("good")
+    registry.propose(good, evidence(0.965), RULES)
+    farm.declare(registry, good)
+    registry.propose(good, None, RULES, farm.field.photographs)
+    events, kept = registry.events(), registry.history.read_text()
+
+    def rewritten(change):
+        """The history with one change and with fitting checksums in every line."""
+        lines, before = [], ""
+        for event in events:
+            event = {k: v for k, v in event.items() if k != "sum"} | {"before": before}
+            event = change(event)
+            before = digest(event)
+            lines.append(json.dumps(event | {"sum": before}) + "\n")
+        registry.history.write_text("".join(lines))
+        fresh = registry_of(farm, tmp_path)
+        fresh.checkpoint.unlink()
+        fresh.mark([json.loads(line) for line in lines])
+        return fresh
+
+    rewritten(lambda e: e).point()  # the same content
+    for change in (
+        lambda e: {k: v for k, v in e.items() if k != "signature"},
+        lambda e: {k: v for k, v in e.items() if k != "approver"},
+        lambda e: e | ({"approver": "eve"} if "approver" in e else {}),
+        lambda e: e | ({"time": "2026-01-01T00:00:00+00:00"} if e["action"] == "sample" else {}),
+        lambda e: e | ({"seed": "0" * 32} if e["action"] == "sample" else {}),
+        lambda e: e | ({"failed": ["x"]} if e["action"] == "declare" else {}),
+        lambda e: e | ({"signature": events[1]["signature"]} if e["action"] == "release" and "scope" in e else {}),
+        lambda e: e | ({"time": "2026-01-01T00:00:00+00:00"} if e is not None and "scope" not in e else {}),
+    ):
+        with pytest.raises(Refused, match="without authority"):
+            rewritten(change).point()
+    registry.history.write_text(kept)
+    registry.mark([json.loads(line) for line in kept.splitlines()])
+    registry.approvers = tmp_path / "approvers"
+    registry.approvers.write_text("# nobody\n")  # an approver who is removed from the list loses all decisions
+    with pytest.raises(Refused, match="without authority"):
+        registry.point()
+
+
+def test_a_key_that_expires_keeps_its_earlier_decisions(farm, registry, tmp_path):
+    registry.propose(farm.bundle("good"), evidence(0.965), RULES)
+    registry.sample(farm.field.manifest)
+    listed = (farm.folder / "approvers").read_text()
+    for until, accepted in (("20200101", False), ("20990101", True)):
+        registry.approvers = tmp_path / "approvers"
+        registry.approvers.write_text(listed.replace("namespaces=", f'valid-before="{until}",namespaces='))
+        if accepted:
+            registry.point()
+        else:
+            with pytest.raises(Refused, match="without authority"):
+                registry.point()
+
+
+def test_candidates_and_samples_are_numbered_through_all_declarations(farm, registry):
+    """The levels of all candidates that are ever evaluated add up to alpha at most."""
+    weak, bad, good = farm.bundle("weak", confuse=(0, 1)), farm.bundle("bad", confuse=(1, 2)), farm.bundle("good")
+    registry.propose(weak, evidence(0.965), RULES)
+    farm.declare(registry, bad, farm.bundle("other"))
+    assert registry.state().position(version(bad)) == 1
+    checks = farm.declare(registry, good, manifest=farm.later).checks
+    assert registry.state().position(version(good)) == 3
+    with pytest.raises(Refused, match="not declared"):
+        registry.state().position(version(bad))
+    rows = [r for r in review.read(farm.later) if r["partition"] == "test" and r["label"] == "healthy"]
+    assert checks[0]["lower"] == round(review.lower_share(SHOWN, SHOWN, len(rows), 0.05 / 6), 4)
 
 
 # Releases ---------------------------------------------------------------------------------------
@@ -529,26 +718,32 @@ def test_evidence_and_manifest_cannot_be_changed_after_the_release(farm, registr
 
 def test_command_line(farm, tmp_path, monkeypatch, capsys):
     defaults = (tmp_path / "registry", tmp_path / ".env", MANIFEST, (farm.later,), farm.field.params)
+    defaults += (farm.folder / "approvers", None)
     monkeypatch.setattr(release.Registry.__init__, "__defaults__", defaults)
     monkeypatch.setattr(measure, "service_cost", lambda *_: COST)
     evidence(0.965).save(tmp_path / "e.npz")
     good = farm.bundle("good")
     propose = ["propose", "--bundle", str(good), "--evidence", str(tmp_path / "e.npz")]
-    field = [*propose, "--scope", "field", "--photographs"]
+    me = ["--approver", farm.signer[0], "--key", str(farm.signer[1])]
+    field = [*propose, *me, "--scope", "field", "--photographs"]
     assert main(propose) == 0
     assert main([*field, str(farm.field.photographs)]) == 2
     assert "was not declared" in capsys.readouterr().out
-    first, later = (
-        ["declare", "--manifest", str(m), "--review", str(r), "--bundle", str(good)] for m, r in farm.reviews.items()
-    )
-    assert main(later) == 2
+    assert main(["sample", "--manifest", str(farm.field.manifest)]) == 2
+    assert "needs the signature" in capsys.readouterr().out
+    assert main(["sample", *me, "--manifest", str(farm.later)]) == 2
     assert "180 photographs of the test partition were examined" in capsys.readouterr().out
-    assert main(first) == 0
+    assert main(["sample", *me, "--manifest", str(farm.field.manifest)]) == 0
+    seed = capsys.readouterr().out.split()[-1]
+    answers = reviewed(farm.field.manifest, tmp_path / "r.json", seed)
+    declare = ["declare", *me, "--manifest", str(farm.field.manifest), "--review", str(answers), "--bundle", str(good)]
+    assert main(declare) == 0
+    assert "declared" in capsys.readouterr().out
     assert main([*field, str(tmp_path)]) == 2
     assert main([*field, str(Path(farm.field.photographs))]) == 0
     assert "scope field" in capsys.readouterr().out
     assert main(["status"]) == 0
-    assert capsys.readouterr().out.strip().startswith("20") and main(["rollback", "--reason", "x"]) == 0
+    assert capsys.readouterr().out.strip().startswith("20") and main(["rollback", *me, "--reason", "x"]) == 0
 
 
 def test_the_bundles_of_the_study_answer_as_the_study(farm, tmp_path, monkeypatch):

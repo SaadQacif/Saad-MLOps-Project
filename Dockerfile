@@ -59,7 +59,8 @@ ENV MALLOC_MMAP_THRESHOLD_=1048576
 EXPOSE 8000 9000
 HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9000/health')"]
 # one process with threads, so that /metrics counts every request and the monitor sees every photograph
-CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=16", "--worker-tmp-dir=/dev/shm", "--no-control-socket", \
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=16", "--worker-class=potato_leaf.server.Worker", \
+     "--worker-tmp-dir=/dev/shm", "--no-control-socket", \
      "potato_leaf.api:create_app()"]
 ARG MODEL
 # the service compares this name with the model it finds and does not start with another one

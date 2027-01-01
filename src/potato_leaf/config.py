@@ -26,9 +26,14 @@ def load_params(path=None):
         return yaml.safe_load(f)
 
 
+def digest(value):
+    """The SHA-256 checksum of the JSON form of a value."""
+    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
+
+
 def fingerprint(value):
-    """A short name for a value: the start of the SHA-256 checksum of its JSON form."""
-    return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()[:12]
+    """A short name for a value. It tells recipes and models apart and protects nothing against a deliberate change."""
+    return digest(value)[:12]
 
 
 def source(module):

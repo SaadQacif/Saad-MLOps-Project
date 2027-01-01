@@ -1,10 +1,12 @@
 """Uncertainty of the published labels, and a kit for an independent adjudication.
 
 python -m potato_leaf.shift.labels draw FOLDER    photographs under neutral names, a form for each expert, and a key
+                                                 (--seed, from `release sample`, for a release for the field)
 python -m potato_leaf.shift.labels score FOLDER   agreement between the experts and with the published labels
 python -m potato_leaf.shift.labels approve FOLDER --name NAME    the review that a release for the field requires
 
 docs/research/labels.md describes the procedure. The experts receive the photographs and the form, never the key.
+Without `--seed`, the sample is the one of the study, which a constant seed defines.
 `--manifest` and `--photographs` name another set of field photographs than the one of the study.
 """
 
@@ -24,7 +26,8 @@ from .collect import FOLDER, TARGETS
 from .metrics import interval
 from .review import ANSWERS, drawn, read
 
-GROUPS = 40  # of each class from each collection
+NUMBER = 40  # photographs of each class from each collection
+SEED = 20270101  # of the sample for the two published collections
 
 
 def exchange_rate(observed, true):
@@ -47,10 +50,10 @@ def write_table(path, rows):
         csv.writer(f).writerows(rows)
 
 
-def draw(folder, photographs=FOLDER, manifest=TARGETS):
+def draw(folder, photographs=FOLDER, manifest=TARGETS, seed=SEED):
     """Write the material. The pixels are stored again at full size without the time, the place and the camera."""
     folder = Path(folder)
-    table = drawn([r for r in read(manifest) if r["partition"] in ("test", "replication")], GROUPS)
+    table = drawn([r for r in read(manifest) if r["partition"] in ("test", "replication")], NUMBER, seed)
     (folder / "photographs").mkdir(parents=True)
     names = [f"{i:03d}" for i in range(1, len(table) + 1)]
     for name, row in zip(names, table, strict=True):
@@ -142,9 +145,10 @@ def main(argv=None):
     parser.add_argument("--manifest", type=Path, default=TARGETS)
     parser.add_argument("--photographs", type=Path, default=FOLDER)
     parser.add_argument("--name", help="the person who is responsible for the review")
+    parser.add_argument("--seed", default=SEED, help="the seed that `potato_leaf.release sample` printed")
     args = parser.parse_args(argv)
     if args.command == "draw":
-        draw(args.folder, args.photographs, args.manifest)
+        draw(args.folder, args.photographs, args.manifest, args.seed)
     elif args.command == "score":
         print(json.dumps(score(args.folder), indent=1))
     elif not args.name:

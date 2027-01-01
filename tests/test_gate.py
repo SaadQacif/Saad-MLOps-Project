@@ -128,7 +128,8 @@ def test_the_limits_of_the_study_fit_its_manifest():
     rules = load_params(ROOT / "research/params.yaml")["promotion"]
     assert set(rules) == set(RULES) and rules["group"] == PER_GROUP
     path = ROOT / "research/data/targets.csv"
-    names, labels, groups, partitions = expected(path)
+    names, labels, groups, partitions, collections = expected(path)
+    assert set(collections) == {"tanzania-2023"}
     assert {p: int((partitions == p).sum()) for p in PARTITIONS} == {"selection": 219, "calibration": 390, "test": 642}
     p = distribution(labels, np.ones(len(labels), bool), np.full(len(labels), 0.9), np.random.default_rng(0))
     Measured(external(path, names, p, rules=rules), rules, path)

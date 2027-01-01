@@ -375,7 +375,7 @@ def operation(stored, references, cells, settings, largest):
             if name in ("test", "replication"):
                 answered = operating.policies(stated[name], {}, sums)["threshold"]
                 measured = operating.measures(p[name], answered=answered, **truth)
-                entry["sums over groups"][name] = {k: measured[k] for k in ("coverage", "risk")}
+                entry["sums over groups"][name] = {k: measured[k] for k in ("coverage", "risk", "risk_by_class")}
                 answered = operating.policies(stated[name], {}, threshold)["threshold"]
                 entry["weights"][name] = {
                     title: operating.measures(p[name], answered=answered, by_group=by_group, **truth)

@@ -130,19 +130,19 @@ def certified_threshold(correct, score, groups, grid, risk, alpha, largest=None,
     return found
 
 
-def evidence_of_risk(correct, score, groups, threshold, risk, largest):
+def evidence_of_risk(correct, score, groups, threshold, risk, largest, shared=1):
     """Evidence that the answers of all photographs at a threshold have an error rate below `risk`.
 
     Every group enters with the sum over its photographs, so neither a random draw nor groups of equal size or equal
     distribution are needed. The evidence is an e-value, which reaches 1 / alpha with probability at most alpha if the
     rate of errors among the answers, expected over repeated samples of groups from the same strata, is at least
-    `risk`.
+    `risk`. With `shared`, this also holds if up to so many groups show the same plant.
     """
     index = np.unique(groups, return_inverse=True)[1]
     if np.bincount(index).max() > largest:
         raise ValueError(f"A group holds more than {largest} photographs.")
     answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)
-    return evidence_of_gain(np.bincount(index, answered * (risk - wrong)) / largest, 1 - risk)
+    return evidence_of_gain(np.bincount(index, answered * (risk - wrong)) / largest, 1 - risk, shared)
 
 
 def certified_by_sums(correct, score, groups, grid, risk, alpha, largest):
