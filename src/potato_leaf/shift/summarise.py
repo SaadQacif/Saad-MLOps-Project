@@ -363,7 +363,12 @@ def operation(stored, references, cells, settings, largest):
             accepted = familiar(stored, references, cell, name)
             for policy, answered in operating.policies(stated[name], accepted, threshold).items():
                 measured = operating.measures(p[name], answered=answered, **truth)
-                entry["policies"][policy][name] = {k: measured[k] for k in ("coverage", "risk")}
+                entry["policies"][policy][name] = {k: measured[k] for k in ("coverage", "risk")} | {
+                    "coverage_by_class": [
+                        float(answered[truth["labels"] == c].mean()) if (truth["labels"] == c).any() else None
+                        for c in range(len(CLASSES))
+                    ]
+                }
             if name in ("test", "replication"):
                 answered = operating.policies(stated[name], {}, threshold)["threshold"]
                 entry["weights"][name] = {

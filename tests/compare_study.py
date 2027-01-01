@@ -44,24 +44,50 @@ def conclusions(read):
     }
 
 
+def accuracy_changes(old, new):
+    """Largest change of a balanced accuracy on the two field collections in percentage points, for every network."""
+    return {
+        network: max(
+            100 * abs(old[cell][name]["balanced_accuracy"] - new[cell][name]["balanced_accuracy"])
+            for cell in old
+            if cell.startswith(network)
+            for name in tables.COLLECTIONS
+        )
+        for network in NETWORKS
+    }
+
+
 def main():
-    rows, problems = [], []
+    def old(name):
+        return json.loads(committed(name))
+
+    def new(name):
+        return json.loads((RESULTS / name).read_text(encoding="utf-8"))
+
+    rows, problems, change = [], [], accuracy_changes(old("matrix.json"), new("matrix.json"))
     for network in NETWORKS:
         name = f"parts/{network}.npz"
-        old, new = arrays(committed(name)), arrays((RESULTS / name).read_bytes())
-        if old.keys() != new.keys():
-            raise SystemExit(f"{name} contains other arrays: {sorted(old.keys() ^ new.keys())}")
-        classifiers = [k for k in old if old[k].ndim == 2 and old[k].shape[1] == 3]
-        largest = max(float(np.abs(old[k].astype(float) - new[k]).max()) for k in classifiers)
-        moved = {k: float((old[k].argmax(axis=1) != new[k].argmax(axis=1)).mean()) for k in classifiers}
-        worst = max(moved, key=moved.get)
-        rows.append([network, len(classifiers), f"{largest:.4f}", f"{100 * moved[worst]:.2f}"])
+        before, now = arrays(committed(name)), arrays((RESULTS / name).read_bytes())
+        if before.keys() != now.keys():
+            raise SystemExit(f"{name} contains other arrays: {sorted(before.keys() ^ now.keys())}")
+        classifiers, largest, moved = [k for k in before if before[k].ndim == 2 and before[k].shape[1] == 3], 0.0, {}
+        for k in classifiers:
+            answered = np.isfinite(before[k]).all(axis=1)  # a method does not evaluate the photographs it adapted to
+            if not np.array_equal(answered, np.isfinite(now[k]).all(axis=1)):
+                raise SystemExit(f"{k} holds answers for other photographs")
+            p, q = before[k][answered].astype(float), now[k][answered].astype(float)
+            largest = max(largest, float(np.abs(p - q).max()))
+            moved[k] = float((p.argmax(axis=1) != q.argmax(axis=1)).mean())
+        worst = 100 * max(moved.values())
+        rows.append([network, len(classifiers), f"{largest:.4f}", f"{worst:.2f}", f"{change[network]:.2f}"])
         changed = {k: v for k, v in moved.items() if v > OTHER_CLASS}
         problems += [f"{k}: {100 * v:.2f}% of the photographs have another class" for k, v in changed.items()]
-    print(tables.table(["Network", "Arrays of probabilities", "Largest difference", "Other class, at most (%)"], rows))
-    old = conclusions(lambda name: json.loads(committed(name)))
-    new = conclusions(lambda name: json.loads((RESULTS / name).read_text(encoding="utf-8")))
-    problems += [f"Another conclusion, {k}: {old[k]} in the repository, {new[k]} now" for k in old if old[k] != new[k]]
+    head = ["Network", "Arrays of probabilities", "Largest difference", "Other class, at most (%)"]
+    print(tables.table([*head, "Change of a balanced accuracy, at most (points)"], rows))
+    before, now = conclusions(old), conclusions(new)
+    problems += [
+        f"Another conclusion, {k}: {v} in the repository, {now[k]} now" for k, v in before.items() if v != now[k]
+    ]
     if problems:
         raise SystemExit("\n".join(problems))
     print("\nAll conclusions agree with the repository.")

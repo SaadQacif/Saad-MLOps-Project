@@ -331,7 +331,7 @@ def service(r):
         "Median (ms)",
         "95th percentile (ms)",
         "Memory (MB)",
-        *(f"{k} (ms)" for k in steps),
+        *(f"{k.capitalize()} (ms)" for k in steps),
     ]
     rows = []
     for title, entry in r["deployment"]["bundles"].items():
@@ -345,7 +345,7 @@ def exchanged(r):
     """Accuracy of the identification of the blights if a share of the published labels were exchanged."""
     shares = list(next(iter(r["labels"].values()))["corrected"])
     head = ["Method", "Observed, 2023 / 2025 (%)", *(f"{100 * float(q):.0f}% exchanged (%)" for q in shares)]
-    head += ["Share that reconciles both (%)"]
+    head += ["Proportion that reconciles both (%)"]
     rows = []
     for cell, role in focus(r).items():
         e = r["labels"][cell]
