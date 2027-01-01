@@ -10,6 +10,7 @@ import io
 import json
 import shutil
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -431,8 +432,11 @@ def test_the_bundles_of_the_study_answer_as_the_study_and_the_registry_decides(f
         External.load(results / "evidence", entry["evidence"])
     monkeypatch.setattr(summarise, "MEASURED", results)
     monkeypatch.setattr(summarise, "TARGETS", farm.field.manifest)
-    again = summarise.promotion(farm.field.rules)
+    stored, unknown = SimpleNamespace(targets=table), np.full(len(table), 0.001)
+    again = summarise.promotion(farm.field.rules, stored, {"mobilenet": {"field/target": unknown}}, cells)
     assert again["alone"]["baseline"]["checks"] == found["registry"]["checks"]
+    rejected = again["field reference"]["baseline"]
+    assert not rejected["promoted"] and rejected["threshold"] is None, "a test that accepts nothing leaves no answers"
     assert not again["promoted"] and "external accuracy: higher" in {c["check"] for c in again["checks"]}
 
 

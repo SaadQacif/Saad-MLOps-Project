@@ -5,6 +5,7 @@ of PlantVillage, all of which are in the repository.
 """
 
 import json
+from dataclasses import replace
 
 import numpy as np
 import pandas as pd
@@ -428,16 +429,24 @@ def focus(stored):
     return {"baseline": BASELINE, "final": final, "chosen on PlantVillage": max(cells, key=at_home)}
 
 
-def promotion(rules):
-    """The external criteria, decided again from the stored evidence of the three bundles."""
+def promotion(rules, stored, references, roles):
+    """The external criteria, decided again from the stored evidence of the three bundles.
+
+    `field reference` repeats the decision for the same answers with the novelty test that was fitted on the
+    adaptation partition. No bundle contains this test, so the result describes the criteria and releases nothing.
+    """
     described = json.loads((MEASURED / "deployment.json").read_text(encoding="utf-8"))
     kept = {k: External.load(MEASURED / "evidence", v["evidence"]) for k, v in described["bundles"].items()}
     found = {"candidate": kept["final"].model, "served": kept["baseline"].model, "alone": {}}
     decision, threshold = decide(kept["final"], kept["baseline"], rules, TARGETS)
     found |= {"promoted": decision.release, "threshold": threshold, "checks": decision.checks}
+    found["field reference"], rows = {}, {name: i for i, name in enumerate(stored.targets.sha256)}
     for title, evidence in kept.items():
-        decision, threshold = decide(evidence, None, rules, TARGETS)
-        found["alone"][title] = {"promoted": decision.release, "threshold": threshold, "checks": decision.checks}
+        familiarity = references[roles[title].network]["field/target"][[rows[name] for name in evidence.photographs]]
+        other = replace(evidence, familiarity=familiarity.astype(np.float64))
+        for key, measured in (("alone", evidence), ("field reference", other)):
+            decision, threshold = decide(measured, None, rules, TARGETS)
+            found[key][title] = {"promoted": decision.release, "threshold": threshold, "checks": decision.checks}
     return found
 
 
@@ -461,7 +470,7 @@ def main():
         "focus": {k: c.name for k, c in roles.items()},
         "selective": {c.name: selective(stored, c, settings["selective"]) for c in chosen},
         "operation": operation(stored, references, chosen, settings["selective"], largest),
-        "promotion": promotion(settings["promotion"]),
+        "promotion": promotion(settings["promotion"], stored, references, roles),
         "labels": label_uncertainty({c.name: by_part[c.name] for c in chosen}),
         "acquisition": acquisition(stored),
         "overlap": {n: json.loads((MEASURED / f"reference/{n}.json").read_text())["overlap"] for n in NETWORKS},
