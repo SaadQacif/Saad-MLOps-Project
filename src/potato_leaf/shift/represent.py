@@ -98,7 +98,7 @@ def identifier(name):
 
 
 def stored(name):
-    return FEATURES / f"{name}-{identifier(name)}.npz"
+    return FEATURES / name / f"{name}-{identifier(name)}.npz"
 
 
 PACKAGES = ("numpy", "onnxruntime", "pillow", "scikit-learn", "scipy", "timm", "torch")
@@ -132,7 +132,7 @@ def main(name):
     if target.exists():
         print(f"{target.name} is up to date")
         return
-    FEATURES.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     path, started = target.with_suffix(".onnx"), time.time()
     difference = export(params, path)
     network, manifest = Embedder(path), load_manifest()

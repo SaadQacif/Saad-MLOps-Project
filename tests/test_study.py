@@ -9,7 +9,8 @@ import pytest
 from potato_leaf import CLASSES
 from potato_leaf.config import load_params
 from potato_leaf.novelty import fit_novelty
-from potato_leaf.shift import experiment, figures, metrics, occlusion, summarise, tables, track
+from potato_leaf.predict import checksum
+from potato_leaf.shift import experiment, figures, gate, metrics, occlusion, reference, summarise, tables, track
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, fitted, matrix
 from potato_leaf.shift.perturb import FACTORS
@@ -42,6 +43,32 @@ def simulated(seed):
     return arrays | {"target": target, "plantdoc": target[:40]}, manifest, table
 
 
+def write_evidence(folder, table, rules):
+    """What the step `deployment` leaves for the three bundles, with the stored probabilities as their answers."""
+    (folder / "results/evidence").mkdir()
+    stored, found, steps = summarise.Stored(), {"bundles": {}}, ("decoding", "preparation", "network")
+    rows = np.isin(stored.partition, gate.PARTITIONS)
+    for title, cell in summarise.focus(stored).items():
+        p = stored.arrays[f"{cell.name}/target"][rows]
+        cost = {"latency_ms": 60.0, "latency_ms_95": 80.0, "memory_mb": 300}
+        cost |= {"parts_ms": dict.fromkeys((*steps, "served classifier", "novelty test"), 1.0)}
+        evidence = gate.External(
+            model=title,
+            bundle="b" * 64,
+            manifest=checksum(folder / "targets.csv"),
+            rules=rules,
+            evaluator={},
+            cost=cost,
+            false_alarm=0.01,
+            photographs=table.sha256.to_numpy(dtype=str)[rows],
+            probabilities=p / p.sum(axis=1, keepdims=True),
+            familiarity=np.full(rows.sum(), 0.5),
+        )
+        identity = evidence.save(folder / "results/evidence")
+        found["bundles"][title] = {"evidence": identity, "cost": cost, "bundle_mb": 20.0}
+    (folder / "results/deployment.json").write_text(json.dumps(found))
+
+
 def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     parts = tmp_path / "results/parts"
     parts.mkdir(parents=True)
@@ -70,17 +97,26 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
         squares = (len(data.first), occlusion.CELLS**2)
         odds = {a: rng.normal(size=(squares[0], squares[1] + 1)) for a in ("original", "background", "all")}
         occlusion.store(network, odds, rng.random(squares), tmp_path / "results/occlusion")
+        (tmp_path / "results/reference").mkdir(exist_ok=True)
+        values = reference.novelty_references(data, novelty)
+        np.savez(tmp_path / f"results/reference/{network}.npz", **values)
+        overlap = reference.overlap(data.source["color"][data.first], data["adaptation"], (1, 100))
+        (tmp_path / f"results/reference/{network}.json").write_text(json.dumps({"overlap": overlap}))
+    monkeypatch.setattr(summarise, "MEASURED", tmp_path / "results")
     monkeypatch.setattr(summarise, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(summarise, "load_manifest", lambda: manifest)
     monkeypatch.setattr(summarise, "targets", lambda: table)
     monkeypatch.setattr(occlusion, "load_manifest", lambda: manifest)
     monkeypatch.setattr(occlusion, "OUTPUT", tmp_path / "results/occlusion")
-    table.to_csv(tmp_path / "targets.csv")
+    table.to_csv(tmp_path / "targets.csv", index=False)
     monkeypatch.setattr(summarise, "TARGETS", tmp_path / "targets.csv")
     web = pd.DataFrame({"label": table.label[:40], "group": np.arange(40) // 2, "confirmed": np.arange(40) % 2 == 0})
     web.to_csv(tmp_path / "plantdoc.csv")
     monkeypatch.setattr(summarise, "PLANTDOC", tmp_path / "plantdoc.csv")
     monkeypatch.setattr(summarise.Stored.__init__, "__defaults__", (parts,))
+    limits = load_params(summarise.HOME / "params.yaml")["promotion"] | {"group": 6}
+    monkeypatch.setattr(summarise, "load_params", lambda path: load_params(path) | {"promotion": limits})
+    write_evidence(tmp_path, table, limits)
     summarise.main()
     monkeypatch.setattr(figures, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
@@ -116,9 +152,10 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     limits = [e for cell in set(found["focus"].values()) for e in found["selective"][cell]["certified"]]
     assert made["rejections"].count("\n") == 1 + 3 * sum(e["threshold"] is not None for e in limits)
     filled = [text for name, text in made.items() if name != "rejections"]
-    assert len(filled) == 20 and all(text.count("\n") >= 3 and "nan" not in text for text in filled)
+    assert len(filled) == 27 and all(text.count("\n") >= 3 and "nan" not in text for text in filled)
     decision = found["promotion"]
-    assert decision["served"] == "mobilenet/all/none/linear" and len(decision["checks"]) == 9
+    assert decision["served"] == "baseline" and len(decision["checks"]) == 9
+    assert all(len(alone_["checks"]) == 4 for alone_ in decision["alone"].values())
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
     added = found["exploratory"]["resnet50"]
     assert added["labels of the second collection"]["replication"]["accuracy"]["value"] > 0.8

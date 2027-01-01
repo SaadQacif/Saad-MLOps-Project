@@ -1,6 +1,6 @@
 """Download the field photographs that the study uses and compare them with its manifest.
 
-    python -m potato_leaf.shift.collect
+    python -m potato_leaf.shift.collect [COLLECTION]
 
 research/data/targets.csv lists every photograph with its collection, class, checksum, group and partition. The
 collections are published on Zenodo as ZIP files. Whole files are downloaded where the study uses many of their
@@ -11,6 +11,7 @@ import hashlib
 import http.client
 import io
 import json
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -180,12 +181,12 @@ def collect(record, rows, by):
             whole(part)
 
 
-def main():
+def main(only=None):
     settings, rows = load_params(ROOT / "research/params.yaml")["collections"], targets()
-    for name, chosen in rows.groupby("collection"):
+    for name, chosen in rows[rows.collection == only if only else slice(None)].groupby("collection"):
         collect(settings[name]["record"], chosen, settings[name]["by"])
         print(f"{name}: {len(chosen)} photographs have the checksums of the manifest", flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

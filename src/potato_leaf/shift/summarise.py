@@ -12,18 +12,18 @@ import pandas as pd
 from .. import CLASSES
 from ..config import load_params
 from ..data import load_manifest
-from ..predict import checksum
-from . import metrics, occlusion
+from . import labels, metrics, occlusion, operating
 from .audit import PLANTDOC
 from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
 from .gate import External, decide
 from .models import BASELINE, NETWORKS, Cell, matrix
 from .represent import HOME, PROPERTIES, first_photographs
-from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage
+from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage, thresholds
 from .study import choose, hypotheses, right, table
 
 RESULTS = HOME / "results"
+MEASURED = HOME / "results"  # where the other steps left the reference values, the bundles' evidence and the costs
 SETS = ("selection", "calibration", "test", "replication")
 EXPLORATORY = ("plantdoc", "plantdoc, confirmed")
 
@@ -169,8 +169,7 @@ def selective(stored, cell, settings):
     calibration = stored.set("calibration")
     score = stored.scores(cell, "calibration")["maximum"]
     correct = right(stored.p(cell, "calibration"), calibration["labels"])
-    # The strictest threshold keeps half of the photographs. Fewer answers would leave too few groups for a test.
-    grid = np.quantile(stored.scores(cell, "selection")["maximum"], np.arange(0.05, 0.501, 0.05))
+    grid = thresholds(stored.scores(cell, "selection")["maximum"])
     for risk in settings["risks"]:
         threshold = certified_threshold(correct, score, calibration["groups"], grid, risk, settings["alpha"])
         entry = {"risk": risk, "threshold": threshold}
@@ -316,19 +315,125 @@ def errors(stored, cell, name):
     }
 
 
-def promotion(stored, new, old, selected, rules):
-    """The decision on the external criteria, with the thresholds that were certified for the risk of the rules."""
+def reference_arrays():
+    """The values of the novelty test with both reference sets, from the step `reference`."""
+    found = {}
+    for network in NETWORKS:
+        with np.load(MEASURED / f"reference/{network}.npz") as arrays:
+            found[network] = {k: arrays[k] for k in arrays.files}
+    return found
 
-    def evidence(cell):
-        found = next(c["threshold"] for c in selected[cell.name]["certified"] if c["risk"] == rules["risk"])
-        cost = stored.records[cell.network]["features"]["one image on one thread"]
-        photographs = stored.targets.sha256.to_numpy(dtype=str)[stored.rows("test")]
-        threshold = 2.0 if found is None else found  # without a certified threshold the model answers nothing
-        measured = (threshold, cost["latency_ms"], cost["memory_mb"])
-        return External(cell.name, checksum(TARGETS), photographs, stored.p(cell, "test"), *measured)
 
-    decision = decide(evidence(new), evidence(old), rules, TARGETS, (new.name, old.name))
-    return {"candidate": new.name, "served": old.name, "promoted": decision.release, "checks": decision.checks}
+def familiar(stored, references, cell, name):
+    """Which photographs the novelty test accepts, for a test fitted on PlantVillage and for one fitted in the field."""
+    if name == "source":
+        values = {r: references[cell.network][f"{r}/source"] for r in ("plantvillage", "field")}
+    else:
+        where, rows = ("plantdoc" if name in EXPLORATORY else "target"), stored.rows(name)
+        values = {"plantvillage": stored.arrays[f"{cell.network}/scores/{where}/novelty_p"][rows]}
+        values["field"] = references[cell.network][f"field/{where}"][rows]
+    return {reference: p >= operating.LEVEL for reference, p in values.items()}
+
+
+def truth_of(stored, name):
+    return {"labels": stored.labels, "groups": stored.leaves} if name == "source" else stored.set(name)
+
+
+def operation(stored, references, cells, settings, largest):
+    """Certificates, measures with both weights, and the policies for abstention, for the methods in focus."""
+    found, names = {}, ("source", "test", "replication", "plantdoc")
+    for cell in cells:
+        known = stored.set("calibration")
+        p = {n: stored.held_out(cell) if n == "source" else stored.p(cell, n) for n in (*names, *SETS)}
+        correct = right(p["calibration"], known["labels"])
+        stated = {n: v.max(axis=1) for n, v in p.items()}
+        certified = operating.certificates(
+            correct, stated["calibration"], stated["selection"], known["groups"], settings, len(cells), largest
+        )
+        threshold = certified[str(max(settings["risks"]))]["group"]
+        entry = {"threshold": threshold, "certificates": certified, "policies": {}, "weights": {}}
+        accepted = familiar(stored, references, cell, "calibration")
+        chosen = operating.policies(stated["calibration"], accepted, threshold)
+        rows = operating.representatives(known["groups"])
+        for policy, answered in chosen.items():  # the certificate of the complete policy at the same threshold
+            result = operating.certificate(correct[rows], answered[rows], 1, max(settings["risks"]))
+            entry["policies"][policy] = {"calibration": dict(zip(("answers", "errors", "p"), result, strict=True))}
+        for name in names:
+            truth = truth_of(stored, name)
+            accepted = familiar(stored, references, cell, name)
+            for policy, answered in operating.policies(stated[name], accepted, threshold).items():
+                measured = operating.measures(p[name], answered=answered, **truth)
+                entry["policies"][policy][name] = {k: measured[k] for k in ("coverage", "risk")}
+            if name in ("test", "replication"):
+                answered = operating.policies(stated[name], {}, threshold)["threshold"]
+                entry["weights"][name] = {
+                    title: operating.measures(p[name], answered=answered, by_group=by_group, **truth)
+                    for title, by_group in (("photographs", False), ("groups", True))
+                }
+        found[cell.name] = entry
+    return found
+
+
+def label_uncertainty(found):
+    """Which shares of exchanged blight labels would reconcile the two collections, for every method in focus."""
+    result = {}
+    for cell, entry in found.items():
+        first, second = (entry[n]["identification"]["value"] for n in ("test", "replication"))
+        result[cell] = {
+            "identification": [first, second],
+            "exchange_rate": labels.exchange_rate(second, first),
+            "corrected": {str(q): [labels.corrected(first, q), labels.corrected(second, q)] for q in (0.05, 0.1, 0.2)},
+        }
+    return result
+
+
+def acquisition(stored):
+    """Balanced accuracy of a classifier that reads only four global properties of a photograph, across groups.
+
+    The properties are the brightness, the contrast, the sharpness and the share of green pixels. They say nothing
+    about a lesion, so an accuracy above chance measures how far the acquisition alone separates the classes.
+    """
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.model_selection import StratifiedGroupKFold, cross_val_predict
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    found, blights = {}, [c for c in range(len(CLASSES)) if CLASSES[c] != "healthy"]
+    for name in ("test", "replication"):
+        x, truth = np.log1p(stored.arrays["mobilenet/properties"][stored.rows(name)]), stored.set(name)
+        found[name] = {}
+        for title, rows in (("three classes", slice(None)), ("the two blights", np.isin(truth["labels"], blights))):
+            known, groups = truth["labels"][rows], truth["groups"][rows]
+            model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, class_weight="balanced"))
+            order = StratifiedGroupKFold(5, shuffle=True, random_state=0)
+            named = cross_val_predict(model, x[rows], known, groups=groups, cv=order)
+            found[name][title] = metrics.interval(named == known, known, groups)
+    return found
+
+
+def focus(stored):
+    """The methods on which the report focuses: the baseline, and the ones chosen on the target and on the source."""
+    cells, truth = matrix(), stored.set("selection")["labels"]
+    final = choose({cell: {"selection": stored.p(cell, "selection")} for cell in cells}, truth)
+
+    def at_home(cell):
+        correct = right(stored.held_out(cell), stored.labels)
+        return metrics.class_means(correct, stored.labels), -cells.index(cell)
+
+    return {"baseline": BASELINE, "final": final, "chosen on PlantVillage": max(cells, key=at_home)}
+
+
+def promotion(rules):
+    """The external criteria, decided again from the stored evidence of the three bundles."""
+    described = json.loads((MEASURED / "deployment.json").read_text(encoding="utf-8"))
+    kept = {k: External.load(MEASURED / "evidence", v["evidence"]) for k, v in described["bundles"].items()}
+    found = {"candidate": kept["final"].model, "served": kept["baseline"].model, "alone": {}}
+    decision, threshold = decide(kept["final"], kept["baseline"], rules, TARGETS)
+    found |= {"promoted": decision.release, "threshold": threshold, "checks": decision.checks}
+    for title, evidence in kept.items():
+        decision, threshold = decide(evidence, None, rules, TARGETS)
+        found["alone"][title] = {"promoted": decision.release, "threshold": threshold, "checks": decision.checks}
+    return found
 
 
 def main():
@@ -337,37 +442,38 @@ def main():
     sets = {name: stored.set(name) for name in SETS + EXPLORATORY}
     found = {cell: {name: stored.p(cell, name) for name in sets} for cell in cells}
     from_source = source_table(stored)
-    final = choose(found, sets["selection"]["labels"])
-    by_source = max(cells, key=lambda c: (from_source[c.name]["color"]["value"], -cells.index(c)))
-    focus = {"baseline": Cell("mobilenet"), "final": final, "chosen on PlantVillage": by_source}
-    selected = {c.name: selective(stored, c, settings["selective"]) for c in dict.fromkeys(focus.values())}
+    roles = focus(stored)
+    chosen = list(dict.fromkeys(roles.values()))
+    by_part = {c.name: {n: parts(found[c][n], **sets[n]) for n in ("test", "replication")} for c in cells}
+    references, largest = reference_arrays(), settings["promotion"]["group"]
     results = {
         "matrix": table(found, sets),
         "source": from_source,
         "hypotheses": {n: hypotheses(found, n, **sets[n]) for n in ("test", "replication")},
-        "contrasts": contrasts(found, sets, focus),
-        "parts": {c.name: {n: parts(found[c][n], **sets[n]) for n in ("test", "replication")} for c in cells},
+        "contrasts": contrasts(found, sets, roles),
+        "parts": by_part,
         "exploratory": exploratory(stored, sets),
-        "focus": {k: c.name for k, c in focus.items()},
-        "selective": selected,
-        "promotion": promotion(stored, final, focus["baseline"], selected, settings["promotion"]),
-        "calibration": {c.name: calibration(stored, c, settings["conformal"]) for c in dict.fromkeys(focus.values())},
+        "focus": {k: c.name for k, c in roles.items()},
+        "selective": {c.name: selective(stored, c, settings["selective"]) for c in chosen},
+        "operation": operation(stored, references, chosen, settings["selective"], largest),
+        "promotion": promotion(settings["promotion"]),
+        "labels": label_uncertainty({c.name: by_part[c.name] for c in chosen}),
+        "acquisition": acquisition(stored),
+        "overlap": {n: json.loads((MEASURED / f"reference/{n}.json").read_text())["overlap"] for n in NETWORKS},
+        "calibration": {c.name: calibration(stored, c, settings["conformal"]) for c in chosen},
         "reliability": {
-            c.name: {n: reliability(stored.p(c, n), sets[n]["labels"]) for n in ("test", "replication")}
-            for c in dict.fromkeys(focus.values())
+            c.name: {n: reliability(stored.p(c, n), sets[n]["labels"]) for n in ("test", "replication")} for c in chosen
         },
         "novelty": novelty(stored),
         "counterfactual": counterfactual(stored),
         "severity": {Cell(n).name: by_severity(stored, Cell(n)) for n in NETWORKS},
-        "errors": {
-            c.name: {n: errors(stored, c, n) for n in ("test", "replication")} for c in dict.fromkeys(focus.values())
-        },
+        "errors": {c.name: {n: errors(stored, c, n) for n in ("test", "replication")} for c in chosen},
         "occlusion": occlusion.summary(),
         "networks": stored.records,
     }
     for name, value in results.items():
         (RESULTS / f"{name}.json").write_text(json.dumps(value, indent=1) + "\n", encoding="utf-8")
-    print({k: c.name for k, c in focus.items()})
+    print({k: c.name for k, c in roles.items()})
 
 
 if __name__ == "__main__":

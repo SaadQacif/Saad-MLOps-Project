@@ -27,6 +27,8 @@ def percent(value):
 
 
 def interval(entry):
+    if entry is None:
+        return "no answers"
     return f"{percent(entry['value'])} ({percent(entry['low'])} to {percent(entry['high'])})"
 
 
@@ -244,12 +246,120 @@ def novelty(r):
 
 
 def promotion(r):
-    head = ["Criterion", "Mean difference or value", "Evidence or limit", "Satisfied"]
+    """The external criteria for the final method against the baseline. Every value refers to photographs."""
+    head = ["Criterion", "Observed difference or value", "Evidence or limit", "Satisfied"]
     rows = []
     for check in r["promotion"]["checks"]:
-        last = f"{check['evidence']:.3g}" if "evidence" in check else f"{check['limit']}"
-        rows.append([check["check"], check["mean"], last, "yes" if check["passed"] else "no"])
+        last = f"{check['evidence']:.3g}" if "evidence" in check else f"limit {check['limit']}"
+        value = "no answers" if check["value"] is None else check["value"]
+        rows.append([check["check"], value, last, "yes" if check["passed"] else "no"])
     return table(head, rows)
+
+
+def certificates(r):
+    """Every certificate at once: the unit of the risk, all claims together, and the dependence on the random draw."""
+    head = ["Method", "Risk limit (%)", "Threshold, groups", "Threshold, photographs", "Threshold, nine claims"]
+    head += ["Draws with a certificate, groups (%)", "Draws with a certificate, photographs (%)", "All draws, groups"]
+    rows = []
+    for cell, role in focus(r).items():
+        for limit, found in r["operation"][cell]["certificates"].items():
+            values = [found[k] for k in ("group", "photograph", "group, all claims together")]
+            drawn = [found[f"stability, {k}"]["found"] for k in ("group", "photograph")]
+            values = ["none" if v is None else f"{v:.3f}" for v in (*values, found["stability, group"]["combined"])]
+            rows.append([role, f"{100 * float(limit):.0f}", *values[:3], *map(percent, drawn), values[3]])
+    return table(head, rows)
+
+
+def weights(r):
+    """The same predictions with equal weights for photographs and with equal weights for groups."""
+    head = ["Method", "Collection", "Weights", "Balanced accuracy (%)", "Brier score", "Calibration error (%)"]
+    head += ["Coverage (%)", "Risk of the answers (%)"]
+    rows = []
+    for cell, role in focus(r).items():
+        for name, collection in COLLECTIONS.items():
+            for title, e in r["operation"][cell]["weights"][name].items():
+                first = [percent(e["balanced_accuracy"]), f"{e['brier']:.2f}", percent(e["calibration_error"])]
+                rows.append([role, collection, title, *first, interval(e["coverage"]), interval(e["risk"])])
+    return table(head, rows)
+
+
+POLICIES = {
+    "none": "every photograph",
+    "threshold": "threshold only",
+    "novelty, plantvillage": "novelty test, PlantVillage",
+    "novelty, plantvillage, and threshold": "novelty test, PlantVillage, and threshold",
+    "novelty, field": "novelty test, field",
+    "novelty, field, and threshold": "novelty test, field, and threshold",
+}
+
+
+def policies(r):
+    """Coverage and risk of every policy on four sets of photographs."""
+    sets = {"source": "PlantVillage"} | COLLECTIONS | {"plantdoc": "PlantDoc"}
+    head = ["Method", "Diagnosis for", *(f"{title}: coverage / risk (%)" for title in sets.values())]
+    rows = []
+    for cell, role in focus(r).items():
+        for policy, title in POLICIES.items():
+            found, cells = r["operation"][cell]["policies"][policy], []
+            for name in sets:
+                risk = found[name]["risk"]
+                last = "no answers" if risk is None else percent(risk["value"])
+                cells.append(f"{percent(found[name]['coverage']['value'])} / {last}")
+            rows.append([role, title, *cells])
+    return table(head, rows)
+
+
+def overlap(r):
+    """Effective number of source photographs under the estimated density ratio, for every penalty."""
+    penalties = list(next(iter(r["overlap"].values())))
+    head = ["Representation", "Largest error of the domain classifier (%)"]
+    head += [f"Penalty {int(p):,}" for p in penalties]
+    rows = []
+    for n in NETWORKS:
+        found = r["overlap"][n]
+        worst = max(max(v["errors"]) for v in found.values())
+        rows.append([TITLES[n], percent(worst), *(f"{found[p]['effective']:.0f}" for p in penalties)])
+    return table(head, rows)
+
+
+def service(r):
+    """Time and memory of the complete service on original field photographs, one processor thread."""
+    steps = ("decoding", "preparation", "network", "served classifier", "novelty test")
+    head = [
+        "Method",
+        "Bundle (MB)",
+        "Median (ms)",
+        "95th percentile (ms)",
+        "Memory (MB)",
+        *(f"{k} (ms)" for k in steps),
+    ]
+    rows = []
+    for title, entry in r["deployment"]["bundles"].items():
+        cost = entry["cost"]
+        first = [entry["bundle_mb"], cost["latency_ms"], cost["latency_ms_95"], cost["memory_mb"]]
+        rows.append([ROLES[title], *first, *(f"{cost['parts_ms'][k]:.1f}" for k in steps)])
+    return table(head, rows)
+
+
+def exchanged(r):
+    """Accuracy of the identification of the blights if a share of the published labels were exchanged."""
+    shares = list(next(iter(r["labels"].values()))["corrected"])
+    head = ["Method", "Observed, 2023 / 2025 (%)", *(f"{100 * float(q):.0f}% exchanged (%)" for q in shares)]
+    head += ["Share that reconciles both (%)"]
+    rows = []
+    for cell, role in focus(r).items():
+        e = r["labels"][cell]
+        pairs = [e["identification"], *(e["corrected"][q] for q in shares)]
+        rate = "none" if e["exchange_rate"] is None else percent(e["exchange_rate"])
+        rows.append([role, *(f"{percent(a)} / {percent(b)}" for a, b in pairs), rate])
+    return table(head, rows)
+
+
+def acquisition(r):
+    """What brightness, contrast, sharpness and the share of green pixels reveal about the class."""
+    tasks = ("three classes", "the two blights")
+    rows = [[title, *(interval(r["acquisition"][n][t]) for t in tasks)] for n, title in COLLECTIONS.items()]
+    return table(["Collection", "Three classes (%)", "The two blights (%)"], rows)
 
 
 def occlusion(r):
@@ -281,8 +391,8 @@ def cost(r):
 
 def everything(r):
     accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
-    reliability = (selective, certified, rejections, calibration, novelty)
-    others = (parts, references, equal_shares, occlusion, promotion, cost)
+    reliability = (selective, certified, certificates, weights, rejections, policies, calibration, overlap, novelty)
+    others = (parts, references, equal_shares, acquisition, exchanged, occlusion, promotion, cost, service)
     made = {f.__name__: f(r) for f in (*accuracies, *reliability, *others)}
     return made | {f"confusion {n}": confusion(r, n) for n in COLLECTIONS}
 
