@@ -7,7 +7,14 @@ threshold on the maximum probability, so they are evaluated together as well as 
 import numpy as np
 
 from .metrics import BINS, multiplicities
-from .selective import certificate, certified_threshold, representatives, thresholds
+from .selective import (
+    certificate,
+    certified_by_sums,
+    certified_threshold,
+    evidence_of_risk,
+    representatives,
+    thresholds,
+)
 
 LEVEL = 0.01 - 1e-6  # of the novelty test; the stored p-values have single precision
 DRAWS = 1000
@@ -69,7 +76,10 @@ def stability(correct, score, groups, grid, risk, alpha, largest):
 
 
 def certificates(correct, score, selection, groups, settings, models, largest):
-    """Every certificate for one method: for groups, for photographs, over all draws, and for all claims at once."""
+    """Every certificate for one method: for groups, for photographs, over all draws, and for all claims at once.
+
+    The ones from sums over groups use all photographs and need no draw. They hold for the fixed strata of the study.
+    """
     grid, found = thresholds(selection), {}
     claims = models * len(settings["risks"])
     for risk in settings["risks"]:
@@ -78,6 +88,9 @@ def certificates(correct, score, selection, groups, settings, models, largest):
             "group": certified_threshold(*known, settings["alpha"]),
             "photograph": certified_threshold(*known, settings["alpha"], largest),
             "group, all claims together": certified_threshold(*known, settings["alpha"] / claims),
+            "sums over groups": certified_by_sums(*known, settings["alpha"], largest),
+            "sums over groups, all claims together": certified_by_sums(*known, settings["alpha"] / claims, largest),
+            "evidence at the strictest threshold": evidence_of_risk(*known[:3], max(grid), risk, largest),
             "stability, group": stability(*known, settings["alpha"], None),
             "stability, photograph": stability(*known, settings["alpha"], largest),
         }

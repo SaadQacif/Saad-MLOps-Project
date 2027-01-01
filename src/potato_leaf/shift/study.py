@@ -15,9 +15,14 @@ def average_right(found, cells, name, labels):
     return np.mean([right(found[c][name], labels) for c in cells], axis=0)
 
 
-def hypotheses(found, name, labels, groups, seed=0):
-    """The three confirmatory comparisons on one target set. `p` is adjusted by Holm's method."""
-    comparisons = {
+def difference(found, name, labels, new, old):
+    """Share of the cells `new` that classify each photograph correctly, minus the one of the cells `old`."""
+    return average_right(found, new, name, labels) - average_right(found, old, name, labels)
+
+
+def comparisons():
+    """The cells on both sides of each confirmatory comparison."""
+    return {
         "H1 representation": ([Cell("dinov2")], [BASELINE]),
         "H2 background randomization": (
             [Cell(n, "background") for n in NETWORKS],
@@ -25,11 +30,15 @@ def hypotheses(found, name, labels, groups, seed=0):
         ),
         "H3 covariance alignment": ([Cell(n, "all", "coral") for n in NETWORKS], [Cell(n) for n in NETWORKS]),
     }
+
+
+def hypotheses(found, name, labels, groups, seed=0):
+    """The three confirmatory comparisons on one target set. `p` is adjusted by Holm's method."""
     tested = {
         title: metrics.compare(
             average_right(found, new, name, labels), average_right(found, old, name, labels), labels, groups, seed=seed
         )
-        for title, (new, old) in comparisons.items()
+        for title, (new, old) in comparisons().items()
     }
     for title, value in metrics.holm({t: v["p"] for t, v in tested.items()}).items():
         tested[title]["p_holm"] = value

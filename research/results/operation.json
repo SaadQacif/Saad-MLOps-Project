@@ -6,6 +6,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 0.26638836995123033,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -21,6 +24,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 0.576754376947146,
     "stability, group": {
      "found": 0.004,
      "combined": null,
@@ -36,6 +42,9 @@
     "group": 0.9388585891917338,
     "photograph": 0.9753600583218052,
     "group, all claims together": 0.9516804829644439,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 7.987498596416987,
     "stability, group": {
      "found": 0.604,
      "combined": null,
@@ -558,6 +567,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 0.6016036502088814,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -573,6 +585,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 1.9386701435791494,
     "stability, group": {
      "found": 0.07,
      "combined": null,
@@ -588,6 +603,9 @@
     "group": 0.5963262531547479,
     "photograph": 0.8420730015411008,
     "group, all claims together": 0.8420730015411008,
+    "sums over groups": 0.8116911582111312,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 89.64444555123016,
     "stability, group": {
      "found": 0.968,
      "combined": 0.8420730015411008,
@@ -1110,6 +1128,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 0.48932333910261144,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -1125,6 +1146,9 @@
     "group": null,
     "photograph": null,
     "group, all claims together": null,
+    "sums over groups": null,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 1.2268839657906123,
     "stability, group": {
      "found": 0.0,
      "combined": null,
@@ -1140,6 +1164,9 @@
     "group": 0.9289067148935897,
     "photograph": 0.9289067148935897,
     "group, all claims together": null,
+    "sums over groups": 0.9289067148935897,
+    "sums over groups, all claims together": null,
+    "evidence at the strictest threshold": 23.874123057127704,
     "stability, group": {
      "found": 0.615,
      "combined": null,

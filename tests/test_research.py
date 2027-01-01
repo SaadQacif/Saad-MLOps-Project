@@ -162,28 +162,125 @@ def test_the_baseline_and_the_study_describe_the_same_model(results):
     assert rejected == pytest.approx(evaluation["monitor"]["flagged"]["field"], abs=0.02)
 
 
-@STUDIED
-def test_a_complete_run_is_compared_with_the_stored_results(tmp_path, monkeypatch, capsys):
-    """The script of the workflow `Research` accepts equal results and refuses changed answers and conclusions."""
-    shutil.copytree(compare_study.RESULTS, tmp_path / "results")
+@pytest.fixture
+def rerun(tmp_path, monkeypatch):
+    """A copy of the results that stands for a complete run, which the script compares with the stored ones."""
     stored = compare_study.RESULTS
+    shutil.copytree(stored, tmp_path / "results")
     monkeypatch.setattr(compare_study, "committed", lambda name: (stored / name).read_bytes())
     monkeypatch.setattr(compare_study, "RESULTS", tmp_path / "results")
-    compare_study.main()
-    assert "All conclusions agree" in capsys.readouterr().out
-    path = tmp_path / "results/promotion.json"
+    return tmp_path / "results"
+
+
+@STUDIED
+def test_a_complete_run_is_compared_with_the_stored_results(rerun, capsys, tmp_path):
+    """The script of the workflow `Research` accepts equal results and refuses changed answers and conclusions."""
+    compare_study.main(tmp_path / "record.json")
+    assert "all conclusions are the same" in capsys.readouterr().out
+    record = json.loads((tmp_path / "record.json").read_text(encoding="utf-8"))["differences"]
+    assert all(kind["largest"] == 0 for kind in record.values())
+    path = rerun / "promotion.json"
     content = path.read_text(encoding="utf-8")
     changed = json.loads(content)
     changed["checks"][0]["passed"] = not changed["checks"][0]["passed"]
     path.write_text(json.dumps(changed), encoding="utf-8")
-    with pytest.raises(SystemExit, match="Another conclusion, external criteria"):
+    with pytest.raises(SystemExit, match="promotion/checks/0/passed"):
         compare_study.main()
     path.write_text(content, encoding="utf-8")
-    path = tmp_path / "results/parts/resnet50.npz"
-    with np.load(path) as arrays:
-        content = dict(arrays)
     name = "resnet50/original/none/linear/target"
-    content[name] = np.roll(content[name], 1, axis=1)
-    np.savez(path, **content)
+    rewrite(rerun / "parts/resnet50.npz", name, lambda p: np.roll(p, 1, axis=1))
     with pytest.raises(SystemExit, match=f"{name}: .* have another class"):
         compare_study.main()
+
+
+def rewrite(path, name, change):
+    with np.load(path) as file:
+        content = dict(file)
+    content[name] = change(content[name]).astype(content[name].dtype)
+    np.savez(path, **content)
+
+
+@STUDIED
+@pytest.mark.parametrize("network", ["mobilenet", "resnet50", "dinov2"])
+def test_altered_confidence_is_found_although_every_class_stays_the_same(rerun, network):
+    """Probabilities that are moved towards equal ones keep their order, so neither a class nor an accuracy changes."""
+    name = f"{network}/all/none/linear/target"
+    with np.load(rerun / f"parts/{network}.npz") as file:
+        before = file[name].astype(float)
+    for weight in (0.99, 0.02):
+        rewrite(rerun / f"parts/{network}.npz", name, lambda p, w=weight: (1 - w) * p + w / 3)
+        with np.load(rerun / f"parts/{network}.npz") as file:
+            after = file[name].astype(float)
+        assert np.array_equal(before.argmax(axis=1), after.argmax(axis=1))
+        with pytest.raises(SystemExit, match=f"{name}: probability, ") as raised:
+            compare_study.main()
+        assert "have another class" not in str(raised.value)
+        shutil.copyfile(summarise.RESULTS / f"parts/{network}.npz", rerun / f"parts/{network}.npz")
+
+
+@STUDIED
+def test_altered_confidence_of_an_evaluated_bundle_is_found(rerun):
+    bundles = json.loads((rerun / "deployment.json").read_text(encoding="utf-8"))["bundles"]
+    for role, bundle in bundles.items():
+        path = rerun / f"evidence/{bundle['evidence']}.npz"
+        content = path.read_bytes()
+        rewrite(path, "probabilities", lambda p: 0.9 * p + 0.1 / 3)
+        with pytest.raises(SystemExit, match=f"evidence of the method {role}: probabilities: probability"):
+            compare_study.main()
+        path.write_bytes(content)
+
+
+def places(value, path=()):
+    """Every value of a result file with the containers that lead to it."""
+    for key, member in value.items() if isinstance(value, dict) else enumerate(value):
+        if isinstance(member, dict | list):
+            yield from places(member, (*path, key))
+        else:
+            yield (*path, key), value, key, member
+
+
+@STUDIED
+@pytest.mark.parametrize("name", [n for n in compare_study.stored_files() if n.endswith(".json")])
+def test_a_change_of_any_stored_number_or_text_is_found(name):
+    """For every kind of entry of every result file, one entry is moved beyond its limit, and another within it."""
+    stored = json.loads((summarise.RESULTS / name).read_text(encoding="utf-8"))
+    path, seen = (name.removesuffix(".json"),), set()
+    compared = {d.where: d for d in compare_study.differences(stored, stored, path)}
+    assert compared and not any(d.excessive for d in compared.values())
+    rng = np.random.default_rng(0)
+    entries = list(places(stored))
+    for i in rng.permutation(len(entries)):
+        keys, holder, key, member = entries[i]
+        where = "/".join(map(str, (*path, *keys)))
+        about = compared.get(where), tuple(k for k in keys if isinstance(k, str))[-1:]
+        if about[0] is None or (about[0].kind, about[1]) in seen:
+            continue  # a description of the machine, or an entry like one that was tested
+        seen.add((about[0].kind, about[1]))
+        limit = about[0].limit
+        if isinstance(member, bool | str | None):
+            changes = [(None if member is not None else "x", True)]
+        else:
+            changes = [(member + 1.01 * limit + 1e-9, True), (member - 1.01 * limit - 1e-9, True)]
+            changes += [(member + 0.99 * limit, False)] if limit else []
+        for value, excessive in changes:
+            holder[key] = value
+            again = json.loads(json.dumps(stored))
+            holder[key] = member
+            original = json.loads((summarise.RESULTS / name).read_text(encoding="utf-8"))
+            found = [d.where for d in compare_study.differences(original, again, path) if d.excessive]
+            assert found == ([where] if excessive else []), (where, member, value)
+
+
+@STUDIED
+def test_a_missing_value_or_array_is_found(rerun):
+    matrix = json.loads((rerun / "matrix.json").read_text(encoding="utf-8"))
+    del matrix["mobilenet/all/none/linear"]["test"]["brier"]
+    (rerun / "matrix.json").write_text(json.dumps(matrix), encoding="utf-8")
+    with np.load(rerun / "parts/dinov2.npz") as file:
+        content = dict(file)
+    del content["dinov2/all/none/linear/plantdoc"]
+    np.savez(rerun / "parts/dinov2.npz", **content)
+    with pytest.raises(SystemExit) as raised:
+        compare_study.main()
+    assert "linear/test/brier: missing value" in str(raised.value)
+    assert "parts/dinov2.npz: missing array" in str(raised.value)

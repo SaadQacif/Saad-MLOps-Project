@@ -228,6 +228,7 @@ stages:
       - src/potato_leaf/shift/audit.py
       - src/potato_leaf/shift/collect.py
       - src/potato_leaf/shift/cost.py
+      - src/potato_leaf/shift/days.py
       - src/potato_leaf/shift/experiment.py
       - src/potato_leaf/shift/figures.py
       - src/potato_leaf/shift/gate.py
@@ -265,6 +266,7 @@ stages:
       - research/results/selective.json: { cache: false }
       - research/results/operation.json: { cache: false }
       - research/results/promotion.json: { cache: false }
+      - research/results/days.json: { cache: false }
       - research/results/labels.json: { cache: false }
       - research/results/acquisition.json: { cache: false }
       - research/results/overlap.json: { cache: false }

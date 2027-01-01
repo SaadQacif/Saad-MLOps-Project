@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..bets import evidence_of_gain
+
 
 def confidence(probabilities):
     """Scores computed from the class probabilities. A higher score means a more confident answer."""
@@ -123,6 +125,35 @@ def certified_threshold(correct, score, groups, grid, risk, alpha, largest=None,
     for threshold in sorted(set(grid), reverse=True):
         p = [certificate(correct[d], score[d], threshold, risk)[2] for d in draws]
         if factor * np.mean(p) > alpha:
+            break
+        found = float(threshold)
+    return found
+
+
+def evidence_of_risk(correct, score, groups, threshold, risk, largest):
+    """Evidence that the answers of all photographs at a threshold have an error rate below `risk`.
+
+    Every group enters with the sum over its photographs, so neither a random draw nor groups of equal size or equal
+    distribution are needed. The evidence is an e-value, which reaches 1 / alpha with probability at most alpha if the
+    rate of errors among the answers, expected over repeated samples of groups from the same strata, is at least
+    `risk`.
+    """
+    index = np.unique(groups, return_inverse=True)[1]
+    if np.bincount(index).max() > largest:
+        raise ValueError(f"A group holds more than {largest} photographs.")
+    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)
+    return evidence_of_gain(np.bincount(index, answered * (risk - wrong)) / largest, 1 - risk)
+
+
+def certified_by_sums(correct, score, groups, grid, risk, alpha, largest):
+    """Like `certified_threshold`, with the test for sums over groups, or None.
+
+    The probability that the returned threshold has a risk of at least `risk` in repeated samples of groups from the
+    same strata is at most `alpha`. The groups have to be independent.
+    """
+    found = None
+    for threshold in sorted(set(grid), reverse=True):
+        if evidence_of_risk(correct, score, groups, threshold, risk, largest) < 1 / alpha:
             break
         found = float(threshold)
     return found

@@ -13,7 +13,7 @@ import pandas as pd
 from .. import CLASSES
 from ..config import load_params
 from ..data import load_manifest
-from . import labels, metrics, occlusion, operating
+from . import days, labels, metrics, occlusion, operating
 from .audit import PLANTDOC
 from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
@@ -21,7 +21,7 @@ from .gate import External, decide
 from .models import BASELINE, NETWORKS, Cell, matrix
 from .represent import HOME, PROPERTIES, first_photographs
 from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage, thresholds
-from .study import choose, hypotheses, right, table
+from .study import choose, comparisons, difference, hypotheses, right, table
 
 RESULTS = HOME / "results"
 MEASURED = HOME / "results"  # where the other steps left the reference values, the bundles' evidence and the costs
@@ -359,6 +359,8 @@ def operation(stored, references, cells, settings, largest):
         for policy, answered in chosen.items():  # the certificate of the complete policy at the same threshold
             result = operating.certificate(correct[rows], answered[rows], 1, max(settings["risks"]))
             entry["policies"][policy] = {"calibration": dict(zip(("answers", "errors", "p"), result, strict=True))}
+        sums = certified[str(max(settings["risks"]))]["sums over groups"]
+        entry["sums over groups"] = {"threshold": sums}
         for name in names:
             truth = truth_of(stored, name)
             accepted = familiar(stored, references, cell, name)
@@ -371,6 +373,9 @@ def operation(stored, references, cells, settings, largest):
                     ]
                 }
             if name in ("test", "replication"):
+                answered = operating.policies(stated[name], {}, sums)["threshold"]
+                measured = operating.measures(p[name], answered=answered, **truth)
+                entry["sums over groups"][name] = {k: measured[k] for k in ("coverage", "risk")}
                 answered = operating.policies(stated[name], {}, threshold)["threshold"]
                 entry["weights"][name] = {
                     title: operating.measures(p[name], answered=answered, by_group=by_group, **truth)
@@ -416,6 +421,45 @@ def acquisition(stored):
             named = cross_val_predict(model, x[rows], known, groups=groups, cv=order)
             found[name][title] = metrics.interval(named == known, known, groups)
     return found
+
+
+def day_dependence(stored, found, roles, settings, largest):
+    """How the results depend on the days of the photographs. Only the first collection has enough known days."""
+    dates, healthy = stored.targets.day.fillna("").to_numpy(str), CLASSES.index("healthy")
+    test = stored.set("test") | {"days": dates[stored.rows("test")], "healthy": healthy}
+    truth, pairs = test["labels"], comparisons()
+    pairs["final method against baseline"] = [roles["final"]], [roles["baseline"]]
+    known, risk = {}, max(settings["risks"])
+    for name in ("test", "replication"):
+        table = stored.targets[stored.rows(name)].drop_duplicates("group")
+        groups = table.groupby(["label", "day"], dropna=False).size()
+        known[name] = {c: {} for c in CLASSES}
+        for (c, day), count in groups.items():
+            known[name][c][day if isinstance(day, str) else "unknown"] = int(count)
+
+    def part(cell, name):
+        p, rows = stored.p(cell, name), stored.rows(name)
+        correct = right(p, stored.classes[rows])
+        return {"right": correct, "score": p.max(axis=1), "groups": stored.groups[rows], "days": dates[rows]}
+
+    chosen, parts = list(dict.fromkeys(roles.values())), ("calibration", "test", "selection")
+    compared = {}
+    for title, (new, old) in pairs.items():
+        values = difference(found, "test", truth, new, old)
+        compared[title] = days.accuracy(values, **test) | {
+            "exchange of days": days.exchange_by_day(values, truth, test["days"])
+        }
+    return {
+        "groups": known,
+        "methods": {c.name: days.accuracy(right(found[c]["test"], truth), **test) for c in chosen},
+        "comparisons": compared,
+        "risk": risk,
+        "threshold without the day": {
+            c.name: days.transferred(*(part(c, n) for n in parts), risk, settings["alpha"], largest) for c in chosen
+        },
+        "days needed": {str(r): days.days_needed(r, settings["alpha"]) for r in settings["risks"]},
+        "smallest limit": {str(m): days.smallest_limit(m, settings["alpha"]) for m in (3, 6, 9)},
+    }
 
 
 def focus(stored):
@@ -472,6 +516,7 @@ def main():
         "selective": {c.name: selective(stored, c, settings["selective"]) for c in chosen},
         "operation": operation(stored, references, chosen, settings["selective"], largest),
         "promotion": promotion(settings["promotion"], stored, references, roles),
+        "days": day_dependence(stored, found, roles, settings["selective"], largest),
         "labels": label_uncertainty({c.name: by_part[c.name] for c in chosen}),
         "acquisition": acquisition(stored),
         "overlap": {n: json.loads((MEASURED / f"reference/{n}.json").read_text())["overlap"] for n in NETWORKS},
