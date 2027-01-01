@@ -91,9 +91,7 @@
    }
   }
  },
- "registry": {
-  "action": "reject",
-  "scope": "field",
+ "served model": {
   "model": "f7d29e975e4d",
   "failed": [
    "selective risk: at most 10%",
@@ -118,7 +116,7 @@
    },
    {
     "check": "latency (ms)",
-    "value": 17.9,
+    "value": 17.7,
     "limit": 200,
     "passed": true
    },

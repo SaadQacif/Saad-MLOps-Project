@@ -90,7 +90,7 @@ jobs:
             artifacts/evidence
           retention-days: 5
 
-  # The bundles of three methods answer the original photographs, and the registry decides on a use in the field.
+  # The bundles of three methods answer the original photographs, and the external criteria are applied.
   deployment:
     needs: [network, baseline]
     runs-on: ubuntu-latest
@@ -136,8 +136,11 @@ jobs:
       - run: python -m potato_leaf.shift.summarise
       - name: Compare with the results in the repository
         shell: bash
-        run: python tests/compare_study.py | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python tests/compare_study.py research/reproduction.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() # also when a difference is too large, so that it can be examined
         with:
           name: results
-          path: research/results
+          path: |
+            research/results
+            research/reproduction.json

@@ -8,6 +8,7 @@ import compare_study
 import numpy as np
 import pytest
 
+from potato_leaf.bets import evidence_of_gain
 from potato_leaf.config import ROOT
 from potato_leaf.shift import summarise, tables
 from potato_leaf.shift.collect import targets
@@ -150,6 +151,46 @@ def test_the_other_documents_quote_the_study(results):
     both = results["operation"][served]["policies"]["novelty, field, and threshold"]["replication"]
     risk, coverage = (tables.percent(both[k]["value"]) for k in ("risk", "coverage"))
     assert f"the risk on the second collection is {risk}% for the {coverage}% of its photographs" in readme
+
+
+@STUDIED
+def test_the_documents_quote_the_analysis_by_day(results):
+    """The sentences about days in the report, the README, the model card and the theory."""
+    found, served = results["days"], results["focus"]["baseline"]
+    percent, entry = tables.percent, found["methods"][served]
+    report, readme, card, theory, criteria = (
+        (ROOT / name).read_text(encoding="utf-8")
+        for name in ("docs/research/report.md", "README.md", "docs/model_card.md", "docs/research/theory.md")
+        + ("docs/research/promotion.md",)
+    )
+    late = [v["value"] for v in entry["by class and day"]["1"].values()]
+    assert f"late blight is {percent(min(late))}% on one day and {percent(max(late))}% on another" in readme
+    assert f"{percent(min(late))}% of the photographs of 27 January and in {percent(max(late))}%" in report
+    assert f"by up to {100 * (max(late) - min(late)):.0f} percentage points" in report
+    units = entry["days as units"]
+    assert all(f"{percent(units['low'])}% to {percent(units['high'])}%" in text for text in (readme, card))
+    ratios = [[v["ratio of the standard errors"] for v in found[k].values()] for k in ("methods", "comparisons")]
+    assert f"larger by a factor between {min(ratios[0]):.1f} and {max(ratios[0]):.1f}" in report
+    assert f"the factor lies between {min(ratios[1]):.1f} and {max(ratios[1]):.1f}" in report
+    assert max(v["homogeneity of the days"] for v in found["methods"].values()) <= 0.002
+    exchanged = [
+        found["comparisons"][k]["exchange of days"]["p"] for k in ("H3 covariance alignment", "H1 representation")
+    ]
+    assert f"with a p-value of {exchanged[0]:.3f}. The inferiority" in report
+    assert f"in this test, with a p-value of {exchanged[1]:.3f}." in report
+    final = found["methods"][results["focus"]["final"]]["without each day"]
+    gains = [100 * (final[day] - value) for day, value in entry["without each day"].items()]
+    assert f"lies between {min(gains):+.1f} and {max(gains):+.1f} points whichever day is removed" in report
+    needed, smallest = found["days needed"], found["smallest limit"]
+    assert "at least {}, {} or {} days without".format(*needed.values()) in theory
+    assert (
+        "{:.0f}% for three days, {:.0f}% for six and {:.0f}% for nine".format(*(100 * v for v in smallest.values()))
+        in theory
+    )
+    assert f"at least {needed['0.1']} days without a single error" in criteria
+    for limit, groups in ((0.05, "132"), (0.1, "64"), (0.2, "30")):
+        enough = [evidence_of_gain(np.full(int(groups) - k, 3 * limit / 5), 1 - limit) >= 20 for k in (0, 1)]
+        assert enough == [True, False] and groups in theory
 
 
 @STUDIED

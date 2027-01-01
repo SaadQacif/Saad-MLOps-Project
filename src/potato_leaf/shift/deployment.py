@@ -94,8 +94,8 @@ def main():
             print(title, found["bundles"][title], flush=True)
     served = gate.External.load(KEPT, found["bundles"]["baseline"]["evidence"])
     decision, threshold = gate.decide(served, None, field.rules, field.manifest)
-    found["served"] = {"model": served.model, "failed": decision.failed, "checks": decision.checks}
-    found["served"] |= {"threshold": threshold}
+    found["served model"] = {"model": served.model, "failed": decision.failed, "checks": decision.checks}
+    found["served model"] |= {"threshold": threshold}
     found["evaluator"] = served.evaluator
     OUTPUT.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
 

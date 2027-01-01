@@ -1,6 +1,6 @@
 # Research protocol
 
-Version 1.4, 1 January 2027. Version 1.0 of this protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
+Version 1.5, 1 January 2027. Version 1.0 of this protocol was committed before any classifier was applied to the Tanzanian collections. The history of this file records every later change, and Section 13 lists deviations. The terms are defined in the [theoretical framework](theory.md), and the data are described in the [audit](audit.md).
 
 ## 1. Question
 
@@ -127,6 +127,16 @@ The first correction concerns the classifiers. They were fitted with the default
 The second correction concerns the alignments with a full matrix, which are CORAL and the transport map. Six of the 2,048 features of ResNet-50 are zero in all training photographs and in the adaptation partition. The matrix product replaced them by rounding errors, and the standardization of the classifier enlarged these errors to unit variance, which affects the photographs in which such a feature is not zero. These features are now shifted and not transformed. The other two networks have no such features, and their results do not depend on this correction.
 
 All results were computed again. The result of every hypothesis test, the selected methods, the certificates that exist and the decisions of the external criteria are unchanged. The balanced accuracy of the 30 methods changed by at most 0.92 percentage points on the selection partition, 0.78 points on the test partition and 0.55 points on the replication partition. The final method classifies 171 of the 219 photographs of the selection partition correctly and DINOv2 with mean alignment 170, so the two cells of the clarification in version 1.2 are no longer equal. Among the descriptive comparisons of the report, one interval changed its position relative to zero. The difference between the final method and the baseline on the test partition was +3.0 (-0.3 to +6.2) points and is now +3.6 (+0.3 to +6.9) points.
+
+Version 1.5 was written after all results of version 1.4 were known. It changes no partition, no method, no prediction and no confirmatory comparison. It contains one change of a certificate, one enforcement and one group of descriptive analyses.
+
+The change concerns the threshold that the external criteria use. Version 1.3 determined it from twice the mean p-value over 200 random draws of the calibration photographs. This combination requires that all draws test the same hypothesis, which holds in a population with random strata and not for the design with fixed strata that was carried out. The threshold is now certified by the test for sums over groups, whose statement refers to the risk of photographs in repeated samples from this design (Proposition 8 of the theoretical framework). No threshold is certified for a risk of 10% by either procedure, so the decisions of the external criteria are unchanged. The certificates of Section 9 remain as specified, and the report states the new ones beside them.
+
+The enforcement concerns the use of the criteria after this study. The registry evaluates only candidates that were declared before the evaluation, refuses photographs that were examined before, and requires a review of the published labels by three experts, as the [promotion document](promotion.md) describes. The photographs of this study count as examined. The criteria of Section 11 are therefore applied in this study as a description of the two models, and no result of the study can lead to a release for the field.
+
+The descriptive analyses concern the days of acquisition in the test partition. For the three methods in focus, the recall of each class is reported for each day. A permutation test examines whether the groups of a class are exchangeable between its days. The balanced accuracies, the three hypotheses and the difference between the final method and the baseline are reported with intervals that use days as units, with intervals from a resampling of days and groups, without each single day, and with an exact test that exchanges the methods on whole days. The threshold for a risk of 20% is certified again without each day and applied to the photographs of this day. The analyses are restricted to the test partition, because the second collection has only two days with a known date and 128 groups without a date.
+
+The comparison of a repeated execution with the committed results was made stricter. It previously compared the predicted classes and the conclusions. It now compares every stored probability and every number of the results with limits that Section 15 of the report states.
 
 ## References
 

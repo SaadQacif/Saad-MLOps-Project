@@ -4,15 +4,18 @@ The workflow `Research` calls it after the last step, on a machine that started 
 every stored probability, every number of every result file and every conclusion. The features depend on the processor
 in their last digits, so a number may differ by less than a limit that depends on its kind. Any larger difference, any
 other text or decision, and any missing value ends the workflow with an error. Section 15 of docs/research/report.md
-gives the reasons for the limits. `python tests/compare_study.py FILE` also writes the largest differences to a file.
+gives the reasons for the limits. `python tests/compare_study.py FILE` also writes the largest differences to a file,
+with the run, its commit and its processors. The repository keeps this file as research/reproduction.json.
 """
 
 import io
 import json
+import os
 import subprocess
 import sys
 from collections import defaultdict
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 import numpy as np
 
@@ -36,11 +39,12 @@ SHARES = {
     *("value", "low", "high", "difference", "accuracy", "balanced_accuracy", "macro_f1", "recall", "precision"),
     *("coverage", "risk", "coverage_by_class", "rejected_by_class", "rejected_by_class_at_half_coverage", "found"),
     *("coverage_at_risk", "curve", "single", "mean_size", "accuracy of the accepted", "identification", "corrected"),
-    *("exchange_rate", "error_rate_by_quarter", "reliability", "severity", "novelty"),
+    *("exchange_rate", "error_rate_by_quarter", "reliability", "severity", "novelty", "without each day"),
 }
-P_VALUES = {"p", "p_holm", "p of the strictest threshold"}
+P_VALUES = {"p", "p_holm", "p of the strictest threshold", "homogeneity of the days"}
 COUNTS = {"confusion", "answers", "errors", "accepted", "confident_errors", "confident_answers"}
-UNSCALED = {"evidence", "effective", "largest_share", "mmd2", "proxy"}
+UNSCALED = {"evidence", "effective", "largest_share", "mmd2", "proxy", "degrees", "ratio of the standard errors"}
+UNSCALED |= {"evidence at the strictest threshold"}
 # What describes the machine, the time of the run or the exact bits of a file, and what ranks nearly equal numbers.
 IGNORED = {
     *("machine", "cost", "seconds", "features", "evaluator", "commit", "model", "served", "candidate"),
@@ -194,6 +198,19 @@ def largest(found):
     return rows
 
 
+def origin():
+    """The run and the commit that produced the results, and the processors of its machines."""
+    networks = json.loads((RESULTS / "networks.json").read_text(encoding="utf-8"))
+    bundles = json.loads((RESULTS / "deployment.json").read_text(encoding="utf-8"))["bundles"]
+    found = {n: v["features"]["machine"]["processor"] for n, v in networks.items()}
+    return {
+        "run": os.environ.get("GITHUB_RUN_ID"),
+        "commit": os.environ.get("GITHUB_SHA"),
+        "date": datetime.now(UTC).date().isoformat(),
+        "processors": found | {"bundles": next(iter(bundles.values()))["cost"]["machine"]["processor"]},
+    }
+
+
 def main(record=None):
     found = list(compare(committed, lambda name: (RESULTS / name).read_bytes(), stored_files()))
     rows = largest(found)
@@ -207,7 +224,7 @@ def main(record=None):
     if record:
         kinds = {k: {"comparisons": n, "largest": size, "limit": limit} for k, n, size, limit, _ in rows}
         with open(record, "w", encoding="utf-8") as f:
-            f.write(json.dumps({"differences": kinds}, indent=1) + "\n")
+            f.write(json.dumps(origin() | {"differences": kinds}, indent=1) + "\n")
 
 
 if __name__ == "__main__":

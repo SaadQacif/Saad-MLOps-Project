@@ -590,7 +590,7 @@ def test_the_bundles_of_the_study_answer_as_the_study(farm, tmp_path, monkeypatc
     deployment.main()
 
     found = json.loads((results / "deployment.json").read_text())
-    assert found["served"]["model"] == served["version"] and found["served"]["failed"] == []
+    assert found["served model"]["model"] == served["version"] and found["served model"]["failed"] == []
     for entry in found["bundles"].values():
         assert entry["against the study"]["other_class"] == 0
         assert entry["against the study"]["largest_difference"] < 1e-4
@@ -599,7 +599,7 @@ def test_the_bundles_of_the_study_answer_as_the_study(farm, tmp_path, monkeypatc
     monkeypatch.setattr(summarise, "TARGETS", farm.field.manifest)
     stored, unknown = SimpleNamespace(targets=table), np.full(len(table), 0.001)
     again = summarise.promotion(farm.field.rules, stored, {"mobilenet": {"field/target": unknown}}, cells)
-    assert again["alone"]["baseline"]["checks"] == found["served"]["checks"]
+    assert again["alone"]["baseline"]["checks"] == found["served model"]["checks"]
     rejected = again["field reference"]["baseline"]
     assert not rejected["promoted"] and rejected["threshold"] is None, "a test that accepts nothing leaves no answers"
     assert not again["promoted"] and "external accuracy: higher" in {c["check"] for c in again["checks"]}
