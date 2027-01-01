@@ -3,7 +3,7 @@
 **Case study: classification of potato leaf diseases from laboratory to field photographs**
 
 [![Status of the continuous integration](https://img.shields.io/github/actions/workflow/status/SaadQacif/Saad-MLOps-Project/ci.yml?branch=main&label=tests&logo=githubactions&logoColor=white)](https://github.com/SaadQacif/Saad-MLOps-Project/actions/workflows/ci.yml)
-[![Online demonstration](https://img.shields.io/badge/demonstration-online-1a7f37?logo=githubpages&logoColor=white)](https://saadqacif.github.io/Saad-MLOps-Project/)
+[![Online demonstration](https://img.shields.io/badge/demonstration-online-1a7f37)](https://saadqacif.github.io/Saad-MLOps-Project/)
 [![Python 3.12 or later](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
 [![Code under the MIT licence](https://img.shields.io/badge/code-MIT-59636e)](LICENSE)
 [![Model under CC BY-SA 3.0](https://img.shields.io/badge/model-CC_BY--SA_3.0-59636e)](docs/model_card.md)

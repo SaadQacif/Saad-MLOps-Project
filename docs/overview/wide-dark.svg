@@ -93,7 +93,7 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <path class="grid" d="M30.0 62.0L450.0 62.0"/>
 <text x="24.0" y="66.0" class="q" text-anchor="end">100</text>
 <path class="chance" d="M30.0 330.3L450.0 330.3"/>
-<text x="34.0" y="324.3" class="q">random assignment</text>
+<text x="61.0" y="324.3" class="q">random assignment</text>
 <path class="axis" d="M52.0 58.0L52.0 384.0"/>
 <text x="52.0" y="403.0" text-anchor="middle">PlantVillage</text>
 <text x="52.0" y="419.0" class="q" text-anchor="middle">laboratory</text>
@@ -103,34 +103,34 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <path class="axis" d="M438.0 58.0L438.0 384.0"/>
 <text x="438.0" y="403.0" text-anchor="middle">Tanzania 2025</text>
 <text x="438.0" y="419.0" class="q" text-anchor="middle">farms</text>
-<text x="556.0" y="15.0" class="h">Promotion probability of an inferior model (%)</text>
-<path class="grid" d="M590.0 164.0L872.0 164.0"/>
-<text x="583.0" y="168.0" class="q" text-anchor="end">0</text>
-<path class="grid" d="M590.0 99.0L872.0 99.0"/>
-<text x="583.0" y="103.0" class="q" text-anchor="end">50</text>
-<path class="grid" d="M590.0 34.0L872.0 34.0"/>
-<text x="583.0" y="38.0" class="q" text-anchor="end">100</text>
-<text x="590.0" y="181.0" class="q" text-anchor="middle">0</text>
-<text x="660.5" y="181.0" class="q" text-anchor="middle">10</text>
-<text x="731.0" y="181.0" class="q" text-anchor="middle">20</text>
-<text x="801.5" y="181.0" class="q" text-anchor="middle">30</text>
-<text x="872.0" y="181.0" class="q" text-anchor="middle">40</text>
-<text x="731.0" y="199.0" class="q" text-anchor="middle">loss of recall on healthy leaves (points)</text>
-<text x="556.0" y="241.0" class="h">Images until the distribution shift alarm</text>
-<path class="grid" d="M722.0 258.0L722.0 386.0"/>
-<text x="722.0" y="403.0" class="q" text-anchor="middle">1</text>
-<path class="grid" d="M771.3 258.0L771.3 386.0"/>
-<text x="771.3" y="403.0" class="q" text-anchor="middle">10</text>
-<path class="grid" d="M820.7 258.0L820.7 386.0"/>
-<text x="820.7" y="403.0" class="q" text-anchor="middle">100</text>
-<path class="grid" d="M870.0 258.0L870.0 386.0"/>
-<text x="870.0" y="403.0" class="q" text-anchor="middle">1,000</text>
-<text x="796.0" y="420.0" class="q" text-anchor="middle">median and 90th percentile</text>
-<text x="712.0" y="274.8" class="q" text-anchor="end">PlantDoc, 100%</text>
-<text x="712.0" y="300.4" class="q" text-anchor="end">Replaced background, 100%</text>
-<text x="712.0" y="326.0" class="q" text-anchor="end">PlantDoc, 25%</text>
-<text x="712.0" y="351.6" class="q" text-anchor="end">Replaced background, 25%</text>
-<text x="712.0" y="377.2" class="q" text-anchor="end">PlantDoc, 10%</text>
+<text x="536.0" y="15.0" class="h">Promotion probability of an inferior model (%)</text>
+<path class="grid" d="M570.0 164.0L868.0 164.0"/>
+<text x="563.0" y="168.0" class="q" text-anchor="end">0</text>
+<path class="grid" d="M570.0 99.0L868.0 99.0"/>
+<text x="563.0" y="103.0" class="q" text-anchor="end">50</text>
+<path class="grid" d="M570.0 34.0L868.0 34.0"/>
+<text x="563.0" y="38.0" class="q" text-anchor="end">100</text>
+<text x="570.0" y="181.0" class="q" text-anchor="middle">0</text>
+<text x="644.5" y="181.0" class="q" text-anchor="middle">10</text>
+<text x="719.0" y="181.0" class="q" text-anchor="middle">20</text>
+<text x="793.5" y="181.0" class="q" text-anchor="middle">30</text>
+<text x="868.0" y="181.0" class="q" text-anchor="middle">40</text>
+<text x="719.0" y="199.0" class="q" text-anchor="middle">loss of recall on healthy leaves (points)</text>
+<text x="536.0" y="241.0" class="h">Images until the distribution shift alarm</text>
+<path class="grid" d="M710.0 258.0L710.0 386.0"/>
+<text x="710.0" y="403.0" class="q" text-anchor="middle">1</text>
+<path class="grid" d="M760.7 258.0L760.7 386.0"/>
+<text x="760.7" y="403.0" class="q" text-anchor="middle">10</text>
+<path class="grid" d="M811.3 258.0L811.3 386.0"/>
+<text x="811.3" y="403.0" class="q" text-anchor="middle">100</text>
+<path class="grid" d="M862.0 258.0L862.0 386.0"/>
+<text x="862.0" y="403.0" class="q" text-anchor="middle">1,000</text>
+<text x="786.0" y="420.0" class="q" text-anchor="middle">median and 90th percentile</text>
+<text x="700.0" y="274.8" class="q" text-anchor="end">PlantDoc, 100%</text>
+<text x="700.0" y="300.4" class="q" text-anchor="end">Replaced background, 100%</text>
+<text x="700.0" y="326.0" class="q" text-anchor="end">PlantDoc, 25%</text>
+<text x="700.0" y="351.6" class="q" text-anchor="end">Replaced background, 25%</text>
+<text x="700.0" y="377.2" class="q" text-anchor="end">PlantDoc, 10%</text>
 <g style="animation:m62 16s linear infinite">
 <path class="other" d="M52.0 71.9L265.0 169.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
 <path class="other" d="M265.0 169.8L438.0 318.0" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
@@ -367,8 +367,14 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <path class="first" d="M52.0 69.7L265.0 154.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
 <path class="first" d="M265.0 154.8L438.0 272.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
 <path class="first" d="M52.0 75.0L52.0 65.8" style="animation:m0 16s linear infinite"/>
+<path class="first" d="M48.0 75.0L56.0 75.0" style="animation:m0 16s linear infinite"/>
+<path class="first" d="M48.0 65.8L56.0 65.8" style="animation:m0 16s linear infinite"/>
 <path class="first" d="M265.0 172.1L265.0 137.7" style="animation:m3 16s linear infinite"/>
+<path class="first" d="M261.0 172.1L269.0 172.1" style="animation:m3 16s linear infinite"/>
+<path class="first" d="M261.0 137.7L269.0 137.7" style="animation:m3 16s linear infinite"/>
 <path class="first" d="M438.0 284.3L438.0 260.7" style="animation:m4 16s linear infinite"/>
+<path class="first" d="M434.0 284.3L442.0 284.3" style="animation:m4 16s linear infinite"/>
+<path class="first" d="M434.0 260.7L442.0 260.7" style="animation:m4 16s linear infinite"/>
 <circle class="fd" cx="52.0" cy="69.7" r="6" style="animation:m0 16s linear infinite"/>
 <circle class="fd" cx="265.0" cy="154.8" r="6" style="animation:m3 16s linear infinite"/>
 <circle class="fd" cx="438.0" cy="272.8" r="6" style="animation:m4 16s linear infinite"/>
@@ -414,35 +420,35 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <text x="63.0" y="60.7" class="n" style="animation:m0 16s linear infinite">98.1</text>
 <text x="276.0" y="145.8" class="n" style="animation:m3 16s linear infinite">76.9</text>
 <text x="449.0" y="263.8" class="n" style="animation:m4 16s linear infinite">47.6</text>
-<path class="second" d="M590.0 34.0L607.6 34.0L625.2 34.0L642.9 34.1L660.5 34.8L678.1 34.7L695.8 35.9L713.4 40.7L731.0 47.0L748.6 56.5L766.2 68.2L783.9 83.0L801.5 95.1L819.1 112.7L836.8 122.7L854.4 136.5L872.0 145.4" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
-<path class="first" d="M590.0 34.5L607.6 116.6L625.2 146.9L642.9 158.3L660.5 161.8L678.1 163.7L695.8 163.7L713.4 164.0L731.0 164.0L748.6 164.0L766.2 164.0L783.9 164.0L801.5 164.0L819.1 164.0L836.8 164.0L854.4 164.0L872.0 164.0" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
-<path class="axis" d="M731.0 164.0L731.0 47.0" pathLength="1" stroke-dasharray="1 2" style="animation:m42 16s linear infinite"/>
-<circle class="sd" cx="731.0" cy="47.0" r="5" style="animation:m43 16s linear infinite"/>
-<circle class="fd" cx="731.0" cy="164.0" r="5" style="animation:m43 16s linear infinite"/>
-<text x="740.0" y="43.0" class="n" style="animation:m43 16s linear infinite">90</text>
-<text x="740.0" y="156.0" class="n" style="animation:m43 16s linear infinite">0</text>
-<text x="722.0" y="68.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">mean accuracy only</text>
-<text x="722.0" y="155.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">proposed procedure</text>
-<path class="first" d="M722.0 270.8L771.3 270.8" pathLength="1" stroke-dasharray="1 2" style="animation:m45 16s linear infinite"/>
-<circle class="ring" cx="771.3" cy="270.8" r="5" style="animation:m46 16s linear infinite"/>
-<circle class="sd" cx="771.3" cy="270.8" r="5" style="animation:m47 16s linear infinite"/>
-<text x="762.3" y="264.8" class="n" text-anchor="end" style="animation:m47 16s linear infinite">10</text>
-<path class="first" d="M722.0 296.4L778.5 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m48 16s linear infinite"/>
-<path class="tail" d="M778.5 296.4L781.4 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m49 16s linear infinite"/>
-<circle class="ring" cx="778.5" cy="296.4" r="5" style="animation:m50 16s linear infinite"/>
-<circle class="sd" cx="778.5" cy="296.4" r="5" style="animation:m51 16s linear infinite"/>
-<text x="769.5" y="290.4" class="n" text-anchor="end" style="animation:m51 16s linear infinite">14</text>
-<path class="first" d="M722.0 322.0L825.1 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m52 16s linear infinite"/>
-<path class="tail" d="M825.1 322.0L838.9 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m53 16s linear infinite"/>
-<circle class="ring" cx="825.1" cy="322.0" r="5" style="animation:m54 16s linear infinite"/>
-<circle class="sd" cx="825.1" cy="322.0" r="5" style="animation:m55 16s linear infinite"/>
-<text x="816.1" y="316.0" class="n" text-anchor="end" style="animation:m55 16s linear infinite">123</text>
-<path class="first" d="M722.0 347.6L843.0 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m56 16s linear infinite"/>
-<path class="tail" d="M843.0 347.6L862.8 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m57 16s linear infinite"/>
-<circle class="ring" cx="843.0" cy="347.6" r="5" style="animation:m58 16s linear infinite"/>
-<circle class="sd" cx="843.0" cy="347.6" r="5" style="animation:m59 16s linear infinite"/>
-<text x="834.0" y="341.6" class="n" text-anchor="end" style="animation:m59 16s linear infinite">284</text>
-<path class="tail" d="M722.0 373.2L870.0 373.2" pathLength="1" stroke-dasharray="1 2" style="animation:m60 16s linear infinite"/>
-<text x="870.0" y="367.2" class="q" text-anchor="end" style="animation:m61 16s linear infinite">no alarm within 1,000</text>
+<path class="second" d="M570.0 34.0L588.6 34.0L607.2 34.0L625.9 34.1L644.5 34.8L663.1 34.7L681.8 35.9L700.4 40.7L719.0 47.0L737.6 56.5L756.2 68.2L774.9 83.0L793.5 95.1L812.1 112.7L830.8 122.7L849.4 136.5L868.0 145.4" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
+<path class="first" d="M570.0 34.5L588.6 116.6L607.2 146.9L625.9 158.3L644.5 161.8L663.1 163.7L681.8 163.7L700.4 164.0L719.0 164.0L737.6 164.0L756.2 164.0L774.9 164.0L793.5 164.0L812.1 164.0L830.8 164.0L849.4 164.0L868.0 164.0" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
+<path class="axis" d="M719.0 164.0L719.0 47.0" pathLength="1" stroke-dasharray="1 2" style="animation:m42 16s linear infinite"/>
+<circle class="sd" cx="719.0" cy="47.0" r="5" style="animation:m43 16s linear infinite"/>
+<circle class="fd" cx="719.0" cy="164.0" r="5" style="animation:m43 16s linear infinite"/>
+<text x="728.0" y="43.0" class="n" style="animation:m43 16s linear infinite">90</text>
+<text x="728.0" y="156.0" class="n" style="animation:m43 16s linear infinite">0</text>
+<text x="710.0" y="68.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">mean accuracy only</text>
+<text x="710.0" y="124.7" class="q" text-anchor="end" style="animation:m43 16s linear infinite">proposed procedure</text>
+<path class="first" d="M710.0 270.8L760.7 270.8" pathLength="1" stroke-dasharray="1 2" style="animation:m45 16s linear infinite"/>
+<circle class="ring" cx="760.7" cy="270.8" r="5" style="animation:m46 16s linear infinite"/>
+<circle class="sd" cx="760.7" cy="270.8" r="5" style="animation:m47 16s linear infinite"/>
+<text x="751.7" y="264.8" class="n" text-anchor="end" style="animation:m47 16s linear infinite">10</text>
+<path class="first" d="M710.0 296.4L768.1 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m48 16s linear infinite"/>
+<path class="tail" d="M768.1 296.4L771.0 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m49 16s linear infinite"/>
+<circle class="ring" cx="768.1" cy="296.4" r="5" style="animation:m50 16s linear infinite"/>
+<circle class="sd" cx="768.1" cy="296.4" r="5" style="animation:m51 16s linear infinite"/>
+<text x="759.1" y="290.4" class="n" text-anchor="end" style="animation:m51 16s linear infinite">14</text>
+<path class="first" d="M710.0 322.0L815.9 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m52 16s linear infinite"/>
+<path class="tail" d="M815.9 322.0L830.0 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m53 16s linear infinite"/>
+<circle class="ring" cx="815.9" cy="322.0" r="5" style="animation:m54 16s linear infinite"/>
+<circle class="sd" cx="815.9" cy="322.0" r="5" style="animation:m55 16s linear infinite"/>
+<text x="806.9" y="316.0" class="n" text-anchor="end" style="animation:m55 16s linear infinite">123</text>
+<path class="first" d="M710.0 347.6L834.3 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m56 16s linear infinite"/>
+<path class="tail" d="M834.3 347.6L854.6 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m57 16s linear infinite"/>
+<circle class="ring" cx="834.3" cy="347.6" r="5" style="animation:m58 16s linear infinite"/>
+<circle class="sd" cx="834.3" cy="347.6" r="5" style="animation:m59 16s linear infinite"/>
+<text x="825.3" y="341.6" class="n" text-anchor="end" style="animation:m59 16s linear infinite">284</text>
+<path class="tail" d="M710.0 373.2L862.0 373.2" pathLength="1" stroke-dasharray="1 2" style="animation:m60 16s linear infinite"/>
+<text x="862.0" y="367.2" class="q" text-anchor="end" style="animation:m61 16s linear infinite">no alarm within 1,000</text>
 </g>
 </svg>

@@ -24,7 +24,7 @@ THEMES = {
 LAYOUTS = {
     "wide": (
         (880, 424),
-        {"methods": (0, 0, 500, 424), "promotion": (556, 0, 324, 206), "monitor": (556, 226, 324, 198)},
+        {"methods": (0, 0, 500, 424), "promotion": (536, 0, 344, 206), "monitor": (536, 226, 344, 198)},
     ),
     "narrow": (
         (400, 866),
@@ -163,7 +163,7 @@ def methods_panel(drawing, place, methods):
         drawing.line([(left + 30, y(value / 100)), (columns[2] + 12, y(value / 100))], "grid", still=True)
         drawing.text(left + 24, y(value / 100) + 4, f"{value}", "q", "end", still=True)
     drawing.line([(left + 30, y(1 / 3)), (columns[2] + 12, y(1 / 3))], "chance", still=True)
-    drawing.text(left + 34, y(1 / 3) - 6, "random assignment", "q", still=True)
+    drawing.text(columns[0] + 9, y(1 / 3) - 6, "random assignment", "q", still=True)
     names = (("PlantVillage", "laboratory"), ("Tanzania 2023", "farms"), ("Tanzania 2025", "farms"))
     for x, (name, kind) in zip(columns, names, strict=True):
         drawing.line([(x, upper - 4), (x, lower)], "axis", still=True)
@@ -192,7 +192,10 @@ def methods_panel(drawing, place, methods):
             drawing.line(points, line, drawn[k], length=True)
         if served:
             for x, entry, shown in zip(columns, methods[name], [first, *arrived], strict=True):
-                drawing.line([(x, y(entry["low"])), (x, y(entry["high"]))], line, shown)
+                ends = y(entry["low"]), y(entry["high"])
+                drawing.line([(x, ends[0]), (x, ends[1])], line, shown)
+                for end in ends:
+                    drawing.line([(x - 4, end), (x + 4, end)], line, shown)
         for x, height_, shown in zip(columns, heights, [first, *arrived], strict=True):
             drawing.dot(x, height_, radius, dot, shown)
         variables = ";".join(f"--{k}:{h - heights[0]:.1f}px" for k, h in zip("abc", heights, strict=True))
@@ -226,7 +229,7 @@ def promotion_panel(drawing, place, simulation, at=0.2):
     """How often each decision rule releases a candidate that recognizes fewer healthy leaves."""
     left, top, width, height = place
     losses, rules = simulation["loss_of_healthy_recall"], ("released_despite_loss_plain", "released_despite_loss")
-    start, end, upper, lower = left + 34, left + width - 8, top + 34, top + height - 42
+    start, end, upper, lower = left + 34, left + width - 12, top + 34, top + height - 42
 
     def point(loss, share):
         return start + loss / losses[-1] * (end - start), lower - share * (lower - upper)
@@ -254,13 +257,13 @@ def promotion_panel(drawing, place, simulation, at=0.2):
     drawing.text(x + 9, above - 4, f"{100 * simulation[rules[0]][index]:.0f}", "n", style=shown)
     drawing.text(x + 9, below - 8, f"{100 * simulation[rules[1]][index]:.0f}", "n", style=shown)
     drawing.text(x - 9, above + 21, "mean accuracy only", "q", "end", shown)
-    drawing.text(x - 9, below - 9, "proposed procedure", "q", "end", shown)
+    drawing.text(x - 9, point(at, 1 / 3)[1] + 4, "proposed procedure", "q", "end", shown)
 
 
 def monitor_panel(drawing, place, changes, begin=2.4, pace=1.3):
     """The images that pass until the alarm, on a logarithmic axis that all streams follow at the same speed."""
     left, top, width, height = place
-    start, end = left + 166, left + width - 10
+    start, end = left + 174, left + width - 18
     upper, lower = top + 32, top + height - 38
     pitch = (lower - upper) / len(STREAMS)
 
