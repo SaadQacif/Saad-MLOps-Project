@@ -124,7 +124,7 @@ def test_statistics_and_rules(results):
         assert " | ".join(cells) in text
         assert c["errors_at_most"] < checks["level"]
     rules = load_params()["release"]
-    assert [evidence_needed(rules, k) for k in (1, 2, 3)] == pytest.approx([40, 120, 240])
+    assert [evidence_needed(rules, k) for k in (1, 2, 3)] == pytest.approx([40, 120, 480])
     assert "40, then 120, then 240" in text
     margin = f"{100 * rules['loss']['recall, healthy']:.0f} for healthy leaves"
     assert f"less than 3 percentage points for the blights, {margin}" in page("docs/promotion.md")

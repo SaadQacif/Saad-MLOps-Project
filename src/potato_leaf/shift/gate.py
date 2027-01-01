@@ -16,10 +16,9 @@ from .. import CLASSES
 from ..bets import evidence_of_gain
 from ..predict import checksum
 from ..release import Decision, Refused
-from .selective import certified_threshold, thresholds
+from .selective import certified_by_sums, thresholds
 
 PARTITIONS = ("selection", "calibration", "test")
-DRAWS = range(200)  # random draws of independent photographs over which the certificate of the threshold is averaged
 
 
 @dataclass(frozen=True)
@@ -140,12 +139,13 @@ class Measured:
             return None
         rows = self.partitions == "calibration"
         known = self.right[rows], self.score[rows], self.groups[rows]
-        settings = rules["risk"], rules["alpha"], rules["group"]
-        return certified_threshold(*known, thresholds(accepted), *settings, seeds=DRAWS)
+        return certified_by_sums(*known, thresholds(accepted), rules["risk"], rules["alpha"], rules["group"])
 
 
 def decide(new, served, rules, manifest, proposal=1):
-    """Every criterion has to pass. Without `served`, only the criteria that need no comparison are applied.
+    """Every criterion has to pass. `proposal` is the place of the model among the declared candidates.
+
+    Without `served`, only the criteria that need no comparison are applied.
 
     For each criterion, the gain of a photograph has a negative or zero expectation in the sum over the test partition
     if the model violates the criterion. The gains of a group are added and divided by the largest size of a group,

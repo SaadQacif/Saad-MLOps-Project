@@ -33,7 +33,7 @@ def threshold(record, model, description):
             and (event["action"], event["model"], event["bundle"]) == ("release", model, description)
             and event.get("scope") == FIELD
             and event["failed"] == []
-            and len(event["external"]["evidence"]) == 64
+            and len(event["external"]["evidence"]) == len(event["external"]["review"]) == 64
         )
         value = float(event["external"]["threshold"]) if fits else None
     except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:

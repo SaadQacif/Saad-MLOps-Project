@@ -10,7 +10,9 @@ from PIL import Image
 from scipy.stats import norm
 
 from potato_leaf import CLASSES
-from potato_leaf.shift import labels, operating, reference, selective, summarise
+from potato_leaf.config import load_params
+from potato_leaf.release import Refused
+from potato_leaf.shift import labels, operating, reference, review, selective, summarise
 
 
 def design(rng, strata, sizes):
@@ -195,16 +197,19 @@ def sample(tmp_path, monkeypatch):
         for k in range(2)
     ]
     table = pd.DataFrame(rows, columns=["collection", "partition", "label", "group", "sha256"])
+    table.to_csv(tmp_path / "targets.csv", index=False)
     (tmp_path / "originals").mkdir()
     for name in table.sha256:
         shade, exif = zlib.crc32(name.encode()) % 200, Image.Exif()
         exif[0x0132], exif[0x0112] = "2023:02:15 10:00:00", 6  # the time of the photograph, and a turned camera
         Image.new("RGB", (40, 30), (shade, 90, 90)).save(tmp_path / f"originals/{name}.jpg", exif=exif)
-    monkeypatch.setattr(labels, "targets", lambda: table)
     monkeypatch.setattr(labels, "GROUPS", 4)
-    monkeypatch.setattr(labels.chosen, "__defaults__", (4, labels.SEED))
-    labels.draw(tmp_path / "kit", tmp_path / "originals")
+    labels.main(["draw", str(tmp_path / "kit"), *manifest_of(tmp_path), "--photographs", str(tmp_path / "originals")])
     return tmp_path / "kit"
+
+
+def manifest_of(folder):
+    return ["--manifest", str(folder / "targets.csv")]
 
 
 def returned(folder, expert, change=lambda label, i: label):
@@ -240,6 +245,35 @@ def test_the_agreement_of_the_experts(sample):
     returned(sample, "d", lambda label, i: "blight")
     with pytest.raises(SystemExit, match="permitted answer"):
         labels.score(sample)
+
+
+def test_the_approved_review_holds_every_answer_and_passes_the_check_of_the_registry(sample):
+    for expert in "abc":
+        returned(sample, expert, lambda label, i, expert=expert: "other" if (i, expert) == (3, "c") else label)
+    with pytest.raises(SystemExit):
+        labels.main(["approve", str(sample), *manifest_of(sample.parent)])
+    labels.main(["approve", str(sample), "--name", "A. Name", *manifest_of(sample.parent)])
+    found, manifest = review.load(sample / "review.json"), sample.parent / "targets.csv"
+    key = pd.read_csv(sample / "key.csv", dtype=str)
+    assert found["approved_by"] == "A. Name" and set(found["experts"]["a"]) == set(key.sha256)
+    assert sum(a != b for a, b in zip(found["experts"]["a"].values(), found["experts"]["c"].values(), strict=True)) == 1
+    rules = {"experts": 3, "groups": 4, "agreement": 0.3, "alpha": 0.05}
+    checks = review.check(found, manifest, rules)
+    assert [c["passed"] for c in checks] == [True] * 3
+    assert checks[0]["lower"] == pytest.approx(0.05 ** (1 / 4), abs=1e-4)
+    assert not any(c["passed"] for c in review.check(found, manifest, rules | {"agreement": 0.5}))
+    with pytest.raises(Refused, match="fewer than 7 groups|permitted answer"):
+        review.check(found, manifest, rules | {"groups": 7})
+    assert load_params(summarise.HOME / "params.yaml")["review"]["groups"] == 40
+
+
+def test_the_drawn_photographs_follow_from_the_content_alone():
+    rows = [{"sha256": f"{i:064x}", "label": "healthy", "group": str(i // (1 + i % 3))} for i in range(60)]
+    found = review.drawn(rows, 10)
+    renamed = [r | {"group": f"g{r['group']}"} for r in reversed(rows)]
+    assert [r["sha256"] for r in review.drawn(renamed, 10)] == [r["sha256"] for r in found]
+    assert len({r["group"] for r in found}) == 10
+    assert [r for r in review.drawn(rows, 5)] == [r for r in found if r in review.drawn(rows, 5)]
 
 
 def test_kappa_agrees_with_scikit_learn():

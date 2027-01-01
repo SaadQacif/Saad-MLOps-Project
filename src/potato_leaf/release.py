@@ -2,6 +2,8 @@
 
     python -m potato_leaf.release propose               compare the new model with the served one
                                                         (--scope field --photographs FOLDER for use on farms)
+    python -m potato_leaf.release declare --manifest .. --review .. --bundle ..
+                                                        fix the candidates for a set of new field photographs
     python -m potato_leaf.release rollback --reason ..  go back to the model served before
     python -m potato_leaf.release status                show the served model and the history
                                                         (--accept-history after a lost checkpoint)
@@ -16,8 +18,7 @@ import csv
 import json
 import os
 import shutil
-from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -32,7 +33,7 @@ from .scope import FIELD, LABORATORY, SCOPES
 CONDITIONS = ("color", "swapped_test", "rotated", "darker", "blurred")
 
 
-TARGETS, LIMITS = ROOT / "research/data/targets.csv", ROOT / "research/params.yaml"  # what a use in the field needs
+TARGETS, LIMITS = ROOT / "research/data/targets.csv", ROOT / "research/params.yaml"  # of the study in research/
 ACCEPT = "Compare it with another record, such as MLflow, and then run `status --accept-history`."
 
 
@@ -110,12 +111,13 @@ def views(evidence):
 
 
 def evidence_needed(rules, proposal):
-    """What each check of the proposal with this number has to reach.
+    """What each check of the proposal with this number has to reach on the same leaves.
 
-    The k-th proposal on the same leaves may err with probability alpha / (k (k + 1)). These shares add up
-    to alpha, so repeated proposals do not wear the promise down.
+    The k-th proposal is compared with the model that is served at that time, which can be any of the k - 1 earlier
+    ones and depends on the same leaves. Every possible comparison may therefore err with probability
+    alpha / (k (k + 1) max(1, k - 1)). Over all comparisons of all proposals these shares add up to alpha at most.
     """
-    return proposal * (proposal + 1) / rules["alpha"]
+    return proposal * (proposal + 1) * max(1, proposal - 1) / rules["alpha"]
 
 
 def decide(new, served, rules, proposal=1):
@@ -154,12 +156,18 @@ def decide(new, served, rules, proposal=1):
 
 @dataclass(frozen=True)
 class State:
-    """A release names a model and the scope in which it may be used, and both together count as one entry."""
+    """A release names a model and the scope in which it may be used, and both together count as one entry.
+
+    `plan` is the event that declared the candidates for the field photographs, as long as it can be used. It ends
+    with the first change of the served model, because its candidates are compared with the one served before.
+    """
 
     served: str | None = None
     scope: str = LABORATORY
     earlier: tuple = ()  # releases that a rollback can return to, oldest first
     withdrawn: frozenset = frozenset()
+    plan: dict | None = None
+    evaluated: frozenset = frozenset()  # candidates of the plan
 
     def refusal(self, model, scope):
         """Why this model cannot be released in this scope, or None."""
@@ -171,36 +179,54 @@ class State:
             return "A model for the field is served. Only a release for the field or a rollback can replace it."
         return None
 
+    def position(self, model):
+        """The place of a model among the declared candidates, from 1. Its level of error depends on this place."""
+        names = [c["model"] for c in self.plan["candidates"]] if self.plan else []
+        if model not in names:
+            raise Refused(f"Model {model} was not declared as a candidate before the evaluation on field photographs.")
+        if model in self.evaluated:
+            raise Refused(f"Model {model} was already evaluated on these field photographs.")
+        return names.index(model) + 1
+
 
 def external_record(event):
     """What the release of a model for the field has to state about its evaluation on field photographs."""
     record = event.get("external")
-    if not isinstance(record, dict) or not {"evidence", "threshold", "manifest", "proposal"} <= set(record):
+    if not isinstance(record, dict) or not {"evidence", "threshold", "manifest", "proposal", "review"} <= set(record):
         raise Refused(f"The history releases {event['model']} for the field without evidence from the field.")
     return record
 
 
 def replay(events):
     """The state after a list of events. An event that the rules do not allow stops the replay."""
-    state, evaluated = State(), Counter()
+    state, manifests = State(), set()
     for event in events:
         action, model, scope = event["action"], event["model"], event.get("scope", LABORATORY)
         if scope not in SCOPES:
             raise Refused(f"The history holds an unknown scope, {scope!r}.")
         if "external" in event:
-            manifest = event["external"].get("manifest")
-            evaluated[manifest] += 1
-            if event["external"].get("proposal") != evaluated[manifest]:
-                raise Refused("The history miscounts the evaluations on the same field photographs.")
-        if action == "release":
+            record = external_record(event)
+            if record["proposal"] != state.position(model):
+                raise Refused("The history gives a candidate for the field another place than its declaration.")
+            terms = record["manifest"], record["review"], event["replaces"]
+            if terms != tuple(state.plan[k] for k in ("manifest", "review", "model")):
+                raise Refused("The history evaluates a candidate for the field on other terms than declared.")
+            state = replace(state, evaluated=state.evaluated | {model})
+        if action == "declare":
+            names = [c["model"] for c in event["candidates"]]
+            if event["manifest"] in manifests or model != state.served or not names or len(set(names)) < len(names):
+                raise Refused("The history holds a declaration of candidates that the rules do not allow.")
+            manifests.add(event["manifest"])
+            state = replace(state, plan=event, evaluated=frozenset())
+        elif action == "release":
             if reason := state.refusal(model, scope):
                 raise Refused(f"The history holds a release that the rules do not allow. {reason}")
             if event["replaces"] != state.served:
                 raise Refused(f"The history releases {model} in place of a model that was not served.")
             if scope == FIELD:
-                external_record(event)
+                record = external_record(event)
                 other = event["replaces"] not in (None, model)
-                if other != bool(event["external"].get("compared_with")):
+                if other != bool(record.get("compared_with")):
                     raise Refused(f"The history releases {model} for the field without the comparison that it needs.")
             earlier = tuple(e for e in state.earlier if e != (model, scope))
             earlier += ((state.served, state.scope),) if state.served else ()
@@ -234,17 +260,18 @@ class Registry:
     `checkpoint`, a file outside the folder, remembers how far the history had come. `pointer` repeats the
     served model and its scope for Docker Compose, and `clearance` the line of its release for the service.
 
-    `manifest` lists the photographs from the laboratory. `targets` lists the ones from the field, and `limits` is the
-    file with the external criteria. Both belong to the registry, so a proposal cannot bring easier ones.
+    `manifest` lists the photographs from the laboratory. `examined` are manifests of field photographs whose results
+    are known to the people who develop the models, such as the one of the study. None of their photographs can support
+    a release. `limits` is the file with the external criteria, so a proposal cannot bring easier ones.
     """
 
-    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST, targets=TARGETS, limits=LIMITS):
+    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST, examined=(TARGETS,), limits=LIMITS):
         self.folder = Path(folder)
         self.history = self.folder / "history.jsonl"
         self.pointer = Path(pointer or ROOT / ".env")
         self.checkpoint = self.pointer.with_name(".release-checkpoint")
         self.clearance = self.folder / "served.json"
-        self.manifest, self.targets, self.limits = manifest, targets, limits
+        self.manifest, self.examined, self.limits = manifest, tuple(examined), limits
 
     @contextlib.contextmanager
     def lock(self):
@@ -364,12 +391,62 @@ class Registry:
             raise Refused(f"Model {event['model']} was compared with {served.model}, not with the served model.")
         if easier := gate.easier(new.rules, load_params(self.limits)["promotion"]):
             raise Refused(f"Model {event['model']} was released under easier limits than today: {', '.join(easier)}.")
-        manifest = folder / f"{record['manifest']}.csv"
-        if not manifest.exists() or checksum(manifest) != record["manifest"]:
-            raise Refused("The stored manifest of the field photographs is missing or was changed.")
+        plan = next((e for e in self.events() if (e["action"], e.get("manifest")) == ("declare", new.manifest)), None)
+        if plan is None or (new.model, new.bundle) not in [(c["model"], c["bundle"]) for c in plan["candidates"]]:
+            raise Refused(f"Model {event['model']} was not declared before its evaluation on field photographs.")
+        manifest = self.check_plan(plan)
         decision, threshold = gate.decide(new, served, new.rules, manifest, record["proposal"])
         if not decision.release or threshold != record["threshold"]:
             raise Refused(f"The stored evidence does not support the release of model {event['model']} for the field.")
+
+    def check_plan(self, plan):
+        """The stored manifest of a plan, if its labels were reviewed and its test photographs had not been examined."""
+        from .shift import review
+
+        folder, rows, earlier = self.folder / "evidence", {}, [*plan["examined"]]
+        for event in self.events():
+            if event.get("manifest") == plan["manifest"]:
+                break
+            earlier += [event["manifest"]] if event["action"] == "declare" else []
+        for name in (plan["manifest"], *earlier):
+            path = folder / f"{name}.csv"
+            if not path.exists() or checksum(path) != name:
+                raise Refused("A stored manifest of field photographs is missing or was changed.")
+            rows[name] = review.read(path)
+        known = {r["sha256"] for name in earlier for r in rows[name]}
+        if seen := sum(r["partition"] == "test" and r["sha256"] in known for r in rows[plan["manifest"]]):
+            raise Refused(f"{seen} photographs of the test partition were examined before this declaration.")
+        manifest = folder / f"{plan['manifest']}.csv"
+        answers = review.load(folder / f"{plan['review']}.json", plan["review"])
+        checks = review.check(answers, manifest, load_params(self.limits)["review"])
+        if failed := [c["check"] for c in checks if not c["passed"]]:
+            raise Refused(f"The review of the labels does not support a release for the field: {', '.join(failed)}.")
+        return manifest
+
+    def declare(self, bundles, manifest, review):
+        """Fix the candidates, their order, the limits and the served model before any of them is evaluated.
+
+        The order decides how much evidence each candidate needs. After this step no other candidate can be evaluated
+        on these photographs, so what the evaluation reveals cannot influence which models are compared.
+        """
+        with self.lock(), unchanged_on_error():
+            state, folder = self.state(), self.folder / "evidence"
+            if state.served is None:
+                raise Refused("A model has to be released for the laboratory first.")
+            candidates = [
+                {"model": read_bundle(b)["version"], "bundle": checksum(Path(b) / "bundle.json")} for b in bundles
+            ]
+            event = {"action": "declare", "model": state.served, "scope": FIELD, "candidates": candidates}
+            event |= {"manifest": checksum(manifest), "review": checksum(review), "failed": []}
+            event |= {"examined": [checksum(m) for m in self.examined]}
+            event |= {"limits": load_params(self.limits)["promotion"]}
+            folder.mkdir(parents=True, exist_ok=True)
+            for path in (manifest, *self.examined):
+                shutil.copyfile(path, folder / f"{checksum(path)}.csv")
+            shutil.copyfile(review, folder / f"{event['review']}.json")
+            self.check_plan(event)
+            self.record(event)
+            self.point()
 
     def store(self, bundle, model):
         """Copy a bundle into the registry and return the checksum of its description."""
@@ -431,6 +508,10 @@ class Registry:
             model, state, events = info["version"], self.state(), self.events()
             if reason := state.refusal(model, scope):
                 raise Refused(reason)
+            if scope == FIELD:
+                declared = state.position(model), checksum(Path(bundle) / "bundle.json")
+                if state.plan["candidates"][declared[0] - 1]["bundle"] != declared[1]:
+                    raise Refused(f"The description of model {model} is not the one that was declared.")
             if state.served:
                 self.verify(state.served)
             if model == state.served:  # its release for the laboratory rests on this evidence
@@ -447,7 +528,7 @@ class Registry:
             if scope == FIELD:
                 event["scope"] = FIELD
                 if decision.release:
-                    decision, event["external"] = self.measure(bundle, model, state, events, photographs)
+                    decision, event["external"] = self.measure(bundle, model, state, photographs)
             event["failed"] = decision.failed
             if decision.release:
                 event |= {"action": "release", "bundle": self.store(bundle, model)}
@@ -457,21 +538,23 @@ class Registry:
             self.point()
             return decision
 
-    def measure(self, bundle, model, state, events, photographs):
-        """Measure the model on the field photographs and decide. The evidence and the manifest are kept in any case."""
+    def measure(self, bundle, model, state, photographs):
+        """Measure a declared candidate on the field photographs and decide. The evidence is kept in any case."""
         from .shift import gate
         from .shift.measure import Field, measure
 
-        field, folder = Field(photographs, self.targets, self.limits), self.folder / "evidence"
-        folder.mkdir(parents=True, exist_ok=True)
+        manifest, folder = self.check_plan(state.plan), self.folder / "evidence"
+        field = Field(photographs, manifest, self.limits)
+        if field.rules != state.plan["limits"]:
+            raise Refused("The limits were changed after the candidates were declared.")
         other = state.served if state.served != model else None
         new = measure(bundle, field)
         served = measure(self.bundle(other), field) if other else None
-        proposal = 1 + sum(e.get("external", {}).get("manifest") == new.manifest for e in events)
-        decision, threshold = gate.decide(new, served, field.rules, field.manifest, proposal)
-        shutil.copyfile(field.manifest, folder / f"{new.manifest}.csv")
+        place = state.position(model)
+        decision, threshold = gate.decide(new, served, field.rules, manifest, place)
         record = {"evidence": new.save(folder), "compared_with": served.save(folder) if served else None}
-        record |= {"manifest": new.manifest, "threshold": threshold, "proposal": proposal, "checks": decision.checks}
+        record |= {"manifest": new.manifest, "review": state.plan["review"], "proposal": place}
+        record |= {"threshold": threshold, "checks": decision.checks}
         return decision, record
 
     def rollback(self, reason):
@@ -507,6 +590,10 @@ def main(argv=None):
     propose.add_argument("--evidence", type=Path, default=EVIDENCE / "released.npz")
     propose.add_argument("--scope", choices=SCOPES, default=LABORATORY)
     propose.add_argument("--photographs", type=Path, default=ROOT / "research/photographs")
+    declare = commands.add_parser("declare")
+    declare.add_argument("--manifest", type=Path, required=True, help="the field photographs, with their partitions")
+    declare.add_argument("--review", type=Path, required=True, help="written by `shift.labels approve`")
+    declare.add_argument("--bundle", type=Path, nargs="+", default=[BUNDLE], help="the candidates in their order")
     commands.add_parser("rollback").add_argument("--reason", required=True)
     commands.add_parser("status").add_argument(
         "--accept-history", action="store_true", help="trust the history as it is and write a new checkpoint"
@@ -524,6 +611,10 @@ def main(argv=None):
             state = registry.state()
             print("released" if decision.release else "rejected", "| serving", state.served, "| scope", state.scope)
             return 0 if decision.release else 1
+        if args.command == "declare":
+            registry.declare(args.bundle, args.manifest, args.review)
+            print("declared", *(c["model"] for c in registry.state().plan["candidates"]))
+            return 0
         if args.command == "rollback":
             print("serving", registry.rollback(args.reason))
             return 0
@@ -531,7 +622,8 @@ def main(argv=None):
             registry.mark(registry.chain())
         registry.point()
         for event in registry.events():
-            why = event.get("reason") or "; ".join(event["failed"])
+            named = [c["model"] for c in event.get("candidates", ())]
+            why = event.get("reason") or "; ".join(event["failed"] + named)
             print(event["time"], event["action"], event["model"], event.get("scope", LABORATORY), why)
         state = registry.state()
         print("scope", state.scope, "| serving", state.served)

@@ -54,3 +54,9 @@ promotion:  # docs/research/promotion.md
   memory_mb: 1000
   group: 5  # most photographs of one group in a partition, which bounds the influence of a group
   timed: 50  # photographs on which the complete service is timed
+
+review:  # docs/research/labels.md, what a release for the field needs beside the measurements
+  experts: 3
+  groups: 40  # of each class in the test partition
+  agreement: 0.8  # lower confidence limit of the share of published labels that the majority confirms
+  alpha: 0.05

@@ -10,7 +10,7 @@ HEALTHY = 2
 
 
 def season(rng, spread, groups=12, size=3):
-    """Right answers on nine days. Each day has its own error rate, with the standard deviation `spread` between the days."""
+    """Right answers on nine days. The error rates of the days have the standard deviation `spread`."""
     rows = []
     for day in range(9):
         rate = np.clip(0.3 + spread * rng.normal(), 0, 1)
@@ -30,7 +30,7 @@ def test_differences_between_days_are_found_and_equal_days_are_not():
 
 
 def test_the_interval_with_days_as_units_covers_the_mean_over_days():
-    """With an effect of each day, intervals from groups are too short, and the ones from days nearly hold their level."""
+    """If the days differ, intervals from groups are too short, and the ones from days nearly hold their level."""
     rng, covered = np.random.default_rng(1), {"groups": 0, "days": 0}
     for _ in range(600):
         values, labels, groups, dates = season(rng, 0.1)
