@@ -2,6 +2,8 @@ name: Research
 on:
   push:
     branches: [research-run]
+env:
+  UV_FROZEN: "1"
 permissions:
   contents: read
   actions: read
@@ -17,5 +19,5 @@ jobs:
           path: /tmp/clean
           run-id: 53110121822
           github-token: ${{ github.token }}
-      - run: pip install -q numpy
-      - run: find /tmp/clean -name "*.json" | head -50 && python tools_probe/diff.py research/results /tmp/clean
+      - uses: ./.github/actions/setup
+      - run: cp -r /tmp/clean/. research/results/ && python tests/compare_study.py /tmp/record.json && cat /tmp/record.json
