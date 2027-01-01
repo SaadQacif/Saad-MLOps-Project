@@ -6,7 +6,7 @@ The model assigns a photograph of a potato leaf to one of the classes early blig
 
 ## Training procedure
 
-A MobileNetV3 network pretrained on ImageNet maps the photograph to a vector of 1,280 values and is not modified during training. A multinomial logistic regression with an L2 penalty and class weights is fitted on the photographs of all 538 PlantVillage leaves. Each photograph is presented in four versions: the original, the segmented leaf, the leaf on a random background, and a version with random changes of illumination, contrast, sharpness and position. The hyperparameters are listed in `params.yaml` and are identical in all folds. The released bundle contains the network in ONNX format, the classifiers and the novelty test as numerical arrays, and a manifest with checksums and provenance.
+A MobileNetV3 network pretrained on ImageNet maps the photograph to a vector of 1,280 values and is not modified during training. A multinomial logistic regression with an L2 penalty and class weights is fitted on the photographs of all 538 PlantVillage leaves. Its convex objective is minimized until the gradient vanishes up to rounding, so the classifier is determined by the data. Each photograph is presented in four versions: the original, the segmented leaf, the leaf on a random background, and a version with random changes of illumination, contrast, sharpness and position. The hyperparameters are listed in `params.yaml` and are identical in all folds. The released bundle contains the network in ONNX format, the classifiers and the novelty test as numerical arrays, and a manifest with checksums and provenance.
 
 A support vector machine, a multilayer perceptron and a random forest trained on the same data are evaluated in parallel with the linear classifier. Their outputs are logged and exported as metrics and do not affect the prediction. The [technical report](report.md) compares them.
 
@@ -16,13 +16,13 @@ All estimates refer to leaves that were excluded from training. The 95% confiden
 
 | Condition | Accuracy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
 |---|---|---|---|---|
-| Original | 98.3 (97.6 to 98.9) | 99.2 (98.7 to 99.7) | 97.7 (96.3 to 98.9) | 95.9 (92.2 to 99.0) |
-| Rotated by 90 degrees | 98.5 (97.8 to 99.1) | 99.4 (99.0 to 99.8) | 97.9 (96.7 to 99.0) | 95.8 (91.6 to 99.1) |
-| Illumination reduced by 40% | 97.3 (96.3 to 98.1) | 97.4 (96.1 to 98.4) | 97.9 (96.5 to 99.0) | 93.0 (86.7 to 98.3) |
+| Original | 98.3 (97.6 to 98.9) | 99.2 (98.7 to 99.7) | 97.8 (96.4 to 98.9) | 96.1 (92.5 to 99.0) |
+| Rotated by 90 degrees | 98.5 (97.8 to 99.1) | 99.5 (99.0 to 99.8) | 97.9 (96.7 to 99.0) | 95.7 (91.3 to 99.1) |
+| Illumination reduced by 40% | 97.3 (96.3 to 98.1) | 97.4 (96.1 to 98.4) | 97.9 (96.5 to 99.0) | 92.9 (86.6 to 98.3) |
 | Blurred | 97.0 (96.1 to 97.8) | 98.4 (97.6 to 99.1) | 95.5 (93.8 to 97.1) | 96.7 (93.8 to 99.1) |
-| Replaced background | 96.7 (95.8 to 97.6) | 98.1 (97.1 to 98.9) | 95.7 (93.9 to 97.2) | 94.9 (90.4 to 98.6) |
+| Replaced background | 96.7 (95.7 to 97.6) | 98.1 (97.1 to 99.0) | 95.6 (93.9 to 97.2) | 94.7 (90.3 to 98.6) |
 
-On 222 PlantDoc images of the two blights, the accuracy is 56.3% (49.6 to 62.6). The labels of PlantDoc contain errors that prevent a more precise conclusion, as described in the [data sheet](data_sheet.md).
+On 222 PlantDoc images of the two blights, the accuracy is 57.7% (50.9 to 64.0). The labels of PlantDoc contain errors that prevent a more precise conclusion, as described in the [data sheet](data_sheet.md).
 
 The [study on domain shift](research/report.md) evaluated the model on photographs from farms in Tanzania with a protocol that was fixed in advance. The intervals are obtained by resampling groups of photographs.
 

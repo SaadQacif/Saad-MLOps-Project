@@ -125,8 +125,8 @@
     "100": 0.9838
   },
   "network": {
-    "alone": 0.987,
-    "with_descriptors": 0.9901,
-    "evidence_of_a_gain": 2.7
+    "alone": 0.9869,
+    "with_descriptors": 0.9903,
+    "evidence_of_a_gain": 3.01
   }
 }

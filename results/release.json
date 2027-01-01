@@ -119,28 +119,30 @@
     {
       "new": "released",
       "served": "descriptors_mlp",
-      "gain": 0.0569,
-      "release": true,
-      "failed": []
+      "gain": 0.057,
+      "release": false,
+      "failed": [
+        "recall, healthy: loses less than 15%"
+      ]
     },
     {
       "new": "released",
       "served": "descriptors_forest",
-      "gain": 0.0537,
+      "gain": 0.0538,
       "release": true,
       "failed": []
     },
     {
       "new": "released",
       "served": "color_only",
-      "gain": 0.0387,
+      "gain": 0.039,
       "release": true,
       "failed": []
     },
     {
       "new": "released",
       "served": "no_camera",
-      "gain": 0.0347,
+      "gain": 0.0343,
       "release": false,
       "failed": [
         "recall, late_blight: loses less than 3%"
@@ -199,7 +201,7 @@
     {
       "new": "svm",
       "served": "descriptors",
-      "gain": 0.0463,
+      "gain": 0.0462,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -210,7 +212,7 @@
     {
       "new": "svm",
       "served": "descriptors_mlp",
-      "gain": 0.0487,
+      "gain": 0.0486,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -220,7 +222,7 @@
     {
       "new": "svm",
       "served": "descriptors_forest",
-      "gain": 0.0455,
+      "gain": 0.0454,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -231,7 +233,7 @@
     {
       "new": "svm",
       "served": "color_only",
-      "gain": 0.0305,
+      "gain": 0.0307,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -243,7 +245,7 @@
     {
       "new": "svm",
       "served": "no_camera",
-      "gain": 0.0265,
+      "gain": 0.026,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -256,7 +258,7 @@
     {
       "new": "svm",
       "served": "stronger_penalty",
-      "gain": -0.0021,
+      "gain": -0.0022,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -331,7 +333,7 @@
     {
       "new": "mlp",
       "served": "color_only",
-      "gain": 0.0338,
+      "gain": 0.0341,
       "release": false,
       "failed": [
         "recall, healthy: at least 80%"
@@ -340,7 +342,7 @@
     {
       "new": "mlp",
       "served": "no_camera",
-      "gain": 0.0299,
+      "gain": 0.0294,
       "release": false,
       "failed": [
         "recall, healthy: at least 80%",
@@ -351,7 +353,7 @@
     {
       "new": "mlp",
       "served": "stronger_penalty",
-      "gain": 0.0013,
+      "gain": 0.0012,
       "release": false,
       "failed": [
         "recall, healthy: at least 80%",
@@ -431,7 +433,7 @@
     {
       "new": "forest",
       "served": "descriptors",
-      "gain": 0.0104,
+      "gain": 0.0103,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -497,7 +499,7 @@
     {
       "new": "forest",
       "served": "color_only",
-      "gain": -0.0054,
+      "gain": -0.0052,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -518,7 +520,7 @@
     {
       "new": "forest",
       "served": "no_camera",
-      "gain": -0.0094,
+      "gain": -0.0099,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -541,7 +543,7 @@
     {
       "new": "forest",
       "served": "stronger_penalty",
-      "gain": -0.038,
+      "gain": -0.0381,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -584,7 +586,7 @@
     {
       "new": "descriptors",
       "served": "svm",
-      "gain": -0.0463,
+      "gain": -0.0462,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -622,7 +624,7 @@
     {
       "new": "descriptors",
       "served": "forest",
-      "gain": -0.0104,
+      "gain": -0.0103,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -652,7 +654,7 @@
     {
       "new": "descriptors",
       "served": "descriptors_forest",
-      "gain": -0.0008,
+      "gain": -0.0007,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -667,7 +669,7 @@
     {
       "new": "descriptors",
       "served": "color_only",
-      "gain": -0.0158,
+      "gain": -0.0155,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -686,7 +688,7 @@
     {
       "new": "descriptors",
       "served": "no_camera",
-      "gain": -0.0198,
+      "gain": -0.0202,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -724,7 +726,7 @@
     {
       "new": "descriptors_mlp",
       "served": "released",
-      "gain": -0.0569,
+      "gain": -0.057,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -747,7 +749,7 @@
     {
       "new": "descriptors_mlp",
       "served": "svm",
-      "gain": -0.0487,
+      "gain": -0.0486,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -851,7 +853,7 @@
     {
       "new": "descriptors_mlp",
       "served": "color_only",
-      "gain": -0.0182,
+      "gain": -0.018,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -872,7 +874,7 @@
     {
       "new": "descriptors_mlp",
       "served": "no_camera",
-      "gain": -0.0222,
+      "gain": -0.0226,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -916,7 +918,7 @@
     {
       "new": "descriptors_forest",
       "served": "released",
-      "gain": -0.0537,
+      "gain": -0.0538,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -939,7 +941,7 @@
     {
       "new": "descriptors_forest",
       "served": "svm",
-      "gain": -0.0455,
+      "gain": -0.0454,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -1005,7 +1007,7 @@
     {
       "new": "descriptors_forest",
       "served": "descriptors",
-      "gain": 0.0008,
+      "gain": 0.0007,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -1045,7 +1047,7 @@
     {
       "new": "descriptors_forest",
       "served": "color_only",
-      "gain": -0.015,
+      "gain": -0.0148,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -1065,7 +1067,7 @@
     {
       "new": "descriptors_forest",
       "served": "no_camera",
-      "gain": -0.019,
+      "gain": -0.0194,
       "release": false,
       "failed": [
         "accuracy, color: at least 95%",
@@ -1109,7 +1111,7 @@
     {
       "new": "color_only",
       "served": "released",
-      "gain": -0.0387,
+      "gain": -0.039,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1128,7 +1130,7 @@
     {
       "new": "color_only",
       "served": "svm",
-      "gain": -0.0305,
+      "gain": -0.0307,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1147,7 +1149,7 @@
     {
       "new": "color_only",
       "served": "mlp",
-      "gain": -0.0338,
+      "gain": -0.0341,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1165,7 +1167,7 @@
     {
       "new": "color_only",
       "served": "forest",
-      "gain": 0.0054,
+      "gain": 0.0052,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1181,7 +1183,7 @@
     {
       "new": "color_only",
       "served": "descriptors",
-      "gain": 0.0158,
+      "gain": 0.0155,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1196,7 +1198,7 @@
     {
       "new": "color_only",
       "served": "descriptors_mlp",
-      "gain": 0.0182,
+      "gain": 0.018,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1211,7 +1213,7 @@
     {
       "new": "color_only",
       "served": "descriptors_forest",
-      "gain": 0.015,
+      "gain": 0.0148,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1227,7 +1229,7 @@
     {
       "new": "color_only",
       "served": "no_camera",
-      "gain": -0.004,
+      "gain": -0.0047,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1243,7 +1245,7 @@
     {
       "new": "color_only",
       "served": "stronger_penalty",
-      "gain": -0.0326,
+      "gain": -0.0328,
       "release": false,
       "failed": [
         "accuracy, swapped_test: at least 93%",
@@ -1262,7 +1264,7 @@
     {
       "new": "no_camera",
       "served": "released",
-      "gain": -0.0347,
+      "gain": -0.0343,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1278,7 +1280,7 @@
     {
       "new": "no_camera",
       "served": "svm",
-      "gain": -0.0265,
+      "gain": -0.026,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1294,7 +1296,7 @@
     {
       "new": "no_camera",
       "served": "mlp",
-      "gain": -0.0299,
+      "gain": -0.0294,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1310,7 +1312,7 @@
     {
       "new": "no_camera",
       "served": "forest",
-      "gain": 0.0094,
+      "gain": 0.0099,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1323,7 +1325,7 @@
     {
       "new": "no_camera",
       "served": "descriptors",
-      "gain": 0.0198,
+      "gain": 0.0202,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1337,7 +1339,7 @@
     {
       "new": "no_camera",
       "served": "descriptors_mlp",
-      "gain": 0.0222,
+      "gain": 0.0226,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1351,21 +1353,20 @@
     {
       "new": "no_camera",
       "served": "descriptors_forest",
-      "gain": 0.019,
+      "gain": 0.0194,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
         "recall, early_blight: at least 92%",
         "recall, healthy: at least 80%",
         "accuracy, blurred: loses less than 2%",
-        "recall, healthy: loses less than 15%",
-        "mean accuracy: improves"
+        "recall, healthy: loses less than 15%"
       ]
     },
     {
       "new": "no_camera",
       "served": "color_only",
-      "gain": 0.004,
+      "gain": 0.0047,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1379,7 +1380,7 @@
     {
       "new": "no_camera",
       "served": "stronger_penalty",
-      "gain": -0.0286,
+      "gain": -0.0282,
       "release": false,
       "failed": [
         "accuracy, blurred: at least 92%",
@@ -1406,7 +1407,7 @@
     {
       "new": "stronger_penalty",
       "served": "svm",
-      "gain": 0.0021,
+      "gain": 0.0022,
       "release": false,
       "failed": [
         "mean accuracy: improves"
@@ -1415,7 +1416,7 @@
     {
       "new": "stronger_penalty",
       "served": "mlp",
-      "gain": -0.0013,
+      "gain": -0.0012,
       "release": false,
       "failed": [
         "recall, late_blight: loses less than 3%",
@@ -1425,7 +1426,7 @@
     {
       "new": "stronger_penalty",
       "served": "forest",
-      "gain": 0.038,
+      "gain": 0.0381,
       "release": false,
       "failed": [
         "recall, late_blight: loses less than 3%"
@@ -1455,7 +1456,7 @@
     {
       "new": "stronger_penalty",
       "served": "color_only",
-      "gain": 0.0326,
+      "gain": 0.0328,
       "release": false,
       "failed": [
         "accuracy, color: loses less than 2%"
@@ -1464,7 +1465,7 @@
     {
       "new": "stronger_penalty",
       "served": "no_camera",
-      "gain": 0.0286,
+      "gain": 0.0282,
       "release": false,
       "failed": [
         "accuracy, swapped_test: loses less than 2%",
@@ -1518,18 +1519,18 @@
       1.0,
       0.9995,
       0.994,
-      0.995,
+      0.9945,
       0.9855,
       0.9485,
-      0.901,
-      0.8285,
-      0.739,
-      0.628,
-      0.5335,
+      0.9,
+      0.827,
+      0.737,
+      0.623,
+      0.53,
       0.3945,
-      0.3195,
-      0.2135,
-      0.145
+      0.3175,
+      0.2115,
+      0.143
     ],
     "gain_of_mean_accuracy": [
       0.0,
@@ -1538,9 +1539,9 @@
       0.0083,
       0.011,
       0.0138,
-      0.0166,
+      0.0165,
       0.0193,
-      0.0221,
+      0.022,
       0.0248,
       0.0276
     ],
@@ -1548,19 +1549,19 @@
       0.0,
       0.0,
       0.002,
-      0.027,
-      0.184,
-      0.5565,
-      0.8715,
-      0.97,
+      0.026,
+      0.181,
+      0.554,
+      0.8665,
+      0.9685,
       0.996,
       1.0,
       1.0
     ],
     "released_after_gain_plain": [
-      0.495,
-      0.9365,
-      0.999,
+      0.4955,
+      0.9325,
+      0.9985,
       1.0,
       1.0,
       1.0,
@@ -1577,7 +1578,7 @@
       "accuracy, darker": 0.0,
       "accuracy, blurred": 0.0,
       "recall, early_blight": 0.0,
-      "recall, late_blight": 0.0015,
+      "recall, late_blight": 0.002,
       "recall, healthy": 0.0015
     }
   },
@@ -1586,15 +1587,15 @@
     "level": 0.05,
     "accuracy": {
       "loss": 0.0299,
-      "errors": 0.01,
-      "errors_at_most": 0.0209,
+      "errors": 0.008,
+      "errors_at_most": 0.0182,
       "spread": 1.094
     },
     "recall, healthy": {
       "loss": 0.1602,
       "errors": 0.0,
       "errors_at_most": 0.006,
-      "spread": 0.783
+      "spread": 0.784
     }
   }
 }

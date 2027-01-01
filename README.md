@@ -8,7 +8,7 @@ This repository studies how statistical evidence can govern the release, the use
 
 **[Online demonstration](https://saadqacif.github.io/Saad-MLOps-Project/).** The application executes the released model in the browser, so uploaded images are not transmitted. It displays the prediction with an occlusion sensitivity map, compares the four classifiers and simulates the sequential monitor. Continuous integration publishes it after all tests have passed.
 
-Under leaf-grouped cross-validation on PlantVillage, the accuracy of the served model is 98.3% (95% confidence interval 97.6 to 98.9). On 222 PlantDoc images, which were collected from the web, it is 56.3% (49.6 to 62.6). On two collections of field photographs from Tanzania, the balanced accuracy is 77.3% (73.0 to 81.6) and 47.9% (45.0 to 50.9), compared with 98.0% on PlantVillage. The model is therefore not suitable for diagnosis in the field. A conformal novelty test at the nominal level of 1% rejects 99.3% of the PlantDoc images and 0.6% of the images of held-out PlantVillage leaves, and the web application withholds the diagnosis for rejected images. The test detects the shift. It does not improve the classification of the shifted images.
+Under leaf-grouped cross-validation on PlantVillage, the accuracy of the served model is 98.3% (95% confidence interval 97.6 to 98.9). On 222 PlantDoc images, which were collected from the web, it is 57.7% (50.9 to 64.0). On two collections of field photographs from Tanzania, the balanced accuracy is 77.3% (73.0 to 81.6) and 47.9% (45.0 to 50.9), compared with 98.0% on PlantVillage. The model is therefore not suitable for diagnosis in the field. A conformal novelty test at the nominal level of 1% rejects 99.3% of the PlantDoc images and 0.6% of the images of held-out PlantVillage leaves, and the web application withholds the diagnosis for rejected images. The test detects the shift. It does not improve the classification of the shifted images.
 
 ![Accuracy on held-out leaves, under image perturbations and on PlantDoc](results/accuracy.png)
 
@@ -20,19 +20,19 @@ The [technical report](docs/report.md) presents the results and their limitation
 
 ## Evaluation
 
-**Leaf-level validation.** PlantVillage contains four photographs of each of the 538 potato leaves. All partitions are therefore formed at the level of the leaf. Partitions at the level of the photograph increase the estimated accuracy to 99.0%. Holding out contiguous blocks of the acquisition sequence reduces it to 97.3%.
+**Leaf-level validation.** PlantVillage contains four photographs of each of the 538 potato leaves. All partitions are therefore formed at the level of the leaf. Partitions at the level of the photograph increase the estimated accuracy to 99.1%. Holding out contiguous blocks of the acquisition sequence reduces it to 97.3%.
 
-**Background-induced shortcut learning.** A random forest trained on eight border pixels, which do not show the leaf, attains an accuracy of 85.0%. The accuracy of a classifier trained on the original photographs decreases from 98.7% to 86.3% when the background is replaced. With background randomization during training, the served model attains 96.7% on replaced backgrounds.
+**Background-induced shortcut learning.** A random forest trained on eight border pixels, which do not show the leaf, attains an accuracy of 85.0%. The accuracy of a classifier trained on the original photographs decreases from 98.7% to 86.2% when the background is replaced. With background randomization during training, the served model attains 96.7% on replaced backgrounds.
 
 **Comparative classifier evaluation.** Four classifiers are trained on the 1,280-dimensional representation of a MobileNetV3 network pretrained on ImageNet. The three nonlinear classifiers are also trained on 36 interpretable descriptors of colour, lesions, texture and shape. All models are evaluated on identical partitions.
 
 | Model | Held-out leaves (%) | Replaced background (%) | Recall, healthy (%) | PlantDoc (%) |
 |---|---|---|---|---|
-| MobileNetV3, linear (served) | 98.3 (97.6 to 98.9) | 96.7 (95.8 to 97.6) | 95.9 (92.2 to 99.0) | 56.3 (49.6 to 62.6) |
-| MobileNetV3, SVM | 98.0 (97.2 to 98.8) | 95.2 (94.0 to 96.3) | 97.5 (94.9 to 99.7) | 59.5 (53.2 to 65.8) |
+| MobileNetV3, linear (served) | 98.3 (97.6 to 98.9) | 96.7 (95.7 to 97.6) | 96.1 (92.5 to 99.0) | 57.7 (50.9 to 64.0) |
+| MobileNetV3, SVM | 98.0 (97.2 to 98.8) | 95.1 (93.9 to 96.2) | 97.5 (94.9 to 99.7) | 59.5 (53.2 to 65.8) |
 | MobileNetV3, MLP | 98.0 (97.3 to 98.7) | 95.9 (94.9 to 96.8) | 94.9 (89.9 to 98.8) | 56.8 (50.0 to 63.5) |
 | MobileNetV3, random forest | 96.4 (95.3 to 97.3) | 92.8 (91.5 to 94.0) | 87.8 (79.2 to 95.3) | 59.9 (53.6 to 66.7) |
-| Descriptors, SVM | 97.9 (97.1 to 98.6) | 74.3 (72.4 to 76.2) | 99.3 (98.3 to 100.0) | not evaluated |
+| Descriptors, SVM | 97.9 (97.1 to 98.6) | 74.3 (72.4 to 76.3) | 99.3 (98.3 to 100.0) | not evaluated |
 | Descriptors, MLP | 97.0 (95.9 to 98.0) | 78.1 (76.4 to 79.8) | 98.7 (96.5 to 100.0) | not evaluated |
 | Descriptors, random forest | 96.7 (95.6 to 97.7) | 81.2 (79.6 to 82.7) | 96.6 (90.8 to 99.9) | not evaluated |
 | Eight border pixels, random forest | 85.0 (83.5 to 86.4) | not evaluated | 10.4 (6.3 to 15.0) | not evaluated |
@@ -70,7 +70,7 @@ W = \prod_{i=1}^{n} \Bigl( 1 + \frac{b}{1 - m} (x_i + m) \Bigr), \qquad 0 < b < 
 
 For independent leaves, $`\mathbb{E} W \le 1`$ whenever the mean loss is at least $`m`$, and Markov's inequality bounds the probability of $`W \ge 1/\alpha`$ by $`\alpha`$ for every sample size. Repeated proposals on the same leaves are controlled by a decreasing sequence of significance levels, which bounds the probability of ever promoting an inferior model by 5%.
 
-Cross-validation violates the assumption of independence, because the training sets of different folds overlap. The resulting error rate was estimated on 500 simulated data sets for each of two criteria. At the nominal level of 5%, a loss equal to the margin was accepted in 1.0% and 0.0% of the data sets. The derivations and their assumptions are given in [docs/statistics.md](docs/statistics.md).
+Cross-validation violates the assumption of independence, because the training sets of different folds overlap. The resulting error rate was estimated on 500 simulated data sets for each of two criteria. At the nominal level of 5%, a loss equal to the margin was accepted in 0.8% and 0.0% of the data sets. The derivations and their assumptions are given in [docs/statistics.md](docs/statistics.md).
 
 In simulation, promotion based on mean accuracy alone accepts 90% of the candidates that lose 20 percentage points of recall on healthy leaves. The proposed procedure accepted none of them in 2,000 runs.
 

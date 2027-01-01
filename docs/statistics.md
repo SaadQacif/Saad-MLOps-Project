@@ -42,7 +42,7 @@ The effect of this dependence was estimated by simulation. New data sets of 538 
 
 | Criterion | Margin (percentage points) | Accepted at nominal level 5% | Upper 95% confidence bound |
 |---|---|---|---|
-| Accuracy | 3.0 | 1.0% of 500 | 2.1% |
+| Accuracy | 3.0 | 0.8% of 500 | 1.8% |
 | Recall, healthy | 16.0 | 0.0% of 500 | 0.6% |
 
 The estimated error rates are below the nominal level. The standard deviation of the mean difference was 1.09 and 0.78 times the value expected for independent leaves, which indicates weak dependence. This is an empirical result for linear classifiers and normally distributed embeddings and does not constitute a general guarantee.

@@ -4,7 +4,7 @@ This document records the state of the project before the study on domain shift.
 
 ## 1. Baseline
 
-The baseline is the served recipe: a frozen MobileNetV3 representation, four augmented versions of each PlantVillage photograph, and a linear classifier with an L2 penalty of 100. Continuous integration rebuilds it from the public data on every change and compares 1,404 values with the committed results. The last complete run before this audit reproduced all of them. The accuracy is 98.3% on held-out leaves, 96.7% on replaced backgrounds and 56.3% on the 222 PlantDoc images. These results are preserved in `results/` and in the [technical report](../report.md), and the study adds its results in a separate directory.
+The baseline is the served recipe: a frozen MobileNetV3 representation, four augmented versions of each PlantVillage photograph, and a linear classifier with an L2 penalty of 100. Continuous integration rebuilds it from the public data on every change and compares 1,404 values with the committed results. The last complete run before this audit reproduced all of them. The accuracy is 98.3% on held-out leaves, 96.7% on replaced backgrounds and 57.7% on the 222 PlantDoc images. These results are preserved in `results/` and in the [technical report](../report.md), and the study adds its results in a separate directory.
 
 ## 2. PlantVillage
 

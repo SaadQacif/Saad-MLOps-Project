@@ -14,15 +14,15 @@ The unit of observation is the leaf. The 2,152 photographs depict 538 leaves, an
 
 ## Models
 
-Two representations are compared. The first consists of 36 interpretable descriptors of colour, lesions, texture and shape. The leaf is segmented from the background by its chromaticity, and lesions are defined relative to the healthy tissue of the same leaf ([features.md](features.md)). The second is the 1,280-dimensional output of a MobileNetV3 network that was pretrained on ImageNet and is not modified. Four classifiers are trained on these representations: multinomial logistic regression, referred to as the linear classifier, a support vector machine with a radial kernel, a multilayer perceptron and a random forest. The three nonlinear classifiers receive the first 64 principal components of the MobileNetV3 representation.
+Two representations are compared. The first consists of 36 interpretable descriptors of colour, lesions, texture and shape. The leaf is segmented from the background by its chromaticity, and lesions are defined relative to the healthy tissue of the same leaf ([features.md](features.md)). The second is the 1,280-dimensional output of a MobileNetV3 network that was pretrained on ImageNet and is not modified. Four classifiers are trained on these representations: multinomial logistic regression, referred to as the linear classifier, a support vector machine with a radial kernel, a multilayer perceptron and a random forest. The three nonlinear classifiers receive the first 64 principal components of the MobileNetV3 representation. The objective of the linear classifier is convex. It is minimized by Newton steps until the gradient vanishes up to rounding, because an earlier stop makes the predictions for unfamiliar photographs depend on the processor.
 
 | Condition, held-out leaves | MobileNetV3, all augmentations (served, %) | MobileNetV3, originals only (%) | Descriptors, SVM (%) |
 |---|---|---|---|
-| Original | 98.3 (97.6 to 98.9) | 98.7 (98.1 to 99.3) | 97.9 (97.1 to 98.6) |
+| Original | 98.3 (97.6 to 98.9) | 98.7 (98.1 to 99.2) | 97.9 (97.1 to 98.6) |
 | Rotated by 90 degrees | 98.5 (97.8 to 99.1) | 98.7 (98.1 to 99.3) | 97.9 (97.1 to 98.6) |
-| Illumination reduced by 40% | 97.3 (96.3 to 98.1) | 96.2 (95.0 to 97.3) | 94.2 (92.8 to 95.7) |
-| Blurred | 97.0 (96.1 to 97.8) | 88.4 (86.7 to 90.2) | 96.2 (95.1 to 97.2) |
-| Replaced background | 96.7 (95.8 to 97.6) | 86.3 (84.6 to 88.0) | 74.3 (72.4 to 76.2) |
+| Illumination reduced by 40% | 97.3 (96.3 to 98.1) | 96.2 (95.0 to 97.3) | 94.2 (92.7 to 95.7) |
+| Blurred | 97.0 (96.1 to 97.8) | 88.5 (86.7 to 90.2) | 96.2 (95.1 to 97.2) |
+| Replaced background | 96.7 (95.7 to 97.6) | 86.2 (84.4 to 87.8) | 74.3 (72.4 to 76.3) |
 
 When the background is replaced, the accuracy of the classifier trained on original photographs decreases by 12.4 percentage points. This decrease indicates a dependence on the background. Training on augmented images removes most of it at a cost of 0.4 percentage points on original photographs. The support vector machine on 36 interpretable descriptors attains an accuracy comparable to that of the network on original photographs, which indicates that PlantVillage does not discriminate between these approaches.
 
@@ -30,11 +30,11 @@ The following table compares all classifiers. They were trained on identical par
 
 | Model | Held-out leaves (%) | Replaced background (%) | Recall, healthy (%) | PlantDoc (%) |
 |---|---|---|---|---|
-| MobileNetV3, linear (served) | 98.3 (97.6 to 98.9) | 96.7 (95.8 to 97.6) | 95.9 (92.2 to 99.0) | 56.3 (49.6 to 62.6) |
-| MobileNetV3, SVM | 98.0 (97.2 to 98.8) | 95.2 (94.0 to 96.3) | 97.5 (94.9 to 99.7) | 59.5 (53.2 to 65.8) |
+| MobileNetV3, linear (served) | 98.3 (97.6 to 98.9) | 96.7 (95.7 to 97.6) | 96.1 (92.5 to 99.0) | 57.7 (50.9 to 64.0) |
+| MobileNetV3, SVM | 98.0 (97.2 to 98.8) | 95.1 (93.9 to 96.2) | 97.5 (94.9 to 99.7) | 59.5 (53.2 to 65.8) |
 | MobileNetV3, MLP | 98.0 (97.3 to 98.7) | 95.9 (94.9 to 96.8) | 94.9 (89.9 to 98.8) | 56.8 (50.0 to 63.5) |
 | MobileNetV3, random forest | 96.4 (95.3 to 97.3) | 92.8 (91.5 to 94.0) | 87.8 (79.2 to 95.3) | 59.9 (53.6 to 66.7) |
-| Descriptors, SVM | 97.9 (97.1 to 98.6) | 74.3 (72.4 to 76.2) | 99.3 (98.3 to 100.0) | not evaluated |
+| Descriptors, SVM | 97.9 (97.1 to 98.6) | 74.3 (72.4 to 76.3) | 99.3 (98.3 to 100.0) | not evaluated |
 | Descriptors, MLP | 97.0 (95.9 to 98.0) | 78.1 (76.4 to 79.8) | 98.7 (96.5 to 100.0) | not evaluated |
 | Descriptors, random forest | 96.7 (95.6 to 97.7) | 81.2 (79.6 to 82.7) | 96.6 (90.8 to 99.9) | not evaluated |
 | Eight border pixels, random forest | 85.0 (83.5 to 86.4) | not evaluated | 10.4 (6.3 to 15.0) | not evaluated |
@@ -43,15 +43,15 @@ The following table compares all classifiers. They were trained on identical par
 
 On the MobileNetV3 representation, the accuracies of the linear classifier, the support vector machine and the multilayer perceptron differ by less than half a percentage point on original photographs. The linear classifier has the highest accuracy on replaced backgrounds, and the random forest has the lowest accuracy in every condition. The linear classifier is also the solution of a convex problem and does not depend on a random initialization. The intervals of the four classifiers overlap on PlantDoc. The support vector machine on descriptors has the highest recall on healthy leaves, 99.3%, under the original background.
 
-The estimate depends on the partitioning scheme. The served recipe attains 99.0% when photographs of a leaf occur in both training and test sets, 98.3% on held-out leaves, and 97.3% on held-out blocks of the acquisition sequence. The acquisition-block split better approximates temporal generalization under fixed imaging conditions.
+The estimate depends on the partitioning scheme. The served recipe attains 99.1% when photographs of a leaf occur in both training and test sets, 98.3% on held-out leaves, and 97.3% on held-out blocks of the acquisition sequence. The acquisition-block split better approximates temporal generalization under fixed imaging conditions.
 
-On the 222 PlantDoc images the accuracy of the served recipe is 56.3% (49.6 to 62.6). PlantDoc contains only the two blights, for which random assignment to one of them would attain 50%.
+On the 222 PlantDoc images the accuracy of the served recipe is 57.7% (50.9 to 64.0). PlantDoc contains only the two blights, for which random assignment to one of them would attain 50%.
 
 ## Statistical model promotion
 
 A candidate is promoted only if it is shown to be non-inferior for every class and image condition and superior in mean accuracy ([promotion.md](promotion.md)). Each criterion is evaluated by a test by betting that is valid for any number of independent leaves, and repeated proposals on the same leaves are tested at decreasing significance levels ([statistics.md](statistics.md)). In 2,000 simulated comparisons, a candidate whose recall on healthy leaves is lower by exactly the margin of 15 percentage points was promoted in 0.2% of the runs, against 98.6% for a decision based on mean accuracy alone. The procedure is conservative. A candidate without any deterioration is promoted with a probability of at least 95% only if its mean accuracy is higher by about 1.9 percentage points.
 
-These simulations assume independent leaves. Under cross-validation, the models that score one leaf were trained on most of the others, and the scores are dependent. The effect was estimated on data sets drawn from a distribution fitted to the embeddings, with the complete evaluation protocol applied to each. At the nominal level of 5%, a loss in accuracy equal to the margin of 3.0 percentage points was accepted in 1.0% of 500 data sets, and a loss of 16.0 percentage points in the recall on healthy leaves in 0.0%. The standard deviation of the mean difference was 1.09 and 0.78 times the value expected for independent leaves. The dependence is therefore small under the simulated distribution. This is an empirical result and not a general guarantee.
+These simulations assume independent leaves. Under cross-validation, the models that score one leaf were trained on most of the others, and the scores are dependent. The effect was estimated on data sets drawn from a distribution fitted to the embeddings, with the complete evaluation protocol applied to each. At the nominal level of 5%, a loss in accuracy equal to the margin of 3.0 percentage points was accepted in 0.8% of 500 data sets, and a loss of 16.0 percentage points in the recall on healthy leaves in 0.0%. The standard deviation of the mean difference was 1.09 and 0.78 times the value expected for independent leaves. The dependence is therefore small under the simulated distribution. This is an empirical result and not a general guarantee.
 
 The rules were applied to ten trained recipes. Three satisfy the criteria for a first release: the linear classifier on the MobileNetV3 representation, the same classifier with a tenfold penalty, and the multilayer perceptron. The support vector machine on the same representation fails by a small margin on replaced backgrounds and on late blight. The random forest, the three classifiers on descriptors and the recipes with fewer augmentations fail by larger margins. No recipe satisfies the criteria for replacing the served model.
 
