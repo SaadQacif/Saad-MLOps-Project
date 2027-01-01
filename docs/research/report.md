@@ -6,15 +6,15 @@ Technical report of the study on domain shift, 1 January 2027. All values are co
 
 Classifiers of plant diseases are usually trained and evaluated on photographs that were taken under controlled conditions. This study examines under what conditions such a classifier generalizes to photographs from farms, and how its reliability can be maintained. Thirty methods, which combine three frozen representations, four sets of training images, five alignments and two classifiers, were trained on PlantVillage and evaluated on 2,280 photographs from two Tanzanian collections. The partitions, the methods and three hypotheses were fixed in a protocol before the evaluation.
 
-The served classifier attains a balanced accuracy of 98.0% on held-out PlantVillage leaves, 77.3% (73.0 to 81.6) on the first collection and 47.9% (45.0 to 50.9) on the second. The self-supervised DINOv2 representation is less accurate than MobileNetV3 on both collections, by 13.4 and 11.0 percentage points. Background randomization has no significant effect on the first collection and increases the accuracy by 5.3 points on the second. Covariance alignment reduces the accuracy by 15.9 points on the first collection and increases it by 5.1 on the second. None of the 30 methods improves on the served classifier on both collections. In an exploratory analysis, an alignment of DINOv2 that uses the class proportions of the target attains 86.0% and 56.4%, which requires a confirmation on new data.
+The served classifier attains a balanced accuracy of 98.1% on held-out PlantVillage leaves, 76.9% (72.7 to 81.2) on the first collection and 47.6% (44.8 to 50.6) on the second. The self-supervised DINOv2 representation is less accurate than MobileNetV3 on both collections, by 13.2 and 10.9 percentage points. Background randomization has no significant effect on the first collection and increases the accuracy by 5.5 points on the second. Covariance alignment reduces the accuracy by 15.7 points on the first collection and increases it by 5.3 on the second. None of the 30 methods improves on the served classifier on both collections. In an exploratory analysis, an alignment of DINOv2 that uses the class proportions of the target attains 85.8% and 56.7%, which requires a confirmation on new data.
 
-The low accuracy on the second collection results from the identification of the blights. All methods identify them in the first collection with more than 50% balanced accuracy and in the second with less, and classifiers trained with field labels of the first collection show the same reversal. The relation between symptoms and reference labels consequently differs between the collections. The novelty test of the deployed service rejects 100.0% and 99.8% of the field photographs, so the service avoids errors in the field by giving almost no diagnosis. A threshold for abstention that was certified for a risk of 20% on the first collection has an observed risk of 12.1% there and of 51.5% on the second, and the certificate itself is obtained for 60% of the random draws of the calibration photographs. Neither the served model nor the selected method satisfies the external criteria for a release in the field, which the model registry evaluates on the files that would be deployed. The results do not support the use of the classifier for diagnosis in the field. They show that an external validation on a single collection can be misleading, and that guarantees of reliability require calibration data from the population of the application.
+The low accuracy on the second collection results from the identification of the blights. All methods identify them in the first collection with more than 50% balanced accuracy and in the second with less, and classifiers trained with field labels of the first collection show the same reversal. The relation between symptoms and reference labels consequently differs between the collections. The novelty test of the deployed service rejects 100.0% and 99.8% of the field photographs, so the service avoids errors in the field by giving almost no diagnosis. A threshold for abstention that was certified for a risk of 20% on the first collection has an observed risk of 12.4% there and of 52.9% on the second, and the certificate itself is obtained for 60% of the random draws of the calibration photographs. Neither the served model nor the selected method satisfies the external criteria for a release in the field, which the model registry evaluates on the files that would be deployed. The results do not support the use of the classifier for diagnosis in the field. They show that an external validation on a single collection can be misleading, and that guarantees of reliability require calibration data from the population of the application.
 
 ## 2. Introduction
 
 Image classifiers for plant diseases reach accuracies above 95% on photographs of single leaves that were acquired under controlled conditions (Mohanty, Hughes and Salathé, 2016). The same classifiers lose a large part of this accuracy on photographs acquired in the field (Ferentinos, 2018). The difference matters because the intended use is in the field, and because a validation that is restricted to the laboratory does not reveal it.
 
-The first part of this project developed a classifier for potato leaves with a complete infrastructure for training, promotion, deployment and monitoring. Its [technical report](../report.md) documents an accuracy of 98.3% on held-out PlantVillage leaves and of 56.3% on images from the web, and a novelty test that rejects 99.3% of the latter. These results raised the question of this study. A service that rejects nearly all images from outside the laboratory prevents wrong answers without providing correct ones. The study therefore investigates under what conditions a classifier trained on controlled laboratory imagery generalizes to natural imaging environments, and how its predictive reliability can be maintained under distribution shift.
+The first part of this project developed a classifier for potato leaves with a complete infrastructure for training, promotion, deployment and monitoring. Its [technical report](../report.md) documents an accuracy of 98.3% on held-out PlantVillage leaves and of 57.7% on images from the web, and a novelty test that rejects 99.3% of the latter. These results raised the question of this study. A service that rejects nearly all images from outside the laboratory prevents wrong answers without providing correct ones. The study therefore investigates under what conditions a classifier trained on controlled laboratory imagery generalizes to natural imaging environments, and how its predictive reliability can be maintained under distribution shift.
 
 The contributions are empirical. The study provides a cleaned and versioned evaluation set from two public field collections with all three classes, in which copies, conflicting labels and dependent photographs are identified. It provides a factorial comparison of representations, training images and unsupervised alignments under a protocol that was fixed before the evaluation, with a replication on a second collection. It evaluates abstention, calibration and conformal prediction jointly with their coverage, and it defines a release process in which the use of a model in the field requires evidence that the registry measures on the deployed files.
 
@@ -59,7 +59,7 @@ The labels of all collections are subject to error. PlantDoc labels were derived
 
 ## 6. Experimental protocol
 
-The [protocol](protocol.md) was committed before a classifier was applied to the Tanzanian collections. It specifies the partitions, the 30 compared methods, the primary metric, three hypotheses with their tests, the correction for multiplicity, the selection rule, the sensitivity analyses and the criteria for promotion. Five partitions of the target have distinct functions. The adaptation partition originates from other days than the evaluation partitions. The alignments receive it without labels, although its equal class proportions are a consequence of the labels, whose influence Section 10.3 examines. The selection partition determines the final method, and the calibration partition determines thresholds and temperatures. The test partition and the replication collection are used for the evaluation only. The occlusion analysis was added in version 1.1 of the protocol. The exploratory analyses of Sections 8.4 and 10.3 and a correction of the novelty test were added in version 1.2, after a first execution of the study. Version 1.3 corrects the unit of the external criteria and adds the analyses of certificates, weights, combined policies, overlap, labels and acquisition, which are descriptive. Section 13 of the protocol documents each change and the values that it supersedes.
+The [protocol](protocol.md) was committed before a classifier was applied to the Tanzanian collections. It specifies the partitions, the 30 compared methods, the primary metric, three hypotheses with their tests, the correction for multiplicity, the selection rule, the sensitivity analyses and the criteria for promotion. Five partitions of the target have distinct functions. The adaptation partition originates from other days than the evaluation partitions. The alignments receive it without labels, although its equal class proportions are a consequence of the labels, whose influence Section 10.3 examines. The selection partition determines the final method, and the calibration partition determines thresholds and temperatures. The test partition and the replication collection are used for the evaluation only. The occlusion analysis was added in version 1.1 of the protocol. The exploratory analyses of Sections 8.4 and 10.3 and a correction of the novelty test were added in version 1.2, after a first execution of the study. Version 1.3 corrects the unit of the external criteria and adds the analyses of certificates, weights, combined policies, overlap, labels and acquisition, which are descriptive. Version 1.4 corrects the numerical computation of the classifiers and of the alignments with a full matrix. Section 13 of the protocol documents each change and the values that it supersedes.
 
 | Partition | Collection and days | Photographs | Groups | Labels used for |
 |---|---|---|---|---|
@@ -77,9 +77,9 @@ Estimates on PlantVillage are obtained by five-fold cross-validation in which al
 
 Every method consists of a frozen representation, a set of training images, an alignment and a classifier. The representations are those of MobileNetV3-Large (Howard et al., 2019), ResNet-50 (He et al., 2016) with the weights of Wightman, Touvron and Jégou (2021), and DINOv2 ViT-S/14 (Oquab et al., 2023). The first two were trained with labels on ImageNet and the third without labels on a larger collection. The networks are not modified, so the experiments require no graphics card and separate the effect of the representation from the effect of the training procedure.
 
-The training images are the original PlantVillage photographs alone, or together with photometric and geometric variations, with segmented and randomly placed backgrounds, or with the complete set of the served recipe. The alignments transform the source features so that their mean, their variances or their covariance matrix agree with those of the adaptation partition. The classifier is a multinomial logistic regression with the penalty of the baseline. A support vector machine with a Gaussian kernel is evaluated in addition.
+The training images are the original PlantVillage photographs alone, or together with photometric and geometric variations, with segmented and randomly placed backgrounds, or with the complete set of the served recipe. The alignments transform the source features so that their mean, their variances or their covariance matrix agree with those of the adaptation partition. The classifier is a multinomial logistic regression with the penalty of the baseline. Its objective is convex and is minimized by Newton steps until the gradient vanishes up to rounding, so the predictions are determined by the data and not by the path of the optimization. A support vector machine with a Gaussian kernel is evaluated in addition.
 
-The implementation follows the notation of the theoretical framework. The covariance matrices are estimated with the shrinkage intensity of Ledoit and Wolf (2004), and their matrix roots are computed from the eigenvalue decomposition with a lower limit of the eigenvalues. For $`n`$ observations and $`d`$ features the cost of an alignment is $`O(nd^2 + d^3)`$. The alignments transform the features of the source and leave the target unchanged, so the prediction for a photograph does not depend on other photographs of the evaluation.
+The implementation follows the notation of the theoretical framework. The covariance matrices are estimated with the shrinkage intensity of Ledoit and Wolf (2004), and their matrix roots are computed from the eigenvalue decomposition with a lower limit of the eigenvalues. A feature that is constant in the training photographs and in the adaptation partition is shifted and not transformed. For $`n`$ observations and $`d`$ features the cost of an alignment is $`O(nd^2 + d^3)`$. The alignments transform the features of the source and leave the target unchanged, so the prediction for a photograph does not depend on other photographs of the evaluation.
 
 Abstention uses a threshold on the largest probability. It is chosen by the sequential binomial test of the theoretical framework, which starts at the threshold that retains half of the photographs. The margin, the entropy, the similarity to the nearest training images and the Mahalanobis distance are evaluated as alternative scores.
 
@@ -91,22 +91,22 @@ All intervals are 95% confidence intervals from resampling leaves on PlantVillag
 
 | Representation | Method | PlantVillage (%) | Tanzania 2023 (%) | Tanzania 2025 (%) |
 | --- | --- | --- | --- | --- |
-| MobileNetV3 | Original photographs | 97.5 (95.4 to 99.1) | 73.4 (69.0 to 77.5) | 36.9 (34.1 to 40.1) |
-| MobileNetV3 | Original and photometric | 97.8 (96.2 to 99.1) | 80.2 (76.3 to 84.3) | 40.2 (38.3 to 42.2) |
-| MobileNetV3 | Original and random backgrounds | 97.9 (96.1 to 99.2) | 75.2 (70.7 to 79.7) | 45.1 (42.3 to 47.9) |
-| MobileNetV3 | Served recipe, all versions | 98.0 (96.7 to 99.0) | 77.3 (73.0 to 81.6) | 47.9 (45.0 to 50.9) |
-| ResNet-50 | Original photographs | 96.1 (93.7 to 98.1) | 44.1 (40.8 to 47.5) | 32.7 (30.2 to 35.1) |
-| ResNet-50 | Original and photometric | 96.5 (94.2 to 98.2) | 45.8 (42.5 to 49.4) | 34.1 (31.2 to 36.9) |
-| ResNet-50 | Original and random backgrounds | 96.1 (93.7 to 98.0) | 58.4 (53.7 to 62.9) | 47.1 (45.1 to 49.1) |
-| ResNet-50 | Served recipe, all versions | 96.5 (94.2 to 98.3) | 52.5 (48.6 to 56.4) | 40.0 (37.8 to 42.3) |
-| DINOv2 ViT-S/14 | Original photographs | 98.0 (96.4 to 99.2) | 73.7 (69.8 to 77.5) | 42.1 (39.6 to 44.7) |
-| DINOv2 ViT-S/14 | Original and photometric | 98.7 (97.8 to 99.4) | 62.6 (58.6 to 66.3) | 39.9 (37.3 to 42.7) |
-| DINOv2 ViT-S/14 | Original and random backgrounds | 98.6 (97.7 to 99.3) | 62.0 (57.8 to 66.0) | 35.2 (32.7 to 38.0) |
-| DINOv2 ViT-S/14 | Served recipe, all versions | 99.1 (98.5 to 99.6) | 63.9 (60.8 to 66.6) | 36.9 (34.4 to 39.6) |
+| MobileNetV3 | Original photographs | 97.5 (95.4 to 99.1) | 73.2 (68.8 to 77.4) | 36.4 (33.5 to 39.5) |
+| MobileNetV3 | Original and photometric | 97.8 (96.2 to 99.0) | 80.5 (76.6 to 84.5) | 40.0 (38.1 to 42.0) |
+| MobileNetV3 | Original and random backgrounds | 97.9 (96.1 to 99.2) | 75.2 (70.7 to 79.6) | 45.2 (42.4 to 48.1) |
+| MobileNetV3 | Served recipe, all versions | 98.1 (96.8 to 99.0) | 76.9 (72.7 to 81.2) | 47.6 (44.8 to 50.6) |
+| ResNet-50 | Original photographs | 96.1 (93.7 to 98.1) | 43.3 (39.9 to 46.9) | 32.5 (30.0 to 35.0) |
+| ResNet-50 | Original and photometric | 96.5 (94.2 to 98.2) | 46.0 (42.5 to 49.6) | 34.1 (31.3 to 36.9) |
+| ResNet-50 | Original and random backgrounds | 96.1 (93.7 to 98.0) | 58.9 (54.2 to 63.4) | 47.2 (45.1 to 49.2) |
+| ResNet-50 | Served recipe, all versions | 96.5 (94.2 to 98.3) | 52.5 (48.6 to 56.4) | 39.9 (37.7 to 42.1) |
+| DINOv2 ViT-S/14 | Original photographs | 98.0 (96.4 to 99.2) | 74.0 (70.2 to 77.8) | 42.0 (39.5 to 44.6) |
+| DINOv2 ViT-S/14 | Original and photometric | 98.7 (97.8 to 99.4) | 62.5 (58.3 to 66.1) | 39.6 (37.0 to 42.4) |
+| DINOv2 ViT-S/14 | Original and random backgrounds | 98.5 (97.7 to 99.3) | 61.8 (57.7 to 65.8) | 35.2 (32.6 to 38.0) |
+| DINOv2 ViT-S/14 | Served recipe, all versions | 99.1 (98.5 to 99.6) | 63.7 (60.7 to 66.4) | 36.8 (34.2 to 39.3) |
 
-Every classifier attains at least 96.1% on held-out PlantVillage leaves. On the field collections the same classifiers range from 44.1% to 80.2% and from 32.7% to 47.9%. The accuracy on PlantVillage does not identify the classifiers with the highest accuracy in the field. The highest value on PlantVillage is attained by DINOv2 with the served recipe, and its accuracy on the first field collection is 63.9%, compared with 77.3% for the served classifier.
+Every classifier attains at least 96.1% on held-out PlantVillage leaves. On the field collections the same classifiers range from 43.3% to 80.5% and from 32.5% to 47.6%. The accuracy on PlantVillage does not identify the classifiers with the highest accuracy in the field. The highest value on PlantVillage is attained by DINOv2 with the served recipe, and its accuracy on the first field collection is 63.7%, compared with 76.9% for the served classifier.
 
-The effect of the training images depends on the network. Random backgrounds increase the accuracy of ResNet-50 by 14.3 and 14.5 percentage points on the two collections, and they decrease the accuracy of DINOv2 by 11.7 and 6.8 points. On replaced backgrounds of PlantVillage, ResNet-50 improves from 57.8% to 92.7%, whereas DINOv2 attains 93.0% without any randomization. The randomization is therefore beneficial for the representation with a large dependence on the background and was not beneficial for the representation with a small one. The study does not determine why it reduces the accuracy of DINOv2 in the field.
+The effect of the training images depends on the network. Random backgrounds increase the accuracy of ResNet-50 by 15.6 and 14.7 percentage points on the two collections, and they decrease the accuracy of DINOv2 by 12.1 and 6.8 points. On replaced backgrounds of PlantVillage, ResNet-50 improves from 57.9% to 92.7%, whereas DINOv2 attains 93.0% without any randomization. The randomization is therefore beneficial for the representation with a large dependence on the background and was not beneficial for the representation with a small one. The study does not determine why it reduces the accuracy of DINOv2 in the field.
 
 ![Balanced accuracy by representation and training images](../../research/results/figures/training_images.png)
 
@@ -114,23 +114,23 @@ The effect of the training images depends on the network. Random backgrounds inc
 
 | Representation | Method | PlantVillage (%) | Tanzania 2023 (%) | Tanzania 2025 (%) |
 | --- | --- | --- | --- | --- |
-| MobileNetV3 | No alignment | 98.0 (96.7 to 99.0) | 77.3 (73.0 to 81.6) | 47.9 (45.0 to 50.9) |
-| MobileNetV3 | Mean | 87.6 (83.8 to 91.4) | 62.0 (57.7 to 66.2) | 35.0 (32.9 to 37.1) |
-| MobileNetV3 | Mean and variance | 93.3 (89.4 to 96.5) | 59.8 (55.8 to 64.0) | 34.6 (32.4 to 36.8) |
+| MobileNetV3 | No alignment | 98.1 (96.8 to 99.0) | 76.9 (72.7 to 81.2) | 47.6 (44.8 to 50.6) |
+| MobileNetV3 | Mean | 87.6 (83.8 to 91.4) | 61.2 (57.0 to 65.2) | 34.6 (32.5 to 36.7) |
+| MobileNetV3 | Mean and variance | 93.3 (89.4 to 96.5) | 59.0 (55.0 to 63.1) | 34.2 (32.0 to 36.4) |
 | MobileNetV3 | CORAL | 92.8 (91.2 to 94.2) | 50.0 (45.8 to 53.9) | 43.7 (41.5 to 45.7) |
-| MobileNetV3 | Transport | 95.2 (93.1 to 96.8) | 56.4 (52.7 to 59.8) | 39.7 (37.7 to 41.7) |
-| ResNet-50 | No alignment | 96.5 (94.2 to 98.3) | 52.5 (48.6 to 56.4) | 40.0 (37.8 to 42.3) |
-| ResNet-50 | Mean | 92.4 (89.0 to 95.3) | 51.6 (47.5 to 55.5) | 39.3 (37.5 to 41.2) |
-| ResNet-50 | Mean and variance | 92.9 (91.0 to 94.7) | 48.4 (44.7 to 52.0) | 34.8 (32.6 to 36.9) |
-| ResNet-50 | CORAL | 89.9 (87.3 to 92.0) | 44.4 (40.8 to 48.1) | 49.9 (47.7 to 52.2) |
-| ResNet-50 | Transport | 88.7 (86.2 to 90.8) | 51.9 (48.2 to 55.3) | 48.5 (46.3 to 50.8) |
-| DINOv2 ViT-S/14 | No alignment | 99.1 (98.5 to 99.6) | 63.9 (60.8 to 66.6) | 36.9 (34.4 to 39.6) |
-| DINOv2 ViT-S/14 | Mean | 97.8 (96.9 to 98.5) | 75.4 (71.1 to 79.2) | 52.0 (49.9 to 54.1) |
-| DINOv2 ViT-S/14 | Mean and variance | 98.1 (97.4 to 98.8) | 67.0 (63.4 to 70.4) | 49.6 (47.2 to 52.2) |
-| DINOv2 ViT-S/14 | CORAL | 79.8 (77.6 to 81.8) | 51.6 (47.4 to 55.4) | 46.6 (44.4 to 48.8) |
-| DINOv2 ViT-S/14 | Transport | 92.2 (90.8 to 93.6) | 53.9 (49.6 to 57.8) | 50.2 (47.9 to 52.6) |
+| MobileNetV3 | Transport | 95.3 (93.2 to 96.9) | 56.1 (52.5 to 59.5) | 39.9 (37.8 to 41.9) |
+| ResNet-50 | No alignment | 96.5 (94.2 to 98.3) | 52.5 (48.6 to 56.4) | 39.9 (37.7 to 42.1) |
+| ResNet-50 | Mean | 92.4 (89.0 to 95.3) | 51.6 (47.5 to 55.5) | 39.2 (37.4 to 41.0) |
+| ResNet-50 | Mean and variance | 93.0 (91.0 to 94.7) | 48.4 (44.7 to 52.0) | 34.6 (32.5 to 36.8) |
+| ResNet-50 | CORAL | 90.0 (87.4 to 92.0) | 44.5 (40.8 to 48.2) | 49.8 (47.5 to 52.0) |
+| ResNet-50 | Transport | 88.6 (86.1 to 90.7) | 51.9 (48.1 to 55.5) | 48.5 (46.2 to 50.7) |
+| DINOv2 ViT-S/14 | No alignment | 99.1 (98.5 to 99.6) | 63.7 (60.7 to 66.4) | 36.8 (34.2 to 39.3) |
+| DINOv2 ViT-S/14 | Mean | 97.8 (96.9 to 98.5) | 74.8 (70.5 to 78.6) | 51.9 (49.7 to 54.0) |
+| DINOv2 ViT-S/14 | Mean and variance | 98.1 (97.4 to 98.8) | 66.8 (63.2 to 70.4) | 49.5 (47.0 to 52.0) |
+| DINOv2 ViT-S/14 | CORAL | 79.8 (77.6 to 81.8) | 51.6 (47.4 to 55.4) | 46.7 (44.5 to 48.8) |
+| DINOv2 ViT-S/14 | Transport | 92.4 (91.0 to 93.7) | 53.9 (49.6 to 57.8) | 50.1 (47.9 to 52.5) |
 
-The alignments were fitted on unlabelled photographs of the first collection. Matching the mean increases the accuracy of DINOv2 from 63.9% to 75.4% on this collection and from 36.9% to 52.0% on the second, and it decreases the accuracy of MobileNetV3 from 77.3% to 62.0% and from 47.9% to 35.0%. Matching the complete covariance decreases the accuracy of every network on the first collection. No alignment improves all networks, and none improves the served network on either collection.
+The alignments were fitted on unlabelled photographs of the first collection. Matching the mean increases the accuracy of DINOv2 from 63.7% to 74.8% on this collection and from 36.8% to 51.9% on the second, and it decreases the accuracy of MobileNetV3 from 76.9% to 61.2% and from 47.6% to 34.6%. Matching the complete covariance decreases the accuracy of every network on the first collection. No alignment improves all networks, and none improves the served network on either collection.
 
 The column for PlantVillage contains the accuracy of the aligned classifiers on untransformed source photographs. It measures the cost of the adaptation for users whose photographs resemble the source, which reaches 19.3 points for CORAL on DINOv2.
 
@@ -138,29 +138,29 @@ The column for PlantVillage contains the accuracy of the aligned classifiers on 
 
 ### 8.3 Final method and secondary metrics
 
-Two of the 30 methods classified 171 of the 219 photographs of the selection partition correctly, which is the highest number. According to the order fixed in the implementation, the final method is MobileNetV3 with original and photometrically varied photographs. The other is DINOv2 with mean alignment. The method with the highest accuracy on PlantVillage is DINOv2 with the served recipe.
+MobileNetV3 with original and photometrically varied photographs classified 171 of the 219 photographs of the selection partition correctly. This is the highest number, and the cell is therefore the final method. DINOv2 with mean alignment is second with 170 photographs. The method with the highest accuracy on PlantVillage is DINOv2 with the served recipe.
 
 | Method | Collection | Macro F1 (%) | Log loss | Brier score | Calibration error (%) |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | Tanzania 2023 | 77.8 | 0.72 | 0.35 | 12.9 |
-| Baseline | Tanzania 2025 | 48.1 | 2.33 | 0.87 | 38.9 |
-| Final method | Tanzania 2023 | 80.6 | 0.52 | 0.30 | 6.6 |
-| Final method | Tanzania 2025 | 37.2 | 2.77 | 1.01 | 45.3 |
-| Chosen on PlantVillage | Tanzania 2023 | 56.7 | 1.37 | 0.56 | 20.8 |
-| Chosen on PlantVillage | Tanzania 2025 | 37.8 | 2.75 | 1.06 | 47.3 |
+| Baseline | Tanzania 2023 | 77.5 | 0.73 | 0.36 | 13.3 |
+| Baseline | Tanzania 2025 | 48.0 | 2.33 | 0.87 | 39.2 |
+| Final method | Tanzania 2023 | 80.9 | 0.52 | 0.30 | 5.9 |
+| Final method | Tanzania 2025 | 37.0 | 2.78 | 1.01 | 45.4 |
+| Chosen on PlantVillage | Tanzania 2023 | 56.4 | 1.38 | 0.56 | 20.9 |
+| Chosen on PlantVillage | Tanzania 2025 | 37.6 | 2.74 | 1.06 | 46.9 |
 
 The precision and the recall of every class are as follows. The precision refers to the equal class proportions of the partitions and would differ in an application with other proportions.
 
 | Method | Collection | Precision, early blight (%) | Precision, late blight (%) | Precision, healthy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | Tanzania 2023 | 62.6 | 85.2 | 94.2 | 86.0 | 70.1 | 75.7 |
-| Baseline | Tanzania 2025 | 19.3 | 45.1 | 89.0 | 16.7 | 64.7 | 62.5 |
-| Final method | Tanzania 2023 | 72.0 | 75.4 | 98.2 | 81.8 | 80.4 | 78.5 |
-| Final method | Tanzania 2025 | 2.7 | 43.8 | 98.5 | 2.0 | 83.7 | 35.0 |
-| Chosen on PlantVillage | Tanzania 2023 | 53.6 | 74.4 | 100.0 | 89.7 | 89.7 | 12.1 |
-| Chosen on PlantVillage | Tanzania 2025 | 5.8 | 37.5 | 97.6 | 5.3 | 60.6 | 44.9 |
+| Baseline | Tanzania 2023 | 62.2 | 85.2 | 94.1 | 86.0 | 70.1 | 74.8 |
+| Baseline | Tanzania 2025 | 19.3 | 45.1 | 89.3 | 17.0 | 64.7 | 61.2 |
+| Final method | Tanzania 2023 | 72.1 | 76.1 | 98.3 | 82.2 | 80.4 | 79.0 |
+| Final method | Tanzania 2025 | 2.7 | 43.8 | 97.9 | 2.0 | 83.5 | 34.6 |
+| Chosen on PlantVillage | Tanzania 2023 | 53.5 | 74.4 | 100.0 | 89.7 | 89.7 | 11.7 |
+| Chosen on PlantVillage | Tanzania 2025 | 5.7 | 37.3 | 97.6 | 5.3 | 60.3 | 44.7 |
 
-The difference between the final method and the baseline is +3.0 (-0.3 to +6.2) percentage points on the test partition. It is below the limit of practical relevance of 5 points, and its interval includes zero. On the second collection the final method is inferior to the baseline, with a difference of -7.7 (-10.4 to -5.1) points. The other method with the highest selection accuracy attains 75.4% (71.1 to 79.2) and 52.0% (49.9 to 54.1). A selection by 219 labelled photographs of the first collection consequently did not identify a method that improves on the baseline on both collections. Compared with a selection by the PlantVillage accuracy, it increased the accuracy by 16.4 and 3.3 points.
+The difference between the final method and the baseline is +3.6 (+0.3 to +6.9) percentage points on the test partition. It is below the limit of practical relevance of 5 points, and its interval excludes zero by 0.3 points. The comparison is descriptive in the protocol and is not evidence for a superiority of the final method. The external criteria, which test this difference with an error probability that is controlled, do not consider it established (Section 8.8). On the second collection the final method is inferior to the baseline, with a difference of -7.6 (-10.4 to -5.0) points. The second method in the order of the selection, DINOv2 with mean alignment, attains 74.8% (70.5 to 78.6) and 51.9% (49.7 to 54.0). A selection by 219 labelled photographs of the first collection consequently did not identify a method that improves on the baseline on both collections. Compared with a selection by the PlantVillage accuracy, it increased the accuracy by 16.8 and 3.3 points.
 
 The confusion matrices contain the reference classes in their rows. On the first collection they are as follows.
 
@@ -168,37 +168,37 @@ The confusion matrices contain the reference classes in their rows. On the first
 | --- | --- | --- | --- | --- |
 | Baseline | Early blight | 184 | 25 | 5 |
 | Baseline | Late blight | 59 | 150 | 5 |
-| Baseline | Healthy | 51 | 1 | 162 |
-| Final method | Early blight | 175 | 39 | 0 |
+| Baseline | Healthy | 53 | 1 | 160 |
+| Final method | Early blight | 176 | 38 | 0 |
 | Final method | Late blight | 39 | 172 | 3 |
-| Final method | Healthy | 29 | 17 | 168 |
+| Final method | Healthy | 29 | 16 | 169 |
 
 On the second collection they are as follows.
 
 | Method | Class, Tanzania 2025 | predicted early blight | predicted late blight | predicted healthy |
 | --- | --- | --- | --- | --- |
-| Baseline | Early blight | 91 | 419 | 36 |
-| Baseline | Late blight | 187 | 353 | 6 |
-| Baseline | Healthy | 194 | 11 | 341 |
-| Final method | Early blight | 11 | 532 | 3 |
-| Final method | Late blight | 89 | 457 | 0 |
-| Final method | Healthy | 301 | 54 | 191 |
+| Baseline | Early blight | 93 | 418 | 35 |
+| Baseline | Late blight | 188 | 353 | 5 |
+| Baseline | Healthy | 201 | 11 | 334 |
+| Final method | Early blight | 11 | 531 | 4 |
+| Final method | Late blight | 90 | 456 | 0 |
+| Final method | Healthy | 302 | 55 | 189 |
 
 ### 8.4 Detection of a disease and identification of the blight
 
-The errors on the second collection are concentrated in one class. The recall of early blight is at most 18.9% for all 30 methods. The task was therefore divided into two decisions, an exploratory analysis that was added after the first results were known. The detection is the distinction between diseased and healthy leaves. The identification is the distinction between the two blights for diseased leaves, based on the larger of their two probabilities. The value of a random assignment is 50% for both.
+The errors on the second collection are concentrated in one class. The recall of early blight is at most 18.7% for all 30 methods. The task was therefore divided into two decisions, an exploratory analysis that was added after the first results were known. The detection is the distinction between diseased and healthy leaves. The identification is the distinction between the two blights for diseased leaves, based on the larger of their two probabilities. The value of a random assignment is 50% for both.
 
 | Representation | Method | Detection, Tanzania 2023 (%) | Identification, Tanzania 2023 (%) | Detection, Tanzania 2025 (%) | Identification, Tanzania 2025 (%) |
 | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | Original and photometric | 88.9 (85.3 to 92.2) | 81.1 (76.1 to 85.7) | 67.4 (65.5 to 69.1) | 42.9 (40.3 to 45.2) |
-| MobileNetV3 | No alignment | 86.7 (82.9 to 90.5) | 79.0 (73.9 to 84.0) | 79.3 (77.1 to 81.5) | 41.6 (37.6 to 45.6) |
-| MobileNetV3 | Mean | 61.7 (58.1 to 65.3) | 81.3 (75.9 to 86.2) | 57.5 (56.2 to 58.9) | 45.0 (42.1 to 47.8) |
-| ResNet-50 | No alignment | 54.6 (52.3 to 57.1) | 74.5 (69.2 to 79.7) | 67.7 (65.6 to 69.8) | 42.4 (39.6 to 45.0) |
-| ResNet-50 | Mean | 54.2 (52.1 to 56.6) | 73.4 (67.8 to 78.9) | 63.5 (61.7 to 65.3) | 45.5 (43.5 to 47.4) |
-| DINOv2 ViT-S/14 | No alignment | 56.1 (53.7 to 58.8) | 89.7 (85.8 to 93.0) | 72.2 (70.0 to 74.2) | 33.0 (29.9 to 36.3) |
-| DINOv2 ViT-S/14 | Mean | 74.3 (69.7 to 79.0) | 88.6 (84.1 to 92.3) | 89.0 (87.2 to 90.9) | 37.7 (34.9 to 40.6) |
+| MobileNetV3 | Original and photometric | 89.1 (85.5 to 92.5) | 81.3 (76.3 to 86.0) | 67.1 (65.2 to 68.9) | 42.8 (40.2 to 45.1) |
+| MobileNetV3 | No alignment | 86.2 (82.4 to 90.1) | 79.0 (73.9 to 84.0) | 78.8 (76.5 to 81.0) | 41.7 (37.8 to 45.7) |
+| MobileNetV3 | Mean | 60.5 (57.2 to 64.0) | 81.3 (75.9 to 86.2) | 57.0 (55.7 to 58.3) | 44.9 (42.1 to 47.8) |
+| ResNet-50 | No alignment | 54.6 (52.3 to 57.1) | 74.5 (69.2 to 79.7) | 67.4 (65.3 to 69.5) | 42.5 (39.7 to 45.1) |
+| ResNet-50 | Mean | 54.1 (52.1 to 56.4) | 73.4 (67.8 to 78.9) | 63.1 (61.3 to 64.9) | 45.7 (43.7 to 47.6) |
+| DINOv2 ViT-S/14 | No alignment | 55.8 (53.5 to 58.5) | 89.7 (85.8 to 93.0) | 72.1 (70.0 to 74.1) | 32.8 (29.7 to 36.1) |
+| DINOv2 ViT-S/14 | Mean | 73.4 (68.8 to 78.1) | 88.6 (84.1 to 92.3) | 88.9 (87.0 to 90.7) | 37.7 (34.9 to 40.6) |
 
-The two decisions behave differently. In the detection, the balanced accuracy lies between 48.0% and 88.9% on the first collection and between 57.5% and 94.2% on the second. On the second collection it is above that of a random assignment for every method. In the identification, all 30 methods are above 50% on the first collection, with values from 67.5% to 90.7%, and all are below 50% on the second, with values from 25.3% to 49.5%. The interval lies entirely below 50% for 28 methods. The correlation between the two values across the methods is -0.56, so the methods that identify the blights best in the first collection tend to reverse them in the second.
+The two decisions behave differently. In the detection, the balanced accuracy lies between 47.8% and 89.1% on the first collection and between 57.0% and 94.2% on the second. On the second collection it is above that of a random assignment for every method. In the identification, all 30 methods are above 50% on the first collection, with values from 66.8% to 90.9%, and all are below 50% on the second, with values from 24.9% to 49.5%. The interval lies entirely below 50% for 29 methods. The correlation between the two values across the methods is -0.55, so the methods that identify the blights best in the first collection tend to reverse them in the second.
 
 ![Detection and identification for all methods on both collections](../../research/results/figures/parts.png)
 
@@ -206,36 +206,36 @@ Three explanations are possible: the representations may not separate the blight
 
 | Representation | Labels used | Tanzania 2023 (%) | Tanzania 2025 (%) | Identification, 2025 (%) |
 | --- | --- | --- | --- | --- |
-| MobileNetV3 | Tanzania 2023, other days | 91.9 (88.6 to 94.7) | 46.1 (43.8 to 48.4) | 28.4 (25.3 to 31.6) |
+| MobileNetV3 | Tanzania 2023, other days | 92.1 (88.8 to 94.8) | 46.2 (43.8 to 48.5) | 28.6 (25.5 to 31.8) |
 | MobileNetV3 | Tanzania 2025, other groups | not evaluated | 96.9 (95.5 to 98.2) | 95.7 (93.6 to 97.7) |
-| ResNet-50 | Tanzania 2023, other days | 88.3 (84.8 to 91.6) | 49.1 (46.9 to 51.5) | 32.5 (29.6 to 35.5) |
+| ResNet-50 | Tanzania 2023, other days | 88.2 (84.6 to 91.3) | 49.1 (46.9 to 51.5) | 32.5 (29.6 to 35.5) |
 | ResNet-50 | Tanzania 2025, other groups | not evaluated | 97.0 (95.7 to 98.2) | 96.1 (94.1 to 97.9) |
-| DINOv2 ViT-S/14 | Tanzania 2023, other days | 88.3 (84.4 to 92.0) | 32.6 (30.4 to 35.1) | 13.1 (10.4 to 16.3) |
+| DINOv2 ViT-S/14 | Tanzania 2023, other days | 88.3 (84.4 to 92.0) | 32.5 (30.3 to 35.0) | 13.1 (10.4 to 16.3) |
 | DINOv2 ViT-S/14 | Tanzania 2025, other groups | not evaluated | 97.7 (96.5 to 98.7) | 96.7 (94.9 to 98.2) |
 
-The representations separate the blights of the second collection, since the classifiers trained with its own labels identify them with a balanced accuracy of 95.7% to 96.7%. Classifiers trained with field labels of the first collection identify the blights there with 84.1% to 90.9%, and in the second collection with 13.1% to 32.5%. The reversal therefore also occurs between two field collections of the same institution and is not specific to laboratory photographs. It is evidence of a different relation between the appearance of the leaves and their reference labels. The class of every photograph in the manifest agrees with the name of its archive and of its file, so the reversal does not originate from the preparation of the data in this study. The data do not reveal whether the labels of a part of the second collection were exchanged, whether the diseases were present in different stages, or whether the damage has another cause. The second reference describes what is attainable with the labels of its own collection and is not an upper bound for the recognition of the diseases. In the second collection, class and day are confounded, and Section 11.6 shows that four global properties of a photograph identify the blights there with a balanced accuracy of 88.8%.
+The representations separate the blights of the second collection, since the classifiers trained with its own labels identify them with a balanced accuracy of 95.7% to 96.7%. Classifiers trained with field labels of the first collection identify the blights there with 84.1% to 91.1%, and in the second collection with 13.1% to 32.5%. The reversal therefore also occurs between two field collections of the same institution and is not specific to laboratory photographs. It is evidence of a different relation between the appearance of the leaves and their reference labels. The class of every photograph in the manifest agrees with the name of its archive and of its file, so the reversal does not originate from the preparation of the data in this study. The data do not reveal whether the labels of a part of the second collection were exchanged, whether the diseases were present in different stages, or whether the damage has another cause. The second reference describes what is attainable with the labels of its own collection and is not an upper bound for the recognition of the diseases. In the second collection, class and day are confounded, and Section 11.6 shows that four global properties of a photograph identify the blights there with a balanced accuracy of 88.8%.
 
 ### 8.5 Selective classification
 
 | Method | Score | Area, 2023 | Excess, 2023 | Area, 2025 | Excess, 2025 |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | maximum probability | 0.115 | 0.087 | 0.581 | 0.413 |
-| Baseline | margin | 0.114 | 0.086 | 0.581 | 0.413 |
-| Baseline | entropy | 0.116 | 0.088 | 0.582 | 0.413 |
-| Baseline | nearest neighbours | 0.237 | 0.209 | 0.421 | 0.253 |
-| Baseline | Mahalanobis distance | 0.268 | 0.240 | 0.416 | 0.248 |
-| Final method | maximum probability | 0.085 | 0.063 | 0.670 | 0.438 |
-| Final method | margin | 0.085 | 0.064 | 0.672 | 0.440 |
-| Final method | entropy | 0.085 | 0.064 | 0.667 | 0.436 |
-| Final method | nearest neighbours | 0.209 | 0.188 | 0.606 | 0.374 |
-| Final method | Mahalanobis distance | 0.212 | 0.191 | 0.595 | 0.364 |
-| Chosen on PlantVillage | maximum probability | 0.151 | 0.076 | 0.757 | 0.494 |
-| Chosen on PlantVillage | margin | 0.153 | 0.078 | 0.758 | 0.495 |
-| Chosen on PlantVillage | entropy | 0.147 | 0.071 | 0.756 | 0.493 |
-| Chosen on PlantVillage | nearest neighbours | 0.234 | 0.159 | 0.682 | 0.419 |
-| Chosen on PlantVillage | Mahalanobis distance | 0.272 | 0.196 | 0.666 | 0.403 |
+| Baseline | maximum probability | 0.118 | 0.089 | 0.587 | 0.416 |
+| Baseline | margin | 0.117 | 0.088 | 0.586 | 0.416 |
+| Baseline | entropy | 0.119 | 0.090 | 0.587 | 0.416 |
+| Baseline | nearest neighbours | 0.242 | 0.212 | 0.429 | 0.258 |
+| Baseline | Mahalanobis distance | 0.272 | 0.243 | 0.424 | 0.253 |
+| Final method | maximum probability | 0.085 | 0.065 | 0.672 | 0.439 |
+| Final method | margin | 0.086 | 0.065 | 0.674 | 0.441 |
+| Final method | entropy | 0.085 | 0.065 | 0.669 | 0.436 |
+| Final method | nearest neighbours | 0.209 | 0.188 | 0.607 | 0.374 |
+| Final method | Mahalanobis distance | 0.211 | 0.191 | 0.596 | 0.363 |
+| Chosen on PlantVillage | maximum probability | 0.151 | 0.075 | 0.757 | 0.492 |
+| Chosen on PlantVillage | margin | 0.154 | 0.078 | 0.758 | 0.493 |
+| Chosen on PlantVillage | entropy | 0.147 | 0.071 | 0.756 | 0.492 |
+| Chosen on PlantVillage | nearest neighbours | 0.235 | 0.159 | 0.682 | 0.417 |
+| Chosen on PlantVillage | Mahalanobis distance | 0.273 | 0.197 | 0.667 | 0.402 |
 
-On the first collection, the scores derived from the probabilities order the answers better than the distances in the feature space, and the three probability scores are nearly equivalent. The observed risk of the baseline is at most 10% for a coverage of up to 43.1%, and that of the final method for a coverage of up to 57.2%. These coverages were determined on the test partition and are optimistic.
+On the first collection, the scores derived from the probabilities order the answers better than the distances in the feature space, and the three probability scores are nearly equivalent. The observed risk of the baseline is at most 10% for a coverage of up to 41.1%, and that of the final method for a coverage of up to 56.5%. These coverages were determined on the test partition and are optimistic.
 
 On the second collection the order is reversed. The most confident answers are the least accurate, so abstention increases the risk, and no coverage attains a risk of 20%. A confidence score cannot detect errors that result from a different relation between appearance and label.
 
@@ -247,15 +247,15 @@ The next table contains the thresholds that were certified on the calibration pa
 | --- | --- | --- | --- | --- | --- |
 | Baseline | 5 | no threshold | no threshold | no threshold | no threshold |
 | Baseline | 10 | no threshold | no threshold | no threshold | no threshold |
-| Baseline | 20 | 61.7 | 12.1 | 49.5 | 51.5 |
+| Baseline | 20 | 61.7 | 12.4 | 49.4 | 52.9 |
 | Final method | 5 | no threshold | no threshold | no threshold | no threshold |
 | Final method | 10 | no threshold | no threshold | no threshold | no threshold |
-| Final method | 20 | 84.0 | 14.5 | 88.8 | 60.0 |
+| Final method | 20 | 84.1 | 14.6 | 88.8 | 60.1 |
 | Chosen on PlantVillage | 5 | no threshold | no threshold | no threshold | no threshold |
 | Chosen on PlantVillage | 10 | no threshold | no threshold | no threshold | no threshold |
-| Chosen on PlantVillage | 20 | 49.7 | 12.9 | 44.9 | 75.9 |
+| Chosen on PlantVillage | 20 | 50.0 | 13.1 | 45.0 | 76.0 |
 
-No threshold was certified for a risk of 5% or 10%. At the strictest threshold of the grid, between 49 and 56 groups were answered, with two to four errors. A certification at 5% requires at least 59 answered groups without an error, so the failure at this limit is a consequence of the number of groups. For a limit of 20%, a threshold was certified for each method. The observed risks on the test partition, 12.1% for the baseline and 14.5% for the final method, satisfy the limit at coverages of 61.7% and 84.0%. On the second collection the same thresholds lead to risks of 51.5% and 60.0%. The guarantee refers to the population from which the calibration groups were drawn, and this result demonstrates that it does not extend to another collection from the same country.
+No threshold was certified for a risk of 5% or 10%. At the strictest threshold of the grid, between 48 and 57 groups were answered, with two to four errors. A certification at 5% requires at least 59 answered groups without an error, so the failure at this limit is a consequence of the number of groups. For a limit of 20%, a threshold was certified for each method. The observed risks on the test partition, 12.4% for the baseline and 14.6% for the final method, satisfy the limit at coverages of 61.7% and 84.1%. On the second collection the same thresholds lead to risks of 52.9% and 60.1%. The guarantee refers to the population from which the calibration groups were drawn, and this result demonstrates that it does not extend to another collection from the same country.
 
 The certificates depend on three choices that the previous table does not show. The first is the unit of the risk, which is a random group in the protocol and a random photograph in the external criteria. The second is the number of claims, because nine certificates with separate error probabilities of 5% are computed. The third is the random draw of one photograph from each group. The next table contains the certified threshold for both units, the threshold that remains if all nine claims are to hold together with a probability of 95%, and the proportion of 1,000 random draws in which any threshold is certified. The last column contains the threshold that is certified by the combination of all draws.
 
@@ -263,77 +263,77 @@ The certificates depend on three choices that the previous table does not show. 
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Baseline | 5 | none | none | none | 0.0 | 0.0 | none |
 | Baseline | 10 | none | none | none | 0.4 | 0.3 | none |
-| Baseline | 20 | 0.938 | 0.974 | 0.951 | 60.3 | 26.9 | none |
+| Baseline | 20 | 0.939 | 0.975 | 0.952 | 60.4 | 26.9 | none |
 | Final method | 5 | none | none | none | 0.0 | 0.0 | none |
-| Final method | 10 | none | none | none | 7.1 | 5.6 | none |
-| Final method | 20 | 0.598 | 0.841 | 0.841 | 96.8 | 75.5 | 0.841 |
+| Final method | 10 | none | none | none | 7.0 | 5.6 | none |
+| Final method | 20 | 0.596 | 0.842 | 0.842 | 96.8 | 75.5 | 0.842 |
 | Chosen on PlantVillage | 5 | none | none | none | 0.0 | 0.0 | none |
-| Chosen on PlantVillage | 10 | none | none | none | 0.0 | 3.5 | none |
-| Chosen on PlantVillage | 20 | 0.929 | 0.929 | none | 59.0 | 53.4 | none |
+| Chosen on PlantVillage | 10 | none | none | none | 0.0 | 3.4 | none |
+| Chosen on PlantVillage | 20 | 0.929 | 0.929 | none | 61.5 | 53.0 | none |
 
-The certificates for a risk of 20% are less certain than a single draw suggests. For the baseline a threshold is certified in 60% of the draws for the risk of a random group and in 27% for the risk of a random photograph, and the combination of all draws certifies none. For the final method the proportions are 97% and 76%, and the combination certifies a threshold of 0.841 for groups. If all nine claims are considered together, the certificate of the method chosen on PlantVillage is lost. The failure at 10% does not depend on the draw, since a threshold is certified in at most 7% of them for any method. A calibration partition of 115 groups is consequently too small for a stable statement about risks of 20% or less.
+The certificates for a risk of 20% are less certain than a single draw suggests. For the baseline a threshold is certified in 60% of the draws for the risk of a random group and in 27% for the risk of a random photograph, and the combination of all draws certifies none. For the final method the proportions are 97% and 76%, and the combination certifies a threshold of 0.842 for groups. If all nine claims are considered together, the certificate of the method chosen on PlantVillage is lost. The failure at 10% does not depend on the draw, since a threshold is certified in at most 7% of them for any method. A calibration partition of 115 groups is consequently too small for a stable statement about risks of 20% or less.
 
 Abstention does not constitute adaptation. The accuracy of the classifier is unchanged, and the photographs that are not answered remain without a diagnosis. The following table shows how the answers are distributed over the domains and the classes.
 
 | Method | Photographs | Risk limit (%) | Coverage (%) | Rejected, early blight (%) | Rejected, late blight (%) | Rejected, healthy (%) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | PlantVillage, held-out | 20 | 93.0 | 3.7 | 9.1 | 14.5 |
-| Baseline | Tanzania 2023 | 20 | 61.7 | 24.8 | 40.2 | 50.0 |
-| Baseline | Tanzania 2025 | 20 | 49.5 | 45.8 | 55.3 | 50.5 |
+| Baseline | PlantVillage, held-out | 20 | 92.9 | 3.7 | 9.3 | 14.5 |
+| Baseline | Tanzania 2023 | 20 | 61.7 | 23.4 | 41.1 | 50.5 |
+| Baseline | Tanzania 2025 | 20 | 49.4 | 45.6 | 55.3 | 50.9 |
 | Final method | PlantVillage, held-out | 20 | 99.0 | 0.6 | 1.1 | 2.6 |
-| Final method | Tanzania 2023 | 20 | 84.0 | 11.2 | 10.3 | 26.6 |
-| Final method | Tanzania 2025 | 20 | 88.8 | 1.3 | 7.5 | 24.9 |
-| Chosen on PlantVillage | PlantVillage, held-out | 20 | 89.4 | 6.3 | 14.8 | 11.8 |
-| Chosen on PlantVillage | Tanzania 2023 | 20 | 49.7 | 29.4 | 36.0 | 85.5 |
-| Chosen on PlantVillage | Tanzania 2025 | 20 | 44.9 | 24.7 | 59.5 | 81.1 |
+| Final method | Tanzania 2023 | 20 | 84.1 | 11.2 | 9.8 | 26.6 |
+| Final method | Tanzania 2025 | 20 | 88.8 | 1.3 | 7.3 | 24.9 |
+| Chosen on PlantVillage | PlantVillage, held-out | 20 | 89.4 | 6.3 | 14.7 | 11.8 |
+| Chosen on PlantVillage | Tanzania 2023 | 20 | 50.0 | 29.0 | 35.5 | 85.5 |
+| Chosen on PlantVillage | Tanzania 2025 | 20 | 45.0 | 24.4 | 59.3 | 81.3 |
 
-On held-out PlantVillage leaves, the threshold of the baseline retains 93.0% of the photographs, and it retains 61.7% and 49.5% on the field collections. The rejection is not uniform. On the test partition it affects 50.0% of the healthy leaves and 24.8% of the leaves with early blight, so the diseased leaves are overrepresented among the answers.
+On held-out PlantVillage leaves, the threshold of the baseline retains 92.9% of the photographs, and it retains 61.7% and 49.4% on the field collections. The rejection is not uniform. On the test partition it affects 50.5% of the healthy leaves and 23.4% of the leaves with early blight, so the diseased leaves are overrepresented among the answers.
 
 **Weights.** All measures of the previous sections give every photograph the same weight. The next table compares them with measures in which every acquisition group has the same weight, for the thresholds certified at 20%.
 
 | Method | Collection | Weights | Balanced accuracy (%) | Brier score | Calibration error (%) | Coverage (%) | Risk of the answers (%) |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | Tanzania 2023 | photographs | 77.3 | 0.35 | 12.9 | 61.7 (57.0 to 66.2) | 12.1 (8.3 to 16.3) |
-| Baseline | Tanzania 2023 | groups | 75.5 | 0.39 | 14.9 | 59.8 (55.0 to 64.8) | 13.4 (8.8 to 18.2) |
-| Baseline | Tanzania 2025 | photographs | 47.9 | 0.87 | 38.9 | 49.5 (46.2 to 52.6) | 51.5 (47.3 to 55.6) |
-| Baseline | Tanzania 2025 | groups | 48.0 | 0.82 | 36.4 | 49.1 (45.7 to 52.4) | 47.6 (43.0 to 51.9) |
-| Final method | Tanzania 2023 | photographs | 80.2 | 0.30 | 6.6 | 84.0 (80.6 to 87.0) | 14.5 (10.6 to 18.5) |
-| Final method | Tanzania 2023 | groups | 78.4 | 0.33 | 7.7 | 84.1 (80.6 to 87.4) | 16.5 (12.3 to 21.0) |
-| Final method | Tanzania 2025 | photographs | 40.2 | 1.01 | 45.3 | 88.8 (87.3 to 90.3) | 60.0 (57.6 to 62.4) |
-| Final method | Tanzania 2025 | groups | 40.1 | 0.89 | 39.1 | 89.3 (87.7 to 90.9) | 52.8 (50.4 to 55.2) |
-| Chosen on PlantVillage | Tanzania 2023 | photographs | 63.9 | 0.56 | 20.8 | 49.7 (44.8 to 54.5) | 12.9 (8.4 to 17.8) |
-| Chosen on PlantVillage | Tanzania 2023 | groups | 62.0 | 0.59 | 22.2 | 48.9 (44.0 to 53.7) | 16.1 (10.8 to 21.8) |
-| Chosen on PlantVillage | Tanzania 2025 | photographs | 36.9 | 1.06 | 47.3 | 44.9 (41.8 to 47.8) | 75.9 (72.0 to 79.5) |
-| Chosen on PlantVillage | Tanzania 2025 | groups | 36.7 | 0.99 | 43.8 | 44.3 (41.1 to 47.5) | 69.2 (64.4 to 73.6) |
+| Baseline | Tanzania 2023 | photographs | 76.9 | 0.36 | 13.3 | 61.7 (57.2 to 66.2) | 12.4 (8.4 to 16.8) |
+| Baseline | Tanzania 2023 | groups | 75.1 | 0.39 | 15.2 | 59.7 (55.0 to 64.7) | 13.6 (9.0 to 18.5) |
+| Baseline | Tanzania 2025 | photographs | 47.6 | 0.87 | 39.2 | 49.4 (46.1 to 52.7) | 52.9 (48.7 to 56.9) |
+| Baseline | Tanzania 2025 | groups | 47.7 | 0.82 | 36.6 | 49.0 (45.6 to 52.3) | 48.9 (44.4 to 53.0) |
+| Final method | Tanzania 2023 | photographs | 80.5 | 0.30 | 5.9 | 84.1 (80.8 to 87.1) | 14.6 (10.7 to 18.8) |
+| Final method | Tanzania 2023 | groups | 78.7 | 0.33 | 6.9 | 84.2 (80.8 to 87.5) | 16.6 (12.4 to 21.1) |
+| Final method | Tanzania 2025 | photographs | 40.0 | 1.01 | 45.4 | 88.8 (87.3 to 90.3) | 60.1 (57.6 to 62.5) |
+| Final method | Tanzania 2025 | groups | 39.9 | 0.89 | 39.2 | 89.4 (87.8 to 91.0) | 52.9 (50.5 to 55.3) |
+| Chosen on PlantVillage | Tanzania 2023 | photographs | 63.7 | 0.56 | 20.9 | 50.0 (45.2 to 54.8) | 13.1 (8.6 to 18.0) |
+| Chosen on PlantVillage | Tanzania 2023 | groups | 61.8 | 0.59 | 22.3 | 49.2 (44.2 to 53.9) | 16.2 (10.9 to 21.9) |
+| Chosen on PlantVillage | Tanzania 2025 | photographs | 36.8 | 1.06 | 46.9 | 45.0 (41.9 to 48.0) | 76.0 (72.1 to 79.5) |
+| Chosen on PlantVillage | Tanzania 2025 | groups | 36.6 | 0.99 | 43.5 | 44.6 (41.4 to 47.7) | 69.4 (64.7 to 73.8) |
 
-The weights change the balanced accuracy by at most 1.9 percentage points and the risk of the answers by up to 7.3 points. On the first collection, small groups are classified less accurately than large ones, so the risk of a random group exceeds that of a random photograph, 13.4% against 12.1% for the baseline. On the second collection the relation is reversed. No conclusion of this report depends on the choice, but a limit that lies between the two values would.
+The weights change the balanced accuracy by at most 1.9 percentage points and the risk of the answers by up to 7.3 points. On the first collection, small groups are classified less accurately than large ones, so the risk of a random group exceeds that of a random photograph, 13.6% against 12.4% for the baseline. On the second collection the relation is reversed. No conclusion of this report depends on the choice, but a limit that lies between the two values would.
 
 ### 8.6 Calibration and conformal prediction
 
 | Method | Collection | Calibration | Temperature | Log loss | Calibration error (%) | Coverage of 90% sets (%) | Mean size of the sets |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | Tanzania 2023 | none | 1.00 | 0.72 | 12.9 | not defined | not defined |
-| Baseline | Tanzania 2023 | PlantVillage | 0.85 | 0.81 | 14.6 | 45.3 | 0.51 |
-| Baseline | Tanzania 2023 | Tanzania 2023 | 2.12 | 0.55 | 6.2 | 90.0 | 1.36 |
-| Baseline | Tanzania 2025 | none | 1.00 | 2.33 | 38.9 | not defined | not defined |
-| Baseline | Tanzania 2025 | PlantVillage | 0.85 | 2.68 | 40.8 | 16.0 | 0.36 |
-| Baseline | Tanzania 2025 | Tanzania 2023 | 2.12 | 1.35 | 26.3 | 67.1 | 1.46 |
-| Final method | Tanzania 2023 | none | 1.00 | 0.52 | 6.6 | not defined | not defined |
-| Final method | Tanzania 2023 | PlantVillage | 0.82 | 0.55 | 7.1 | 27.3 | 0.28 |
-| Final method | Tanzania 2023 | Tanzania 2023 | 1.43 | 0.51 | 5.5 | 90.7 | 1.40 |
-| Final method | Tanzania 2025 | none | 1.00 | 2.77 | 45.3 | not defined | not defined |
-| Final method | Tanzania 2025 | PlantVillage | 0.82 | 3.31 | 47.9 | 13.4 | 0.38 |
-| Final method | Tanzania 2025 | Tanzania 2023 | 1.43 | 2.07 | 39.4 | 52.4 | 1.31 |
-| Chosen on PlantVillage | Tanzania 2023 | none | 1.00 | 1.37 | 20.8 | not defined | not defined |
-| Chosen on PlantVillage | Tanzania 2023 | PlantVillage | 0.60 | 2.08 | 26.2 | 45.6 | 0.54 |
-| Chosen on PlantVillage | Tanzania 2023 | Tanzania 2023 | 3.83 | 0.81 | 14.7 | 90.3 | 1.96 |
-| Chosen on PlantVillage | Tanzania 2025 | none | 1.00 | 2.75 | 47.3 | not defined | not defined |
-| Chosen on PlantVillage | Tanzania 2025 | PlantVillage | 0.60 | 4.37 | 52.8 | 12.3 | 0.49 |
-| Chosen on PlantVillage | Tanzania 2025 | Tanzania 2023 | 3.83 | 1.21 | 24.6 | 76.7 | 2.08 |
+| Baseline | Tanzania 2023 | none | 1.00 | 0.73 | 13.3 | not defined | not defined |
+| Baseline | Tanzania 2023 | PlantVillage | 0.85 | 0.82 | 14.6 | 45.6 | 0.51 |
+| Baseline | Tanzania 2023 | Tanzania 2023 | 2.16 | 0.55 | 5.7 | 90.2 | 1.37 |
+| Baseline | Tanzania 2025 | none | 1.00 | 2.33 | 39.2 | not defined | not defined |
+| Baseline | Tanzania 2025 | PlantVillage | 0.85 | 2.69 | 41.1 | 15.8 | 0.36 |
+| Baseline | Tanzania 2025 | Tanzania 2023 | 2.16 | 1.33 | 26.4 | 67.5 | 1.48 |
+| Final method | Tanzania 2023 | none | 1.00 | 0.52 | 5.9 | not defined | not defined |
+| Final method | Tanzania 2023 | PlantVillage | 0.82 | 0.55 | 7.2 | 27.3 | 0.28 |
+| Final method | Tanzania 2023 | Tanzania 2023 | 1.44 | 0.51 | 5.8 | 90.7 | 1.40 |
+| Final method | Tanzania 2025 | none | 1.00 | 2.78 | 45.4 | not defined | not defined |
+| Final method | Tanzania 2025 | PlantVillage | 0.82 | 3.33 | 48.1 | 13.2 | 0.38 |
+| Final method | Tanzania 2025 | Tanzania 2023 | 1.44 | 2.07 | 39.5 | 52.4 | 1.31 |
+| Chosen on PlantVillage | Tanzania 2023 | none | 1.00 | 1.38 | 20.9 | not defined | not defined |
+| Chosen on PlantVillage | Tanzania 2023 | PlantVillage | 0.60 | 2.11 | 26.3 | 45.6 | 0.54 |
+| Chosen on PlantVillage | Tanzania 2023 | Tanzania 2023 | 3.90 | 0.81 | 15.1 | 90.3 | 1.97 |
+| Chosen on PlantVillage | Tanzania 2025 | none | 1.00 | 2.74 | 46.9 | not defined | not defined |
+| Chosen on PlantVillage | Tanzania 2025 | PlantVillage | 0.60 | 4.35 | 52.9 | 12.3 | 0.49 |
+| Chosen on PlantVillage | Tanzania 2025 | Tanzania 2023 | 3.90 | 1.21 | 24.5 | 77.2 | 2.10 |
 
 The temperature that is optimal on held-out PlantVillage leaves is below one, because the classifiers are regularized and underestimate their accuracy there. Its use increases the log loss on both field collections. The temperatures fitted on the calibration partition of the first collection are above one and reduce the log loss and the calibration error on both collections, although the calibration error remains above 24% on the second.
 
-Conformal sets calibrated on PlantVillage contain the correct class for 45.3% of the test photographs, and their mean size is 0.51 classes, so many sets are empty. The scores for this calibration originate from five classifiers of a cross-validation, so the sets have no nominal level even for PlantVillage, and the value only describes them. Calibrated on the calibration partition, the coverage is between 90.0% and 90.7% on the test partition. This agrees with Proposition 9 of the theoretical framework. For 115 calibration groups with fixed numbers in each stratum, the expected coverage for a random photograph of a random group from the same strata is at least 90.4%. The same sets have a coverage of 52.4% to 76.7% on the second collection.
+Conformal sets calibrated on PlantVillage contain the correct class for 45.6% of the test photographs, and their mean size is 0.51 classes, so many sets are empty. The scores for this calibration originate from five classifiers of a cross-validation, so the sets have no nominal level even for PlantVillage, and the value only describes them. Calibrated on the calibration partition, the coverage is between 90.2% and 90.7% on the test partition. This agrees with Proposition 9 of the theoretical framework. For 115 calibration groups with fixed numbers in each stratum, the expected coverage for a random photograph of a random group from the same strata is at least 90.4%. The same sets have a coverage of 52.4% to 77.2% on the second collection.
 
 ![Reliability diagrams on the field collections](../../research/results/figures/reliability.png)
 
@@ -341,11 +341,11 @@ A calibration with PlantVillage photographs that are weighted to resemble the ta
 
 | Representation | Largest error of the domain classifier (%) | Penalty 1 | Penalty 10 | Penalty 100 | Penalty 1,000 | Penalty 10,000 |
 | --- | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | 0.0 | 6 | 51 | 127 | 270 | 433 |
-| ResNet-50 | 0.0 | 11 | 34 | 73 | 162 | 325 |
-| DINOv2 ViT-S/14 | 0.0 | 86 | 193 | 316 | 440 | 515 |
+| MobileNetV3 | 0.0 | 23 | 52 | 127 | 270 | 432 |
+| ResNet-50 | 0.0 | 19 | 35 | 73 | 162 | 325 |
+| DINOv2 ViT-S/14 | 0.0 | 85 | 184 | 317 | 440 | 515 |
 
-The domain classifier makes no error in cross-validation for any network and any penalty. The estimated number of effective photographs varies between 6 and 515 and increases with the penalty for every network. If the domains are separated without an error, the data do not determine the size of the log-odds, and the penalty determines it instead. The density ratio is therefore not identified by these data, and a weighted calibration would have no reliable basis. This argument does not require disjoint supports, which the data cannot establish.
+The domain classifier makes no error in cross-validation for any network and any penalty. The estimated number of effective photographs varies between 19 and 515 and increases with the penalty for every network. If the domains are separated without an error, the data do not determine the size of the log-odds, and the penalty determines it instead. The density ratio is therefore not identified by these data, and a weighted calibration would have no reliable basis. This argument does not require disjoint supports, which the data cannot establish.
 
 ### 8.7 Novelty test and combined policy
 
@@ -357,32 +357,32 @@ The deployed service withholds a diagnosis if the novelty test rejects a photogr
 | ResNet-50 | 100.0 | 99.4 | 100.0 |
 | DINOv2 ViT-S/14 | 100.0 | 99.5 | 95.0 |
 
-On held-out PlantVillage leaves, the test on the MobileNetV3 representation rejects 0.6% of the photographs. In the field it rejects 100.0% and 99.8%, although the classifier assigns 77.3% of the rejected photographs of the first collection correctly. The service therefore commits almost no errors in the field because it answers almost no photographs. This property protects users against unsupported answers. It is not evidence of generalization, and with a coverage below 20% the served system is not applicable to field photographs according to the criterion of the protocol.
+On held-out PlantVillage leaves, the test on the MobileNetV3 representation rejects 0.6% of the photographs. In the field it rejects 100.0% and 99.8%, although the classifier assigns 76.9% of the rejected photographs of the first collection correctly. The service therefore commits almost no errors in the field because it answers almost no photographs. This property protects users against unsupported answers. It is not evidence of generalization, and with a coverage below 20% the served system is not applicable to field photographs according to the criterion of the protocol.
 
 **Combined policy.** The service gives a diagnosis if the novelty test accepts the photograph and, in the scope of the field, if the maximum probability reaches the threshold. The two decisions were evaluated together. Since the test with the reference from PlantVillage leaves almost no answers, a second test was fitted on the unlabelled adaptation partition of the first collection, so that it describes familiarity with field photographs. The thresholds are those certified at 20%, and the table contains the coverage and the risk of the answers.
 
 | Method | Diagnosis for | PlantVillage: coverage / risk (%) | Tanzania 2023: coverage / risk (%) | Tanzania 2025: coverage / risk (%) | PlantDoc: coverage / risk (%) |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | every photograph | 100.0 / 1.7 | 100.0 / 22.7 | 100.0 / 52.1 | 100.0 / 43.7 |
-| Baseline | threshold only | 93.0 / 0.1 | 61.7 / 12.1 | 49.5 / 51.5 | 66.7 / 41.2 |
-| Baseline | novelty test, PlantVillage | 99.3 / 1.7 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
-| Baseline | novelty test, PlantVillage, and threshold | 92.5 / 0.1 | 0.0 / no answers | 0.1 / 100.0 | 0.0 / no answers |
-| Baseline | novelty test, field | 1.4 / 0.0 | 99.5 / 22.8 | 41.3 / 41.4 | 38.3 / 42.4 |
-| Baseline | novelty test, field, and threshold | 1.2 / 0.0 | 61.4 / 12.2 | 19.7 / 34.7 | 26.1 / 36.2 |
-| Final method | every photograph | 100.0 / 1.2 | 100.0 / 19.8 | 100.0 / 59.8 | 100.0 / 42.3 |
-| Final method | threshold only | 99.0 / 0.8 | 84.0 / 14.5 | 88.8 / 60.0 | 88.3 / 42.3 |
-| Final method | novelty test, PlantVillage | 99.3 / 1.2 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
+| Baseline | every photograph | 100.0 / 1.6 | 100.0 / 23.1 | 100.0 / 52.4 | 100.0 / 42.3 |
+| Baseline | threshold only | 92.9 / 0.1 | 61.7 / 12.4 | 49.4 / 52.9 | 66.7 / 40.5 |
+| Baseline | novelty test, PlantVillage | 99.3 / 1.6 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
+| Baseline | novelty test, PlantVillage, and threshold | 92.4 / 0.1 | 0.0 / no answers | 0.1 / 100.0 | 0.0 / no answers |
+| Baseline | novelty test, field | 1.4 / 0.0 | 99.5 / 23.2 | 41.3 / 42.2 | 38.3 / 41.2 |
+| Baseline | novelty test, field, and threshold | 1.2 / 0.0 | 61.4 / 12.4 | 19.7 / 36.8 | 26.1 / 36.2 |
+| Final method | every photograph | 100.0 / 1.3 | 100.0 / 19.5 | 100.0 / 60.0 | 100.0 / 42.3 |
+| Final method | threshold only | 99.0 / 0.8 | 84.1 / 14.6 | 88.8 / 60.1 | 87.8 / 42.6 |
+| Final method | novelty test, PlantVillage | 99.3 / 1.3 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
 | Final method | novelty test, PlantVillage, and threshold | 98.3 / 0.9 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
-| Final method | novelty test, field | 1.4 / 0.0 | 99.5 / 19.9 | 41.3 / 65.6 | 38.3 / 40.0 |
-| Final method | novelty test, field, and threshold | 1.3 / 0.0 | 83.5 / 14.6 | 32.7 / 66.5 | 33.3 / 40.5 |
-| Chosen on PlantVillage | every photograph | 100.0 / 1.0 | 100.0 / 36.1 | 100.0 / 63.1 | 100.0 / 39.2 |
-| Chosen on PlantVillage | threshold only | 89.4 / 0.1 | 49.7 / 12.9 | 44.9 / 75.9 | 61.7 / 35.8 |
+| Final method | novelty test, field | 1.4 / 0.0 | 99.5 / 19.6 | 41.3 / 65.9 | 38.3 / 40.0 |
+| Final method | novelty test, field, and threshold | 1.3 / 0.0 | 83.6 / 14.7 | 32.7 / 66.7 | 33.3 / 40.5 |
+| Chosen on PlantVillage | every photograph | 100.0 / 1.0 | 100.0 / 36.3 | 100.0 / 63.2 | 100.0 / 38.7 |
+| Chosen on PlantVillage | threshold only | 89.4 / 0.1 | 50.0 / 13.1 | 45.0 / 76.0 | 61.3 / 35.3 |
 | Chosen on PlantVillage | novelty test, PlantVillage | 99.7 / 1.0 | 0.0 / no answers | 0.5 / 100.0 | 5.0 / 45.5 |
-| Chosen on PlantVillage | novelty test, PlantVillage, and threshold | 89.2 / 0.1 | 0.0 / no answers | 0.4 / 100.0 | 3.2 / 42.9 |
-| Chosen on PlantVillage | novelty test, field | 63.3 / 0.8 | 98.9 / 36.5 | 72.1 / 63.5 | 58.1 / 40.3 |
-| Chosen on PlantVillage | novelty test, field, and threshold | 57.1 / 0.1 | 49.1 / 13.0 | 28.6 / 80.3 | 36.0 / 37.5 |
+| Chosen on PlantVillage | novelty test, PlantVillage, and threshold | 89.3 / 0.1 | 0.0 / no answers | 0.4 / 100.0 | 3.2 / 42.9 |
+| Chosen on PlantVillage | novelty test, field | 63.3 / 0.8 | 98.9 / 36.7 | 72.1 / 63.6 | 58.1 / 40.3 |
+| Chosen on PlantVillage | novelty test, field, and threshold | 57.1 / 0.1 | 49.4 / 13.2 | 28.6 / 80.4 | 36.0 / 37.5 |
 
-With the reference from PlantVillage, the combined policy answers at most 0.4% of the photographs of either field collection. With the reference from the field, the test on the MobileNetV3 representation accepts 99.5% of the test partition, which was photographed on other days than the reference, and 41.3% of the second collection. It thus detects that the second collection differs from the first. The difference concerns the diseased leaves, of which it accepts 15.8% with early and 9.5% with late blight, compared with 98.7% of the healthy leaves. The combined policy of the baseline then answers 61.4% of the first collection with a risk of 12.2% and 19.7% of the second with a risk of 34.7%. The threshold alone answers 49.5% of the second collection with a risk of 51.5%.
+With the reference from PlantVillage, the combined policy answers at most 0.4% of the photographs of either field collection. With the reference from the field, the test on the MobileNetV3 representation accepts 99.5% of the test partition, which was photographed on other days than the reference, and 41.3% of the second collection. It thus detects that the second collection differs from the first. The difference concerns the diseased leaves, of which it accepts 15.8% with early and 9.5% with late blight, compared with 98.7% of the healthy leaves. The combined policy of the baseline then answers 61.4% of the first collection with a risk of 12.4% and 19.7% of the second with a risk of 36.8%. The threshold alone answers 49.4% of the second collection with a risk of 52.9%.
 
 The novelty test therefore reduces the number of wrong answers on the second collection considerably. It does not reduce the risk of the remaining answers to the limit of 20% for any method, and for the other two methods this risk is higher than without the test. Neither decision replaces a labelled calibration sample from the population of the application.
 
@@ -392,19 +392,19 @@ The external criteria were evaluated on the files that would be deployed. The ba
 
 | Criterion | Observed difference or value | Evidence or limit | Satisfied |
 | --- | --- | --- | --- |
-| external accuracy: higher | 0.0296 | 3.09 | no |
-| external recall, early_blight: loses less than 5 points | -0.0421 | 0.898 | no |
+| external accuracy: higher | 0.0358 | 5.19 | no |
+| external recall, early_blight: loses less than 5 points | -0.0374 | 1.01 | no |
 | external recall, late_blight: loses less than 5 points | 0.1028 | 77.3 | yes |
-| external recall, healthy: loses less than 5 points | 0.028 | 7.09 | no |
-| external Brier score: not worse | 0.0275 | 53.2 | yes |
+| external recall, healthy: loses less than 5 points | 0.0421 | 11.5 | no |
+| external Brier score: not worse | 0.0293 | 63.8 | yes |
 | selective risk: at most 10% | no answers | 1 | no |
 | coverage: at least 50% | 0.0 | 1.51e-16 | no |
-| latency (ms) | 12.1 | limit 200 | yes |
-| memory (MB) | 139 | limit 1000 | yes |
+| latency (ms) | 16.2 | limit 200 | yes |
+| memory (MB) | 138 | limit 1000 | yes |
 
-The bundles reproduce the stored probabilities of the study. The largest difference of a probability is 1e-06, and none of the 3,753 answers names another class.
+The bundles reproduce the stored probabilities of the study. The largest difference of a probability is 3e-06, and none of the 3,753 answers names another class.
 
-The final method is not released for the field. An e-value of at least 40 is required for the first candidate. The accuracy of the final method is higher by 3.0 percentage points, and the e-value of 3.09 does not establish this increase. The non-inferiority of its recall is established for late blight only. The novelty test of the bundle was fitted on PlantVillage and rejects every photograph of the selection and calibration partitions. No threshold can therefore be certified, and the coverage is zero. The decision was repeated for the same answers with the novelty test of Section 8.7 whose reference originates from the field. This test accepts nearly all photographs of the collection, and no threshold is certified for a risk of 10% for any of the three bundles, so the result is the same. The criteria for the Brier score, the latency and the memory are satisfied.
+The final method is not released for the field. An e-value of at least 40 is required for the first candidate. The accuracy of the final method is higher by 3.6 percentage points, and the e-value of 5.19 does not establish this increase. The non-inferiority of its recall is established for late blight only. The novelty test of the bundle was fitted on PlantVillage and rejects every photograph of the selection and calibration partitions. No threshold can therefore be certified, and the coverage is zero. The decision was repeated for the same answers with the novelty test of Section 8.7 whose reference originates from the field. This test accepts nearly all photographs of the collection, and no threshold is certified for a risk of 10% for any of the three bundles, so the result is the same. The criteria for the Brier score, the latency and the memory are satisfied.
 
 The served model was proposed for the field as well. This requires only the criteria without a comparison. The registry evaluated the stored bundle on the original photographs and refused the release, because the limits for the selective risk and for the coverage are not satisfied. The evidence of all three bundles is stored in `research/results/evidence`, and a test repeats each decision from it. The served model remains unchanged.
 
@@ -412,21 +412,21 @@ The served model was proposed for the field as well. This requires only the crit
 
 | Representation | Outputs | File (MB) | Latency (ms) | Memory (MB) | Features, all images (min) |
 | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | 1280 | 16.0 | 2.7 | 118 | 2 |
-| ResNet-50 | 2048 | 89.6 | 89.5 | 300 | 27 |
-| DINOv2 ViT-S/14 | 384 | 82.6 | 73.8 | 217 | 30 |
+| MobileNetV3 | 1280 | 16.0 | 4.1 | 118 | 3 |
+| ResNet-50 | 2048 | 89.6 | 74.0 | 301 | 22 |
+| DINOv2 ViT-S/14 | 384 | 82.6 | 123.9 | 217 | 41 |
 
-The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In the first of the two executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms. The order of ResNet-50 and DINOv2 is therefore not determined, whereas MobileNetV3 is faster by at least a factor of ten in both.
+The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In the first two executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms, and 2.7 ms, 89.5 ms and 73.8 ms. The order of ResNet-50 and DINOv2 therefore depends on the processor, whereas MobileNetV3 is faster by at least a factor of ten in all three executions.
 
 The complete service was measured in addition, because the time of the network is only a part of the time of an answer. Fifty original field photographs with a median size of 0.1 MB were sent to the service one after the other. The measured time contains the reception of the upload, the decoding, the preparation of the image, the network, all classifiers, the novelty test, the monitor, the record in the log and the answer. It does not contain the transport over a network.
 
 | Method | Bundle (MB) | Median (ms) | 95th percentile (ms) | Memory (MB) | Decoding (ms) | Preparation (ms) | Network (ms) | Served classifier (ms) | Novelty test (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | 23.1 | 13.2 | 14.4 | 141 | 3.1 | 3.4 | 4.2 | 0.0 | 0.1 |
-| Final method | 17.4 | 12.1 | 13.1 | 139 | 3.0 | 3.4 | 4.0 | 0.0 | 0.2 |
-| Chosen on PlantVillage | 83.0 | 84.3 | 85.9 | 214 | 3.6 | 3.8 | 75.0 | 0.1 | 0.2 |
+| Baseline | 23.1 | 17.7 | 19.2 | 139 | 3.5 | 4.8 | 5.7 | 0.1 | 0.2 |
+| Final method | 17.4 | 16.2 | 17.1 | 138 | 3.8 | 4.5 | 5.9 | 0.1 | 0.2 |
+| Chosen on PlantVillage | 83.0 | 132.8 | 134.4 | 213 | 3.7 | 4.9 | 123.9 | 0.1 | 0.2 |
 
-For the served model, the median time of an answer is 13 ms. The decoding and the preparation of a photograph require 6 ms of it and the network 4 ms, whereas all classifiers and the novelty test together require 0.8 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 84 ms, of which the network requires 75 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an Intel Xeon 6975P-C.
+For the served model, the median time of an answer is 18 ms. The decoding and the preparation of a photograph require 8 ms of it and the network 6 ms, whereas all classifiers and the novelty test together require 1.6 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 133 ms, of which the network requires 124 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an AMD EPYC 9V74 80-Core Processor.
 
 ### 8.10 Exploratory evaluation on PlantDoc
 
@@ -434,9 +434,9 @@ The images of PlantDoc were inspected during the development of the baseline, so
 
 | Method | All 222 images (%) | 104 images with a confirmed class (%) |
 | --- | --- | --- |
-| Baseline | 57.1 (50.9 to 63.2) | 64.8 (54.9 to 74.0) |
+| Baseline | 58.4 (52.3 to 64.5) | 68.0 (58.4 to 77.2) |
 | Final method | 58.5 (51.9 to 64.2) | 62.8 (53.2 to 72.4) |
-| Chosen on PlantVillage | 61.3 (55.1 to 68.0) | 70.4 (61.2 to 79.2) |
+| Chosen on PlantVillage | 61.8 (55.3 to 68.3) | 71.2 (62.1 to 80.0) |
 
 The intervals of the three methods overlap, and all are considerably below the values on PlantVillage. The estimates are higher for the images with a confirmed class. This is consistent with errors of the labels as a partial cause of the low accuracy on the complete set, although the intervals of the two sets overlap. The collection contains no healthy potato leaf and supports no statement about this class.
 
@@ -446,31 +446,31 @@ The three confirmatory hypotheses were tested on the test partition, and the sam
 
 | Hypothesis | Collection | Difference (points) | p | p, adjusted |
 | --- | --- | --- | --- | --- |
-| H1 representation | Tanzania 2023 | -13.4 (-18.0 to -8.8) | below 0.001 | below 0.001 |
-| H1 representation | Tanzania 2025 | -11.0 (-14.3 to -7.8) | below 0.001 | below 0.001 |
-| H2 background randomization | Tanzania 2023 | +1.5 (-0.8 to +3.9) | 0.235 | 0.235 |
-| H2 background randomization | Tanzania 2025 | +5.3 (+3.9 to +6.4) | below 0.001 | below 0.001 |
-| H3 covariance alignment | Tanzania 2023 | -15.9 (-18.4 to -13.5) | below 0.001 | below 0.001 |
-| H3 covariance alignment | Tanzania 2025 | +5.1 (+3.5 to +6.6) | below 0.001 | below 0.001 |
+| H1 representation | Tanzania 2023 | -13.2 (-17.9 to -8.6) | below 0.001 | below 0.001 |
+| H1 representation | Tanzania 2025 | -10.9 (-14.2 to -7.7) | below 0.001 | below 0.001 |
+| H2 background randomization | Tanzania 2023 | +1.8 (-0.5 to +4.2) | 0.145 | 0.145 |
+| H2 background randomization | Tanzania 2025 | +5.5 (+4.2 to +6.8) | below 0.001 | below 0.001 |
+| H3 covariance alignment | Tanzania 2023 | -15.7 (-18.2 to -13.2) | below 0.001 | below 0.001 |
+| H3 covariance alignment | Tanzania 2025 | +5.3 (+3.7 to +6.8) | below 0.001 | below 0.001 |
 
-**H1, representation.** The hypothesis that DINOv2 has a higher balanced accuracy than MobileNetV3 is contradicted. The difference is significant in the opposite direction, exceeds the limit of practical relevance and is replicated. The detailed results qualify this statement. With original photographs alone, the two networks attain 73.7% and 73.4% on the first collection, and DINOv2 identifies the blights with a higher accuracy (89.7% (85.8 to 93.0) against 79.0% (73.9 to 84.0)). Its lower overall accuracy results from healthy leaves, whose recall is 12.1%.
+**H1, representation.** The hypothesis that DINOv2 has a higher balanced accuracy than MobileNetV3 is contradicted. The difference is significant in the opposite direction, exceeds the limit of practical relevance and is replicated. The detailed results qualify this statement. With original photographs alone, the two networks attain 74.0% and 73.2% on the first collection, and DINOv2 identifies the blights with a higher accuracy (89.7% (85.8 to 93.0) against 79.0% (73.9 to 84.0)). Its lower overall accuracy results from healthy leaves, whose recall is 11.7%.
 
-**H2, background randomization.** The estimated effect on the first collection is 1.5 points and is not significant. The interval excludes an effect of 5 points or more in either direction. On the second collection the effect is 5.3 points and significant. The average conceals effects of opposite sign for the individual networks, which the following table shows.
+**H2, background randomization.** The estimated effect on the first collection is 1.8 points and is not significant. The interval excludes an effect of 5 points or more in either direction. On the second collection the effect is 5.5 points and significant. The average conceals effects of opposite sign for the individual networks, which the following table shows.
 
-**H3, covariance alignment.** On the first collection CORAL reduces the balanced accuracy by 15.9 points, which contradicts the hypothesis. On the second collection it increases the accuracy by 5.1 points. The effect is significant in both collections and has opposite signs, so it is not replicated, and no general statement about the benefit of the alignment is supported.
+**H3, covariance alignment.** On the first collection CORAL reduces the balanced accuracy by 15.7 points, which contradicts the hypothesis. On the second collection it increases the accuracy by 5.3 points. The effect is significant in both collections and has opposite signs, so it is not replicated, and no general statement about the benefit of the alignment is supported.
 
 The following differences are descriptive. Their intervals are not adjusted for multiplicity.
 
 | Comparison | Tanzania 2023 (points) | Tanzania 2025 (points) |
 | --- | --- | --- |
-| Final method against baseline | +3.0 (-0.3 to +6.2) | -7.7 (-10.4 to -5.1) |
-| Final method against the method chosen on PlantVillage | +16.4 (+12.1 to +20.6) | +3.3 (+0.5 to +6.0) |
-| MobileNetV3: random backgrounds against original images | +1.9 (-1.6 to +5.1) | +8.1 (+5.9 to +10.3) |
-| MobileNetV3: CORAL against no alignment | -27.3 (-32.0 to -22.6) | -4.3 (-7.1 to -1.7) |
-| ResNet-50: random backgrounds against original images | +14.3 (+9.9 to +18.5) | +14.5 (+12.3 to +16.6) |
-| ResNet-50: CORAL against no alignment | -8.1 (-12.4 to -4.0) | +9.9 (+7.5 to +12.3) |
-| DINOv2 ViT-S/14: random backgrounds against original images | -11.7 (-15.2 to -8.3) | -6.8 (-9.0 to -4.8) |
-| DINOv2 ViT-S/14: CORAL against no alignment | -12.3 (-16.2 to -8.9) | +9.7 (+6.5 to +12.6) |
+| Final method against baseline | +3.6 (+0.3 to +6.9) | -7.6 (-10.4 to -5.0) |
+| Final method against the method chosen on PlantVillage | +16.8 (+12.6 to +21.2) | +3.3 (+0.5 to +6.0) |
+| MobileNetV3: random backgrounds against original images | +2.0 (-1.4 to +5.3) | +8.8 (+6.6 to +10.9) |
+| MobileNetV3: CORAL against no alignment | -26.9 (-31.6 to -22.3) | -4.0 (-6.8 to -1.4) |
+| ResNet-50: random backgrounds against original images | +15.6 (+11.1 to +20.1) | +14.7 (+12.5 to +16.7) |
+| ResNet-50: CORAL against no alignment | -7.9 (-12.1 to -3.8) | +9.8 (+7.4 to +12.3) |
+| DINOv2 ViT-S/14: random backgrounds against original images | -12.1 (-15.7 to -8.7) | -6.8 (-8.9 to -4.7) |
+| DINOv2 ViT-S/14: CORAL against no alignment | -12.1 (-16.1 to -8.6) | +10.0 (+6.7 to +12.9) |
 
 The permutation test treats the groups as independent. A repetition of the analysis with days as units is not informative, because the evaluation partition contains photographs of the blights from three days. The variation between days, fields and years is therefore not contained in the intervals. The disagreement between the two collections shows that this variation is considerably larger than the sampling error within a collection.
 
@@ -480,22 +480,22 @@ The permutation test treats the groups as independent. A repetition of the analy
 
 | Representation | Method | PlantVillage (%) | Tanzania 2023 (%) | Tanzania 2025 (%) |
 | --- | --- | --- | --- | --- |
-| MobileNetV3 | SVM, no alignment | 97.9 (96.6 to 98.9) | 73.7 (69.4 to 78.1) | 39.0 (36.3 to 41.8) |
+| MobileNetV3 | SVM, no alignment | 97.9 (96.6 to 98.9) | 73.8 (69.5 to 78.4) | 39.1 (36.4 to 41.8) |
 | MobileNetV3 | SVM, CORAL | 68.0 (64.0 to 72.2) | 66.8 (62.3 to 71.3) | 49.2 (47.0 to 51.4) |
-| ResNet-50 | SVM, no alignment | 95.7 (93.9 to 97.2) | 54.8 (50.4 to 59.5) | 50.1 (48.3 to 51.8) |
-| ResNet-50 | SVM, CORAL | 53.3 (51.7 to 54.8) | 60.0 (54.9 to 65.0) | 61.7 (60.2 to 63.1) |
-| DINOv2 ViT-S/14 | SVM, no alignment | 98.7 (98.1 to 99.2) | 61.8 (58.8 to 64.4) | 34.4 (32.0 to 37.1) |
+| ResNet-50 | SVM, no alignment | 95.7 (93.9 to 97.2) | 54.7 (50.2 to 59.3) | 50.1 (48.3 to 51.8) |
+| ResNet-50 | SVM, CORAL | 53.1 (51.5 to 54.6) | 60.1 (55.1 to 65.1) | 61.6 (60.1 to 63.0) |
+| DINOv2 ViT-S/14 | SVM, no alignment | 98.7 (98.1 to 99.2) | 61.5 (58.5 to 64.1) | 34.1 (31.6 to 36.6) |
 | DINOv2 ViT-S/14 | SVM, CORAL | 85.3 (83.3 to 87.2) | 53.6 (49.0 to 57.6) | 53.7 (51.5 to 55.7) |
 
-The support vector machine with a Gaussian kernel changes the balanced accuracy on the first collection by at most 3.6 points without alignment. The order of the three networks on this collection is unchanged. The conclusions on the representations therefore do not depend on the linear classifier. The two classifiers respond differently to CORAL, and the support vector machine on aligned features loses much of its accuracy on untransformed source photographs.
+The support vector machine with a Gaussian kernel changes the balanced accuracy on the first collection by at most 3.1 points without alignment. The order of the three networks on this collection is unchanged. The conclusions on the representations therefore do not depend on the linear classifier. The two classifiers respond differently to CORAL, and the support vector machine on aligned features loses much of its accuracy on untransformed source photographs.
 
 ### 10.2 Penalty, shrinkage and size of the adaptation set
 
-The penalty of the linear classifier has little influence. For values between 10 and 1,000, the balanced accuracy of the served network on the test partition lies between 74.5% and 77.3%, and for every value and every network CORAL reduces the accuracy.
+The penalty of the linear classifier has little influence. For values between 10 and 1,000, the balanced accuracy of the served network on the test partition lies between 73.4% and 76.9%, and for every value and every network CORAL reduces the accuracy.
 
-The shrinkage intensity of the covariance matrices changes the accuracy of CORAL by less than 4 points between 0 and 0.5. At an intensity of 1 the covariance matrices are multiples of the identity, and the alignment reduces to a translation and a common scaling. It then attains 63.7%, 53.4% and 70.9% for the three networks, which is higher than with the estimated intensity in each case. This suggests that the loss originates from the transformation of the individual directions and not from an insufficient regularization.
+The shrinkage intensity of the covariance matrices changes the accuracy of CORAL by less than 4 points between 0 and 0.5. At an intensity of 1 the covariance matrices are multiples of the identity, and the alignment reduces to a translation and a common scaling. It then attains 63.1%, 53.4% and 70.4% for the three networks, which is higher than with the estimated intensity in each case. This suggests that the loss originates from the transformation of the individual directions and not from an insufficient regularization.
 
-A larger adaptation set does not prevent the loss. With 30 photographs the accuracy after CORAL is 53.6% for MobileNetV3, and with 900 it is 50.0%.
+A larger adaptation set does not prevent the loss. With 30 photographs the accuracy after CORAL is 53.7% for MobileNetV3, and with 900 it is 50.0%.
 
 ![Influence of the size and the composition of the adaptation set](../../research/results/figures/adaptation.png)
 
@@ -503,7 +503,7 @@ A larger adaptation set does not prevent the loss. With 30 photographs the accur
 
 Healthy leaves constitute 7% of the PlantVillage photographs and one third of the adaptation set. Proposition 3 of the [theoretical framework](theory.md) states that the alignment of the means is harmful under such a difference, even if the class-conditional distributions agree. Two of the planned sensitivity analyses are consistent with this explanation.
 
-If the source moments are estimated from equal numbers of photographs per class, the proportions of the two domains agree. The balanced accuracy after mean alignment on the test partition then increases from 62.0% to 79.3% for MobileNetV3, from 51.6% to 71.2% for ResNet-50, and from 75.4% to 86.0% for DINOv2. The last value is the highest that was observed without labels of single target photographs. The procedure requires that the class proportions of the adaptation set are known, and it is therefore not fully unsupervised.
+If the source moments are estimated from equal numbers of photographs per class, the proportions of the two domains agree. The balanced accuracy after mean alignment on the test partition then increases from 61.2% to 79.4% for MobileNetV3, from 51.6% to 71.3% for ResNet-50, and from 74.8% to 85.8% for DINOv2. The last value is the highest that was observed without labels of single target photographs. The procedure requires that the class proportions of the adaptation set are known, and it is therefore not fully unsupervised.
 
 If the adaptation set consists of healthy leaves to 80%, the accuracy after CORAL is lower than for a majority of either blight in all three networks. This corresponds to the direction that the proposition predicts, because it increases the difference of the proportions.
 
@@ -511,34 +511,34 @@ The evaluation of these alignments on the second collection is exploratory.
 
 | Representation | Alignment | Tanzania 2023 (%) | Tanzania 2025 (%) | Against no alignment, 2023 (points) | Against no alignment, 2025 (points) |
 | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | Mean | 79.3 (75.1 to 83.2) | 53.5 (51.6 to 55.4) | +2.0 (-0.7 to +4.9) | +5.6 (+3.2 to +7.9) |
-| MobileNetV3 | Mean and variance | 79.6 (75.5 to 83.5) | 51.8 (49.8 to 53.9) | +2.3 (-0.7 to +5.2) | +3.9 (+1.6 to +6.1) |
-| MobileNetV3 | CORAL | 61.4 (56.6 to 66.3) | 53.4 (51.2 to 55.6) | -15.9 (-21.3 to -10.7) | +5.5 (+2.7 to +8.0) |
-| MobileNetV3 | Transport | 75.7 (71.4 to 79.8) | 56.5 (54.5 to 58.5) | -1.6 (-5.7 to +2.7) | +8.5 (+5.6 to +11.3) |
-| ResNet-50 | Mean | 71.2 (66.5 to 75.8) | 58.9 (57.4 to 60.4) | +18.7 (+14.7 to +22.6) | +18.8 (+16.8 to +20.9) |
-| ResNet-50 | Mean and variance | 65.4 (60.8 to 70.1) | 52.7 (50.5 to 54.9) | +12.9 (+8.5 to +17.2) | +12.7 (+10.8 to +14.7) |
-| ResNet-50 | CORAL | 55.0 (50.4 to 59.5) | 58.8 (57.1 to 60.4) | +2.5 (-2.6 to +8.0) | +18.7 (+16.3 to +21.1) |
-| ResNet-50 | Transport | 69.0 (64.7 to 73.3) | 59.8 (57.9 to 61.7) | +16.5 (+12.0 to +21.1) | +19.7 (+17.5 to +22.0) |
-| DINOv2 ViT-S/14 | Mean | 86.0 (82.3 to 89.2) | 56.4 (54.5 to 58.4) | +22.1 (+18.8 to +25.3) | +19.5 (+16.9 to +21.9) |
-| DINOv2 ViT-S/14 | Mean and variance | 82.9 (78.8 to 86.4) | 53.9 (51.9 to 55.9) | +19.0 (+15.4 to +22.3) | +17.0 (+14.5 to +19.3) |
-| DINOv2 ViT-S/14 | CORAL | 59.7 (54.7 to 64.2) | 37.5 (36.1 to 38.8) | -4.2 (-8.8 to 0.0) | +0.5 (-2.3 to +3.3) |
-| DINOv2 ViT-S/14 | Transport | 67.8 (62.8 to 72.1) | 47.6 (45.6 to 49.6) | +3.9 (-0.7 to +8.1) | +10.6 (+7.7 to +13.5) |
+| MobileNetV3 | Mean | 79.4 (75.2 to 83.5) | 53.1 (51.3 to 55.0) | +2.5 (-0.4 to +5.5) | +5.5 (+3.2 to +7.8) |
+| MobileNetV3 | Mean and variance | 79.6 (75.5 to 83.5) | 51.5 (49.4 to 53.6) | +2.6 (-0.4 to +5.7) | +3.9 (+1.6 to +6.1) |
+| MobileNetV3 | CORAL | 61.4 (56.6 to 66.3) | 53.4 (51.2 to 55.6) | -15.6 (-20.8 to -10.4) | +5.8 (+2.9 to +8.2) |
+| MobileNetV3 | Transport | 75.5 (71.2 to 79.7) | 56.5 (54.5 to 58.5) | -1.4 (-5.6 to +2.8) | +8.9 (+5.9 to +11.7) |
+| ResNet-50 | Mean | 71.3 (66.8 to 76.0) | 59.0 (57.5 to 60.5) | +18.8 (+14.8 to +22.8) | +19.0 (+17.1 to +21.1) |
+| ResNet-50 | Mean and variance | 65.1 (60.4 to 69.7) | 52.9 (50.5 to 55.0) | +12.6 (+8.1 to +16.9) | +12.9 (+11.2 to +14.9) |
+| ResNet-50 | CORAL | 54.0 (49.6 to 58.8) | 58.2 (56.6 to 59.9) | +1.6 (-3.5 to +7.0) | +18.3 (+15.8 to +20.7) |
+| ResNet-50 | Transport | 68.8 (64.5 to 73.2) | 59.6 (57.8 to 61.6) | +16.4 (+11.9 to +20.9) | +19.7 (+17.5 to +21.9) |
+| DINOv2 ViT-S/14 | Mean | 85.8 (82.2 to 89.0) | 56.7 (54.7 to 58.6) | +22.1 (+18.7 to +25.3) | +19.9 (+17.3 to +22.3) |
+| DINOv2 ViT-S/14 | Mean and variance | 82.7 (78.5 to 86.2) | 54.1 (52.1 to 56.1) | +19.0 (+15.4 to +22.2) | +17.3 (+14.9 to +19.7) |
+| DINOv2 ViT-S/14 | CORAL | 59.5 (54.6 to 64.1) | 37.5 (36.2 to 38.9) | -4.2 (-8.9 to +0.1) | +0.8 (-2.2 to +3.5) |
+| DINOv2 ViT-S/14 | Transport | 67.4 (62.5 to 71.6) | 47.8 (45.8 to 49.9) | +3.7 (-0.8 to +7.9) | +11.1 (+8.2 to +13.9) |
 
-With equal class shares, the alignment of the mean has a higher accuracy than no alignment in five of the six combinations of network and collection, with intervals above zero. For DINOv2 the gain is +22.1 (+18.8 to +25.3) points on the first and +19.5 (+16.9 to +21.9) points on the second collection. The difference in the class proportions therefore explains a large part of the negative transfer of the mean alignment. For CORAL it explains a part. On the first collection, equal class shares reduce the loss from 27.3 to 15.9 points for MobileNetV3, from 12.3 to 4.2 points for DINOv2, and no loss is observed for ResNet-50. The accuracy after CORAL remains below that after the alignment of the mean for every network on this collection.
+With equal class shares, the alignment of the mean has a higher accuracy than no alignment in five of the six combinations of network and collection, with intervals above zero. For DINOv2 the gain is +22.1 (+18.7 to +25.3) points on the first and +19.9 (+17.3 to +22.3) points on the second collection. The difference in the class proportions therefore explains a large part of the negative transfer of the mean alignment. For CORAL it explains a part. On the first collection, equal class shares reduce the loss from 26.9 to 15.6 points for MobileNetV3, from 12.1 to 4.2 points for DINOv2, and no loss is observed for ResNet-50. The accuracy after CORAL remains below that after the alignment of the mean for every network on this collection.
 
-DINOv2 with equal class shares has a higher accuracy than the served classifier on both collections, by +8.7 (+3.8 to +13.6) and +8.5 (+5.2 to +11.6) points with the alignment of the mean, and by +5.6 (+0.6 to +10.4) and +6.0 (+2.7 to +9.0) points with the alignment of the mean and the variances. No other alignment exceeds the served classifier on both collections with intervals above zero.
+DINOv2 with equal class shares has a higher accuracy than the served classifier on both collections, by +8.9 (+4.0 to +13.9) and +9.0 (+5.8 to +12.2) points with the alignment of the mean, and by +5.8 (+0.7 to +10.5) and +6.5 (+3.2 to +9.5) points with the alignment of the mean and the variances. No other alignment exceeds the served classifier on both collections with intervals above zero.
 
 These values were found in an analysis of the evaluation partitions and depend on known class proportions. The identification of the blights in the second collection remains reversed, with a balanced accuracy of 41.7% (39.1 to 44.0) for DINOv2 with mean alignment. They provide a hypothesis for a further study and not a confirmed improvement.
 
 ### 10.4 Labelled photographs of the target
 
-With 30 labelled photographs of the first collection, 10 of each class, in addition to the source, the balanced accuracy on the test partition is 86.3% for MobileNetV3, 80.7% for ResNet-50 and 91.6% for DINOv2, as a mean of five random draws. With 900 labelled photographs it is 91.9%, 88.9% and 92.2%.
+With 30 labelled photographs of the first collection, 10 of each class, in addition to the source, the balanced accuracy on the test partition is 86.3% for MobileNetV3, 80.8% for ResNet-50 and 91.6% for DINOv2, as a mean of five random draws. With 900 labelled photographs it is 91.7%, 88.9% and 92.2%.
 
-These values are an empirical supervised reference for the limit of each representation in the decomposition of Section 4. The difference between this reference and the classifier trained on PlantVillage estimates the transfer gap. It amounts to 14.6 points for MobileNetV3, 36.4 for ResNet-50 and 28.3 for DINOv2. The three representations contain nearly the same information about the classes of this collection, and the loss in the field results mainly from the transfer. The reference is not an upper bound. A different classifier or more labels could attain a higher accuracy, and the confounding of class and acquisition day in the adaptation partition could contribute to the measured one, although the test partition originates from other days.
+These values are an empirical supervised reference for the limit of each representation in the decomposition of Section 4. The difference between this reference and the classifier trained on PlantVillage estimates the transfer gap. It amounts to 14.8 points for MobileNetV3, 36.4 for ResNet-50 and 28.5 for DINOv2. The three representations contain nearly the same information about the classes of this collection, and the loss in the field results mainly from the transfer. The reference is not an upper bound. A different classifier or more labels could attain a higher accuracy, and the confounding of class and acquisition day in the adaptation partition could contribute to the measured one, although the test partition originates from other days.
 
 ### 10.5 Distance between the domains
 
-The proxy distance between PlantVillage and the first collection is 2.00 for each network without alignment, the largest possible value. The domain classifier makes no error in cross-validation. CORAL reduces the squared maximum mean discrepancy for MobileNetV3 from 0.355 to 0.016 and the proxy distance to 1.07, while the balanced accuracy decreases from 77.3% to 50.0%. The mean alignment leaves the proxy distance at 1.96 for DINOv2 and increases the accuracy. A smaller distance between the marginal distributions was therefore not associated with a smaller target risk, in agreement with Theorem 1, which contains the joint error as a separate term.
+The proxy distance between PlantVillage and the first collection is 2.00 for each network without alignment, the largest possible value. The domain classifier makes no error in cross-validation. CORAL reduces the squared maximum mean discrepancy for MobileNetV3 from 0.355 to 0.016 and the proxy distance to 1.07, while the balanced accuracy decreases from 76.9% to 50.0%. The mean alignment leaves the proxy distance at 1.96 for DINOv2 and increases the accuracy. A smaller distance between the marginal distributions was therefore not associated with a smaller target risk, in agreement with Theorem 1, which contains the joint error as a separate term.
 
 The photographs of the adaptation days and of the evaluation days differ much less, with a proxy distance between 0.29 and 0.76. The hypothesis of equal distributions is rejected at the level of 5% for all three networks.
 
@@ -550,9 +550,9 @@ The controlled changes modify one property of a PlantVillage photograph whose di
 
 ![Balanced accuracy on PlantVillage after controlled changes of single properties](../../research/results/figures/controlled_changes.png)
 
-The scale and the framing of the leaf have the largest effects. If the leaf is reduced to 40% of its size on synthetic foliage, the balanced accuracy of the served classifier decreases by 53.3 points, and if only the central 40% of the leaf is visible, by 27.5 points. The corresponding losses of DINOv2 are 15.6 and 14.7 points. The replacement of the background at constant scale has a smaller effect of 3.9 points, and changes of brightness, saturation, orientation and moderate blur have effects below 3 points for the served classifier. The served recipe contains variations of the background, the illumination and the sharpness and none of the scale. The remaining sensitivity corresponds to the property that the training images do not vary.
+The scale and the framing of the leaf have the largest effects. If the leaf is reduced to 40% of its size on synthetic foliage, the balanced accuracy of the served classifier decreases by 53.4 points, and if only the central 40% of the leaf is visible, by 28.9 points. The corresponding losses of DINOv2 are 15.8 and 14.7 points. The replacement of the background at constant scale has a smaller effect of 4.2 points, and changes of brightness, saturation, orientation and moderate blur have effects below 3 points for the served classifier. The served recipe contains variations of the background, the illumination and the sharpness and none of the scale. The remaining sensitivity corresponds to the property that the training images do not vary.
 
-For the classifier trained on original photographs alone, the replacement of the background by foliage reduces the accuracy of MobileNetV3 by 21.9 points and blur by 2 pixels by 25.3 points. The variations of the served recipe reduce these losses to 3.9 and 0.3 points.
+For the classifier trained on original photographs alone, the replacement of the background by foliage reduces the accuracy of MobileNetV3 by 21.0 points and blur by 2 pixels by 25.3 points. The variations of the served recipe reduce these losses to 4.2 and 0.5 points.
 
 DINOv2 is the least sensitive of the three networks to nearly all changes, and it nevertheless has a lower accuracy than MobileNetV3 on the field collections. Robustness to controlled changes of the source photographs was thus not sufficient for transfer. The changes do not reproduce the appearance of healthy leaves in close view under natural light, which cause most errors of DINOv2.
 
@@ -561,26 +561,26 @@ DINOv2 is the least sensitive of the three networks to nearly all changes, and i
 | Representation | Area (%) | Influence, original images (%) | Influence, random backgrounds (%) | Influence, served recipe (%) |
 | --- | --- | --- | --- | --- |
 | MobileNetV3 | 48.3 | 38.3 (37.5 to 39.2) | 36.8 (36.0 to 37.6) | 37.5 (36.7 to 38.3) |
-| ResNet-50 | 48.3 | 38.9 (38.1 to 39.8) | 37.8 (37.0 to 38.7) | 38.4 (37.6 to 39.3) |
+| ResNet-50 | 48.3 | 38.9 (38.1 to 39.8) | 37.8 (37.0 to 38.7) | 38.4 (37.6 to 39.2) |
 | DINOv2 ViT-S/14 | 48.3 | 36.6 (35.7 to 37.6) | 34.8 (33.9 to 35.7) | 34.9 (34.1 to 35.7) |
 
 The background occupies 48.3% of the image and accounts for 35% to 39% of the influence on the log-odds of the true class. A square of the leaf therefore has more influence than a square of the background, and the background nevertheless contributes to the prediction in all classifiers. Random backgrounds reduce its share by one to two percentage points for each network, although they increase the accuracy on replaced backgrounds by up to 35 points. The analysis replaces a uniform background by another uniform colour, which is a small intervention. It does not measure the response to a natural background, and it is a less sensitive instrument for this dependence than the replacement of the background in Section 11.1.
 
 ### 11.3 Severity of the disease
 
-On unchanged photographs, the recall of the served classifier for late blight is 92% in the quarter of the leaves with the least visible damage and 98% in the quarter with the most. The difference increases under a change of domain. On synthetic foliage the two values are 75% and 92%, and if 60% of the leaf is visible, 54% and 71%. Each quarter contains 62 or 63 leaves. Late blight with little visible damage is therefore particularly sensitive to a change of the imaging conditions. This is relevant for the application, because a diagnosis is most useful before the disease has spread.
+On unchanged photographs, the recall of the served classifier for late blight is 94% in the quarter of the leaves with the least visible damage and 98% in the quarter with the most. The difference increases under a change of domain. On synthetic foliage the two values are 75% and 92%, and if 60% of the leaf is visible, 56% and 71%. Each quarter contains 62 or 63 leaves. Late blight with little visible damage is therefore particularly sensitive to a change of the imaging conditions. This is relevant for the application, because a diagnosis is most useful before the disease has spread.
 
 ### 11.4 Properties of the misclassified field photographs
 
-The error rate of the baseline on the first collection was compared between quarters of four image properties within each class. The rates in the lowest and in the highest quarter are 21.6 and 22.0% for brightness, 27.8 and 17.0% for contrast, 16.1 and 27.7% for sharpness and 21.6 and 25.8% for the proportion of green pixels. Images with low contrast and with fine texture are misclassified more often, and brightness has no clear relation to the errors. These associations are weak in comparison with the effect of the class, and they are descriptive.
+The error rate of the baseline on the first collection was compared between quarters of four image properties within each class. The rates in the lowest and in the highest quarter are 21.6 and 22.0% for brightness, 28.4 and 17.6% for contrast, 16.1 and 27.7% for sharpness and 22.2 and 25.8% for the proportion of green pixels. Images with low contrast and with fine texture are misclassified more often, and brightness has no clear relation to the errors. These associations are weak in comparison with the effect of the class, and they are descriptive.
 
-Among the 438 answers of the baseline on the first collection with a stated probability of at least 90%, 58 are wrong, and on the second collection 489 of 959.
+Among the 437 answers of the baseline on the first collection with a stated probability of at least 90%, 59 are wrong, and on the second collection 496 of 963.
 
 ### 11.5 Categories of errors
 
-For the baseline and the final method, the 36 errors with the highest stated probability and 60 randomly drawn errors were inspected on each collection, 384 images in total, some of which occur in several of these sets. The categories describe the visible content. They were not assigned by a plant pathologist.
+For the baseline and the final method, the 36 errors with the highest stated probability and 60 randomly drawn errors were inspected on each collection, 384 images in total, some of which occur in several of these sets. The inspection used the answers before the numerical correction of version 1.4, which changed the class of fewer than 0.5% of the answers of these two methods. The categories describe the visible content. They were not assigned by a plant pathologist.
 
-**Healthy leaves in close view.** The photographs show a section of a healthy leaf with prominent veins, frequently with water drops or reflections, and no background. They are classified as early blight. PlantVillage shows nearly complete leaves. In the controlled changes, the restriction to the central 40% of the leaf reduces the recall of healthy leaves by the served classifier to 63%. This is the largest category of errors for healthy leaves in both collections.
+**Healthy leaves in close view.** The photographs show a section of a healthy leaf with prominent veins, frequently with water drops or reflections, and no background. They are classified as early blight. PlantVillage shows nearly complete leaves. In the controlled changes, the restriction to the central 40% of the leaf reduces the recall of healthy leaves by the served classifier to 61%. This is the largest category of errors for healthy leaves in both collections.
 
 **Late blight with isolated lesions.** A single brown lesion with a distinct limit lies on an otherwise green leaf and is classified as early blight. In PlantVillage, late blight appears mostly as extended dark areas.
 
@@ -609,11 +609,11 @@ If a proportion of the blight labels were exchanged at random, the observed accu
 
 | Method | Observed, 2023 / 2025 (%) | 5% exchanged (%) | 10% exchanged (%) | 20% exchanged (%) | Proportion that reconciles both (%) |
 | --- | --- | --- | --- | --- | --- |
-| Baseline | 79.0 / 41.6 | 82.2 / 40.6 | 86.2 / 39.5 | 98.3 / 36.0 | 64.5 |
-| Final method | 81.1 / 42.9 | 84.5 / 42.1 | 88.8 / 41.1 | 100.0 / 38.1 | 61.5 |
-| Chosen on PlantVillage | 89.7 / 33.0 | 94.1 / 31.1 | 99.6 / 28.7 | 100.0 / 21.6 | 71.4 |
+| Baseline | 79.0 / 41.7 | 82.2 / 40.7 | 86.2 / 39.6 | 98.3 / 36.1 | 64.4 |
+| Final method | 81.3 / 42.8 | 84.8 / 42.0 | 89.1 / 41.0 | 100.0 / 37.9 | 61.6 |
+| Chosen on PlantVillage | 89.7 / 32.8 | 94.1 / 30.9 | 99.6 / 28.5 | 100.0 / 21.3 | 71.7 |
 
-The observed accuracy on the second collection would require the exchange of 61% to 71% of its blight labels if the classifiers identified the blights as well as in the first collection. A proportion above 50% is an opposite use of the two names and not a random error, and a smaller proportion would increase the discrepancy instead of explaining it. Errors of the labels can thus explain the result only if they are systematic. The [adjudication procedure](labels.md) describes how independent plant pathologists can decide this question with 240 photographs. It has not been carried out.
+The observed accuracy on the second collection would require the exchange of 62% to 72% of its blight labels if the classifiers identified the blights as well as in the first collection. A proportion above 50% is an opposite use of the two names and not a random error, and a smaller proportion would increase the discrepancy instead of explaining it. Errors of the labels can thus explain the result only if they are systematic. The [adjudication procedure](labels.md) describes how independent plant pathologists can decide this question with 240 photographs. It has not been carried out.
 
 ## 12. MLOps architecture
 
@@ -649,9 +649,9 @@ The service, the monitor, the container images and the Kubernetes deployment are
 
 The study asked under what conditions a classifier trained on laboratory photographs generalizes to photographs taken in the field, and how its reliability can be maintained. The results support four statements within the limits of Section 13.
 
-The accuracy on the source domain does not determine the accuracy in the field. The twelve classifiers without alignment attain at least 96.1% on PlantVillage and differ by up to 36 percentage points on the first field collection, and the order of the methods changes between the two collections. The served classifier attains 77.3% and 47.9%, and none of the 30 methods of the protocol exceeds it on both.
+The accuracy on the source domain does not determine the accuracy in the field. The twelve classifiers without alignment attain at least 96.1% on PlantVillage and differ by up to 37 percentage points on the first field collection, and the order of the methods changes between the two collections. The served classifier attains 76.9% and 47.6%, and none of the 30 methods of the protocol exceeds it on both.
 
-The loss in the first collection is mainly a transfer gap. A linear classifier with a small number of labelled target photographs attains approximately 90% on the same representations. The unsupervised alignments did not reduce this gap reliably, and covariance alignment increased it. The class proportions of the source and the adaptation set are a substantial part of the explanation for the alignment of the mean, in agreement with the theoretical analysis. If they are taken into account, the alignment of the mean for DINOv2 attains 86.0% and 56.4% on the two collections. This result is exploratory and requires a confirmation on new data.
+The loss in the first collection is mainly a transfer gap. A linear classifier with a small number of labelled target photographs attains approximately 90% on the same representations. The unsupervised alignments did not reduce this gap reliably, and covariance alignment increased it. The class proportions of the source and the adaptation set are a substantial part of the explanation for the alignment of the mean, in agreement with the theoretical analysis. If they are taken into account, the alignment of the mean for DINOv2 attains 85.8% and 56.7% on the two collections. This result is exploratory and requires a confirmation on new data.
 
 The two field collections are not consistent with each other. All methods detect diseased leaves in the second collection with more than random accuracy, and all of them assign the blights in contradiction to the reference labels, including classifiers that were trained with field labels of the first collection. A conclusion about the diagnostic accuracy that is based on one public collection can therefore depend on the labelling of this collection.
 
@@ -678,15 +678,15 @@ The probabilities that every method assigns to every photograph are stored in `r
 
 | Network | Processor | Features of all images (min) | Fits and evaluations (min) | Peak memory (MB) | Largest difference between ONNX and PyTorch |
 |---|---|---|---|---|---|
-| MobileNetV3 | AMD EPYC 9V45 96-Core Processor, 4 cores | 2 | 3 | 2,814 | 9.8e-07 |
-| ResNet-50 | AMD EPYC 7763 64-Core Processor, 4 cores | 27 | 7 | 3,298 | 3.5e-06 |
-| DINOv2 ViT-S/14 | AMD EPYC 9V45 96-Core Processor, 4 cores | 30 | 2 | 3,348 | 1.4e-05 |
+| MobileNetV3 | INTEL(R) XEON(R) PLATINUM 8573C, 4 cores | 3 | 3 | 2,826 | 9.8e-07 |
+| ResNet-50 | AMD EPYC 9V74 80-Core Processor, 4 cores | 22 | 4 | 3,289 | 4.4e-06 |
+| DINOv2 ViT-S/14 | AMD EPYC 9V74 80-Core Processor, 4 cores | 41 | 1 | 3,339 | 1.4e-05 |
 
-The results were computed at commit `70eb6ed8a3a6` with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
+The features were computed at commit `7d192c10e25a` and the classifiers at commit `eacf4be89da2` for MobileNetV3 and DINOv2 and at commit `71db21a60410` for ResNet-50, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
 
 The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different processors differ in the last digits.
 
-The study was executed twice, [first](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056) with version 1.0 of the protocol and [then](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) with version 1.2. The predictions of the classifiers on MobileNetV3 are identical in both executions. The accuracies of the classifiers on the other two networks, whose features were computed on different processors, changed by at most 0.3 percentage points for ResNet-50 and by at most 0.1 for DINOv2. The manifest of the field photographs was also [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, after an attempt in the first execution had ended with an interrupted download. The result is identical to the committed file.
+The study was executed repeatedly on machines of GitHub. The [first](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056) and the [second](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) execution followed versions 1.0 and 1.2 of the protocol. A [third](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) started again from the published photographs on other machines. It reached the same conclusions, and its probabilities for MobileNetV3 and DINOv2 agree with the previous ones to four decimals. Its features of ResNet-50 were computed on another type of processor. They changed the balanced accuracy of a compared method by at most 0.3 percentage points and the class of 1.8% of the photographs in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^-6`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The results of this report use the features of the third execution. The methods were evaluated on them again in two runs, [one](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53104338858) for MobileNetV3 and DINOv2 and [one](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) for ResNet-50, and the occlusion analysis and the deployed bundles were computed in a [separate run](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53100067852). The manifest of the field photographs was also [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, after an attempt in the first execution had ended with an interrupted download. The result is identical to the committed file.
 
 ## 16. References
 

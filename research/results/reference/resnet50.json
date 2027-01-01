@@ -2,8 +2,8 @@
  "overlap": {
   "1": {
    "source_photographs": 538,
-   "effective": 10.800145149230957,
-   "largest_share": 0.17996607720851898,
+   "effective": 19.012344360351562,
+   "largest_share": 0.1363295316696167,
    "errors": [
     0.0,
     0.0
@@ -11,8 +11,8 @@
   },
   "10": {
    "source_photographs": 538,
-   "effective": 33.735076904296875,
-   "largest_share": 0.0907992422580719,
+   "effective": 35.10233688354492,
+   "largest_share": 0.08577227592468262,
    "errors": [
     0.0,
     0.0
@@ -20,8 +20,8 @@
   },
   "100": {
    "source_photographs": 538,
-   "effective": 72.94143676757812,
-   "largest_share": 0.04776310548186302,
+   "effective": 73.47723388671875,
+   "largest_share": 0.047565486282110214,
    "errors": [
     0.0,
     0.0
@@ -29,8 +29,8 @@
   },
   "1000": {
    "source_photographs": 538,
-   "effective": 161.6862335205078,
-   "largest_share": 0.023006703704595566,
+   "effective": 161.66700744628906,
+   "largest_share": 0.023015392944216728,
    "errors": [
     0.0,
     0.0
@@ -38,8 +38,8 @@
   },
   "10000": {
    "source_photographs": 538,
-   "effective": 324.78631591796875,
-   "largest_share": 0.009419012814760208,
+   "effective": 324.79217529296875,
+   "largest_share": 0.009415432810783386,
    "errors": [
     0.0,
     0.0
@@ -47,7 +47,7 @@
   }
  },
  "machine": {
-  "processor": "AMD EPYC 9V45 96-Core Processor",
+  "processor": "Intel(R) Xeon(R) 6975P-C",
   "cores": 4,
   "system": "Linux",
   "python": "3.12.16",
@@ -60,6 +60,6 @@
    "timm": "1.0.32",
    "torch": "2.16.0"
   },
-  "commit": "8f05db0e18a43cbdb98a5acf2a38a8af9c0f03bb"
+  "commit": "71db21a60410e27949a4b33ddbfe03df0e1fcfb7-dirty"
  }
 }

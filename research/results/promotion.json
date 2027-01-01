@@ -1,6 +1,6 @@
 {
- "candidate": "688e64864116",
- "served": "e4729f2d670a",
+ "candidate": "1a72f5a7e9e7",
+ "served": "f7d29e975e4d",
  "alone": {
   "baseline": {
    "promoted": false,
@@ -24,13 +24,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 13.2,
+     "value": 17.7,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 141,
+     "value": 139,
      "limit": 1000,
      "passed": true
     }
@@ -58,13 +58,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 12.1,
+     "value": 16.2,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 138,
      "limit": 1000,
      "passed": true
     }
@@ -92,13 +92,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 84.3,
+     "value": 132.8,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 214,
+     "value": 213,
      "limit": 1000,
      "passed": true
     }
@@ -110,18 +110,18 @@
  "checks": [
   {
    "check": "external accuracy: higher",
-   "value": 0.0296,
+   "value": 0.0358,
    "photographs": 642,
    "groups": 210,
-   "evidence": 3.091,
+   "evidence": 5.194,
    "passed": false
   },
   {
    "check": "external recall, early_blight: loses less than 5 points",
-   "value": -0.0421,
+   "value": -0.0374,
    "photographs": 214,
    "groups": 70,
-   "evidence": 0.8982,
+   "evidence": 1.007,
    "passed": false
   },
   {
@@ -134,18 +134,18 @@
   },
   {
    "check": "external recall, healthy: loses less than 5 points",
-   "value": 0.028,
+   "value": 0.0421,
    "photographs": 214,
    "groups": 70,
-   "evidence": 7.094,
+   "evidence": 11.47,
    "passed": false
   },
   {
    "check": "external Brier score: not worse",
-   "value": 0.0275,
+   "value": 0.0293,
    "photographs": 642,
    "groups": 210,
-   "evidence": 53.19,
+   "evidence": 63.82,
    "passed": true
   },
   {
@@ -166,13 +166,13 @@
   },
   {
    "check": "latency (ms)",
-   "value": 12.1,
+   "value": 16.2,
    "limit": 200,
    "passed": true
   },
   {
    "check": "memory (MB)",
-   "value": 139,
+   "value": 138,
    "limit": 1000,
    "passed": true
   }
@@ -200,13 +200,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 13.2,
+     "value": 17.7,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 141,
+     "value": 139,
      "limit": 1000,
      "passed": true
     }
@@ -234,13 +234,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 12.1,
+     "value": 16.2,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 138,
      "limit": 1000,
      "passed": true
     }
@@ -268,13 +268,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 84.3,
+     "value": 132.8,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 214,
+     "value": 213,
      "limit": 1000,
      "passed": true
     }

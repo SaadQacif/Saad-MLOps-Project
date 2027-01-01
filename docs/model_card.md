@@ -28,8 +28,8 @@ The [study on domain shift](research/report.md) evaluated the model on photograp
 
 | Field collection | Balanced accuracy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
 |---|---|---|---|---|
-| Tanzania 2023, 642 photographs | 77.3 (73.0 to 81.6) | 86.0 | 70.1 | 75.7 |
-| Tanzania 2025, 1,638 photographs | 47.9 (45.0 to 50.9) | 16.7 | 64.7 | 62.5 |
+| Tanzania 2023, 642 photographs | 76.9 (72.7 to 81.2) | 86.0 | 70.1 | 74.8 |
+| Tanzania 2025, 1,638 photographs | 47.6 (44.8 to 50.6) | 17.0 | 64.7 | 61.2 |
 
 When contiguous blocks of the acquisition sequence are held out, the accuracy on original photographs is 97.3% (96.2 to 98.2). The expected calibration error on held-out leaves is 0.0055. This calibration does not extend to images from other sources.
 
