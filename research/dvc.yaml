@@ -276,3 +276,18 @@ stages:
       - research/results/errors.json: { cache: false }
       - research/results/occlusion.json: { cache: false }
       - research/results/networks.json: { cache: false }
+
+  overview: # the animated figure of the README, which also needs the results of the main pipeline
+    wdir: ..
+    cmd: python -m potato_leaf.overview
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/overview.py
+      - results/evaluation.json
+      - results/release.json
+      - research/results/matrix.json
+      - research/results/source.json
+    outs:
+      - docs/overview: { cache: false }

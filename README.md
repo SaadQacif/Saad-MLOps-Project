@@ -2,7 +2,36 @@
 
 **Case study: classification of potato leaf diseases from laboratory to field photographs**
 
+[![Status of the continuous integration](https://img.shields.io/github/actions/workflow/status/SaadQacif/Saad-MLOps-Project/ci.yml?branch=main&label=tests&logo=githubactions&logoColor=white)](https://github.com/SaadQacif/Saad-MLOps-Project/actions/workflows/ci.yml)
+[![Online demonstration](https://img.shields.io/badge/demonstration-online-1a7f37?logo=githubpages&logoColor=white)](https://saadqacif.github.io/Saad-MLOps-Project/)
+[![Python 3.12 or later](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
+[![Code under the MIT licence](https://img.shields.io/badge/code-MIT-59636e)](LICENSE)
+[![Model under CC BY-SA 3.0](https://img.shields.io/badge/model-CC_BY--SA_3.0-59636e)](docs/model_card.md)
+
+[![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](src/potato_leaf/backbone.py)
+[![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-005CED?logo=onnx&logoColor=white)](src/potato_leaf/predict.py)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)](src/potato_leaf/classifiers.py)
+[![DVC](https://img.shields.io/badge/DVC-13ADC7?logo=dvc&logoColor=white)](dvc.yaml)
+[![MLflow](https://img.shields.io/badge/MLflow-0194E2?logo=mlflow&logoColor=white)](docs/tracking.md)
+[![Flask](https://img.shields.io/badge/Flask-3BABC3?logo=flask&logoColor=white)](src/potato_leaf/api.py)
+[![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)](src/potato_leaf/app.py)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](Dockerfile)
+[![Kubernetes](https://img.shields.io/badge/Kubernetes-326CE5?logo=kubernetes&logoColor=white)](k8s)
+[![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?logo=prometheus&logoColor=white)](monitoring)
+[![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white)](tests)
+[![Ruff](https://img.shields.io/badge/Ruff-30173D?logo=ruff&logoColor=D7FF64)](pyproject.toml)
+[![uv](https://img.shields.io/badge/uv-261230?logo=uv&logoColor=DE5FE9)](uv.lock)
+
 This repository studies how statistical evidence can govern the release, the use and the monitoring of a classifier whose application differs from its training data. The case study is the classification of potato leaf photographs into early blight, late blight and healthy tissue. The replacement of a deployed model is decided by a statistical test on held-out leaves, and its use on photographs from farms requires additional evidence from such photographs, which the model registry measures on the deployed files. The service applies a sequential test for distribution shift to the images it receives. A study with a protocol that was fixed in advance examines the generalization from laboratory to field photographs. The complete pipeline is reproducible from public data.
+
+<picture>
+  <source media="(max-width: 640px) and (prefers-color-scheme: dark)" srcset="docs/overview/narrow-dark.svg">
+  <source media="(max-width: 640px)" srcset="docs/overview/narrow-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/overview/wide-dark.svg">
+  <img alt="Animated figure with the balanced accuracy of 30 methods on three collections, the promotion probability of an inferior model and the number of images until the distribution shift alarm" src="docs/overview/wide-light.svg">
+</picture>
+
+The first panel follows the 30 evaluated methods from the laboratory photographs to the two field collections, where the balanced accuracy of the served classifier decreases from 98.1% to 76.9% and 47.6%. The second panel shows the probability that a model with a lower recall on healthy leaves is promoted. At a loss of 20 percentage points, this probability is 90% for a decision by the mean accuracy and 0% for the proposed procedure. The third panel shows the number of images that the sequential monitor requires to raise an alarm.
 
 [![The application with a prediction of early blight and the outputs of the four classifiers](docs/app.jpg)](https://saadqacif.github.io/Saad-MLOps-Project/)
 
