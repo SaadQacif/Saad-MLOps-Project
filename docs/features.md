@@ -16,10 +16,10 @@ The method assumes a uniform background whose chromaticity differs from that of 
 
 ## Lesion segmentation
 
-A fixed colour threshold is sensitive to illumination. Lesions are therefore defined relative to the remaining tissue of the same leaf. With the hue angle $`h = \operatorname{atan2}(b^*, a^*)`$ and the chroma $`C = \sqrt{a^{*2} + b^{*2}}`$, a pixel is assigned to a lesion when
+A fixed colour threshold is sensitive to illumination. Lesions are therefore defined relative to the remaining tissue of the same leaf. With the hue angle $`h = \mathrm{atan2}(b^*, a^*)`$ and the chroma $`C = \sqrt{a^{*2} + b^{*2}}`$, a pixel is assigned to a lesion when
 
 ```math
-h < Q_{0.8}(h) - 16^\circ \qquad \text{or} \qquad C < 0.35 \, \operatorname{median}(C),
+h < Q_{0.8}(h) - 16^\circ \qquad \text{or} \qquad C < 0.35 \, \mathrm{median}(C),
 ```
 
 where the quantile and the median are taken over the leaf. The first condition identifies tissue whose hue has shifted from green towards yellow and brown, and the second identifies grey necrotic tissue. The outermost two pixels of the leaf, which contain a mixture of leaf and background, are excluded, and regions smaller than 0.05% of the leaf area are discarded.

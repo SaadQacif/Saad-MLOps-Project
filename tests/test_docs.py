@@ -154,3 +154,9 @@ def test_the_alert_tests_expect_the_texts_of_the_alerts():
             for name, value in (expected.get("exp_labels") or {}).items():
                 text = text.replace("{{ $labels." + name + " }}", value)
             assert expected["exp_annotations"]["summary"] == text
+
+
+def test_the_formulas_use_only_macros_that_github_displays():
+    for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
+        text = path.read_text(encoding="utf-8")
+        assert "\\operatorname" not in text, f"{path.name}: GitHub refuses this macro, and \\mathrm replaces it"
