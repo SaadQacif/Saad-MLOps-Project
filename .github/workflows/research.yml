@@ -2,22 +2,22 @@ name: Research
 on:
   push:
     branches: [research-run]
-env:
-  UV_FROZEN: "1"
 permissions:
   contents: read
   actions: read
 jobs:
-  differences:
+  results:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
-          name: results
-          path: /tmp/clean
-          run-id: 53110121822
+          pattern: part-*
+          merge-multiple: true
+          path: /tmp/found
+          run-id: 53162036392
           github-token: ${{ github.token }}
-      - uses: ./.github/actions/setup
-      - run: cp -r /tmp/clean/. research/results/ && python tests/compare_study.py /tmp/record.json && cat /tmp/record.json
+      - name: Print the files
+        run: |
+          cd /tmp/found && find . -type f | sort | xargs sha256sum
+          tar -czf - . | base64 -w 4000 | sed 's/^/TGZ /'
