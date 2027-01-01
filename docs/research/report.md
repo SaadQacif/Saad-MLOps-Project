@@ -1,6 +1,6 @@
-# Generalization of potato leaf classification from laboratory to field photographs
+# Statistically governed machine learning under distribution shift: potato leaf classification from laboratory to field photographs
 
-Technical report of the study on domain shift, 31 December 2026. All values are computed from the files in `research/results`, and an automated test compares every table with them.
+Technical report of the study on domain shift, 1 January 2027. All values are computed from the files in `research/results`, and an automated test compares every table with them.
 
 ## 1. Abstract
 
@@ -8,7 +8,7 @@ Classifiers of plant diseases are usually trained and evaluated on photographs t
 
 The served classifier attains a balanced accuracy of 98.0% on held-out PlantVillage leaves, 77.3% (73.0 to 81.6) on the first collection and 47.9% (45.0 to 50.9) on the second. The self-supervised DINOv2 representation is less accurate than MobileNetV3 on both collections, by 13.4 and 11.0 percentage points. Background randomization has no significant effect on the first collection and increases the accuracy by 5.3 points on the second. Covariance alignment reduces the accuracy by 15.9 points on the first collection and increases it by 5.1 on the second. None of the 30 methods improves on the served classifier on both collections. In an exploratory analysis, an alignment of DINOv2 that uses the class proportions of the target attains 86.0% and 56.4%, which requires a confirmation on new data.
 
-The low accuracy on the second collection results from the identification of the blights. All methods identify them in the first collection with more than 50% balanced accuracy and in the second with less, and classifiers trained with field labels of the first collection show the same reversal. The relation between symptoms and reference labels consequently differs between the collections. The novelty test of the deployed service rejects 100.0% and 99.8% of the field photographs, so its reliability in the field is obtained by abstention. A threshold for abstention that was certified for a risk of 20% on the first collection has an observed risk of 12.1% there and of 51.5% on the second. The results do not support the use of the classifier for diagnosis in the field. They show that an external validation on a single collection can be misleading, and that guarantees of reliability require calibration data from the population of the application.
+The low accuracy on the second collection results from the identification of the blights. All methods identify them in the first collection with more than 50% balanced accuracy and in the second with less, and classifiers trained with field labels of the first collection show the same reversal. The relation between symptoms and reference labels consequently differs between the collections. The novelty test of the deployed service rejects 100.0% and 99.8% of the field photographs, so the service avoids errors in the field by giving almost no diagnosis. A threshold for abstention that was certified for a risk of 20% on the first collection has an observed risk of 12.1% there and of 51.5% on the second, and the certificate itself is obtained for 60% of the random draws of the calibration photographs. Neither the served model nor the selected method satisfies the external criteria for a release in the field, which the model registry evaluates on the files that would be deployed. The results do not support the use of the classifier for diagnosis in the field. They show that an external validation on a single collection can be misleading, and that guarantees of reliability require calibration data from the population of the application.
 
 ## 2. Introduction
 
@@ -16,7 +16,7 @@ Image classifiers for plant diseases reach accuracies above 95% on photographs o
 
 The first part of this project developed a classifier for potato leaves with a complete infrastructure for training, promotion, deployment and monitoring. Its [technical report](../report.md) documents an accuracy of 98.3% on held-out PlantVillage leaves and of 56.3% on images from the web, and a novelty test that rejects 99.3% of the latter. These results raised the question of this study. A service that rejects nearly all images from outside the laboratory prevents wrong answers without providing correct ones. The study therefore investigates under what conditions a classifier trained on controlled laboratory imagery generalizes to natural imaging environments, and how its predictive reliability can be maintained under distribution shift.
 
-The contributions are empirical. The study provides a cleaned and versioned evaluation set from two public field collections with all three classes, in which copies, conflicting labels and dependent photographs are identified. It provides a factorial comparison of representations, training images and unsupervised alignments under a protocol that was fixed before the evaluation, with a replication on a second collection. It evaluates abstention, calibration and conformal prediction jointly with their coverage, and it extends the promotion rules of the model registry by external criteria.
+The contributions are empirical. The study provides a cleaned and versioned evaluation set from two public field collections with all three classes, in which copies, conflicting labels and dependent photographs are identified. It provides a factorial comparison of representations, training images and unsupervised alignments under a protocol that was fixed before the evaluation, with a replication on a second collection. It evaluates abstention, calibration and conformal prediction jointly with their coverage, and it defines a release process in which the use of a model in the field requires evidence that the registry measures on the deployed files.
 
 ## 3. Related work
 
@@ -34,11 +34,11 @@ The [theoretical framework](theory.md) defines the risks, the types of shift, th
 
 The balanced accuracy depends on the target only through the class-conditional distributions of the images. It is invariant under a change of the class proportions, and it is therefore the primary metric.
 
-For each representation, the target risk of a source classifier is the sum of the risk of the best linear classifier on the target and an excess that is caused by the transfer. The first term is a property of the representation and cannot be reduced by an alignment. The study estimates it with a classifier that is trained on labelled target photographs.
+For each representation, the target risk of a source classifier is the sum of the risk of the best linear classifier on the target and an excess that is caused by the transfer. The first term is a property of the representation and cannot be reduced by an alignment. The study uses a classifier that is trained on labelled target photographs as an empirical supervised reference for it.
 
-An alignment that matches the marginal moments of the features is correct if the two domains are related by an affine map and have equal class proportions. If the class proportions differ, the map moves the classes towards each other, and the target risk can increase. The study measures this effect by changing the class proportions of the adaptation set.
+An alignment that matches the marginal moments of the features is correct if the two domains are related by an affine map and have equal class proportions. If the class proportions differ, the map displaces the decision boundary, and the target risk can increase with the difference of the proportions. The study measures this effect by changing the class proportions of the adaptation set.
 
-The guarantee for selective risk and the coverage of conformal sets require that the calibration photographs and the evaluated photographs are drawn from one distribution in independent groups. A calibration on PlantVillage satisfies this assumption for PlantVillage only.
+The guarantees for the selective risk and for the coverage of conformal sets refer to independent acquisition groups from the days and classes of the calibration partition. They are stated for fixed numbers of groups in each of these strata, and they distinguish the error rate of a random photograph from that of a random group. That the groups are independent and represent future photographs is an assumption, which no division of a data set can establish.
 
 ## 5. Dataset characterization
 
@@ -59,7 +59,7 @@ The labels of all collections are subject to error. PlantDoc labels were derived
 
 ## 6. Experimental protocol
 
-The [protocol](protocol.md) was committed before a classifier was applied to the Tanzanian collections. It specifies the partitions, the 30 compared methods, the primary metric, three hypotheses with their tests, the correction for multiplicity, the selection rule, the sensitivity analyses and the criteria for promotion. Five partitions of the target have distinct functions. The adaptation partition originates from other days than the evaluation partitions and is used without labels. The selection partition determines the final method, and the calibration partition determines thresholds and temperatures. The test partition and the replication collection are used for the evaluation only. The occlusion analysis was added in version 1.1 of the protocol. The exploratory analyses of Sections 8.4 and 10.3 and a correction of the novelty test were added in version 1.2, after a first execution of the study. Section 13 of the protocol documents each change and the values that it supersedes.
+The [protocol](protocol.md) was committed before a classifier was applied to the Tanzanian collections. It specifies the partitions, the 30 compared methods, the primary metric, three hypotheses with their tests, the correction for multiplicity, the selection rule, the sensitivity analyses and the criteria for promotion. Five partitions of the target have distinct functions. The adaptation partition originates from other days than the evaluation partitions. The alignments receive it without labels, although its equal class proportions are a consequence of the labels, whose influence Section 10.3 examines. The selection partition determines the final method, and the calibration partition determines thresholds and temperatures. The test partition and the replication collection are used for the evaluation only. The occlusion analysis was added in version 1.1 of the protocol. The exploratory analyses of Sections 8.4 and 10.3 and a correction of the novelty test were added in version 1.2, after a first execution of the study. Version 1.3 corrects the unit of the external criteria and adds the analyses of certificates, weights, combined policies, overlap, labels and acquisition, which are descriptive. Section 13 of the protocol documents each change and the values that it supersedes.
 
 | Partition | Collection and days | Photographs | Groups | Labels used for |
 |---|---|---|---|---|
@@ -213,7 +213,7 @@ Three explanations are possible: the representations may not separate the blight
 | DINOv2 ViT-S/14 | Tanzania 2023, other days | 88.3 (84.4 to 92.0) | 32.6 (30.4 to 35.1) | 13.1 (10.4 to 16.3) |
 | DINOv2 ViT-S/14 | Tanzania 2025, other groups | not evaluated | 97.7 (96.5 to 98.7) | 96.7 (94.9 to 98.2) |
 
-The representations separate the blights of the second collection, since the classifiers trained with its own labels identify them with a balanced accuracy of 95.7% to 96.7%. Classifiers trained with field labels of the first collection identify the blights there with 84.1% to 90.9%, and in the second collection with 13.1% to 32.5%. The reversal therefore also occurs between two field collections of the same institution and is not specific to laboratory photographs. It is evidence of a different relation between the appearance of the leaves and their reference labels. The class of every photograph in the manifest agrees with the name of its archive and of its file, so the reversal does not originate from the preparation of the data in this study. The data do not reveal whether the labels of a part of the second collection were exchanged, whether the diseases were present in different stages, or whether the damage has another cause. In the second collection, class and day are confounded, so the accuracy of the second reference is an upper bound.
+The representations separate the blights of the second collection, since the classifiers trained with its own labels identify them with a balanced accuracy of 95.7% to 96.7%. Classifiers trained with field labels of the first collection identify the blights there with 84.1% to 90.9%, and in the second collection with 13.1% to 32.5%. The reversal therefore also occurs between two field collections of the same institution and is not specific to laboratory photographs. It is evidence of a different relation between the appearance of the leaves and their reference labels. The class of every photograph in the manifest agrees with the name of its archive and of its file, so the reversal does not originate from the preparation of the data in this study. The data do not reveal whether the labels of a part of the second collection were exchanged, whether the diseases were present in different stages, or whether the damage has another cause. The second reference describes what is attainable with the labels of its own collection and is not an upper bound for the recognition of the diseases. In the second collection, class and day are confounded, and Section 11.6 shows that four global properties of a photograph identify the blights there with a balanced accuracy of 88.8%.
 
 ### 8.5 Selective classification
 
@@ -257,6 +257,22 @@ The next table contains the thresholds that were certified on the calibration pa
 
 No threshold was certified for a risk of 5% or 10%. At the strictest threshold of the grid, between 49 and 56 groups were answered, with two to four errors. A certification at 5% requires at least 59 answered groups without an error, so the failure at this limit is a consequence of the number of groups. For a limit of 20%, a threshold was certified for each method. The observed risks on the test partition, 12.1% for the baseline and 14.5% for the final method, satisfy the limit at coverages of 61.7% and 84.0%. On the second collection the same thresholds lead to risks of 51.5% and 60.0%. The guarantee refers to the population from which the calibration groups were drawn, and this result demonstrates that it does not extend to another collection from the same country.
 
+The certificates depend on three choices that the previous table does not show. The first is the unit of the risk, which is a random group in the protocol and a random photograph in the external criteria. The second is the number of claims, because nine certificates with separate error probabilities of 5% are computed. The third is the random draw of one photograph from each group. The next table contains the certified threshold for both units, the threshold that remains if all nine claims are to hold together with a probability of 95%, and the proportion of 1,000 random draws in which any threshold is certified. The last column contains the threshold that is certified by the combination of all draws.
+
+| Method | Risk limit (%) | Threshold, groups | Threshold, photographs | Threshold, nine claims | Draws with a certificate, groups (%) | Draws with a certificate, photographs (%) | All draws, groups |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | 5 | none | none | none | 0.0 | 0.0 | none |
+| Baseline | 10 | none | none | none | 0.4 | 0.3 | none |
+| Baseline | 20 | 0.938 | 0.974 | 0.951 | 60.3 | 26.9 | none |
+| Final method | 5 | none | none | none | 0.0 | 0.0 | none |
+| Final method | 10 | none | none | none | 7.1 | 5.6 | none |
+| Final method | 20 | 0.598 | 0.841 | 0.841 | 96.8 | 75.5 | 0.841 |
+| Chosen on PlantVillage | 5 | none | none | none | 0.0 | 0.0 | none |
+| Chosen on PlantVillage | 10 | none | none | none | 0.0 | 3.5 | none |
+| Chosen on PlantVillage | 20 | 0.929 | 0.929 | none | 59.0 | 53.4 | none |
+
+The certificates for a risk of 20% are less certain than a single draw suggests. For the baseline a threshold is certified in 60% of the draws for the risk of a random group and in 27% for the risk of a random photograph, and the combination of all draws certifies none. For the final method the proportions are 97% and 76%, and the combination certifies a threshold of 0.841 for groups. If all nine claims are considered together, the certificate of the method chosen on PlantVillage is lost. The failure at 10% does not depend on the draw, since a threshold is certified in at most 7% of them for any method. A calibration partition of 115 groups is consequently too small for a stable statement about risks of 20% or less.
+
 Abstention does not constitute adaptation. The accuracy of the classifier is unchanged, and the photographs that are not answered remain without a diagnosis. The following table shows how the answers are distributed over the domains and the classes.
 
 | Method | Photographs | Risk limit (%) | Coverage (%) | Rejected, early blight (%) | Rejected, late blight (%) | Rejected, healthy (%) |
@@ -272,6 +288,25 @@ Abstention does not constitute adaptation. The accuracy of the classifier is unc
 | Chosen on PlantVillage | Tanzania 2025 | 20 | 44.9 | 24.7 | 59.5 | 81.1 |
 
 On held-out PlantVillage leaves, the threshold of the baseline retains 93.0% of the photographs, and it retains 61.7% and 49.5% on the field collections. The rejection is not uniform. On the test partition it affects 50.0% of the healthy leaves and 24.8% of the leaves with early blight, so the diseased leaves are overrepresented among the answers.
+
+**Weights.** All measures of the previous sections give every photograph the same weight. The next table compares them with measures in which every acquisition group has the same weight, for the thresholds certified at 20%.
+
+| Method | Collection | Weights | Balanced accuracy (%) | Brier score | Calibration error (%) | Coverage (%) | Risk of the answers (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | Tanzania 2023 | photographs | 77.3 | 0.35 | 12.9 | 61.7 (57.0 to 66.2) | 12.1 (8.3 to 16.3) |
+| Baseline | Tanzania 2023 | groups | 75.5 | 0.39 | 14.9 | 59.8 (55.0 to 64.8) | 13.4 (8.8 to 18.2) |
+| Baseline | Tanzania 2025 | photographs | 47.9 | 0.87 | 38.9 | 49.5 (46.2 to 52.6) | 51.5 (47.3 to 55.6) |
+| Baseline | Tanzania 2025 | groups | 48.0 | 0.82 | 36.4 | 49.1 (45.7 to 52.4) | 47.6 (43.0 to 51.9) |
+| Final method | Tanzania 2023 | photographs | 80.2 | 0.30 | 6.6 | 84.0 (80.6 to 87.0) | 14.5 (10.6 to 18.5) |
+| Final method | Tanzania 2023 | groups | 78.4 | 0.33 | 7.7 | 84.1 (80.6 to 87.4) | 16.5 (12.3 to 21.0) |
+| Final method | Tanzania 2025 | photographs | 40.2 | 1.01 | 45.3 | 88.8 (87.3 to 90.3) | 60.0 (57.6 to 62.4) |
+| Final method | Tanzania 2025 | groups | 40.1 | 0.89 | 39.1 | 89.3 (87.7 to 90.9) | 52.8 (50.4 to 55.2) |
+| Chosen on PlantVillage | Tanzania 2023 | photographs | 63.9 | 0.56 | 20.8 | 49.7 (44.8 to 54.5) | 12.9 (8.4 to 17.8) |
+| Chosen on PlantVillage | Tanzania 2023 | groups | 62.0 | 0.59 | 22.2 | 48.9 (44.0 to 53.7) | 16.1 (10.8 to 21.8) |
+| Chosen on PlantVillage | Tanzania 2025 | photographs | 36.9 | 1.06 | 47.3 | 44.9 (41.8 to 47.8) | 75.9 (72.0 to 79.5) |
+| Chosen on PlantVillage | Tanzania 2025 | groups | 36.7 | 0.99 | 43.8 | 44.3 (41.1 to 47.5) | 69.2 (64.4 to 73.6) |
+
+The weights change the balanced accuracy by at most 1.9 percentage points and the risk of the answers by up to 7.3 points. On the first collection, small groups are classified less accurately than large ones, so the risk of a random group exceeds that of a random photograph, 13.4% against 12.1% for the baseline. On the second collection the relation is reversed. No conclusion of this report depends on the choice, but a limit that lies between the two values would.
 
 ### 8.6 Calibration and conformal prediction
 
@@ -298,11 +333,21 @@ On held-out PlantVillage leaves, the threshold of the baseline retains 93.0% of 
 
 The temperature that is optimal on held-out PlantVillage leaves is below one, because the classifiers are regularized and underestimate their accuracy there. Its use increases the log loss on both field collections. The temperatures fitted on the calibration partition of the first collection are above one and reduce the log loss and the calibration error on both collections, although the calibration error remains above 24% on the second.
 
-Conformal sets calibrated on PlantVillage contain the correct class for 45.3% of the test photographs instead of the nominal 90%, and their mean size is 0.51 classes, so many sets are empty. Calibrated on the calibration partition, the coverage is between 90.0% and 90.7% on the test partition, where the assumption of exchangeable groups holds. The same sets have a coverage of 52.4% to 76.7% on the second collection.
+Conformal sets calibrated on PlantVillage contain the correct class for 45.3% of the test photographs, and their mean size is 0.51 classes, so many sets are empty. The scores for this calibration originate from five classifiers of a cross-validation, so the sets have no nominal level even for PlantVillage, and the value only describes them. Calibrated on the calibration partition, the coverage is between 90.0% and 90.7% on the test partition. This agrees with Proposition 9 of the theoretical framework. For 115 calibration groups with fixed numbers in each stratum, the expected coverage for a random photograph of a random group from the same strata is at least 90.4%. The same sets have a coverage of 52.4% to 76.7% on the second collection.
 
 ![Reliability diagrams on the field collections](../../research/results/figures/reliability.png)
 
-### 8.7 Novelty test
+A calibration with PlantVillage photographs that are weighted to resemble the target requires a sufficient overlap of the domains. The table contains the effective number of the 538 PlantVillage photographs, one of each leaf, under a density ratio that was estimated by a linear classifier of the domains, for five penalties of this classifier.
+
+| Representation | Largest error of the domain classifier (%) | Penalty 1 | Penalty 10 | Penalty 100 | Penalty 1,000 | Penalty 10,000 |
+| --- | --- | --- | --- | --- | --- | --- |
+| MobileNetV3 | 0.0 | 6 | 51 | 127 | 270 | 433 |
+| ResNet-50 | 0.0 | 11 | 34 | 73 | 162 | 325 |
+| DINOv2 ViT-S/14 | 0.0 | 86 | 193 | 316 | 440 | 515 |
+
+The domain classifier makes no error in cross-validation for any network and any penalty. The estimated number of effective photographs varies between 6 and 515 and increases with the penalty for every network. If the domains are separated without an error, the data do not determine the size of the log-odds, and the penalty determines it instead. The density ratio is therefore not identified by these data, and a weighted calibration would have no reliable basis. This argument does not require disjoint supports, which the data cannot establish.
+
+### 8.7 Novelty test and combined policy
 
 The deployed service withholds a diagnosis if the novelty test rejects a photograph at the level of 1%. The table contains the proportion of rejected photographs for a test that is fitted, as in the service, on the original PlantVillage photographs.
 
@@ -314,21 +359,54 @@ The deployed service withholds a diagnosis if the novelty test rejects a photogr
 
 On held-out PlantVillage leaves, the test on the MobileNetV3 representation rejects 0.6% of the photographs. In the field it rejects 100.0% and 99.8%, although the classifier assigns 77.3% of the rejected photographs of the first collection correctly. The service therefore commits almost no errors in the field because it answers almost no photographs. This property protects users against unsupported answers. It is not evidence of generalization, and with a coverage below 20% the served system is not applicable to field photographs according to the criterion of the protocol.
 
-### 8.8 Promotion
+**Combined policy.** The service gives a diagnosis if the novelty test accepts the photograph and, in the scope of the field, if the maximum probability reaches the threshold. The two decisions were evaluated together. Since the test with the reference from PlantVillage leaves almost no answers, a second test was fitted on the unlabelled adaptation partition of the first collection, so that it describes familiarity with field photographs. The thresholds are those certified at 20%, and the table contains the coverage and the risk of the answers.
 
-| Criterion | Mean difference or value | Evidence or limit | Satisfied |
+| Method | Diagnosis for | PlantVillage: coverage / risk (%) | Tanzania 2023: coverage / risk (%) | Tanzania 2025: coverage / risk (%) | PlantDoc: coverage / risk (%) |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | every photograph | 100.0 / 1.7 | 100.0 / 22.7 | 100.0 / 52.1 | 100.0 / 43.7 |
+| Baseline | threshold only | 93.0 / 0.1 | 61.7 / 12.1 | 49.5 / 51.5 | 66.7 / 41.2 |
+| Baseline | novelty test, PlantVillage | 99.3 / 1.7 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
+| Baseline | novelty test, PlantVillage, and threshold | 92.5 / 0.1 | 0.0 / no answers | 0.1 / 100.0 | 0.0 / no answers |
+| Baseline | novelty test, field | 1.4 / 0.0 | 99.5 / 22.8 | 41.3 / 41.4 | 38.3 / 42.4 |
+| Baseline | novelty test, field, and threshold | 1.2 / 0.0 | 61.4 / 12.2 | 19.7 / 34.7 | 26.1 / 36.2 |
+| Final method | every photograph | 100.0 / 1.2 | 100.0 / 19.8 | 100.0 / 59.8 | 100.0 / 42.3 |
+| Final method | threshold only | 99.0 / 0.8 | 84.0 / 14.5 | 88.8 / 60.0 | 88.3 / 42.3 |
+| Final method | novelty test, PlantVillage | 99.3 / 1.2 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
+| Final method | novelty test, PlantVillage, and threshold | 98.3 / 0.9 | 0.0 / no answers | 0.2 / 66.7 | 0.0 / no answers |
+| Final method | novelty test, field | 1.4 / 0.0 | 99.5 / 19.9 | 41.3 / 65.6 | 38.3 / 40.0 |
+| Final method | novelty test, field, and threshold | 1.3 / 0.0 | 83.5 / 14.6 | 32.7 / 66.5 | 33.3 / 40.5 |
+| Chosen on PlantVillage | every photograph | 100.0 / 1.0 | 100.0 / 36.1 | 100.0 / 63.1 | 100.0 / 39.2 |
+| Chosen on PlantVillage | threshold only | 89.4 / 0.1 | 49.7 / 12.9 | 44.9 / 75.9 | 61.7 / 35.8 |
+| Chosen on PlantVillage | novelty test, PlantVillage | 99.7 / 1.0 | 0.0 / no answers | 0.5 / 100.0 | 5.0 / 45.5 |
+| Chosen on PlantVillage | novelty test, PlantVillage, and threshold | 89.2 / 0.1 | 0.0 / no answers | 0.4 / 100.0 | 3.2 / 42.9 |
+| Chosen on PlantVillage | novelty test, field | 63.3 / 0.8 | 98.9 / 36.5 | 72.1 / 63.5 | 58.1 / 40.3 |
+| Chosen on PlantVillage | novelty test, field, and threshold | 57.1 / 0.1 | 49.1 / 13.0 | 28.6 / 80.3 | 36.0 / 37.5 |
+
+With the reference from PlantVillage, the combined policy answers at most 0.4% of the photographs of either field collection. With the reference from the field, the test on the MobileNetV3 representation accepts 99.5% of the test partition, which was photographed on other days than the reference, and 41.3% of the second collection. It thus detects that the second collection differs from the first. The difference concerns the diseased leaves, of which it accepts 15.8% with early and 9.5% with late blight, compared with 98.7% of the healthy leaves. The combined policy of the baseline then answers 61.4% of the first collection with a risk of 12.2% and 19.7% of the second with a risk of 34.7%. The threshold alone answers 49.5% of the second collection with a risk of 51.5%.
+
+The novelty test therefore reduces the number of wrong answers on the second collection considerably. It does not reduce the risk of the remaining answers to the limit of 20% for any method, and for the other two methods this risk is higher than without the test. Neither decision replaces a labelled calibration sample from the population of the application.
+
+### 8.8 External criteria
+
+The external criteria were evaluated on the files that would be deployed. The baseline is the bundle that the registry serves, and the other two methods were written in the same format. Each bundle answered the 1,251 original photographs of the selection, calibration and test partitions through the code of the service, and the policy includes the novelty test. The table contains the decision for the final method against the baseline.
+
+| Criterion | Observed difference or value | Evidence or limit | Satisfied |
 | --- | --- | --- | --- |
-| external accuracy: higher | 0.0291 | 1.76 | no |
-| external recall, early_blight: loses less than 5 points | -0.0483 | 0.446 | no |
-| external recall, late_blight: loses less than 5 points | 0.0905 | 85.7 | yes |
-| external recall, healthy: loses less than 5 points | 0.0452 | 38.5 | no |
-| external Brier score: not worse | 0.0301 | 635 | yes |
-| selective risk: at most 10% | 0.0 | 1 | no |
-| coverage: at least 50% | -1.0 | 1.93e-27 | no |
-| latency (ms) | 2.7 | 200 | yes |
-| memory (MB) | 118.0 | 1000 | yes |
+| external accuracy: higher | 0.0296 | 3.09 | no |
+| external recall, early_blight: loses less than 5 points | -0.0421 | 0.898 | no |
+| external recall, late_blight: loses less than 5 points | 0.1028 | 77.3 | yes |
+| external recall, healthy: loses less than 5 points | 0.028 | 7.09 | no |
+| external Brier score: not worse | 0.0275 | 53.2 | yes |
+| selective risk: at most 10% | no answers | 1 | no |
+| coverage: at least 50% | 0.0 | 1.51e-16 | no |
+| latency (ms) | 12.1 | limit 200 | yes |
+| memory (MB) | 139 | limit 1000 | yes |
 
-The final method is not promoted. Its higher accuracy on the target is not established at the required level, the non-inferiority of its recall is established for late blight only, and it has no threshold that is certified for a risk of 10%, so its coverage under this rule is zero. The criteria for the Brier score, the latency and the memory are satisfied. The served model remains unchanged.
+The bundles reproduce the stored probabilities of the study. The largest difference of a probability is 1e-06, and none of the 3,753 answers names another class.
+
+The final method is not released for the field. An e-value of at least 40 is required for the first candidate. The accuracy of the final method is higher by 3.0 percentage points, and the e-value of 3.09 does not establish this increase. The non-inferiority of its recall is established for late blight only. The novelty test of the bundle was fitted on PlantVillage and rejects every photograph of the selection and calibration partitions. No threshold can therefore be certified, and the coverage is zero. The decision was repeated for the same answers with the novelty test of Section 8.7 whose reference originates from the field. This test accepts nearly all photographs of the collection, and no threshold is certified for a risk of 10% for any of the three bundles, so the result is the same. The criteria for the Brier score, the latency and the memory are satisfied.
+
+The served model was proposed for the field as well. This requires only the criteria without a comparison. The registry evaluated the stored bundle on the original photographs and refused the release, because the limits for the selective risk and for the coverage are not satisfied. The evidence of all three bundles is stored in `research/results/evidence`, and a test repeats each decision from it. The served model remains unchanged.
 
 ### 8.9 Computational cost
 
@@ -339,6 +417,16 @@ The final method is not promoted. Its higher accuracy on the target is not estab
 | DINOv2 ViT-S/14 | 384 | 82.6 | 73.8 | 217 | 30 |
 
 The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In the first of the two executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms. The order of ResNet-50 and DINOv2 is therefore not determined, whereas MobileNetV3 is faster by at least a factor of ten in both.
+
+The complete service was measured in addition, because the time of the network is only a part of the time of an answer. Fifty original field photographs with a median size of 0.1 MB were sent to the service one after the other. The measured time contains the reception of the upload, the decoding, the preparation of the image, the network, all classifiers, the novelty test, the monitor, the record in the log and the answer. It does not contain the transport over a network.
+
+| Method | Bundle (MB) | Median (ms) | 95th percentile (ms) | Memory (MB) | Decoding (ms) | Preparation (ms) | Network (ms) | Served classifier (ms) | Novelty test (ms) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | 23.1 | 13.2 | 14.4 | 141 | 3.1 | 3.4 | 4.2 | 0.0 | 0.1 |
+| Final method | 17.4 | 12.1 | 13.1 | 139 | 3.0 | 3.4 | 4.0 | 0.0 | 0.2 |
+| Chosen on PlantVillage | 83.0 | 84.3 | 85.9 | 214 | 3.6 | 3.8 | 75.0 | 0.1 | 0.2 |
+
+For the served model, the median time of an answer is 13 ms. The decoding and the preparation of a photograph require 6 ms of it and the network 4 ms, whereas all classifiers and the novelty test together require 0.8 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 84 ms, of which the network requires 75 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an Intel Xeon 6975P-C.
 
 ### 8.10 Exploratory evaluation on PlantDoc
 
@@ -446,7 +534,7 @@ These values were found in an analysis of the evaluation partitions and depend o
 
 With 30 labelled photographs of the first collection, 10 of each class, in addition to the source, the balanced accuracy on the test partition is 86.3% for MobileNetV3, 80.7% for ResNet-50 and 91.6% for DINOv2, as a mean of five random draws. With 900 labelled photographs it is 91.9%, 88.9% and 92.2%.
 
-These values estimate the limit of each representation in the decomposition of Section 4. The difference between this reference and the classifier trained on PlantVillage is the transfer gap. It amounts to 14.6 points for MobileNetV3, 36.4 for ResNet-50 and 28.3 for DINOv2. The three representations contain nearly the same information about the classes of this collection, and the loss in the field results mainly from the transfer. Class and acquisition day are confounded in the adaptation partition, so the limits may be overestimated, although the test partition originates from other days.
+These values are an empirical supervised reference for the limit of each representation in the decomposition of Section 4. The difference between this reference and the classifier trained on PlantVillage estimates the transfer gap. It amounts to 14.6 points for MobileNetV3, 36.4 for ResNet-50 and 28.3 for DINOv2. The three representations contain nearly the same information about the classes of this collection, and the loss in the field results mainly from the transfer. The reference is not an upper bound. A different classifier or more labels could attain a higher accuracy, and the confounding of class and acquisition day in the adaptation partition could contribute to the measured one, although the test partition originates from other days.
 
 ### 10.5 Distance between the domains
 
@@ -504,9 +592,32 @@ For the baseline and the final method, the 36 errors with the highest stated pro
 
 The first three categories are consistent with a change of $`P(X \mid Y)`$ through framing and stage of the disease. The fourth indicates a change of the relation between symptoms and labels, which no method that uses only unlabelled photographs of the target can correct.
 
+### 11.6 Separation of the classes by the acquisition
+
+Class, severity of the disease and circumstances of the acquisition are not independent in the field collections. To measure how far the circumstances separate the classes, a logistic regression received only four global properties of the central square: brightness, contrast, sharpness and the proportion of green pixels. It was trained and evaluated within each collection in a cross-validation over groups. A random assignment attains 33.3% for three classes and 50% for two.
+
+| Collection | Three classes (%) | The two blights (%) |
+| --- | --- | --- |
+| Tanzania 2023 | 64.6 (59.7 to 69.8) | 66.4 (59.3 to 73.2) |
+| Tanzania 2025 | 86.0 (83.3 to 88.4) | 88.8 (85.6 to 91.7) |
+
+On the first collection the four properties separate the two blights to a moderate degree, and on the second with 88.8%, compared with 95.7% to 96.7% for the classifiers on the representations of the networks in Section 8.4. A property such as the proportion of green pixels is partly a symptom, because an advanced disease reduces it, so the values do not isolate the acquisition from the severity. They show that a classifier which is trained with labels of the second collection can attain a high accuracy without recognizing the lesions that distinguish the diseases. The accuracy of the references with target labels is therefore no evidence for the recognition of the diseases, and an evaluation within one of these collections would overestimate the accuracy in an application.
+
+### 11.7 Influence of errors in the labels
+
+If a proportion of the blight labels were exchanged at random, the observed accuracy of the identification would move towards 50%. The table contains the accuracy that corresponds to the observed one for three proportions, and the proportion that would reconcile the second collection with the first.
+
+| Method | Observed, 2023 / 2025 (%) | 5% exchanged (%) | 10% exchanged (%) | 20% exchanged (%) | Proportion that reconciles both (%) |
+| --- | --- | --- | --- | --- | --- |
+| Baseline | 79.0 / 41.6 | 82.2 / 40.6 | 86.2 / 39.5 | 98.3 / 36.0 | 64.5 |
+| Final method | 81.1 / 42.9 | 84.5 / 42.1 | 88.8 / 41.1 | 100.0 / 38.1 | 61.5 |
+| Chosen on PlantVillage | 89.7 / 33.0 | 94.1 / 31.1 | 99.6 / 28.7 | 100.0 / 21.6 | 71.4 |
+
+The observed accuracy on the second collection would require the exchange of 61% to 71% of its blight labels if the classifiers identified the blights as well as in the first collection. A proportion above 50% is an opposite use of the two names and not a random error, and a smaller proportion would increase the discrepancy instead of explaining it. Errors of the labels can thus explain the result only if they are systematic. The [adjudication procedure](labels.md) describes how independent plant pathologists can decide this question with 240 photographs. It has not been carried out.
+
 ## 12. MLOps architecture
 
-The study uses the infrastructure of the baseline and extends it in four places. DVC describes the study in `research/dvc.yaml`, separately from the pipeline of the served model, so that neither can change the results of the other. The features are stored under an identifier that depends on the weights, the manifests and the code that prepares the images, and an experiment cannot read features that were computed from other inputs. MLflow records every method as a run with its metrics, the checksum of the manifest and the identifier of the features. The model registry is unchanged, and the [external criteria](promotion.md) are evaluated in addition to its rules.
+The study uses the infrastructure of the baseline and extends it in four places. DVC describes the study in `research/dvc.yaml`, separately from the pipeline of the served model, so that neither can change the results of the other. Every stage lists all modules that its commands import, the locked versions of the packages, its settings, its data and all files that it writes, and a test compares these lists with the source code. The features are stored under an identifier that depends on the weights, the manifests and the code that prepares the images, and an experiment cannot read features that were computed from other inputs. MLflow records every method as a run with its metrics, the checksum of the manifest and the identifier of the features. The model registry distinguishes a release for the laboratory from a release for the field. It grants the second only if the [external criteria](promotion.md) are satisfied in an evaluation that it performs itself on the stored files and the original photographs, and it binds the decision to a checksum of all inputs. A service that is configured for the field does not start with a model that lacks this release.
 
 The service, the monitor, the container images and the Kubernetes deployment are described in the [technical report of the baseline](../report.md) and in the [operations document](../operations.md). The monitor detects the domain shift that this study investigates. Its alarm states that the submitted images differ from the training images, and it does not state that the predictions are wrong.
 
@@ -514,11 +625,15 @@ The service, the monitor, the container images and the Kubernetes deployment are
 
 **Population.** The test partition represents three days of acquisition by one team in one country with one model of telephone. The replication collection originates from the same institution. The intervals quantify the variation between bursts of photographs. They do not include the variation between regions, seasons, cultivars or devices, which the comparison of the two collections shows to be larger.
 
-**Reference labels.** The labels were assigned by visual inspection and were not confirmed in a laboratory. In the second collection, four sets of near-duplicates carry two labels, and the results of Section 8.4 indicate that its blight labels do not correspond to the same appearance as those of the other two data sets. The study cannot determine whether this difference results from errors in the labels, from other stages or strains of the disease, or from another cause of the damage. The accuracy on the second collection for the two blights is therefore not a reliable estimate of the diagnostic accuracy, and the replication of the hypotheses is affected in the same way.
+**Reference labels.** According to the publication on the first collection, plant pathologists verified its classes, and the origin of the labels of the second collection is not documented. No label was confirmed in a laboratory. In the second collection, four sets of near-duplicates carry two labels, and the results of Section 8.4 indicate that its blight labels do not correspond to the same appearance as those of the other two data sets. The study cannot determine whether this difference results from errors in the labels, from other stages or strains of the disease, or from another cause of the damage. The accuracy on the second collection for the two blights is therefore not a reliable estimate of the diagnostic accuracy, and the replication of the hypotheses is affected in the same way. An independent adjudication of the labels by plant pathologists is [prepared](labels.md) and has not been performed.
 
 **Confounding of the healthy class.** The two blights are matched by day. The healthy leaves were photographed on other days and at a closer distance. A classifier that was trained on PlantVillage cannot have learned this association, but a property of the framing can still favour or disfavour the healthy class. The recall of the healthy class is therefore less conclusive than the comparison of the two blights.
 
-**Precision.** The test partition contains 210 bursts. A difference of less than about nine percentage points between two methods can remain undetected. The sensitivity analyses evaluate many variants on the same test partition. They are descriptive, and their extreme values are subject to selection.
+**Severity and acquisition.** The severity of the disease is not annotated in the field collections. A difference between two groups of photographs can result from the severity, from the circumstances of the acquisition or from both, and Section 11.6 shows that these circumstances separate the classes. The study cannot attribute the errors to one of them.
+
+**Sampling model.** The guarantees assume that acquisition groups are independent and that the groups of one day and class represent the photographs that could have been taken then. The partitions were assigned at random within these strata, which does not verify the assumption. The certificates depend on the random draw of the calibration photographs, as Section 8.5 quantifies.
+
+**Precision.** The test partition contains 210 bursts. It is too small to establish the non-inferiority of the recall of a class at the margin of 5 points unless the recall improves, as the [external criteria](promotion.md) explain. A difference of less than about nine percentage points between two methods can remain undetected. The sensitivity analyses evaluate many variants on the same test partition. They are descriptive, and their extreme values are subject to selection.
 
 **Exploratory analyses.** The division of the task, the references with labels of the second collection and the evaluation of the alignment with equal class shares on the second collection were added after the first results were known. They generate hypotheses and do not confirm them. An alignment with equal class shares requires knowledge of the class proportions of the target, which is not available in the intended application.
 
@@ -540,9 +655,9 @@ The loss in the first collection is mainly a transfer gap. A linear classifier w
 
 The two field collections are not consistent with each other. All methods detect diseased leaves in the second collection with more than random accuracy, and all of them assign the blights in contradiction to the reference labels, including classifiers that were trained with field labels of the first collection. A conclusion about the diagnostic accuracy that is based on one public collection can therefore depend on the labelling of this collection.
 
-Reliability guarantees hold for the population on which they were calibrated. The certified threshold satisfied its risk limit on the collection from which its calibration groups were drawn and violated it on the second. Calibration on PlantVillage was not informative for either. A deployment in a new region therefore requires a labelled calibration sample from that region, and the detection of a shift by the monitor indicates that such a sample is needed.
+Reliability guarantees hold for the population on which they were calibrated. The certified threshold satisfied its risk limit on the collection from which its calibration groups were drawn and violated it on the second. Calibration on PlantVillage was not informative for either. A novelty test with a reference from the first collection recognizes most diseased leaves of the second as unfamiliar, so a change of the population can be detected without labels, and the remaining answers are nevertheless too often wrong. A deployment in a new region therefore requires a labelled calibration sample from that region, and the detection of a shift by the monitor indicates that such a sample is needed.
 
-The served model is not replaced, and its use for diagnosis in the field is not supported. Further progress requires field photographs whose disease was confirmed in a laboratory, from several regions and seasons, with all classes photographed on the same days and at the same distance.
+The served model is not replaced. The registry refuses its release for the field, and its use for diagnosis in the field is not supported. Further progress requires field photographs whose disease was confirmed in a laboratory, from several regions and seasons, with all classes photographed on the same days and at the same distance.
 
 ## 15. Reproducibility appendix
 
@@ -557,9 +672,9 @@ python -m potato_leaf.shift.tables
 pytest tests/test_research.py
 ```
 
-The command `python -m potato_leaf.shift.manifest --verify` additionally rebuilds the manifest of the field photographs from the published archives, which it reads one after the other. The workflow `Research` performs the same steps on machines of GitHub, and the committed results were generated by it.
+The command `python -m potato_leaf.shift.manifest --verify` additionally rebuilds the manifest of the field photographs from the published archives, which it reads one after the other. The workflow `Research` performs the same steps on machines of GitHub, and the committed results were generated by it. At its end it compares the new probabilities and conclusions with the committed ones, and it reports an error if a classifier assigns more than 1% of the photographs to another class, or if the result of a hypothesis test, of an external criterion or of the registry differs.
 
-The probabilities that every method assigns to every photograph are stored in `research/results/parts`. All tables, intervals, tests and figures of this report are computed from these files and do not require the photographs or the networks. The tests recompute every result from the stored probabilities and compare each table of this document with it.
+The probabilities that every method assigns to every photograph are stored in `research/results/parts`. The reference values of the novelty test, the evidence of the evaluated bundles and their measured cost are stored beside them. All tables, intervals, tests and figures of this report are computed from these files and do not require the photographs or the networks. The tests recompute every result from the stored probabilities and compare each table of this document with it.
 
 | Network | Processor | Features of all images (min) | Fits and evaluations (min) | Peak memory (MB) | Largest difference between ONNX and PyTorch |
 |---|---|---|---|---|---|

@@ -2,7 +2,9 @@
 
 import json
 import re
+import shutil
 
+import compare_study
 import numpy as np
 import pytest
 
@@ -140,9 +142,14 @@ def test_the_other_documents_quote_the_study(results):
     for name in tables.COLLECTIONS:
         assert f"{tables.percent(limit[name]['risk'])}%" in readme
         assert f"{tables.percent(results['novelty']['mobilenet'][name]['0.01'])}%" in readme
+        policy = results["operation"][served]["policies"]
+        assert f"{tables.percent(policy['novelty, field'][name]['coverage']['value'])}%" in readme
         row = [tables.interval(matrix[served][name]["interval"]), *map(tables.percent, matrix[served][name]["recall"])]
         assert " | ".join(row) in (ROOT / "docs/model_card.md").read_text(encoding="utf-8")
         assert tables.percent(matrix[served][name]["interval"]["value"]) in (ROOT / "docs/report.md").read_text("utf-8")
+    both = results["operation"][served]["policies"]["novelty, field, and threshold"]["replication"]
+    risk, coverage = (tables.percent(both[k]["value"]) for k in ("risk", "coverage"))
+    assert f"the risk on the second collection is {risk}% for the {coverage}% of its photographs" in readme
 
 
 @STUDIED
@@ -153,3 +160,30 @@ def test_the_baseline_and_the_study_describe_the_same_model(results):
     assert served == pytest.approx(evaluation["field"]["network, all versions"]["accuracy"]["value"], abs=1e-4)
     rejected = results["novelty"]["mobilenet"]["plantdoc"]["0.01"]
     assert rejected == pytest.approx(evaluation["monitor"]["flagged"]["field"], abs=0.02)
+
+
+@STUDIED
+def test_a_complete_run_is_compared_with_the_stored_results(tmp_path, monkeypatch, capsys):
+    """The script of the workflow `Research` accepts equal results and refuses changed answers and conclusions."""
+    shutil.copytree(compare_study.RESULTS, tmp_path / "results")
+    stored = compare_study.RESULTS
+    monkeypatch.setattr(compare_study, "committed", lambda name: (stored / name).read_bytes())
+    monkeypatch.setattr(compare_study, "RESULTS", tmp_path / "results")
+    compare_study.main()
+    assert "All conclusions agree" in capsys.readouterr().out
+    path = tmp_path / "results/promotion.json"
+    content = path.read_text(encoding="utf-8")
+    changed = json.loads(content)
+    changed["checks"][0]["passed"] = not changed["checks"][0]["passed"]
+    path.write_text(json.dumps(changed), encoding="utf-8")
+    with pytest.raises(SystemExit, match="Another conclusion, external criteria"):
+        compare_study.main()
+    path.write_text(content, encoding="utf-8")
+    path = tmp_path / "results/parts/resnet50.npz"
+    with np.load(path) as arrays:
+        content = dict(arrays)
+    name = "resnet50/original/none/linear/target"
+    content[name] = np.roll(content[name], 1, axis=1)
+    np.savez(path, **content)
+    with pytest.raises(SystemExit, match=f"{name}: .* have another class"):
+        compare_study.main()
