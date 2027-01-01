@@ -155,9 +155,9 @@ def test_release_reject_and_rollback(registry, tmp_path):
     assert not registry.propose(second, evidence(0.965), RULES).release
     assert registry.state().served == version(first)
     assert registry.propose(third, evidence(0.985), RULES).release
-    assert (tmp_path / ".env").read_text() == f"MODEL={version(third)}\n"
+    assert (tmp_path / ".env").read_text() == f"MODEL={version(third)}\nSCOPE=laboratory\n"
     assert registry.rollback("complaints from users") == version(first)
-    assert (tmp_path / ".env").read_text() == f"MODEL={version(first)}\n"
+    assert (tmp_path / ".env").read_text() == f"MODEL={version(first)}\nSCOPE=laboratory\n"
     with pytest.raises(Refused, match="withdrawn"):
         registry.propose(third, evidence(0.985), RULES)
     events = registry.events()
@@ -253,7 +253,8 @@ def test_an_unreachable_registry_is_refused(tmp_path):
 def test_command_line(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(release, "REGISTRY", tmp_path / "registry")
     monkeypatch.setattr(release, "ROOT", tmp_path)
-    monkeypatch.setattr(release.Registry.__init__, "__defaults__", (tmp_path / "registry", tmp_path / ".env", MANIFEST))
+    defaults = (tmp_path / "registry", tmp_path / ".env", *release.Registry.__init__.__defaults__[2:])
+    monkeypatch.setattr(release.Registry.__init__, "__defaults__", defaults)
     evidence().save(tmp_path / "e.npz")
     propose = ["propose", "--bundle", str(make_bundle(tmp_path, 1)), "--evidence", str(tmp_path / "e.npz")]
     assert main(["rollback", "--reason", "x"]) == 2
@@ -358,12 +359,13 @@ class RegistryMachine(RuleBasedStateMachine):
     def history_and_pointer_agree(self):
         state = self.registry.state()
         assert state.served == (self.served[-1] if self.served else None)
-        assert state.withdrawn == self.withdrawn
+        assert state.withdrawn == {(model, "laboratory") for model in self.withdrawn}
         assert not self.withdrawn & set(self.served)
         if self.served:
             self.registry.verify(state.served)
             self.registry.evidence(state.served)
-            assert self.registry.pointer.read_text() == f"MODEL={state.served}\n"
+            assert self.registry.pointer.read_text() == f"MODEL={state.served}\nSCOPE=laboratory\n"
+            assert json.loads(self.registry.clearance.read_text())["model"] == state.served
         lines = [json.dumps(e) for e in self.registry.events()]
         assert lines[: len(self.lines)] == self.lines, "The history changed instead of growing."
         self.lines = lines

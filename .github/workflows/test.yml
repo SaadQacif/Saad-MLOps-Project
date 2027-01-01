@@ -60,6 +60,12 @@ jobs:
           docker compose --profile tracking up -d --wait --wait-timeout 120
       - name: Compare the served answers with the evaluated model
         run: python tests/check_container.py http://localhost:8000 --app
+      - name: The container refuses the field without a release for it
+        run: |
+          image="potato-leaf-api:$(sed -n s/^MODEL=//p .env)"
+          if docker run --rm -e POTATO_LEAF_SCOPE=field -e POTATO_LEAF_ADMIN_PORT= "$image" \
+            python -c "from potato_leaf.predict import Predictor; Predictor()" 2> refusal.txt; then exit 1; fi
+          grep "has not released model" refusal.txt
       - name: Short load test
         run: python tests/benchmark.py http://localhost:8000 --seconds 5
       - name: Record the experiments and the release in MLflow
@@ -71,7 +77,7 @@ jobs:
         run: |
           docker compose --profile tracking down
           kind create cluster --name potato-leaf --config tests/kind.yaml --wait 180s
-          python tests/check_kubernetes.py "$(cut -d= -f2 .env)"
+          python tests/check_kubernetes.py "$(sed -n s/^MODEL=//p .env)"
       - name: Keep the page
         run: tar -cf page.tar -C site .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -82,7 +88,7 @@ jobs:
       - name: Pack the tested images and the released model
         if: inputs.keep
         run: |
-          mkdir tested && model=$(cut -d= -f2 .env) && echo "$model" > tested/model
+          mkdir tested && model=$(sed -n s/^MODEL=//p .env) && echo "$model" > tested/model
           docker save "potato-leaf-api:$model" potato-leaf-app:2.1.0 potato-leaf-mlflow:2.1.0 | zstd -q -T0 -o tested/images.tar.zst
           tar -czf "tested/potato-leaf-model-$model.tar.gz" -C registry models/"$model" history.jsonl
           cp results/evaluation.json results/release.json tested/

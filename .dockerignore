@@ -5,3 +5,4 @@
 !params.yaml
 !src/potato_leaf/*.py
 !registry/models
+!registry/served.json

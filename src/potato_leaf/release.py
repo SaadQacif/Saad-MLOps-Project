@@ -1,6 +1,7 @@
 """Decides which model is served and keeps the record of every decision.
 
     python -m potato_leaf.release propose               compare the new model with the served one
+                                                        (--scope field --photographs FOLDER for use on farms)
     python -m potato_leaf.release rollback --reason ..  go back to the model served before
     python -m potato_leaf.release status                show the served model and the history
                                                         (--accept-history after a lost checkpoint)
@@ -15,6 +16,7 @@ import csv
 import json
 import os
 import shutil
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -25,10 +27,12 @@ from . import CLASSES
 from .bets import e_value
 from .config import BUNDLE, EVIDENCE, MANIFEST, REGISTRY, ROOT, fingerprint, load_params, source
 from .predict import BundleError, checksum, read_bundle
+from .scope import FIELD, LABORATORY, SCOPES
 
 CONDITIONS = ("color", "swapped_test", "rotated", "darker", "blurred")
 
 
+TARGETS, LIMITS = ROOT / "research/data/targets.csv", ROOT / "research/params.yaml"  # what a use in the field needs
 ACCEPT = "Compare it with another record, such as MLflow, and then run `status --accept-history`."
 
 
@@ -150,26 +154,63 @@ def decide(new, served, rules, proposal=1):
 
 @dataclass(frozen=True)
 class State:
+    """A release names a model and the scope in which it may be used, and both together count as one entry."""
+
     served: str | None = None
-    earlier: tuple = ()  # models that a rollback can return to, oldest first
+    scope: str = LABORATORY
+    earlier: tuple = ()  # releases that a rollback can return to, oldest first
     withdrawn: frozenset = frozenset()
+
+    def refusal(self, model, scope):
+        """Why this model cannot be released in this scope, or None."""
+        if (model, scope) == (self.served, self.scope):
+            return f"Model {model} is already served."
+        if {(model, scope), (model, LABORATORY)} & self.withdrawn:
+            return f"Model {model} was withdrawn by a rollback."
+        if self.served and (self.scope, scope) == (FIELD, LABORATORY):
+            return "A model for the field is served. Only a release for the field or a rollback can replace it."
+        return None
+
+
+def external_record(event):
+    """What the release of a model for the field has to state about its evaluation on field photographs."""
+    record = event.get("external")
+    if not isinstance(record, dict) or not {"evidence", "threshold", "manifest", "proposal"} <= set(record):
+        raise Refused(f"The history releases {event['model']} for the field without evidence from the field.")
+    return record
 
 
 def replay(events):
     """The state after a list of events. An event that the rules do not allow stops the replay."""
-    state = State()
+    state, evaluated = State(), Counter()
     for event in events:
-        action, model = event["action"], event["model"]
+        action, model, scope = event["action"], event["model"], event.get("scope", LABORATORY)
+        if scope not in SCOPES:
+            raise Refused(f"The history holds an unknown scope, {scope!r}.")
+        if "external" in event:
+            manifest = event["external"].get("manifest")
+            evaluated[manifest] += 1
+            if event["external"].get("proposal") != evaluated[manifest]:
+                raise Refused("The history miscounts the evaluations on the same field photographs.")
         if action == "release":
-            if model == state.served or model in state.withdrawn:
-                raise Refused(f"The history releases {model}, which was served or withdrawn at the time.")
-            earlier = tuple(m for m in state.earlier if m != model)
-            earlier += (state.served,) if state.served else ()
-            state = State(model, earlier, state.withdrawn)
+            if reason := state.refusal(model, scope):
+                raise Refused(f"The history holds a release that the rules do not allow. {reason}")
+            if event["replaces"] != state.served:
+                raise Refused(f"The history releases {model} in place of a model that was not served.")
+            if scope == FIELD:
+                external_record(event)
+                other = event["replaces"] not in (None, model)
+                if other != bool(event["external"].get("compared_with")):
+                    raise Refused(f"The history releases {model} for the field without the comparison that it needs.")
+            earlier = tuple(e for e in state.earlier if e != (model, scope))
+            earlier += ((state.served, state.scope),) if state.served else ()
+            state = State(model, scope, earlier, state.withdrawn)
         elif action == "rollback":
-            if not state.earlier or model != state.earlier[-1]:
+            if not state.earlier or (model, scope) != state.earlier[-1]:
                 raise Refused("The history holds a rollback with no model to return to.")
-            state = State(model, state.earlier[:-1], state.withdrawn | {state.served})
+            # a model that leaves the service is withdrawn completely, and one that stays loses the wider scope
+            gone = {(state.served, state.scope)} | ({(state.served, LABORATORY)} if model != state.served else set())
+            state = State(model, scope, state.earlier[:-1], state.withdrawn | gone)
         elif action != "reject":
             raise Refused(f"The history holds an unknown action, {action!r}.")
     return state
@@ -191,15 +232,19 @@ class Registry:
     The history alone defines which model is served. Each line holds its own checksum and the one of the
     line before it, so an edited line or a gap is noticed. A chain that ends too early still looks whole, so
     `checkpoint`, a file outside the folder, remembers how far the history had come. `pointer` repeats the
-    served model for Docker Compose.
+    served model and its scope for Docker Compose, and `clearance` the line of its release for the service.
+
+    `manifest` lists the photographs from the laboratory. `targets` lists the ones from the field, and `limits` is the
+    file with the external criteria. Both belong to the registry, so a proposal cannot bring easier ones.
     """
 
-    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST):
+    def __init__(self, folder=REGISTRY, pointer=None, manifest=MANIFEST, targets=TARGETS, limits=LIMITS):
         self.folder = Path(folder)
         self.history = self.folder / "history.jsonl"
         self.pointer = Path(pointer or ROOT / ".env")
         self.checkpoint = self.pointer.with_name(".release-checkpoint")
-        self.manifest = manifest
+        self.clearance = self.folder / "served.json"
+        self.manifest, self.targets, self.limits = manifest, targets, limits
 
     @contextlib.contextmanager
     def lock(self):
@@ -265,19 +310,30 @@ class Registry:
         write(self.history, "".join(json.dumps(e) + "\n" for e in events))
 
     def point(self):
-        """Repeat the end of the history in the two files outside. Safe to run again after an interruption."""
+        """Repeat the end of the history in the files outside it. Safe to run again after an interruption."""
         events = self.events()
         if events:
             self.mark(events)
-        if served := replay(events).served:
-            write(self.pointer, f"MODEL={served}\n")
+        state = replay(events)
+        if state.served:
+            event = self.release_of(state.served, state.scope)
+            self.check_external(event)
+            write(self.clearance, json.dumps(event) + "\n")
+            write(self.pointer, f"MODEL={state.served}\nSCOPE={state.scope}\n")
 
     def bundle(self, model):
         return self.folder / "models" / model
 
-    def release_of(self, model):
-        """The latest event that released this model, or None."""
-        return next((e for e in reversed(self.events()) if (e["action"], e["model"]) == ("release", model)), None)
+    def release_of(self, model, scope=None):
+        """The latest event that released this model, in the given scope or in any, or None."""
+        return next(
+            (
+                e
+                for e in reversed(self.events())
+                if (e["action"], e["model"]) == ("release", model) and scope in (None, e.get("scope", LABORATORY))
+            ),
+            None,
+        )
 
     def verify(self, model):
         """Return the description of a stored model. Refuse a copy that is damaged, or is another model."""
@@ -292,6 +348,28 @@ class Registry:
         if event and event["bundle"] != description:
             raise Refused(f"The description of model {model} is not the one that was released.")
         return info
+
+    def check_external(self, event):
+        """Repeat the decision of a release for the field from the stored evidence, and refuse another outcome."""
+        if event.get("scope", LABORATORY) != FIELD:
+            return
+        from .shift import gate
+
+        record, folder = external_record(event), self.folder / "evidence"
+        new = gate.External.load(folder, record["evidence"])
+        served = gate.External.load(folder, record["compared_with"]) if record.get("compared_with") else None
+        if (new.model, new.bundle, new.manifest) != (event["model"], event["bundle"], record["manifest"]):
+            raise Refused(f"The external evidence of model {event['model']} belongs to another model or manifest.")
+        if served and served.model != event["replaces"]:
+            raise Refused(f"Model {event['model']} was compared with {served.model}, not with the served model.")
+        if easier := gate.easier(new.rules, load_params(self.limits)["promotion"]):
+            raise Refused(f"Model {event['model']} was released under easier limits than today: {', '.join(easier)}.")
+        manifest = folder / f"{record['manifest']}.csv"
+        if not manifest.exists() or checksum(manifest) != record["manifest"]:
+            raise Refused("The stored manifest of the field photographs is missing or was changed.")
+        decision, threshold = gate.decide(new, served, new.rules, manifest, record["proposal"])
+        if not decision.release or threshold != record["threshold"]:
+            raise Refused(f"The stored evidence does not support the release of model {event['model']} for the field.")
 
     def store(self, bundle, model):
         """Copy a bundle into the registry and return the checksum of its description."""
@@ -341,29 +419,60 @@ class Registry:
         if evidence.leaves.tolist() != list(labels) or evidence.labels.tolist() != list(labels.values()):
             raise Refused("The leaves or classes of the evidence differ from the manifest.")
 
-    def propose(self, bundle, evidence, rules):
-        """Release or reject a new model. Any error leaves the served model as it was."""
+    def propose(self, bundle, evidence, rules, photographs=None):
+        """Release or reject a new model. Any error leaves the served model as it was.
+
+        Without `photographs`, the release holds for the laboratory. With `photographs`, the folder of the field
+        photographs, the registry also measures the model on them itself, and a release holds for the field. No
+        measurement from outside is accepted. The served model can be proposed for the field as well.
+        """
         with self.lock(), unchanged_on_error():
-            info = read_bundle(bundle)
-            model = info["version"]
-            self.check_evidence(evidence, info)
-            state = self.state()
-            if model == state.served:
-                raise Refused(f"Model {model} is already served.")
-            if model in state.withdrawn:
-                raise Refused(f"Model {model} was withdrawn by a rollback.")
+            info, scope = read_bundle(bundle), FIELD if photographs else LABORATORY
+            model, state, events = info["version"], self.state(), self.events()
+            if reason := state.refusal(model, scope):
+                raise Refused(reason)
             if state.served:
                 self.verify(state.served)
-            proposal = 1 + sum(e.get("protocol") == evidence.protocol for e in self.events())
-            decision = decide(evidence, self.evidence(state.served) if state.served else None, rules, proposal)
-            event = {"action": "reject", "model": model, "replaces": state.served, "failed": decision.failed}
-            event |= {"protocol": evidence.protocol, "proposal": proposal}
+            if model == state.served:  # its release for the laboratory rests on this evidence
+                evidence = self.evidence(model)
+            self.check_evidence(evidence, info)
+            proposal = 1 + sum(e.get("protocol") == evidence.protocol for e in events)
+            event = {"action": "reject", "model": model, "replaces": state.served}
+            if model == state.served:
+                decision = Decision(True)
+            else:
+                before = self.evidence(state.served) if state.served else None
+                decision = decide(evidence, before, rules, proposal)
+                event |= {"protocol": evidence.protocol, "proposal": proposal}
+            if scope == FIELD:
+                event["scope"] = FIELD
+                if decision.release:
+                    decision, event["external"] = self.measure(bundle, model, state, events, photographs)
+            event["failed"] = decision.failed
             if decision.release:
                 event |= {"action": "release", "bundle": self.store(bundle, model)}
                 event |= {"evidence": self.store_evidence(evidence)}
+                self.check_external(event)
             self.record(event)
             self.point()
             return decision
+
+    def measure(self, bundle, model, state, events, photographs):
+        """Measure the model on the field photographs and decide. The evidence and the manifest are kept in any case."""
+        from .shift import gate
+        from .shift.measure import Field, measure
+
+        field, folder = Field(photographs, self.targets, self.limits), self.folder / "evidence"
+        folder.mkdir(parents=True, exist_ok=True)
+        other = state.served if state.served != model else None
+        new = measure(bundle, field)
+        served = measure(self.bundle(other), field) if other else None
+        proposal = 1 + sum(e.get("external", {}).get("manifest") == new.manifest for e in events)
+        decision, threshold = gate.decide(new, served, field.rules, field.manifest, proposal)
+        shutil.copyfile(field.manifest, folder / f"{new.manifest}.csv")
+        record = {"evidence": new.save(folder), "compared_with": served.save(folder) if served else None}
+        record |= {"manifest": new.manifest, "threshold": threshold, "proposal": proposal, "checks": decision.checks}
+        return decision, record
 
     def rollback(self, reason):
         """Serve the model that was served before and withdraw the present one for good."""
@@ -371,10 +480,13 @@ class Registry:
             state = self.state()
             if not state.earlier:
                 raise Refused("There is no earlier model to return to.")
-            self.verify(state.earlier[-1])
-            self.record({"action": "rollback", "model": state.earlier[-1], "replaces": state.served, "reason": reason})
+            model, scope = state.earlier[-1]
+            self.verify(model)
+            self.check_external(self.release_of(model, scope))
+            event = {"action": "rollback", "model": model, "replaces": state.served, "reason": reason}
+            self.record(event | ({"scope": scope} if scope != LABORATORY else {}))
             self.point()
-            return state.earlier[-1]
+            return model
 
 
 @contextlib.contextmanager
@@ -393,6 +505,8 @@ def main(argv=None):
     propose = commands.add_parser("propose")
     propose.add_argument("--bundle", type=Path, default=BUNDLE)
     propose.add_argument("--evidence", type=Path, default=EVIDENCE / "released.npz")
+    propose.add_argument("--scope", choices=SCOPES, default=LABORATORY)
+    propose.add_argument("--photographs", type=Path, default=ROOT / "research/photographs")
     commands.add_parser("rollback").add_argument("--reason", required=True)
     commands.add_parser("status").add_argument(
         "--accept-history", action="store_true", help="trust the history as it is and write a new checkpoint"
@@ -401,10 +515,14 @@ def main(argv=None):
     registry = Registry()
     try:
         if args.command == "propose":
-            decision = registry.propose(args.bundle, Evidence.load(args.evidence), load_params()["release"])
+            photographs = args.photographs if args.scope == FIELD else None
+            evidence, rules = Evidence.load(args.evidence), load_params()["release"]
+            decision = registry.propose(args.bundle, evidence, rules, photographs)
             for c in decision.checks:
-                print(f"{'pass' if c['passed'] else 'FAIL'}  {c['check']}  (evidence {c['evidence']:.3g})")
-            print("released" if decision.release else "rejected", "| serving", registry.state().served)
+                found = f"evidence {c['evidence']:.3g}" if "evidence" in c else f"{c['value']} of {c['limit']}"
+                print(f"{'pass' if c['passed'] else 'FAIL'}  {c['check']}  ({found})")
+            state = registry.state()
+            print("released" if decision.release else "rejected", "| serving", state.served, "| scope", state.scope)
             return 0 if decision.release else 1
         if args.command == "rollback":
             print("serving", registry.rollback(args.reason))
@@ -413,8 +531,10 @@ def main(argv=None):
             registry.mark(registry.chain())
         registry.point()
         for event in registry.events():
-            print(event["time"], event["action"], event["model"], event.get("reason") or "; ".join(event["failed"]))
-        print("serving", registry.state().served)
+            why = event.get("reason") or "; ".join(event["failed"])
+            print(event["time"], event["action"], event["model"], event.get("scope", LABORATORY), why)
+        state = registry.state()
+        print("scope", state.scope, "| serving", state.served)
         return 0
     except Refused as error:
         print(f"nothing changed: {error}")

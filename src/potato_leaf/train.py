@@ -17,6 +17,29 @@ from .predict import FILES, checksum, drawn_leaf, identity
 from .recipes import recipes
 
 
+def write_bundle(folder, backbone, fitted, served, familiar, about):
+    """Write the files of a model and bundle.json, which names it after its content.
+
+    `fitted` holds the classifiers by kind, `served` is the kind that answers, and `about` says how they were trained.
+    """
+    folder = Path(folder)
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    shutil.copy(backbone, folder / "backbone.onnx")
+    fitted[served].save(folder / "classifier.npz")
+    others = {kind: f"{kind}.npz" for kind in fitted if kind != served}
+    for kind, file in others.items():
+        fitted[kind].save(folder / file)
+    familiar.save(folder / "novelty.npz")
+    answer = fitted[served].probabilities(Embedder(backbone)(preprocess(drawn_leaf())[None]))[0]
+    info = {"classifier": served, "others": others, "classes": CLASSES, "manifest_sha256": checksum(MANIFEST)} | about
+    info |= {"test_card": answer.tolist()}
+    info |= {"sha256": {file: checksum(folder / file) for file in (*FILES, *others.values())}}
+    info = {"version": identity(info), **info}
+    (folder / "bundle.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
+    return info
+
+
 def build(folder=BUNDLE, name="released"):
     """Fit one recipe on all leaves and write its bundle, with the other kinds of classifier beside it."""
     params = load_params()
@@ -28,24 +51,8 @@ def build(folder=BUNDLE, name="released"):
 
     rows = stack(data, recipe.versions, np.arange(len(labels)), labels, leaves)
     fitted = {kind: fit(kind, *rows, recipe.settings, train["seed"]) for kind in KINDS}
-    familiar = fit_novelty(data["color"], leaves, novelty, train["seed"])
-
-    folder = Path(folder)
-    shutil.rmtree(folder, ignore_errors=True)
-    folder.mkdir(parents=True)
-    shutil.copy(BACKBONE, folder / "backbone.onnx")
-    fitted[recipe.classifier].save(folder / "classifier.npz")
-    others = {kind: f"{kind}.npz" for kind in KINDS if kind != recipe.classifier}
-    for kind, file in others.items():
-        fitted[kind].save(folder / file)
-    familiar.save(folder / "novelty.npz")
-    sums = {file: checksum(folder / file) for file in (*FILES, *others.values())}
-    answer = fitted[recipe.classifier].probabilities(Embedder(BACKBONE)(preprocess(drawn_leaf())[None]))[0]
-    info = {
+    about = {
         "recipe": recipe.identity,
-        "classifier": recipe.classifier,
-        "others": others,
-        "classes": CLASSES,
         "false_alarm": novelty["false_alarm"],
         "settings": recipe.settings,
         "photographs": len(labels),
@@ -54,13 +61,9 @@ def build(folder=BUNDLE, name="released"):
         "data": {k: params["data"][k] for k in ("source", "commit")},
         "backbone": params["backbone"]["name"],
         "licence": "CC BY-SA 3.0, as the training photographs",
-        "manifest_sha256": checksum(MANIFEST),
-        "test_card": answer.tolist(),
-        "sha256": sums,
     }
-    info = {"version": identity(info), **info}
-    (folder / "bundle.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
-    return info
+    familiar = fit_novelty(data["color"], leaves, novelty, train["seed"])
+    return write_bundle(folder, BACKBONE, fitted, recipe.classifier, familiar, about)
 
 
 if __name__ == "__main__":

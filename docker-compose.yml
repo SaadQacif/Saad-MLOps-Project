@@ -1,5 +1,5 @@
 # `docker compose up --build` starts the service, the web app and Prometheus. `python -m potato_leaf.release`
-# writes the served model to .env, which Compose reads. `docker compose up --build mlflow` starts the
+# writes the served model and its scope to .env, which Compose reads. `docker compose up --build mlflow` starts the
 # server for `python -m potato_leaf.track`. Prometheus, MLflow and port 9000 of the service, which gives its
 # health and its metrics, have no login and answer on this machine only.
 x-hardened: &hardened
@@ -16,7 +16,7 @@ services:
     build: { context: ., target: api, args: { MODEL: "${MODEL:?release a model first}" } }
     image: potato-leaf-api:${MODEL}
     mem_limit: 1536m # docs/operations.md adds up what the largest uploads need
-    environment: [POTATO_LEAF_TOKEN]
+    environment: { POTATO_LEAF_TOKEN: , POTATO_LEAF_SCOPE: "${SCOPE:-laboratory}" }
     ports: ["8000:8000", "127.0.0.1:9000:9000"]
     volumes: ["log:/srv/log"]
     networks: { default: { aliases: [potato-leaf-metrics] } }

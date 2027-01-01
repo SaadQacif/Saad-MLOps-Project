@@ -94,8 +94,9 @@ def test_answer_has_the_documented_fields(client, leaf):
     answer = send(http, encode(leaf[0]))
     assert answer.status_code == 200
     body = answer.get_json()
-    fields = {"id", "label", "probabilities", "familiarity", "familiar", "familiarity_bound", "model", "others"}
-    assert set(body) == fields
+    fields = {"id", "label", "probabilities", "familiarity", "familiar", "familiarity_bound", "answered", "model"}
+    assert set(body) == fields | {"others"}
+    assert body["answered"] == body["familiar"]  # in the laboratory, only the novelty test withholds a diagnosis
     assert body["familiarity"] < body["familiarity_bound"] <= 1
     assert abs(sum(body["probabilities"].values()) - 1) < 1e-6
     assert body["label"] in CLASSES
@@ -186,7 +187,7 @@ def test_a_full_service_answers_at_once_that_it_is_busy(predictor, leaf, tmp_pat
     started, finish = threading.Event(), threading.Event()
 
     class Slow:
-        version, classes, others = predictor.version, predictor.classes, predictor.others
+        version, scope, classes, others = predictor.version, predictor.scope, predictor.classes, predictor.others
 
         def __call__(self, images):
             started.set()
@@ -212,7 +213,7 @@ def test_a_full_service_answers_at_once_that_it_is_busy(predictor, leaf, tmp_pat
 
 def test_an_error_inside_the_model_is_counted_and_frees_its_slot(predictor, leaf, tmp_path):
     class Broken:
-        version, classes, others = predictor.version, predictor.classes, predictor.others
+        version, scope, classes, others = predictor.version, predictor.scope, predictor.classes, predictor.others
 
         def __call__(self, images):
             raise RuntimeError("the model failed")
@@ -233,7 +234,7 @@ def test_answers_continue_when_the_log_cannot_be_written(predictor, leaf, tmp_pa
 
 def test_disagreement_between_the_classifiers_is_counted(predictor, leaf, tmp_path):
     class Divided:
-        version, classes, others = predictor.version, predictor.classes, predictor.others
+        version, scope, classes, others = predictor.version, predictor.scope, predictor.classes, predictor.others
 
         def __call__(self, images):
             (answer,) = predictor(images)

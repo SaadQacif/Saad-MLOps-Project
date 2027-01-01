@@ -8,7 +8,9 @@ Settings come from the environment. POTATO_LEAF_LOG is the file that receives on
 or "-" for the standard output. POTATO_LEAF_TOKEN, when set, has to be sent as a bearer token with
 every photograph. POTATO_LEAF_SLOTS is the number of photographs handled at the same time, and
 POTATO_LEAF_THREADS the number of processor threads for each of them. POTATO_LEAF_ADMIN_PORT opens a
-second port for /health and /metrics, which still answers when the first one is full.
+second port for /health and /metrics, which still answers when the first one is full. POTATO_LEAF_SCOPE
+is `laboratory` or `field`. In the second case the service starts only with a model that the registry
+has released for photographs from farms, and it applies the abstention threshold of that release.
 """
 
 import hmac
@@ -44,7 +46,7 @@ BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5)
 
 
 class Metrics:
-    def __init__(self, version, others):
+    def __init__(self, version, others, scope):
         self.registry = CollectorRegistry()
         ProcessCollector(registry=self.registry)
         common = {"namespace": "potato_leaf", "registry": self.registry}
@@ -57,7 +59,12 @@ class Metrics:
         self.seconds = Histogram("answer_seconds", "Time to answer", buckets=BUCKETS, **common)
         self.alarms = Counter("change_alarms", "Alarms that the photographs have changed", **common)
         self.evidence = Gauge("change_evidence", "Evidence of a change; an alarm is raised at 1", **common)
-        Gauge("model_info", "The served model", ["version"], **common).labels(version).set(1)
+        self.withheld = Counter("withheld", "Photographs without a diagnosis, by reason", ["reason"], **common)
+        Gauge("model_info", "The served model and its scope", ["version", "scope"], **common).labels(
+            version, scope
+        ).set(1)
+        for reason in ("unfamiliar", "unsure"):
+            self.withheld.labels(reason)
         for reason in ("photo", "size", "busy", "token"):
             self.refused.labels(reason)
         for kind in others:
@@ -74,7 +81,7 @@ def create_app(predictor=None, log=None, token=None, slots=None):
     token = token or os.environ.get("POTATO_LEAF_TOKEN")
     free = threading.BoundedSemaphore(int(slots or os.environ.get("POTATO_LEAF_SLOTS", 2)))
     metrics, watch, lock = (
-        Metrics(predictor.version, predictor.others),
+        Metrics(predictor.version, predictor.others, predictor.scope),
         Watch(load_params()["monitor"]["mean_run"]),
         threading.Lock(),
     )
@@ -125,6 +132,8 @@ def create_app(predictor=None, log=None, token=None, slots=None):
         answer = {"id": uuid.uuid4().hex, **result}
         metrics.seconds.observe(time.perf_counter() - start)
         metrics.answers.labels(result["label"], str(result["familiar"]).lower()).inc()
+        if not result["answered"]:
+            metrics.withheld.labels("unsure" if result["familiar"] else "unfamiliar").inc()
         for kind, probabilities in result["others"].items():
             if max(probabilities, key=probabilities.get) != result["label"]:
                 metrics.disagreements.labels(kind).inc()
@@ -135,7 +144,8 @@ def create_app(predictor=None, log=None, token=None, slots=None):
     def health():
         stuck = any(time.monotonic() - start > STUCK for start in list(in_work.values()))
         status = "stuck" if stuck else "ok"
-        return jsonify(status=status, model=predictor.version, classes=predictor.classes), 503 if stuck else 200
+        about = {"model": predictor.version, "scope": predictor.scope, "classes": predictor.classes}
+        return jsonify(status=status, **about), 503 if stuck else 200
 
     @app.get("/metrics")
     def show_metrics():

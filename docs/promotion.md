@@ -1,6 +1,6 @@
 # Statistical model promotion
 
-The served model is changed only by `python -m potato_leaf.release`. The command compares a candidate with the served model, appends the decision to a history that is linked by checksums, and records the identifier of the served model for the container build. This page defines the decision rules. `tests/test_release.py` verifies them on random sequences of releases, rejections, rollbacks and disk failures. For a model that is intended for photographs from the field, the study on domain shift defines [external criteria](research/promotion.md) that apply in addition.
+The served model is changed only by `python -m potato_leaf.release`. The command compares a candidate with the served model, appends the decision to a history that is linked by checksums, and records the identifier of the served model for the container build. This page defines the decision rules. `tests/test_release.py` verifies them on random sequences of releases, rejections, rollbacks and disk failures. Every release holds for a scope. The rules on this page release a model for the scope `laboratory`, which means photographs of single leaves on a uniform background. The scope `field`, which means photographs from farms, requires in addition the [external criteria](research/promotion.md), and the registry grants it only after it has evaluated the stored model on the field photographs itself.
 
 ## Evidence
 
@@ -34,19 +34,20 @@ The evaluated recipes include a support vector machine, a multilayer perceptron 
 
 ## State transitions
 
-A model in the registry is served, superseded, withdrawn or rejected. Four events change its state. The registry stores the state of a superseded model as `earlier`.
+A model in the registry is served in one scope, superseded, withdrawn or rejected. Five events change its state. The registry stores the state of a superseded model as `earlier`.
 
 | Event | Precondition | Effect |
 |---|---|---|
 | First release | no model is served, and the criteria of minimum performance are satisfied | the model is served |
 | Release | all criteria are satisfied relative to the served model | the model is served, and its predecessor is superseded |
+| Extension | the served model has the scope `laboratory` and satisfies the external criteria that need no comparison | the same model is served with the scope `field` |
 | Rejection | at least one criterion is not satisfied | only the history changes |
-| Rollback | a superseded model exists | the most recent superseded model is served, and the current model is withdrawn |
+| Rollback | a superseded release exists | the most recent superseded model is served in its scope, and the current release is withdrawn |
 
-All other requests are refused without any change of state. This includes evidence with missing or impossible values, evidence of another recipe, protocol, leaf or class, a file that does not match its checksum, a bundle whose identifier does not follow from its content, a stored copy that belongs to another model, a model that is already served, a withdrawn model, and a registry that is locked, corrupted or unreachable. The service does not access the registry at run time and continues with its model in all of these cases.
+All other requests are refused without any change of state. This includes evidence with missing or impossible values, evidence of another recipe, protocol, leaf or class, a file that does not match its checksum, a bundle whose identifier does not follow from its content, a stored copy that belongs to another model, a model that is already served in the requested scope, a withdrawn model, a release for the laboratory while a model for the field is served, field photographs that are missing or different from the manifest, and a registry that is locked, corrupted or unreachable. The service does not access the registry at run time and continues with its model in all of these cases.
 
 ## Invariants and integrity limitations
 
-At most one model is served. A served model has satisfied every criterion on record, and the checksums of its files and of the evidence for its release are verified on use. A withdrawn model is never served again. The history is append-only. Each record contains its own checksum and that of its predecessor, and replaying the history reproduces the current state. The checkpoint `.release-checkpoint`, stored outside the registry, contains the number of records and the last checksum, so the removal of the most recent records is detected. MLflow stores a second copy of this checksum. After the history has been compared with another record, `status --accept-history` writes a new checkpoint.
+At most one model is served. A served model has satisfied every criterion on record, and the checksums of its files and of the evidence for its release are verified on use. A model with the scope `field` has in addition satisfied the external criteria, and the registry repeats this decision from the stored evidence at every command. A withdrawn model is never served again, and a model that returned from the field to the laboratory is not released for the field a second time. The history is append-only. Each record contains its own checksum and that of its predecessor, and replaying the history reproduces the current state. The checkpoint `.release-checkpoint`, stored outside the registry, contains the number of records and the last checksum, so the removal of the most recent records is detected. MLflow stores a second copy of this checksum. After the history has been compared with another record, `status --accept-history` writes a new checkpoint.
 
-These measures detect accidental corruption and partial manipulation. They do not protect against a party with write access to the registry, the checkpoint and MLflow, which requires storage that does not permit modification. An interrupted command leaves either the complete decision in the history or no part of it, and the next command repairs the file `.env`.
+These measures detect accidental corruption and partial manipulation. They do not protect against a party with write access to the registry, the checkpoint and MLflow, which requires storage that does not permit modification. An interrupted command leaves either the complete decision in the history or no part of it, and the next command repairs the files `.env` and `registry/served.json`, which repeat the served model for the container build.

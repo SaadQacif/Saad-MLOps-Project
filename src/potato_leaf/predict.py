@@ -19,6 +19,7 @@ from .classifiers import Classifier
 from .config import BUNDLE, fingerprint
 from .images import preprocess
 from .novelty import Novelty
+from .scope import FIELD, LABORATORY, RECORD, SCOPES, NotCleared, threshold
 
 FILES = ("backbone.onnx", "classifier.npz", "novelty.npz")  # and one file for each other classifier
 # The largest photograph of each format. A decoder needs up to 8 bytes per pixel for a JPEG and 16 for a WebP.
@@ -104,12 +105,15 @@ class Prediction:
     familiarity: float  # p-value of the photograph, small when it is unlike the training photographs
     familiar: bool
     familiarity_bound: float  # the more careful p-value that the monitor bets on
+    answered: bool  # the service gives a diagnosis: the photograph is familiar, and in the field the model is sure
     model: str
     others: dict  # what the other classifiers say about the same photograph; it never changes the answer
 
 
 class Predictor:
-    def __init__(self, folder=BUNDLE, threads=0):
+    """A bundle that is ready to answer. In the scope `field` it starts only with a release record for that scope."""
+
+    def __init__(self, folder=BUNDLE, threads=0, scope=None, record=RECORD):
         folder = Path(folder)
         self.info = read_bundle(folder)
         self.classes = tuple(self.info["classes"])
@@ -117,6 +121,15 @@ class Predictor:
         promised = os.environ.get("POTATO_LEAF_MODEL", self.version)  # the images name the model they were built for
         if promised != self.version:
             raise BundleError(f"This is model {self.version}, and model {promised} was to be served.")
+        self.scope = scope or os.environ.get("POTATO_LEAF_SCOPE") or LABORATORY
+        if self.scope not in SCOPES:
+            raise BundleError(f"The scope {self.scope} is not one of {', '.join(SCOPES)}.")
+        self.threshold = 0.0
+        if self.scope == FIELD:
+            try:
+                self.threshold = threshold(record, self.version, checksum(folder / "bundle.json"))
+            except NotCleared as error:
+                raise BundleError(str(error)) from error
         self.network = Embedder(folder / "backbone.onnx", threads)
         self.classifier = Classifier.load(folder / "classifier.npz")
         self.others = {kind: Classifier.load(folder / file) for kind, file in self.info["others"].items()}
@@ -147,6 +160,7 @@ class Predictor:
                 familiarity=float(f),
                 familiar=bool(f >= self.info["false_alarm"]),
                 familiarity_bound=float(b),
+                answered=bool(f >= self.info["false_alarm"] and p.max() >= self.threshold),
                 model=self.version,
                 others={kind: named(q[i]) for kind, q in others.items()},
             )

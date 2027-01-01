@@ -1,7 +1,7 @@
 # Three images from one file: `--target api` for the service, `--target app` for the web app and
 # `--target mlflow` for the server that shows the experiments.
 # MODEL names the model of the service. It comes from the registry, which `python -m potato_leaf.release propose`
-# fills. The web app holds no model and asks the service.
+# fills, together with the record of its release. The web app holds no model and asks the service.
 ARG PYTHON=python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 FROM ${PYTHON} AS build
@@ -62,3 +62,5 @@ ARG MODEL
 # the service compares this name with the model it finds and does not start with another one
 ENV POTATO_LEAF_MODEL=${MODEL}
 COPY registry/models/${MODEL:?} ./artifacts/bundle
+# with POTATO_LEAF_SCOPE=field, the service starts only if this record releases the model for the field
+COPY registry/served.json ./artifacts/release.json

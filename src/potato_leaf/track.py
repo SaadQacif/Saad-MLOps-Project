@@ -36,6 +36,7 @@ from .data import load_manifest
 from .predict import BundleError, checksum, drawn_leaf, read_bundle
 from .recipes import recipes
 from .release import Evidence, Refused, Registry, views
+from .scope import LABORATORY
 
 NAME = "potato-leaf"
 SERVED = "served"
@@ -45,7 +46,7 @@ SIGNATURE = ModelSignature(
     outputs=Schema(
         [ColSpec("double", c) for c in CLASSES]
         + [ColSpec("string", "label"), ColSpec("double", "familiarity"), ColSpec("boolean", "familiar")]
-        + [ColSpec("double", "familiarity_bound"), ColSpec("string", "model")]
+        + [ColSpec("double", "familiarity_bound"), ColSpec("boolean", "answered"), ColSpec("string", "model")]
         + [ColSpec("string", f"label_{kind}", required=False) for kind in KINDS]
     ),
 )
@@ -147,8 +148,8 @@ def sync(registry):
     with registry.lock():
         check_history(client, registry)
         state = registry.state()
-        released = {state.served: "served"} if state.served else {}
-        released |= dict.fromkeys(state.earlier, "earlier") | dict.fromkeys(state.withdrawn, "withdrawn")
+        released = {model: "withdrawn" for model, scope in state.withdrawn if scope == LABORATORY}
+        released |= {model: "earlier" for model, _ in state.earlier} | {state.served: "served"}
         try:
             client.get_registered_model(NAME)
         except MlflowException:
@@ -159,6 +160,7 @@ def sync(registry):
             client.set_model_version_tag(NAME, version.version, "state", released[model])
             if model == state.served:
                 client.set_registered_model_alias(NAME, SERVED, version.version)
+                client.set_model_version_tag(NAME, version.version, "scope", state.scope)
         if events := registry.events():
             client.set_registered_model_tag(NAME, "history", events[-1]["sum"])
 

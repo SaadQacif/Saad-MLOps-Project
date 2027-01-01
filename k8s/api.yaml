@@ -31,6 +31,8 @@ spec:
           env:
             # answers go to the standard output, where the cluster's log system collects them
             - { name: POTATO_LEAF_LOG, value: "-" }
+            # with `field`, a pod starts only if the registry has released its model for photographs from farms
+            - { name: POTATO_LEAF_SCOPE, value: laboratory }
             - name: POTATO_LEAF_TOKEN
               valueFrom:
                 secretKeyRef: { name: potato-leaf-token, key: token, optional: true }

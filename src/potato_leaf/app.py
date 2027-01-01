@@ -28,14 +28,16 @@ if upload:
     left, right = st.columns(2)
     left.image(upload)
     shares = pd.Series({NAMES[k]: v for k, v in answer["probabilities"].items()})
-    if answer["familiar"]:
+    if answer["answered"]:
         right.metric("Prediction", NAMES[answer["label"]], f"{shares.max():.0%}", delta_color="off")
         right.bar_chart(shares, horizontal=True)
         place = right
     else:
         right.metric("Prediction", "No diagnosis")
         right.warning(
-            "The novelty test rejects this image as out of distribution. The model was trained on single leaves "
+            "The probability of the most likely class is below the threshold of this release."
+            if answer["familiar"]
+            else "The novelty test rejects this image as out of distribution. The model was trained on single leaves "
             "on a uniform background and is not reliable for other images."
         )
         place = right.expander("Show prediction")
