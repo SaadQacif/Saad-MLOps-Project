@@ -2,6 +2,7 @@
 
 import http.client
 import io
+import urllib.error
 import zipfile
 
 import numpy as np
@@ -215,6 +216,26 @@ def test_a_broken_connection_is_tried_again(monkeypatch):
     monkeypatch.setattr(collect.urllib.request, "urlopen", lambda *a, **k: Response())
     monkeypatch.setattr(collect.time, "sleep", lambda seconds: None)
     assert collect.request("https://example.org/file") == b"whole" and not answers
-    answers.extend([http.client.IncompleteRead(b"")] * 12)
+    answers.extend([http.client.IncompleteRead(b"")] * (len(collect.WAITS) + 1))
     with pytest.raises(http.client.IncompleteRead):
         collect.request("https://example.org/file")
+
+
+def test_an_outage_of_the_server_is_waited_out(monkeypatch):
+    """Errors of the server are followed by longer and longer pauses, and by the one that the server asks for."""
+    answers, pauses = [], []
+
+    def urlopen(request, timeout):
+        code, headers = answers.pop(0)
+        raise urllib.error.HTTPError(request.full_url, code, "error", headers, None)
+
+    monkeypatch.setattr(collect.urllib.request, "urlopen", urlopen)
+    monkeypatch.setattr(collect.time, "sleep", pauses.append)
+    answers.extend([(500, {})] * 2 + [(429, {"Retry-After": "60"}), (404, {})])
+    with pytest.raises(urllib.error.HTTPError, match="404"):
+        collect.request("https://example.org/file")
+    assert pauses == [5, 10, 61] and not answers
+    answers.extend([(503, {})] * (len(collect.WAITS) + 1))
+    with pytest.raises(urllib.error.HTTPError, match="503"):
+        collect.request("https://example.org/file")
+    assert sum(pauses[3:]) > 30 * 60 and not answers

@@ -30,7 +30,7 @@ jobs:
 
   photographs:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180 # 50 without an outage of the server
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/setup
