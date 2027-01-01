@@ -10,6 +10,7 @@ import sys
 
 import numpy as np
 
+from ..classifiers import NEWTON
 from ..config import load_params
 from ..data import load_manifest
 from ..novelty import fit_novelty
@@ -42,7 +43,7 @@ def overlap(source, target, penalties=PENALTIES, seed=0):
     x, domain = np.concatenate([source, target]), np.repeat([0, 1], [len(source), len(target)])
     order, found = StratifiedKFold(5, shuffle=True, random_state=seed), {}
     for alpha in penalties:
-        regression = LogisticRegression(alpha=alpha, class_weight="balanced", max_iter=5000)
+        regression = LogisticRegression(alpha=alpha, class_weight="balanced", **NEWTON)
         odds = cross_val_predict(
             make_pipeline(StandardScaler(), regression), x, domain, cv=order, method="decision_function"
         )

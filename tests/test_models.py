@@ -11,7 +11,7 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import SVC
 from sklearn.utils.class_weight import compute_sample_weight
 
-from potato_leaf.classifiers import KINDS, Classifier, fit, fit_linear, projection
+from potato_leaf.classifiers import KINDS, NEWTON, Classifier, fit, fit_linear, projection
 from potato_leaf.config import load_params
 from potato_leaf.evaluate import leaf_scores, summarise
 from potato_leaf.novelty import Novelty, chance_below, fit_novelty, simultaneous_bounds
@@ -41,9 +41,19 @@ def reduced(X):
 
 def test_linear_gives_the_same_probabilities_as_scikit_learn():
     X, y = blobs()
-    model = LogisticRegression(alpha=10.0, class_weight="balanced", max_iter=5000).fit((X - X.mean(0)) / X.std(0), y)
+    model = LogisticRegression(alpha=10.0, class_weight="balanced", **NEWTON).fit((X - X.mean(0)) / X.std(0), y)
     expected = model.predict_proba((X - X.mean(0)) / X.std(0))
     np.testing.assert_allclose(fit_linear(X, y, 10.0).probabilities(X), expected, atol=1e-8)
+
+
+def test_the_linear_classifier_minimises_its_objective():
+    """The gradient of the penalised and weighted loss is zero, so the result does not depend on the path to it."""
+    X, y, _ = grouped(300, 400)
+    alpha, model = 100.0, fit_linear(X, y, 100.0)
+    z, weight = (X - model.mean) / model.scale, compute_sample_weight("balanced", y)
+    residual = weight[:, None] * (model.probabilities(X) - np.eye(3)[y])
+    assert np.abs(z.T @ residual + alpha * model.weights).max() < 1e-7 * len(y)
+    assert np.abs(residual.sum(axis=0)).max() < 1e-7 * len(y)
 
 
 def test_the_projection_is_a_principal_component_analysis():

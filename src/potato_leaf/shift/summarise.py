@@ -11,6 +11,7 @@ import numpy as np
 import pandas as pd
 
 from .. import CLASSES
+from ..classifiers import NEWTON
 from ..config import load_params
 from ..data import load_manifest
 from . import labels, metrics, occlusion, operating
@@ -410,7 +411,7 @@ def acquisition(stored):
         found[name] = {}
         for title, rows in (("three classes", slice(None)), ("the two blights", np.isin(truth["labels"], blights))):
             known, groups = truth["labels"][rows], truth["groups"][rows]
-            model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000, class_weight="balanced"))
+            model = make_pipeline(StandardScaler(), LogisticRegression(class_weight="balanced", **NEWTON))
             order = StratifiedGroupKFold(5, shuffle=True, random_state=0)
             named = cross_val_predict(model, x[rows], known, groups=groups, cv=order)
             found[name][title] = metrics.interval(named == known, known, groups)

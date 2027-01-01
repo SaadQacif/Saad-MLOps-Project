@@ -121,6 +121,11 @@ KINDS = {c.kind: c for c in (Linear, Machine, Perceptron, Forest)}
 # Training ---------------------------------------------------------------------------------------
 
 
+# Newton steps reach the minimum of the convex objective up to rounding. The default settings of scikit-learn stop so
+# early that the answers for unfamiliar photographs depend on the processor.
+NEWTON = {"solver": "newton-cg", "tol": 1e-8, "max_iter": 1000}
+
+
 def fit_linear(x, labels, alpha):
     """Fit with class weights, because healthy leaves are 7% of the photographs."""
     from sklearn.linear_model import LogisticRegression
@@ -128,7 +133,7 @@ def fit_linear(x, labels, alpha):
     x = np.asarray(x, dtype=np.float64)
     mean, scale = x.mean(axis=0), x.std(axis=0)
     scale[scale == 0] = 1.0
-    model = LogisticRegression(alpha=alpha, class_weight="balanced", max_iter=5000)
+    model = LogisticRegression(alpha=alpha, class_weight="balanced", **NEWTON)
     model.fit((x - mean) / scale, labels)
     return Linear(mean, scale, model.coef_.T, model.intercept_)
 

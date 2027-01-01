@@ -8,6 +8,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ..classifiers import NEWTON
+
 METHODS = ("mean", "diagonal", "coral", "transport")
 
 
@@ -121,7 +123,7 @@ def proxy_distance(a, b, groups_a, groups_b, seed=0):
 
     x, domain = np.concatenate([a, b]), np.repeat([0, 1], [len(a), len(b)])
     groups = np.unique([f"a{g}" for g in groups_a] + [f"b{g}" for g in groups_b], return_inverse=True)[1]
-    model = make_pipeline(StandardScaler(), LogisticRegression(alpha=100, class_weight="balanced", max_iter=2000))
+    model = make_pipeline(StandardScaler(), LogisticRegression(alpha=100, class_weight="balanced", **NEWTON))
     folds = StratifiedGroupKFold(5, shuffle=True, random_state=seed)
     wrong = cross_val_predict(model, x, domain, groups=groups, cv=folds) != domain
     return float(max(0.0, 2 * (1 - wrong[domain == 0].mean() - wrong[domain == 1].mean())))
