@@ -4,24 +4,24 @@
    "temperature": {
     "none": {
      "value": 1.0,
-     "log_loss": 0.7326775605332488,
-     "brier": 0.3570028517030903,
-     "calibration_error": 0.13302115934702033,
-     "mean_confidence": 0.899509254948426
+     "log_loss": 0.7326774750446836,
+     "brier": 0.3570028279690083,
+     "calibration_error": 0.13302115872070217,
+     "mean_confidence": 0.899509253851568
     },
     "source": {
-     "value": 0.8521263622224285,
-     "log_loss": 0.8202903366426966,
-     "brier": 0.36723726355900943,
-     "calibration_error": 0.14630796151731887,
-     "mean_confidence": 0.9147563368752324
+     "value": 0.8521264002192034,
+     "log_loss": 0.8202902087443695,
+     "brier": 0.3672372356792629,
+     "calibration_error": 0.14630795756239404,
+     "mean_confidence": 0.9147563318907476
     },
     "target": {
-     "value": 2.159270059934368,
-     "log_loss": 0.5503157227026912,
-     "brier": 0.32530887894455685,
-     "calibration_error": 0.0573413816830954,
-     "mean_confidence": 0.7836604475449968
+     "value": 2.159269826102336,
+     "log_loss": 0.550315691751588,
+     "brier": 0.325308862274318,
+     "calibration_error": 0.057341376398300566,
+     "mean_confidence": 0.7836604639290864
     }
    },
    "conformal": {
@@ -51,24 +51,24 @@
    "temperature": {
     "none": {
      "value": 1.0,
-     "log_loss": 2.3342468126884834,
-     "brier": 0.8726286894886206,
-     "calibration_error": 0.3924912262226264,
-     "mean_confidence": 0.8686817024131026
+     "log_loss": 2.3342469044961085,
+     "brier": 0.8726287055719723,
+     "calibration_error": 0.3924912263048781,
+     "mean_confidence": 0.8686817024953541
     },
     "source": {
-     "value": 0.8521263622224285,
-     "log_loss": 2.688689894137954,
-     "brier": 0.8948392633418213,
-     "calibration_error": 0.4113440102990408,
-     "mean_confidence": 0.887534486489517
+     "value": 0.8521264002192034,
+     "log_loss": 2.688689894784837,
+     "brier": 0.8948392733680108,
+     "calibration_error": 0.41134400483386,
+     "mean_confidence": 0.8875344810243362
     },
     "target": {
-     "value": 2.159270059934368,
-     "log_loss": 1.3323647959604838,
-     "brier": 0.7458687526394253,
-     "calibration_error": 0.26396948520405555,
-     "mean_confidence": 0.7398766703501097
+     "value": 2.159269826102336,
+     "log_loss": 1.3323649176090289,
+     "brier": 0.7458687862756673,
+     "calibration_error": 0.26396950917513134,
+     "mean_confidence": 0.7398766924874074
     }
    },
    "conformal": {
@@ -100,24 +100,24 @@
    "temperature": {
     "none": {
      "value": 1.0,
-     "log_loss": 0.5193686906298735,
-     "brier": 0.2984756692789844,
-     "calibration_error": 0.059498773328841854,
-     "mean_confidence": 0.8229156359633815
+     "log_loss": 0.5193688550180959,
+     "brier": 0.2984757763813252,
+     "calibration_error": 0.059498805580333776,
+     "mean_confidence": 0.8229155103709045
     },
     "source": {
-     "value": 0.8175932710035064,
-     "log_loss": 0.5484924816855552,
-     "brier": 0.3022206833796201,
-     "calibration_error": 0.07163818191673503,
-     "mean_confidence": 0.8517753931382266
+     "value": 0.8175931329597714,
+     "log_loss": 0.5484926748535301,
+     "brier": 0.30222079429016957,
+     "calibration_error": 0.07163817903806992,
+     "mean_confidence": 0.8517752875432025
     },
     "target": {
-     "value": 1.4356740669215915,
-     "log_loss": 0.5110679957499876,
-     "brier": 0.30009387433669593,
-     "calibration_error": 0.0579528766307039,
-     "mean_confidence": 0.7612635404664466
+     "value": 1.4356733338178291,
+     "log_loss": 0.5110681341353257,
+     "brier": 0.30009397165595664,
+     "calibration_error": 0.05795290796657881,
+     "mean_confidence": 0.7612635202183236
     }
    },
    "conformal": {
@@ -147,24 +147,24 @@
    "temperature": {
     "none": {
      "value": 1.0,
-     "log_loss": 2.778956608975591,
-     "brier": 1.0087315567373585,
-     "calibration_error": 0.4542971801991997,
-     "mean_confidence": 0.8547855806876001
+     "log_loss": 2.778955862378168,
+     "brier": 1.0087314204549238,
+     "calibration_error": 0.45429716761228406,
+     "mean_confidence": 0.8547855681006845
     },
     "source": {
-     "value": 0.8175932710035064,
-     "log_loss": 3.325291172938364,
-     "brier": 1.0409504219360763,
-     "calibration_error": 0.4806993845325886,
-     "mean_confidence": 0.881187785020989
+     "value": 0.8175931329597714,
+     "log_loss": 3.3252907623558716,
+     "brier": 1.0409503094322703,
+     "calibration_error": 0.4806993929858739,
+     "mean_confidence": 0.8811877934742743
     },
     "target": {
-     "value": 1.4356740669215915,
-     "log_loss": 2.0671841485073204,
-     "brier": 0.9407686249739986,
-     "calibration_error": 0.39526815333549786,
-     "mean_confidence": 0.7957565538238983
+     "value": 1.4356733338178291,
+     "log_loss": 2.0671844348737816,
+     "brier": 0.9407686004271115,
+     "calibration_error": 0.39526823820442863,
+     "mean_confidence": 0.7957566386928291
     }
    },
    "conformal": {

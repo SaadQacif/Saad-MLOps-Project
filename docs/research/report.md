@@ -409,8 +409,8 @@ The external criteria were evaluated on the files that would be deployed. The ba
 | external Brier score: not worse | 0.0293 | 63.8 | yes |
 | selective risk: at most 10% | no answers | 1 | no |
 | coverage: at least 50% | 0.0 | 1.51e-16 | no |
-| latency (ms) | 16.2 | limit 200 | yes |
-| memory (MB) | 138 | limit 1000 | yes |
+| latency (ms) | 12.9 | limit 200 | yes |
+| memory (MB) | 139 | limit 1000 | yes |
 
 The bundles reproduce the stored probabilities of the study. The largest difference of a probability is 3e-06, and none of the 3,753 answers names another class.
 
@@ -424,21 +424,21 @@ These evaluations describe the two models and cannot lead to a release. The regi
 
 | Representation | Outputs | File (MB) | Latency (ms) | Memory (MB) | Features, all images (min) |
 | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | 1280 | 16.0 | 4.1 | 118 | 3 |
-| ResNet-50 | 2048 | 89.6 | 74.0 | 301 | 22 |
-| DINOv2 ViT-S/14 | 384 | 82.6 | 123.9 | 217 | 41 |
+| MobileNetV3 | 1280 | 16.0 | 3.8 | 119 | 3 |
+| ResNet-50 | 2048 | 89.6 | 97.1 | 300 | 29 |
+| DINOv2 ViT-S/14 | 384 | 82.6 | 125.5 | 216 | 41 |
 
-The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In the first two executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms, and 2.7 ms, 89.5 ms and 73.8 ms. The order of ResNet-50 and DINOv2 therefore depends on the processor, whereas MobileNetV3 is faster by at least a factor of ten in all three executions.
+The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In three earlier executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms, then 2.7 ms, 89.5 ms and 73.8 ms, and 4.1 ms, 74.0 ms and 123.9 ms. The order of ResNet-50 and DINOv2 therefore depends on the processor, whereas MobileNetV3 is faster by at least a factor of ten in all four executions.
 
 The complete service was measured in addition, because the time of the network is only a part of the time of an answer. Fifty original field photographs with a median size of 0.1 MB were sent to the service one after the other. The measured time contains the reception of the upload, the decoding, the preparation of the image, the network, all classifiers, the novelty test, the monitor, the record in the log and the answer. It does not contain the transport over a network.
 
 | Method | Bundle (MB) | Median (ms) | 95th percentile (ms) | Memory (MB) | Decoding (ms) | Preparation (ms) | Network (ms) | Served classifier (ms) | Novelty test (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | 23.1 | 17.7 | 19.2 | 139 | 3.5 | 4.8 | 5.7 | 0.1 | 0.2 |
-| Final method | 17.4 | 16.2 | 17.1 | 138 | 3.8 | 4.5 | 5.9 | 0.1 | 0.2 |
-| Chosen on PlantVillage | 83.0 | 132.8 | 134.4 | 213 | 3.7 | 4.9 | 123.9 | 0.1 | 0.2 |
+| Baseline | 23.1 | 13.6 | 16.6 | 140 | 3.2 | 3.6 | 3.8 | 0.1 | 0.2 |
+| Final method | 17.4 | 12.9 | 13.8 | 139 | 3.1 | 3.6 | 3.8 | 0.1 | 0.2 |
+| Chosen on PlantVillage | 83.0 | 75.8 | 78.0 | 214 | 3.2 | 3.8 | 67.1 | 0.1 | 0.2 |
 
-For the served model, the median time of an answer is 18 ms. The decoding and the preparation of a photograph require 8 ms of it and the network 6 ms, whereas all classifiers and the novelty test together require 1.6 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 133 ms, of which the network requires 124 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an AMD EPYC 9V74 80-Core Processor.
+For the served model, the median time of an answer is 14 ms. The decoding and the preparation of a photograph require 7 ms of it and the network 4 ms, whereas all classifiers and the novelty test together require 1 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 76 ms, of which the network requires 67 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an AMD EPYC 9V45 96-Core Processor.
 
 ### 8.10 Exploratory evaluation on PlantDoc
 
@@ -737,9 +737,9 @@ python -m potato_leaf.shift.tables
 pytest tests/test_research.py
 ```
 
-The command `python -m potato_leaf.shift.manifest --verify` additionally rebuilds the manifest of the field photographs from the published archives, which it reads one after the other. The workflow `Research` performs the same steps on machines of GitHub, and the committed results were generated by it. At its end, `tests/compare_study.py` compares every stored probability and every number, text and decision of the results with the committed ones.
+The command `python -m potato_leaf.shift.manifest --verify` additionally rebuilds the manifest of the field photographs from the published archives, which it reads one after the other. The workflow `Research` performs the same steps on machines of GitHub, and one complete execution of it generated all committed results. At its end, `tests/compare_study.py` compares every stored probability and every number, text and decision of the results with the ones that the repository held before.
 
-The features depend on the processor in their last digits, so a repeated execution does not return identical numbers, and a comparison requires limits. Each kind of quantity has its own limit, which the table at the end of this section contains beside the largest difference that was observed. The limits exceed the differences between two complete executions on different processors, so that rounding causes no error. They are small in relation to the effects that the report discusses. A single probability may differ by 0.005 and the probabilities of one method by 0.0005 on average. The logarithmic loss, the Brier score, the calibration error and the thresholds may differ by 0.001. An accuracy, a recall, a coverage or a risk may differ by 0.006, which is approximately one photograph of a class in the test partition. At most 0.2% of the photographs may be assigned to another class by a method. Texts, decisions, selected methods and numbers of the design have to be identical. A missing value is an error.
+The features depend on the processor in their last digits, so a repeated execution does not return identical numbers, and a comparison requires limits. Each kind of quantity has its own limit, which the table at the end of this section contains beside the largest difference that was observed. The limits exceed the differences between two complete executions on different processors, so that rounding causes no error. They are small in relation to the effects that the report discusses. A single probability may differ by 0.005 and the probabilities of one method by 0.0005 on average. The logarithmic loss, the Brier score, the calibration error and the thresholds may differ by 0.001. An accuracy, a recall, a coverage or a risk may differ by 0.006, which is approximately one photograph of a class in the test partition. At most 0.2% of the photographs may be assigned to another class by a method. A p-value of the novelty test is the rank of a score among the calibration scores. If two nearly equal scores exchange their places, it changes by a complete step of 0.0023 to 0.0046, so it may differ by 0.01. Texts, decisions, selected methods and numbers of the design have to be identical. A missing value is an error.
 
 A comparison of the predicted classes alone would not be sufficient. If every probability $`p`$ of a method is replaced by $`0.01\,p + 0.99/3`$, no predicted class changes, and the probabilities lose all information about the confidence. The tests in `tests/test_research.py` apply this change to each network, and they alter one number of every kind in every result file beyond its limit. The comparison finds each of these changes.
 
@@ -751,11 +751,30 @@ The probabilities that every method assigns to every photograph are stored in `r
 | ResNet-50 | AMD EPYC 9V74 80-Core Processor, 4 cores | 22 | 4 | 3,289 | 4.4e-06 |
 | DINOv2 ViT-S/14 | AMD EPYC 9V74 80-Core Processor, 4 cores | 41 | 1 | 3,339 | 1.4e-05 |
 
-The features were computed at commit `7d192c10e25a` and the classifiers at commit `eacf4be89da2` for MobileNetV3 and DINOv2 and at commit `71db21a60410` for ResNet-50, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
+All features, classifiers, analyses and deployed bundles were computed at commit `c1dabd930b15`, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
 
 The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different processors differ in the last digits.
 
-The study was executed repeatedly on machines of GitHub. The [first](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056) and the [second](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) execution followed versions 1.0 and 1.2 of the protocol. A [third](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) started again from the published photographs on other machines. It reached the same conclusions, and its probabilities for MobileNetV3 and DINOv2 agree with the previous ones to four decimals. Its features of ResNet-50 were computed on another type of processor. They changed the balanced accuracy of a compared method by at most 0.3 percentage points and the class of 1.8% of the photographs in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The results of this report use the features of the third execution. The methods were evaluated on them again in two runs, [one](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53104338858) for MobileNetV3 and DINOv2 and [one](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) for ResNet-50, and the occlusion analysis and the deployed bundles were computed in a [separate run](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53100067852). A [fourth](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) execution, which follows version 1.4, repeated the complete study from the published photographs on machines with two types of processors. No probability of any method differs from the committed value by more than 0.0005, no photograph is assigned to another class, and all conclusions agree. The manifest of the field photographs was also [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, after an attempt in the first execution had ended with an interrupted download. The result is identical to the committed file.
+The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) that generated the results of this report started from the published photographs and followed version 1.5 of the protocol. The following table compares it with the previous results, for which the features, the evaluations and the bundles had been computed in separate runs of version 1.4 on other machines. The file `research/reproduction.json` contains the same values with the identifier of the run, its commit and its processors.
+
+| Quantity | Comparisons | Limit | Largest difference |
+| --- | --- | --- | --- |
+| probability of a class for one photograph | 381 | 0.005 | 0.00049 |
+| probabilities of one method, mean difference | 381 | 0.0005 | 2.2e-05 |
+| share of the photographs with another class | 381 | 0.002 | 0 |
+| novelty score or property of a photograph, relative | 24 | 0.001 | 3.4e-06 |
+| p-value of the novelty test | 21 | 0.01 | 0.0046 |
+| influence of a covered square on the log odds | 12 | 0.006 | 3.9e-05 |
+| accuracy, recall, coverage or risk, with its interval | 15,286 | 0.006 | 0.0004 |
+| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 |
+| logarithmic loss, Brier score, calibration error or threshold | 1,057 | 0.001 | 6.5e-05 |
+| p-value of a comparison of methods | 402 | 0.01 | 0 |
+| evidence, effective number or distance of two distributions | 176 | 2% of the value | 0.014% |
+| text, decision, selected method or number of the design | 3,601 | identical | identical |
+
+For every kind of quantity, the table contains the difference that is largest in relation to its limit. No method, decision or conclusion differs between the two executions. The comparison within this run applied the limit for scores to the p-values of the novelty test as well and reported one array, in which two of 2,152 values had changed by one rank. The limit for p-values was defined afterwards for this reason.
+
+Earlier complete executions followed the versions [1.0](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056), [1.2](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) and [1.4](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) of the protocol, and [one of them](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) computed the features of ResNet-50 on another type of processor. In that execution the rounding of the features changed the balanced accuracy of a compared method by at most 0.3 percentage points and the class of 1.8% of the photographs in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The manifest of the field photographs was [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, and the result is identical to the committed file.
 
 ## 16. References
 

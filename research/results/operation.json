@@ -1,6 +1,6 @@
 {
  "mobilenet/all/none/linear": {
-  "threshold": 0.9388585891917338,
+  "threshold": 0.9388586186324918,
   "certificates": {
    "0.05": {
     "group": null,
@@ -39,9 +39,9 @@
     }
    },
    "0.2": {
-    "group": 0.9388585891917338,
-    "photograph": 0.9753600583218052,
-    "group, all claims together": 0.9516804829644439,
+    "group": 0.9388586186324918,
+    "photograph": 0.9753600498057909,
+    "group, all claims together": 0.9516804779536427,
     "sums over groups": null,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 7.987498596416987,
@@ -497,8 +497,8 @@
    "test": {
     "photographs": {
      "balanced_accuracy": 0.7694704049844238,
-     "brier": 0.3570028517030903,
-     "calibration_error": 0.13302115934702036,
+     "brier": 0.35700282796900834,
+     "calibration_error": 0.13302115872070217,
      "coverage": {
       "value": 0.616822429906542,
       "low": 0.5716330663720887,
@@ -512,8 +512,8 @@
     },
     "groups": {
      "balanced_accuracy": 0.7505555555555555,
-     "brier": 0.39172074030134113,
-     "calibration_error": 0.15183099701833425,
+     "brier": 0.3917207274934441,
+     "calibration_error": 0.15183100032027147,
      "coverage": {
       "value": 0.5973015873015873,
       "low": 0.5503035714285717,
@@ -529,8 +529,8 @@
    "replication": {
     "photographs": {
      "balanced_accuracy": 0.4761904761904762,
-     "brier": 0.8726286894886206,
-     "calibration_error": 0.39249122622262633,
+     "brier": 0.8726287055719723,
+     "calibration_error": 0.392491226304878,
      "coverage": {
       "value": 0.4938949938949939,
       "low": 0.46063839456128547,
@@ -544,8 +544,8 @@
     },
     "groups": {
      "balanced_accuracy": 0.47709207807118253,
-     "brier": 0.8233119242056731,
-     "calibration_error": 0.3663897903149435,
+     "brier": 0.8233119175271154,
+     "calibration_error": 0.3663897909615786,
      "coverage": {
       "value": 0.4899488304093568,
       "low": 0.4556990131578947,
@@ -580,7 +580,7 @@
   }
  },
  "mobilenet/photometric/none/linear": {
-  "threshold": 0.5963262531547479,
+  "threshold": 0.5963250246257816,
   "certificates": {
    "0.05": {
     "group": null,
@@ -619,15 +619,15 @@
     }
    },
    "0.2": {
-    "group": 0.5963262531547479,
-    "photograph": 0.8420730015411008,
-    "group, all claims together": 0.8420730015411008,
-    "sums over groups": 0.8116911582111312,
+    "group": 0.5963250246257816,
+    "photograph": 0.8420727290167959,
+    "group, all claims together": 0.8420727290167959,
+    "sums over groups": 0.8116915352796297,
     "sums over groups, all claims together": null,
     "evidence at the strictest threshold": 89.64444555123016,
     "stability, group": {
      "found": 0.968,
-     "combined": 0.8420730015411008,
+     "combined": 0.8420727290167959,
      "p of the strictest threshold": 0.01728254626200708
     },
     "stability, photograph": {
@@ -1077,8 +1077,8 @@
    "test": {
     "photographs": {
      "balanced_accuracy": 0.8052959501557632,
-     "brier": 0.2984756692789844,
-     "calibration_error": 0.05949877332884182,
+     "brier": 0.29847577638132516,
+     "calibration_error": 0.05949880558033381,
      "coverage": {
       "value": 0.8411214953271028,
       "low": 0.8082811755612379,
@@ -1092,8 +1092,8 @@
     },
     "groups": {
      "balanced_accuracy": 0.786984126984127,
-     "brier": 0.3276846144724823,
-     "calibration_error": 0.06851772632433548,
+     "brier": 0.3276847423948743,
+     "calibration_error": 0.06851775856057966,
      "coverage": {
       "value": 0.8423809523809522,
       "low": 0.8078531746031746,
@@ -1109,8 +1109,8 @@
    "replication": {
     "photographs": {
      "balanced_accuracy": 0.40048840048840056,
-     "brier": 1.0087315567373583,
-     "calibration_error": 0.4542971801991997,
+     "brier": 1.0087314204549238,
+     "calibration_error": 0.45429716761228406,
      "coverage": {
       "value": 0.8882783882783882,
       "low": 0.8731774550993087,
@@ -1124,8 +1124,8 @@
     },
     "groups": {
      "balanced_accuracy": 0.39916133860611475,
-     "brier": 0.8943254641905733,
-     "calibration_error": 0.39225218562413344,
+     "brier": 0.8943253089567827,
+     "calibration_error": 0.39225218989096605,
      "coverage": {
       "value": 0.893859649122807,
       "low": 0.8782163742690059,
@@ -1140,7 +1140,7 @@
    }
   },
   "sums over groups": {
-   "threshold": 0.8116911582111312,
+   "threshold": 0.8116915352796297,
    "test": {
     "coverage": {
      "value": 0.6261682242990654,

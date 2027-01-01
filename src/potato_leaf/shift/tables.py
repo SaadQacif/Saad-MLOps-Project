@@ -468,16 +468,34 @@ def cost(r):
     return table(head, rows)
 
 
+# The kinds of tests/compare_study.py in the words of the report
+QUANTITIES = {
+    "probability": "probability of a class for one photograph",
+    "mean difference of the probabilities": "probabilities of one method, mean difference",
+    "photographs with another class": "share of the photographs with another class",
+    "score": "novelty score or property of a photograph, relative",
+    "p-value of the novelty test": "p-value of the novelty test",
+    "influence of a square": "influence of a covered square on the log odds",
+    "share of photographs": "accuracy, recall, coverage or risk, with its interval",
+    "count of predictions": "number of predictions in a table",
+    "measure of the probabilities": "logarithmic loss, Brier score, calibration error or threshold",
+    "p-value": "p-value of a comparison of methods",
+    "quantity without a fixed scale": "evidence, effective number or distance of two distributions",
+    "text, decision or number of the design": "text, decision, selected method or number of the design",
+}
+
+
 def reproduction(record):
     """The largest differences between two complete runs, from research/reproduction.json."""
-    rows = []
-    for kind, found in record["differences"].items():
-        limit, size = found["limit"], found["largest"]
-        if kind == "quantity without a fixed scale":  # its limit is a share of each value
+    rows, found = [], record["differences"]
+    for kind, words in QUANTITIES.items():
+        limit, size = found[kind]["limit"], found[kind]["largest"]
+        shown = [f"{limit:.2g}", f"{size:.2g}"] if limit else ["identical", "identical"]
+        if kind == "count of predictions":
+            shown = ["1, or 0.2% of the number", f"{size:.0f}"]
+        if kind == "quantity without a fixed scale":
             shown = ["2% of the value", f"{2 * size / limit:.2g}%"]
-        else:
-            shown = [f"{limit:.2g}", f"{size:.2g}"] if limit else ["identical", "identical"]
-        rows.append([kind[0].upper() + kind[1:], f"{found['comparisons']:,}", *shown])
+        rows.append([words, f"{found[kind]['comparisons']:,}", *shown])
     return table(["Quantity", "Comparisons", "Limit", "Largest difference"], rows)
 
 

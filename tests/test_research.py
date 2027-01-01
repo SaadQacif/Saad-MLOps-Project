@@ -54,6 +54,34 @@ def test_the_report_quotes_the_tables(results):
         assert text in report, f"The report does not hold the current table `{name}`."
 
 
+def test_the_report_quotes_the_comparison_of_two_executions():
+    report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
+    record = json.loads((ROOT / "research/reproduction.json").read_text(encoding="utf-8"))
+    assert record["excessive"] == 0
+    assert set(record["differences"]) == {*tables.QUANTITIES, "text array"}
+    assert all(kind["largest"] <= kind["limit"] for kind in record["differences"].values())
+    assert tables.reproduction(record) in report and f"/actions/runs/{record['run']})" in report
+    assert f"`{record['commit'][:12]}`" in report
+
+
+def test_the_report_quotes_the_measured_times(results):
+    """The sentences of Section 8.8 round the values of its table."""
+    report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
+    cost = {role: bundle["cost"] for role, bundle in results["deployment"]["bundles"].items()}
+    served, large = cost["baseline"], cost["chosen on PlantVillage"]
+    parts = served["parts_ms"]
+    rest = parts["served classifier"] + parts["other classifiers"] + parts["novelty test"]
+    for sentence in (
+        f"the median time of an answer is {served['latency_ms']:.0f} ms",
+        f"require {parts['decoding'] + parts['preparation']:.0f} ms of it and the network {parts['network']:.0f} ms",
+        f"the novelty test together require {rest:.0f} ms",
+        f"For DINOv2 the median time is {large['latency_ms']:.0f} ms, of which the network requires "
+        f"{large['parts_ms']['network']:.0f} ms",
+        f"The processor of this measurement is an {served['machine']['processor']}.",
+    ):
+        assert sentence in report, sentence
+
+
 def test_the_protocol_describes_the_manifest():
     protocol, table = (DOCUMENTS / "protocol.md").read_text(encoding="utf-8"), targets()
     names = ("adaptation", "selection", "calibration", "test", "replication")
@@ -257,6 +285,15 @@ def test_altered_confidence_is_found_although_every_class_stays_the_same(rerun, 
             compare_study.main()
         assert "have another class" not in str(raised.value)
         shutil.copyfile(summarise.RESULTS / f"parts/{network}.npz", rerun / f"parts/{network}.npz")
+
+
+def test_a_p_value_of_the_novelty_test_may_change_by_one_rank_and_not_by_five():
+    """It is a rank among the calibration scores, so rounding of two nearly equal scores moves it by a whole step."""
+    p = np.array([1, 88, 216]) / 216
+    for name, key in (("reference/resnet50.npz", "plantvillage/source"), ("parts/resnet50.npz", "scores/a/novelty_p")):
+        for ranks, excessive in ((1, False), (5, True)):
+            (found,) = compare_study.array_differences(name, {key: p}, {key: p + np.array([0, ranks / 216, 0])})
+            assert (found.kind, found.excessive) == ("p-value of the novelty test", excessive)
 
 
 @STUDIED
