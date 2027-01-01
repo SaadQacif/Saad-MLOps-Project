@@ -4,7 +4,7 @@ This page states and proves the properties of the two statistical procedures use
 
 ## Test for the mean of bounded observations
 
-Let $`x_1, \dots, x_n`$ be independent random variables in $`[-1, 1]`$ with expectations $`\mu_1, \dots, \mu_n`$. For leaf $`i`$, $`x_i`$ is the proportion of its photographs classified correctly by the candidate minus the same proportion for the served model. The null hypothesis states that the mean loss of the candidate is at least the margin $`m`$,
+Let $`x_1, \dots, x_n`$ be independent random variables in $`[-1, 1]`$ with expectations $`\mu_1, \dots, \mu_n`$. For leaf $`i`$, $`x_i`$ is the proportion of its photographs classified correctly by the candidate minus the same proportion for the served model. Every leaf of PlantVillage in this project has exactly four photographs, so the mean over the leaves equals the mean over the photographs. For groups of unequal size the two differ, and the external criteria use the test for sums over groups of Section 6 in the [theoretical framework](research/theory.md). The null hypothesis states that the mean loss of the candidate is at least the margin $`m`$,
 
 ```math
 H_0:\quad \bar\mu = \frac{1}{n} \sum_{i=1}^{n} \mu_i \le -m, \qquad -1 < m < 1.
@@ -119,6 +119,7 @@ The result requires that the images depict different leaves that are sampled ind
 |---|---|---|
 | Probability at most 5% of ever promoting an inferior candidate | independent leaves, scores of fixed models, candidates selected without reference to these scores | scores are obtained by cross-validation; the error rate was estimated by simulation |
 | Probability at most 1% of rejecting an image from the training distribution | new leaf from the training distribution | marginal over the calibration leaves; the observed rate under cross-validation is 0.6% |
+| Probability at most 5% of ever releasing a model for the field that violates an external criterion | independent acquisition groups, which need not be identically distributed or of equal size; candidates selected without reference to the test partition | independence is an assumption; the result refers to the days and the region of the test partition |
 | Expected number of images before a false alarm at least 10,000 | independent images of different leaves from the training distribution | holds for the served model with 95% confidence |
 | Probability at most 1% of reporting an accuracy below 95% in error | labelled images are a random sample of independent predictions | depends on the selection of labelled images; the report states their number |
 
