@@ -92,7 +92,7 @@ def test_false_alarms_of_all_replicas_together_respect_the_bound_of_the_system(r
 
 def test_repeated_images_of_one_plant_break_the_bound():
     """The assumption of independent images is necessary. Twenty images of each plant give early false alarms."""
-    assert np.mean(first_alarms(2, repeats=20) <= 10) > 1.3 * 10 / 100
+    assert np.mean(first_alarms(2, repeats=20, limit=1000) <= 20) > 2 * 20 / 1000
 
 
 def test_watch_sees_a_change_and_starts_afresh():

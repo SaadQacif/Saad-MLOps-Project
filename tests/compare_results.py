@@ -1,6 +1,7 @@
 """Compare freshly measured results with the ones committed in the repository.
 
-Used by CI after `dvc repro --force`. Small differences between processors are allowed.
+Used by CI after `dvc repro --force`. Small differences between processors are allowed. The calibration error depends on
+every probability, so its narrow limit finds a change that leaves the predicted classes alone.
 """
 
 import json
@@ -26,6 +27,8 @@ def committed(name):
 
 
 def allowed(name, value):
+    if name.endswith("/calibration_error"):
+        return 0.001
     if "/confusion/" in name or "/predicted/" in name:
         return 3  # photographs
     if name.endswith(("/median", "/p90")):
@@ -41,15 +44,20 @@ def allowed(name, value):
     return max(0.01, 0.02 * value) if "/shift/" in name else 0.01
 
 
-old, new = {}, {}
-for name in ("evaluation", "features", "release"):
-    old.update(numbers(committed(name), name))
-    new.update(numbers(json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")), name))
-assert old.keys() == new.keys(), f"Measured in only one of the two: {sorted(old.keys() ^ new.keys())}"
+def main():
+    old, new = {}, {}
+    for name in ("evaluation", "features", "release"):
+        old.update(numbers(committed(name), name))
+        new.update(numbers(json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")), name))
+    assert old.keys() == new.keys(), f"Measured in only one of the two: {sorted(old.keys() ^ new.keys())}"
 
-off = {name: (value, new[name]) for name, value in old.items() if abs(value - new[name]) > allowed(name, value)}
-for name, (before, after) in off.items():
-    print(f"{name}: {before} in the repository, {after} now")
-if off:
-    raise SystemExit(f"{len(off)} of {len(old)} results differ")
-print(f"All {len(old)} results agree")
+    off = {name: (value, new[name]) for name, value in old.items() if abs(value - new[name]) > allowed(name, value)}
+    for name, (before, after) in off.items():
+        print(f"{name}: {before} in the repository, {after} now")
+    if off:
+        raise SystemExit(f"{len(off)} of {len(old)} results differ")
+    print(f"All {len(old)} results agree")
+
+
+if __name__ == "__main__":
+    main()

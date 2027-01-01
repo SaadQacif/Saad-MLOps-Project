@@ -3,6 +3,7 @@
 import json
 import re
 
+import compare_results
 import pytest
 import yaml
 
@@ -160,3 +161,17 @@ def test_the_formulas_use_only_macros_that_github_displays():
     for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
         text = path.read_text(encoding="utf-8")
         assert "\\operatorname" not in text, f"{path.name}: GitHub refuses this macro, and \\mathrm replaces it"
+
+
+def test_flattened_probabilities_are_found_in_the_results_of_the_pipeline(results, tmp_path, monkeypatch, capsys):
+    """With p' = 0.01 p + 0.99 / 3 every class stays the same, and the calibration error rises to about 0.64."""
+    for name in ("evaluation", "features", "release"):
+        (tmp_path / f"{name}.json").write_text(json.dumps(results[name]))
+    monkeypatch.setattr(compare_results, "RESULTS", tmp_path)
+    monkeypatch.setattr(compare_results, "committed", lambda name: results[name])
+    compare_results.main()
+    altered = results["evaluation"] | {"calibration_error": results["evaluation"]["calibration_error"] + 0.002}
+    (tmp_path / "evaluation.json").write_text(json.dumps(altered))
+    with pytest.raises(SystemExit, match="1 of"):
+        compare_results.main()
+    assert "evaluation/calibration_error" in capsys.readouterr().out
