@@ -1,6 +1,7 @@
 {
   "name": "potato-leaf-page",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "description": "The page that runs the released model in a visitor's browser",
   "dependencies": {

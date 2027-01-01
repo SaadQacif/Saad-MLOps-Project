@@ -2,6 +2,8 @@
 !pyproject.toml
 !uv.lock
 !README.md
+!LICENSE
+!NOTICE
 !params.yaml
 !src/potato_leaf/*.py
 !registry/models

@@ -43,4 +43,4 @@ Late blight can destroy a crop within days, so an incorrect classification as he
 
 ## Licence
 
-The code is distributed under the MIT licence. The authors of PlantVillage extend CC BY-SA 3.0 to models trained on their photographs, and this licence therefore applies to the trained model.
+The code is distributed under the Apache License 2.0. The authors of PlantVillage extend CC BY-SA 3.0 to models trained on their photographs, and this licence therefore applies to the trained model.

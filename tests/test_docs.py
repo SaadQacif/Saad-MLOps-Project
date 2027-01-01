@@ -1,7 +1,9 @@
 """The results quoted in the README and in docs/ are the ones in results/."""
 
+import hashlib
 import json
 import re
+import tomllib
 
 import compare_results
 import pytest
@@ -161,6 +163,20 @@ def test_the_formulas_use_only_macros_that_github_displays():
     for path in [ROOT / "README.md", *(ROOT / "docs").rglob("*.md")]:
         text = path.read_text(encoding="utf-8")
         assert "\\operatorname" not in text, f"{path.name}: GitHub refuses this macro, and \\mathrm replaces it"
+
+
+def test_every_statement_of_the_licence_names_the_same_one():
+    """The code is under the Apache License 2.0, and the model keeps the licence of the photographs."""
+    text = (ROOT / "LICENSE").read_bytes()  # the text that the Apache Software Foundation publishes, without a change
+    assert hashlib.sha256(text).hexdigest() == "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    assert "Copyright 2025-2027 Saad Qacif" in (ROOT / "NOTICE").read_text(encoding="utf-8")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert (project["license"], project["license-files"]) == ("Apache-2.0", ["LICENSE", "NOTICE"])
+    for file in ("README.md", "NOTICE", "docs/model_card.md", "web/index.html", ".github/release.py"):
+        words = (ROOT / file).read_text(encoding="utf-8")
+        assert re.search(r"Apache License,?( Version)? 2\.0", words) and "CC BY-SA 3.0" in words, file
+    labels = re.findall(r'image\.licenses="?([^"\n]+)', (ROOT / "Dockerfile").read_text(encoding="utf-8"))
+    assert labels == ["Apache-2.0", "Apache-2.0 AND CC-BY-SA-3.0"]
 
 
 def test_flattened_probabilities_are_found_in_the_results_of_the_pipeline(results, tmp_path, monkeypatch, capsys):

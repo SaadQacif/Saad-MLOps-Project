@@ -5,7 +5,7 @@
 [![Status of the continuous integration](https://img.shields.io/github/actions/workflow/status/SaadQacif/Saad-MLOps-Project/ci.yml?branch=main&label=tests&logo=githubactions&logoColor=white)](https://github.com/SaadQacif/Saad-MLOps-Project/actions/workflows/ci.yml)
 [![Online demonstration](https://img.shields.io/badge/demonstration-online-1a7f37)](https://saadqacif.github.io/Saad-MLOps-Project/)
 [![Python 3.12 or later](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](pyproject.toml)
-[![Code under the MIT licence](https://img.shields.io/badge/code-MIT-59636e)](LICENSE)
+[![Code under the Apache License 2.0](https://img.shields.io/badge/code-Apache_2.0-59636e)](LICENSE)
 [![Model under CC BY-SA 3.0](https://img.shields.io/badge/model-CC_BY--SA_3.0-59636e)](docs/model_card.md)
 
 [![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)](src/potato_leaf/backbone.py)
@@ -147,4 +147,4 @@ The source code is in `src/potato_leaf`, with one module for each stage of the p
 
 ## Licence
 
-The code is distributed under the MIT licence. PlantVillage is distributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Its authors extend this licence to models trained on the data, and it therefore applies to the trained model. PlantDoc and the two Tanzanian collections are distributed under CC BY 4.0. References are listed in the [data sheet](docs/data_sheet.md).
+The code is distributed under the [Apache License 2.0](LICENSE). Copies and modified versions have to retain the copyright notice in [NOTICE](NOTICE). PlantVillage is distributed under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). Its authors extend this licence to models trained on the data, and it therefore applies to the trained model. PlantDoc and the two Tanzanian collections are distributed under CC BY 4.0. References are listed in the [data sheet](docs/data_sheet.md).

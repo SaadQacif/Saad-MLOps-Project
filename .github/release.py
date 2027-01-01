@@ -16,8 +16,8 @@ from pathlib import Path
 ROOT = Path(__file__).parents[1]
 REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project"
 # what the numbers of the documents rest on: the manifests, the settings, every result and the evidence of the bundles
-EVIDENCE = ("data/manifest.csv", "params.yaml", "uv.lock", "dvc.lock", "results/**/*", "docs/**/*.md")
-EVIDENCE += ("research/data/*", "research/*.yaml", "research/*.json", "research/results/**/*")
+EVIDENCE = ("LICENSE", "NOTICE", "data/manifest.csv", "params.yaml", "uv.lock", "dvc.lock")
+EVIDENCE += ("results/**/*", "docs/**/*.md", "research/data/*", "research/*.yaml", "research/*.json", "research/results/**/*")
 NOTES = """This release contains the model `{model}` for potato leaf photographs, its service and the web application.
 The accuracy of the model is {new}% under leaf-grouped cross-validation on PlantVillage and {web}% on 222 PlantDoc
 images, which were collected from the web. On two collections of field photographs from Tanzania, its balanced accuracy
@@ -49,7 +49,7 @@ gh attestation verify oci://{api} --repo SaadQacif/Saad-MLOps-Project
 gh attestation verify {research} --repo SaadQacif/Saad-MLOps-Project
 ```
 
-The code is under the MIT licence. The model is under CC BY-SA 3.0, the licence of the PlantVillage photographs.
+The code is under the Apache License 2.0. The model is under CC BY-SA 3.0, the licence of the PlantVillage photographs.
 """
 
 
