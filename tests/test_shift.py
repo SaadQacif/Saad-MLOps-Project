@@ -74,6 +74,23 @@ def test_alignment_can_reverse_the_classes():
     assert recall[1] / 2 < 0.85
 
 
+@pytest.mark.parametrize("method", ["coral", "transport"])
+def test_a_coordinate_without_variance_is_only_shifted(method):
+    """ResNet-50 has features that are zero in every training photograph. Rounding errors must not replace them."""
+    rng = np.random.default_rng(8)
+    mix = rng.normal(size=(1024, 1024)) / 32
+    source, target = (np.maximum(rng.normal(size=(n, 1024)) @ mix, 0) for n in (1200, 300))
+    constant = rng.choice(1024, 40, replace=False)
+    source[:, constant], target[:, constant] = 0, 0
+    move, other = (align.align(source, rows, method) for rows in (target, target[::-1]))  # the same set of rows
+    assert np.ptp(move(source)[:, constant], axis=0).max() == 0
+    assert np.abs(move(source) - other(source)).max() < 1e-9
+    _, wanted, _ = align.covariance(target)
+    _, before, _ = align.covariance(source)
+    rest = np.setdiff1d(np.arange(1024), constant)
+    assert np.allclose((move.matrix.T @ before @ move.matrix)[np.ix_(rest, rest)], wanted[np.ix_(rest, rest)])
+
+
 def test_the_discrepancy_is_found_and_its_p_value_is_valid():
     a = sample(7, 120)
     assert align.mmd_test(a, a[::-1] + 1.0, 99)[1] == pytest.approx(0.01)

@@ -55,12 +55,23 @@ def power(matrix, exponent, floor=1e-10):
     return (vectors * values**exponent) @ vectors.T
 
 
+def between(before, after, method):
+    """The matrix that turns the covariance `before` into `after`."""
+    if method == "coral":
+        return power(before, -0.5) @ power(after, 0.5)
+    root, inverse = power(before, 0.5), power(before, -0.5)
+    return inverse @ power(root @ after @ root, 0.5) @ inverse
+
+
 def align(source, target, method, shrinkage=None):
     """Fit the map that gives the source features the first moments of the target features.
 
     `mean` shifts the features. `diagonal` also scales each coordinate. `coral` is the closed form of Sun, Feng and
     Saenko (2016). `transport` is the optimal transport map between two normal distributions, which reaches the same
     covariance with the smallest mean squared displacement.
+
+    A coordinate that is constant in both samples is only shifted by the last two methods. In the product with a full
+    matrix it would become a column of rounding errors, and a classifier that standardises its input would enlarge them.
     """
     if method not in METHODS:
         raise ValueError(f"Unknown method {method}.")
@@ -70,11 +81,11 @@ def align(source, target, method, shrinkage=None):
         matrix = np.ones(len(origin))
     elif method == "diagonal":
         matrix = np.sqrt(np.diag(after) / np.diag(before))
-    elif method == "coral":
-        matrix = power(before, -0.5) @ power(after, 0.5)
     else:
-        root, inverse = power(before, 0.5), power(before, -0.5)
-        matrix = inverse @ power(root @ after @ root, 0.5) @ inverse
+        varies = (np.ptp(source, axis=0) > 0) | (np.ptp(target, axis=0) > 0)
+        block = np.ix_(varies, varies)
+        matrix = np.eye(len(origin))
+        matrix[block] = between(before[block], after[block], method)
     return Affine(origin, matrix, mean)
 
 
