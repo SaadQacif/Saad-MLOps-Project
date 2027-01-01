@@ -1,0 +1,143 @@
+{
+ "mobilenet": {
+  "1": {
+   "source_photographs": 538,
+   "effective": 6.068645000457764,
+   "largest_share": 0.3709733486175537,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10": {
+   "source_photographs": 538,
+   "effective": 51.49285125732422,
+   "largest_share": 0.09536372125148773,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "100": {
+   "source_photographs": 538,
+   "effective": 126.57835388183594,
+   "largest_share": 0.04692256078124046,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "1000": {
+   "source_photographs": 538,
+   "effective": 270.39208984375,
+   "largest_share": 0.02063054032623768,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10000": {
+   "source_photographs": 538,
+   "effective": 432.5028076171875,
+   "largest_share": 0.00800962746143341,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "resnet50": {
+  "1": {
+   "source_photographs": 538,
+   "effective": 10.800145149230957,
+   "largest_share": 0.17996607720851898,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10": {
+   "source_photographs": 538,
+   "effective": 33.735076904296875,
+   "largest_share": 0.0907992422580719,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "100": {
+   "source_photographs": 538,
+   "effective": 72.94143676757812,
+   "largest_share": 0.04776310548186302,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "1000": {
+   "source_photographs": 538,
+   "effective": 161.6862335205078,
+   "largest_share": 0.023006703704595566,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10000": {
+   "source_photographs": 538,
+   "effective": 324.78631591796875,
+   "largest_share": 0.009419012814760208,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "dinov2": {
+  "1": {
+   "source_photographs": 538,
+   "effective": 86.09239959716797,
+   "largest_share": 0.04326393082737923,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10": {
+   "source_photographs": 538,
+   "effective": 192.63804626464844,
+   "largest_share": 0.03331548348069191,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "100": {
+   "source_photographs": 538,
+   "effective": 316.422607421875,
+   "largest_share": 0.016972634941339493,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "1000": {
+   "source_photographs": 538,
+   "effective": 439.8294677734375,
+   "largest_share": 0.007864096201956272,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10000": {
+   "source_photographs": 538,
+   "effective": 514.9071044921875,
+   "largest_share": 0.0037230432499200106,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  }
+ }
+}

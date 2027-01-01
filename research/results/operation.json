@@ -1,0 +1,1666 @@
+{
+ "mobilenet/all/none/linear": {
+  "threshold": 0.9377959690878841,
+  "certificates": {
+   "0.05": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    },
+    "stability, photograph": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    }
+   },
+   "0.1": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.004,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    },
+    "stability, photograph": {
+     "found": 0.003,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    }
+   },
+   "0.2": {
+    "group": 0.9377959690878841,
+    "photograph": 0.974087802536263,
+    "group, all claims together": 0.9511170993874382,
+    "stability, group": {
+     "found": 0.603,
+     "combined": null,
+     "p of the strictest threshold": 0.12309121863215607
+    },
+    "stability, photograph": {
+     "found": 0.269,
+     "combined": null,
+     "p of the strictest threshold": 0.3218758213969719
+    }
+   }
+  },
+  "policies": {
+   "none": {
+    "calibration": {
+     "answers": 115,
+     "errors": 21,
+     "p": 0.3711889165697727
+    },
+    "source": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.017193308550185873,
+      "low": 0.010223048327137546,
+      "high": 0.02462825278810409
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.22741433021806853,
+      "low": 0.1847269069175691,
+      "high": 0.27118708269131997
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.5207570207570208,
+      "low": 0.4891095648160137,
+      "high": 0.5505486223030839
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.4369369369369369,
+      "low": 0.3755656108597285,
+      "high": 0.49775834578973593
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      null
+     ]
+    }
+   },
+   "threshold": {
+    "calibration": {
+     "answers": 72,
+     "errors": 6,
+     "p": 0.00599618888495243
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9302973977695167,
+      "low": 0.9135687732342007,
+      "high": 0.945631970260223
+     },
+     "risk": {
+      "value": 0.000999000999000999,
+      "low": 0.0,
+      "high": 0.002538103291371589
+     },
+     "coverage_by_class": [
+      0.963,
+      0.909,
+      0.8552631578947368
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.616822429906542,
+      "low": 0.5701339452978643,
+      "high": 0.6619300728453572
+     },
+     "risk": {
+      "value": 0.12121212121212122,
+      "low": 0.0825,
+      "high": 0.16316186194128535
+     },
+     "coverage_by_class": [
+      0.7523364485981309,
+      0.5981308411214953,
+      0.5
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.4945054945054945,
+      "low": 0.4620012652750826,
+      "high": 0.5262884270826668
+     },
+     "risk": {
+      "value": 0.5148148148148148,
+      "low": 0.47276201552316033,
+      "high": 0.5559858358640168
+     },
+     "coverage_by_class": [
+      0.5421245421245421,
+      0.4468864468864469,
+      0.4945054945054945
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.6666666666666666,
+      "low": 0.6008744394618833,
+      "high": 0.7264677702929614
+     },
+     "risk": {
+      "value": 0.41216216216216217,
+      "low": 0.3422732193115393,
+      "high": 0.4863013698630137
+     },
+     "coverage_by_class": [
+      0.6752136752136753,
+      0.6571428571428571,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9925650557620818,
+      "low": 0.9869888475836431,
+      "high": 0.9972118959107806
+     },
+     "risk": {
+      "value": 0.016853932584269662,
+      "low": 0.009854412835450594,
+      "high": 0.024276660687628623
+     },
+     "coverage_by_class": [
+      0.998,
+      0.987,
+      0.993421052631579
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.0018315018315018315,
+      "low": 0.0,
+      "high": 0.004782403443491306
+     },
+     "risk": {
+      "value": 0.6666666666666666,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.003663003663003663,
+      0.0018315018315018315,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage, and threshold": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9247211895910781,
+      "low": 0.9079925650557621,
+      "high": 0.9400673791821561
+     },
+     "risk": {
+      "value": 0.0010050251256281408,
+      "low": 0.0,
+      "high": 0.0025471866968805614
+     },
+     "coverage_by_class": [
+      0.963,
+      0.898,
+      0.8486842105263158
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.001221001221001221,
+      "low": 0.0,
+      "high": 0.003708339162162224
+     },
+     "risk": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.003663003663003663,
+      0.0,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      null
+     ]
+    }
+   },
+   "novelty, field": {
+    "calibration": {
+     "answers": 115,
+     "errors": 21,
+     "p": 0.3711889165697727
+    },
+    "source": {
+     "coverage": {
+      "value": 0.013940520446096654,
+      "low": 0.008364312267657992,
+      "high": 0.019981412639405203
+     },
+     "risk": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "coverage_by_class": [
+      0.022,
+      0.005,
+      0.019736842105263157
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.9953271028037384,
+      "low": 0.9890625,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.22848200312989045,
+      "low": 0.18562677600464095,
+      "high": 0.2721650231300334
+     },
+     "coverage_by_class": [
+      1.0,
+      0.985981308411215,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.4133089133089133,
+      "low": 0.39204685432220093,
+      "high": 0.4354742527374963
+     },
+     "risk": {
+      "value": 0.413589364844904,
+      "low": 0.3720570517363572,
+      "high": 0.4553702731092436
+     },
+     "coverage_by_class": [
+      0.1575091575091575,
+      0.09523809523809523,
+      0.9871794871794872
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.38288288288288286,
+      "low": 0.3148047064531781,
+      "high": 0.44596986366897856
+     },
+     "risk": {
+      "value": 0.4235294117647059,
+      "low": 0.3292644334671195,
+      "high": 0.5263299377475947
+     },
+     "coverage_by_class": [
+      0.3333333333333333,
+      0.4380952380952381,
+      null
+     ]
+    }
+   },
+   "novelty, field, and threshold": {
+    "calibration": {
+     "answers": 72,
+     "errors": 6,
+     "p": 0.00599618888495243
+    },
+    "source": {
+     "coverage": {
+      "value": 0.011617100371747211,
+      "low": 0.006970260223048327,
+      "high": 0.016728624535315983
+     },
+     "risk": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "coverage_by_class": [
+      0.02,
+      0.002,
+      0.019736842105263157
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.6137071651090342,
+      "low": 0.5668763874769186,
+      "high": 0.6582021036927643
+     },
+     "risk": {
+      "value": 0.1218274111675127,
+      "low": 0.08311820437198587,
+      "high": 0.16389862886299938
+     },
+     "coverage_by_class": [
+      0.7523364485981309,
+      0.5887850467289719,
+      0.5
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.19719169719169719,
+      "low": 0.1783980582524272,
+      "high": 0.21585780251006392
+     },
+     "risk": {
+      "value": 0.34674922600619196,
+      "low": 0.2916477272727273,
+      "high": 0.4019087370871525
+     },
+     "coverage_by_class": [
+      0.05860805860805861,
+      0.04395604395604396,
+      0.489010989010989
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.26126126126126126,
+      "low": 0.20276342010212978,
+      "high": 0.3227308397880147
+     },
+     "risk": {
+      "value": 0.3620689655172414,
+      "low": 0.24561403508771928,
+      "high": 0.4827586206896552
+     },
+     "coverage_by_class": [
+      0.24786324786324787,
+      0.2761904761904762,
+      null
+     ]
+    }
+   }
+  },
+  "weights": {
+   "test": {
+    "photographs": {
+     "balanced_accuracy": 0.7725856697819315,
+     "brier": 0.35271973093313974,
+     "calibration_error": 0.12907646902242703,
+     "coverage": {
+      "value": 0.616822429906542,
+      "low": 0.5701339452978643,
+      "high": 0.6619300728453572
+     },
+     "risk": {
+      "value": 0.12121212121212122,
+      "low": 0.0825,
+      "high": 0.16316186194128535
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.7545238095238095,
+     "brier": 0.3873638198435469,
+     "calibration_error": 0.14920548343934967,
+     "coverage": {
+      "value": 0.5984126984126984,
+      "low": 0.5501587301587302,
+      "high": 0.6478690476190475
+     },
+     "risk": {
+      "value": 0.13395225464190982,
+      "low": 0.08787158931001703,
+      "high": 0.18223998010256867
+     }
+    }
+   },
+   "replication": {
+    "photographs": {
+     "balanced_accuracy": 0.47924297924297926,
+     "brier": 0.8666535491113532,
+     "calibration_error": 0.38936454249930774,
+     "coverage": {
+      "value": 0.4945054945054945,
+      "low": 0.4620012652750826,
+      "high": 0.5262884270826668
+     },
+     "risk": {
+      "value": 0.5148148148148148,
+      "low": 0.47276201552316033,
+      "high": 0.5559858358640168
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.4800664370455416,
+     "brier": 0.8176901388769708,
+     "calibration_error": 0.3638433998181509,
+     "coverage": {
+      "value": 0.4905701754385965,
+      "low": 0.45690515350877187,
+      "high": 0.5238697002923977
+     },
+     "risk": {
+      "value": 0.47578602294739986,
+      "low": 0.4295488839138149,
+      "high": 0.519422173947095
+     }
+    }
+   }
+  }
+ },
+ "mobilenet/photometric/none/linear": {
+  "threshold": 0.5978497559149135,
+  "certificates": {
+   "0.05": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    },
+    "stability, photograph": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    }
+   },
+   "0.1": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.071,
+     "combined": null,
+     "p of the strictest threshold": 0.5504450852833243
+    },
+    "stability, photograph": {
+     "found": 0.056,
+     "combined": null,
+     "p of the strictest threshold": 0.7217664729610388
+    }
+   },
+   "0.2": {
+    "group": 0.5978497559149135,
+    "photograph": 0.8407903075528009,
+    "group, all claims together": 0.8407903075528009,
+    "stability, group": {
+     "found": 0.968,
+     "combined": 0.8407903075528009,
+     "p of the strictest threshold": 0.01727725602681634
+    },
+    "stability, photograph": {
+     "found": 0.755,
+     "combined": null,
+     "p of the strictest threshold": 0.07663189438246061
+    }
+   }
+  },
+  "policies": {
+   "none": {
+    "calibration": {
+     "answers": 115,
+     "errors": 25,
+     "p": 0.7250837366508573
+    },
+    "source": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.012081784386617101,
+      "low": 0.006505576208178439,
+      "high": 0.01858736059479554
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.19781931464174454,
+      "low": 0.15716486902927582,
+      "high": 0.23781016932070143
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.5976800976800977,
+      "low": 0.5759586941740352,
+      "high": 0.6189013429721091
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.42342342342342343,
+      "low": 0.36486486486486486,
+      "high": 0.48868778280542985
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      null
+     ]
+    }
+   },
+   "threshold": {
+    "calibration": {
+     "answers": 92,
+     "errors": 11,
+     "p": 0.0305927559805926
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9902416356877324,
+      "low": 0.9851301115241635,
+      "high": 0.9944237918215614
+     },
+     "risk": {
+      "value": 0.008446738620366025,
+      "low": 0.003743521972218295,
+      "high": 0.01458137347130762
+     },
+     "coverage_by_class": [
+      0.994,
+      0.989,
+      0.9736842105263158
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.839563862928349,
+      "low": 0.8064990092879257,
+      "high": 0.8704595529792756
+     },
+     "risk": {
+      "value": 0.14471243042671614,
+      "low": 0.10646086345837352,
+      "high": 0.18526345816515943
+     },
+     "coverage_by_class": [
+      0.8878504672897196,
+      0.897196261682243,
+      0.7336448598130841
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.8876678876678876,
+      "low": 0.8726383457729127,
+      "high": 0.9028978774341122
+     },
+     "risk": {
+      "value": 0.6004126547455296,
+      "low": 0.5756708142596503,
+      "high": 0.6241285528783725
+     },
+     "coverage_by_class": [
+      0.9871794871794872,
+      0.924908424908425,
+      0.7509157509157509
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.8828828828828829,
+      "low": 0.8368942041095371,
+      "high": 0.9251183437669062
+     },
+     "risk": {
+      "value": 0.42346938775510207,
+      "low": 0.3640909090909091,
+      "high": 0.4922299721004384
+     },
+     "coverage_by_class": [
+      0.8974358974358975,
+      0.8666666666666667,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9925650557620818,
+      "low": 0.9869888475836431,
+      "high": 0.9972118959107806
+     },
+     "risk": {
+      "value": 0.012172284644194757,
+      "low": 0.0065237651444548,
+      "high": 0.01877956324135513
+     },
+     "coverage_by_class": [
+      0.998,
+      0.987,
+      0.993421052631579
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.0018315018315018315,
+      "low": 0.0,
+      "high": 0.004782403443491306
+     },
+     "risk": {
+      "value": 0.6666666666666666,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.003663003663003663,
+      0.0018315018315018315,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage, and threshold": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9828066914498141,
+      "low": 0.975824814126394,
+      "high": 0.9893122676579925
+     },
+     "risk": {
+      "value": 0.00851063829787234,
+      "low": 0.0037699838801546546,
+      "high": 0.014671257430552568
+     },
+     "coverage_by_class": [
+      0.992,
+      0.976,
+      0.9671052631578947
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.0018315018315018315,
+      "low": 0.0,
+      "high": 0.004782403443491306
+     },
+     "risk": {
+      "value": 0.6666666666666666,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.003663003663003663,
+      0.0018315018315018315,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      null
+     ]
+    }
+   },
+   "novelty, field": {
+    "calibration": {
+     "answers": 115,
+     "errors": 25,
+     "p": 0.7250837366508573
+    },
+    "source": {
+     "coverage": {
+      "value": 0.013940520446096654,
+      "low": 0.008364312267657992,
+      "high": 0.019981412639405203
+     },
+     "risk": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "coverage_by_class": [
+      0.022,
+      0.005,
+      0.019736842105263157
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.9953271028037384,
+      "low": 0.9890625,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.19874804381846636,
+      "low": 0.1586813542433019,
+      "high": 0.23921014968249946
+     },
+     "coverage_by_class": [
+      1.0,
+      0.985981308411215,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.4133089133089133,
+      "low": 0.39204685432220093,
+      "high": 0.4354742527374963
+     },
+     "risk": {
+      "value": 0.6558345642540621,
+      "low": 0.6204479236950254,
+      "high": 0.6927825179938154
+     },
+     "coverage_by_class": [
+      0.1575091575091575,
+      0.09523809523809523,
+      0.9871794871794872
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.38288288288288286,
+      "low": 0.3148047064531781,
+      "high": 0.44596986366897856
+     },
+     "risk": {
+      "value": 0.4,
+      "low": 0.29884684281236007,
+      "high": 0.5001315789473677
+     },
+     "coverage_by_class": [
+      0.3333333333333333,
+      0.4380952380952381,
+      null
+     ]
+    }
+   },
+   "novelty, field, and threshold": {
+    "calibration": {
+     "answers": 92,
+     "errors": 11,
+     "p": 0.0305927559805926
+    },
+    "source": {
+     "coverage": {
+      "value": 0.013475836431226766,
+      "low": 0.008364312267657992,
+      "high": 0.019052044609665426
+     },
+     "risk": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "coverage_by_class": [
+      0.022,
+      0.004,
+      0.019736842105263157
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.8348909657320872,
+      "low": 0.8012341510277458,
+      "high": 0.8657206739010712
+     },
+     "risk": {
+      "value": 0.1455223880597015,
+      "low": 0.10682971943506432,
+      "high": 0.18666728280961184
+     },
+     "coverage_by_class": [
+      0.8878504672897196,
+      0.883177570093458,
+      0.7336448598130841
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.3266178266178266,
+      "low": 0.3028990003597026,
+      "high": 0.3500612193555333
+     },
+     "risk": {
+      "value": 0.6654205607476635,
+      "low": 0.6252330305927343,
+      "high": 0.7074468085106383
+     },
+     "coverage_by_class": [
+      0.152014652014652,
+      0.08791208791208792,
+      0.73992673992674
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.3333333333333333,
+      "low": 0.2687224669603524,
+      "high": 0.39726180283757334
+     },
+     "risk": {
+      "value": 0.40540540540540543,
+      "low": 0.29848525230987916,
+      "high": 0.5238240418118466
+     },
+     "coverage_by_class": [
+      0.29914529914529914,
+      0.37142857142857144,
+      null
+     ]
+    }
+   }
+  },
+  "weights": {
+   "test": {
+    "photographs": {
+     "balanced_accuracy": 0.8021806853582555,
+     "brier": 0.2977633765584423,
+     "calibration_error": 0.06565613569232778,
+     "coverage": {
+      "value": 0.839563862928349,
+      "low": 0.8064990092879257,
+      "high": 0.8704595529792756
+     },
+     "risk": {
+      "value": 0.14471243042671614,
+      "low": 0.10646086345837352,
+      "high": 0.18526345816515943
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.7836507936507936,
+     "brier": 0.3270767182816054,
+     "calibration_error": 0.0771732140833724,
+     "coverage": {
+      "value": 0.841190476190476,
+      "low": 0.8060297619047618,
+      "high": 0.8741289682539681
+     },
+     "risk": {
+      "value": 0.16520426455325976,
+      "low": 0.12276896077832226,
+      "high": 0.20974172344965242
+     }
+    }
+   },
+   "replication": {
+    "photographs": {
+     "balanced_accuracy": 0.4023199023199024,
+     "brier": 1.0060258397646291,
+     "calibration_error": 0.4529189226313724,
+     "coverage": {
+      "value": 0.8876678876678876,
+      "low": 0.8726383457729127,
+      "high": 0.9028978774341122
+     },
+     "risk": {
+      "value": 0.6004126547455296,
+      "low": 0.5756708142596503,
+      "high": 0.6241285528783725
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.40091413020368244,
+     "brier": 0.8914012745403979,
+     "calibration_error": 0.39111116442669913,
+     "coverage": {
+      "value": 0.8931286549707602,
+      "low": 0.8768265716374269,
+      "high": 0.908704312865497
+     },
+     "risk": {
+      "value": 0.5277868718284499,
+      "low": 0.5035172799123091,
+      "high": 0.5523347636119231
+     }
+    }
+   }
+  }
+ },
+ "dinov2/all/none/linear": {
+  "threshold": 0.9288772508990637,
+  "certificates": {
+   "0.05": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    },
+    "stability, photograph": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    }
+   },
+   "0.1": {
+    "group": null,
+    "photograph": null,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.0,
+     "combined": null,
+     "p of the strictest threshold": 1.0
+    },
+    "stability, photograph": {
+     "found": 0.035,
+     "combined": null,
+     "p of the strictest threshold": 0.938615810676994
+    }
+   },
+   "0.2": {
+    "group": 0.9288772508990637,
+    "photograph": 0.9288772508990637,
+    "group, all claims together": null,
+    "stability, group": {
+     "found": 0.59,
+     "combined": null,
+     "p of the strictest threshold": 0.12688515211705653
+    },
+    "stability, photograph": {
+     "found": 0.534,
+     "combined": null,
+     "p of the strictest threshold": 0.15668728927601314
+    }
+   }
+  },
+  "policies": {
+   "none": {
+    "calibration": {
+     "answers": 115,
+     "errors": 41,
+     "p": 0.9999705375846302
+    },
+    "source": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.010223048327137546,
+      "low": 0.005111524163568773,
+      "high": 0.015799256505576207
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.3613707165109034,
+      "low": 0.3264556049753876,
+      "high": 0.3978332334631645
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.6306471306471306,
+      "low": 0.6030386009109413,
+      "high": 0.6565042531298363
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.3918918918918919,
+      "low": 0.3271565380184332,
+      "high": 0.45495495495495497
+     },
+     "coverage_by_class": [
+      1.0,
+      1.0,
+      null
+     ]
+    }
+   },
+   "threshold": {
+    "calibration": {
+     "answers": 49,
+     "errors": 4,
+     "p": 0.021449135491261796
+    },
+    "source": {
+     "coverage": {
+      "value": 0.8935873605947955,
+      "low": 0.8735943308550186,
+      "high": 0.9131040892193308
+     },
+     "risk": {
+      "value": 0.0010400416016640667,
+      "low": 0.0,
+      "high": 0.002619206659835953
+     },
+     "coverage_by_class": [
+      0.937,
+      0.852,
+      0.881578947368421
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.4968847352024922,
+      "low": 0.4476885245901639,
+      "high": 0.5446423782755427
+     },
+     "risk": {
+      "value": 0.12852664576802508,
+      "low": 0.08389207620697121,
+      "high": 0.17777777777777778
+     },
+     "coverage_by_class": [
+      0.705607476635514,
+      0.6401869158878505,
+      0.14485981308411214
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.44871794871794873,
+      "low": 0.4180899233471263,
+      "high": 0.4784971807755744
+     },
+     "risk": {
+      "value": 0.7591836734693878,
+      "low": 0.7198901416172834,
+      "high": 0.7947366500051867
+     },
+     "coverage_by_class": [
+      0.7527472527472527,
+      0.40476190476190477,
+      0.18864468864468864
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.6171171171171171,
+      "low": 0.5495495495495496,
+      "high": 0.6805770648967551
+     },
+     "risk": {
+      "value": 0.35766423357664234,
+      "low": 0.27906976744186046,
+      "high": 0.4375
+     },
+     "coverage_by_class": [
+      0.6581196581196581,
+      0.5714285714285714,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.9972118959107806,
+      "low": 0.9934944237918215,
+      "high": 1.0
+     },
+     "risk": {
+      "value": 0.010251630941286114,
+      "low": 0.005121042830540037,
+      "high": 0.01585839395532835
+     },
+     "coverage_by_class": [
+      1.0,
+      0.994,
+      1.0
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.004884004884004884,
+      "low": 0.0011975689768787784,
+      "high": 0.01037249496187724
+     },
+     "risk": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.01282051282051282,
+      0.0018315018315018315,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.04954954954954955,
+      "low": 0.01818181818181818,
+      "high": 0.08849557522123894
+     },
+     "risk": {
+      "value": 0.45454545454545453,
+      "low": 0.17598039215686279,
+      "high": 0.75
+     },
+     "coverage_by_class": [
+      0.05982905982905983,
+      0.0380952380952381,
+      null
+     ]
+    }
+   },
+   "novelty, plantvillage, and threshold": {
+    "calibration": {
+     "answers": 0,
+     "errors": 0,
+     "p": 1.0
+    },
+    "source": {
+     "coverage": {
+      "value": 0.8921933085501859,
+      "low": 0.8717472118959108,
+      "high": 0.9121747211895911
+     },
+     "risk": {
+      "value": 0.0010416666666666667,
+      "low": 0.0,
+      "high": 0.0026232948583420775
+     },
+     "coverage_by_class": [
+      0.937,
+      0.849,
+      0.881578947368421
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.0,
+      "low": 0.0,
+      "high": 0.0
+     },
+     "risk": null,
+     "coverage_by_class": [
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.003663003663003663,
+      "low": 0.0,
+      "high": 0.008588957055214725
+     },
+     "risk": {
+      "value": 1.0,
+      "low": 1.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.01098901098901099,
+      0.0,
+      0.0
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.03153153153153153,
+      "low": 0.00881057268722467,
+      "high": 0.0625
+     },
+     "risk": {
+      "value": 0.42857142857142855,
+      "low": 0.0,
+      "high": 1.0
+     },
+     "coverage_by_class": [
+      0.042735042735042736,
+      0.01904761904761905,
+      null
+     ]
+    }
+   },
+   "novelty, field": {
+    "calibration": {
+     "answers": 115,
+     "errors": 41,
+     "p": 0.9999705375846302
+    },
+    "source": {
+     "coverage": {
+      "value": 0.633364312267658,
+      "low": 0.6013011152416357,
+      "high": 0.6649628252788105
+     },
+     "risk": {
+      "value": 0.008070432868672046,
+      "low": 0.002936696196608091,
+      "high": 0.01401361710083509
+     },
+     "coverage_by_class": [
+      0.628,
+      0.632,
+      0.6776315789473685
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.9890965732087228,
+      "low": 0.9757925987397735,
+      "high": 0.9984615975422427
+     },
+     "risk": {
+      "value": 0.3653543307086614,
+      "low": 0.33067012269798646,
+      "high": 0.40189911271273693
+     },
+     "coverage_by_class": [
+      0.9719626168224299,
+      0.9953271028037384,
+      1.0
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.721001221001221,
+      "low": 0.6873868161111412,
+      "high": 0.7516748116453894
+     },
+     "risk": {
+      "value": 0.6350550381033023,
+      "low": 0.6026001898494212,
+      "high": 0.6672158494960392
+     },
+     "coverage_by_class": [
+      0.554945054945055,
+      0.6336996336996337,
+      0.9743589743589743
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.581081081081081,
+      "low": 0.5134584811055399,
+      "high": 0.6441441441441441
+     },
+     "risk": {
+      "value": 0.40310077519379844,
+      "low": 0.3220338983050847,
+      "high": 0.488
+     },
+     "coverage_by_class": [
+      0.5384615384615384,
+      0.6285714285714286,
+      null
+     ]
+    }
+   },
+   "novelty, field, and threshold": {
+    "calibration": {
+     "answers": 49,
+     "errors": 4,
+     "p": 0.021449135491261796
+    },
+    "source": {
+     "coverage": {
+      "value": 0.5710966542750929,
+      "low": 0.5399628252788105,
+      "high": 0.6036245353159851
+     },
+     "risk": {
+      "value": 0.0008136696501220504,
+      "low": 0.0,
+      "high": 0.0025148273894637476
+     },
+     "coverage_by_class": [
+      0.593,
+      0.543,
+      0.6118421052631579
+     ]
+    },
+    "test": {
+     "coverage": {
+      "value": 0.49065420560747663,
+      "low": 0.44011974631395834,
+      "high": 0.5385869846970275
+     },
+     "risk": {
+      "value": 0.13015873015873017,
+      "low": 0.08529411764705883,
+      "high": 0.18000310559006208
+     },
+     "coverage_by_class": [
+      0.6869158878504673,
+      0.6401869158878505,
+      0.14485981308411214
+     ]
+    },
+    "replication": {
+     "coverage": {
+      "value": 0.2857142857142857,
+      "low": 0.25371151291958466,
+      "high": 0.3161121346445558
+     },
+     "risk": {
+      "value": 0.8034188034188035,
+      "low": 0.7567567567567568,
+      "high": 0.843098258187117
+     },
+     "coverage_by_class": [
+      0.4413919413919414,
+      0.23992673992673993,
+      0.17582417582417584
+     ]
+    },
+    "plantdoc": {
+     "coverage": {
+      "value": 0.36036036036036034,
+      "low": 0.29595138605788834,
+      "high": 0.42467458005330677
+     },
+     "risk": {
+      "value": 0.375,
+      "low": 0.27630444646098007,
+      "high": 0.48572420634920627
+     },
+     "coverage_by_class": [
+      0.38461538461538464,
+      0.3333333333333333,
+      null
+     ]
+    }
+   }
+  },
+  "weights": {
+   "test": {
+    "photographs": {
+     "balanced_accuracy": 0.6386292834890965,
+     "brier": 0.556037486976247,
+     "calibration_error": 0.20802748809326116,
+     "coverage": {
+      "value": 0.4968847352024922,
+      "low": 0.4476885245901639,
+      "high": 0.5446423782755427
+     },
+     "risk": {
+      "value": 0.12852664576802508,
+      "low": 0.08389207620697121,
+      "high": 0.17777777777777778
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.6199206349206349,
+     "brier": 0.5883424308074737,
+     "calibration_error": 0.2217289408341304,
+     "coverage": {
+      "value": 0.48896825396825394,
+      "low": 0.4395972222222223,
+      "high": 0.5373849206349206
+     },
+     "risk": {
+      "value": 0.16068819996753775,
+      "low": 0.10797617695492041,
+      "high": 0.21782206858561345
+     }
+    }
+   },
+   "replication": {
+    "photographs": {
+     "balanced_accuracy": 0.3693528693528694,
+     "brier": 1.0592369671359494,
+     "calibration_error": 0.4727291403232884,
+     "coverage": {
+      "value": 0.44871794871794873,
+      "low": 0.4180899233471263,
+      "high": 0.4784971807755744
+     },
+     "risk": {
+      "value": 0.7591836734693878,
+      "low": 0.7198901416172834,
+      "high": 0.7947366500051867
+     }
+    },
+    "groups": {
+     "balanced_accuracy": 0.3674600671854403,
+     "brier": 0.9865189656813521,
+     "calibration_error": 0.4380235048153182,
+     "coverage": {
+      "value": 0.443421052631579,
+      "low": 0.4112938596491227,
+      "high": 0.47507766812865493
+     },
+     "risk": {
+      "value": 0.6923837784371908,
+      "low": 0.6444945240144252,
+      "high": 0.73617716909641
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,68 +1,284 @@
 {
- "candidate": "mobilenet/photometric/none/linear",
- "served": "mobilenet/all/none/linear",
+ "candidate": "688e64864116",
+ "served": "e4729f2d670a",
+ "alone": {
+  "baseline": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 13.2,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 141,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  },
+  "final": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 12.1,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 139,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  },
+  "chosen on PlantVillage": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 84.3,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 214,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  }
+ },
  "promoted": false,
+ "threshold": null,
  "checks": [
   {
    "check": "external accuracy: higher",
-   "mean": 0.0291,
+   "value": 0.0296,
+   "photographs": 642,
    "groups": 210,
-   "evidence": 1.763,
+   "evidence": 3.091,
    "passed": false
   },
   {
    "check": "external recall, early_blight: loses less than 5 points",
-   "mean": -0.0483,
+   "value": -0.0421,
+   "photographs": 214,
    "groups": 70,
-   "evidence": 0.4461,
+   "evidence": 0.8982,
    "passed": false
   },
   {
    "check": "external recall, late_blight: loses less than 5 points",
-   "mean": 0.0905,
+   "value": 0.1028,
+   "photographs": 214,
    "groups": 70,
-   "evidence": 85.69,
+   "evidence": 77.34,
    "passed": true
   },
   {
    "check": "external recall, healthy: loses less than 5 points",
-   "mean": 0.0452,
+   "value": 0.028,
+   "photographs": 214,
    "groups": 70,
-   "evidence": 38.48,
+   "evidence": 7.094,
    "passed": false
   },
   {
    "check": "external Brier score: not worse",
-   "mean": 0.0301,
+   "value": 0.0275,
+   "photographs": 642,
    "groups": 210,
-   "evidence": 635.4,
+   "evidence": 53.19,
    "passed": true
   },
   {
    "check": "selective risk: at most 10%",
-   "mean": 0.0,
+   "value": null,
+   "photographs": 642,
    "groups": 210,
    "evidence": 1.0,
    "passed": false
   },
   {
    "check": "coverage: at least 50%",
-   "mean": -1.0,
+   "value": 0.0,
+   "photographs": 642,
    "groups": 210,
-   "evidence": 1.931e-27,
+   "evidence": 1.507e-16,
    "passed": false
   },
   {
    "check": "latency (ms)",
-   "mean": 2.7,
+   "value": 12.1,
    "limit": 200,
    "passed": true
   },
   {
    "check": "memory (MB)",
-   "mean": 118.0,
+   "value": 139,
    "limit": 1000,
    "passed": true
   }
- ]
+ ],
+ "field reference": {
+  "baseline": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 13.2,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 141,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  },
+  "final": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 12.1,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 139,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  },
+  "chosen on PlantVillage": {
+   "promoted": false,
+   "threshold": null,
+   "checks": [
+    {
+     "check": "selective risk: at most 10%",
+     "value": null,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "coverage: at least 50%",
+     "value": 0.0,
+     "photographs": 642,
+     "groups": 210,
+     "evidence": 1.507e-16,
+     "passed": false
+    },
+    {
+     "check": "latency (ms)",
+     "value": 84.3,
+     "limit": 200,
+     "passed": true
+    },
+    {
+     "check": "memory (MB)",
+     "value": 214,
+     "limit": 1000,
+     "passed": true
+    }
+   ]
+  }
+ }
 }

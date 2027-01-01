@@ -1,0 +1,65 @@
+{
+ "overlap": {
+  "1": {
+   "source_photographs": 538,
+   "effective": 10.800145149230957,
+   "largest_share": 0.17996607720851898,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10": {
+   "source_photographs": 538,
+   "effective": 33.735076904296875,
+   "largest_share": 0.0907992422580719,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "100": {
+   "source_photographs": 538,
+   "effective": 72.94143676757812,
+   "largest_share": 0.04776310548186302,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "1000": {
+   "source_photographs": 538,
+   "effective": 161.6862335205078,
+   "largest_share": 0.023006703704595566,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  },
+  "10000": {
+   "source_photographs": 538,
+   "effective": 324.78631591796875,
+   "largest_share": 0.009419012814760208,
+   "errors": [
+    0.0,
+    0.0
+   ]
+  }
+ },
+ "machine": {
+  "processor": "AMD EPYC 9V45 96-Core Processor",
+  "cores": 4,
+  "system": "Linux",
+  "python": "3.12.16",
+  "packages": {
+   "numpy": "2.6.0",
+   "onnxruntime": "1.32.0",
+   "pillow": "13.0.0",
+   "scikit-learn": "1.10.0",
+   "scipy": "1.18.1",
+   "timm": "1.0.32",
+   "torch": "2.16.0"
+  },
+  "commit": "8f05db0e18a43cbdb98a5acf2a38a8af9c0f03bb"
+ }
+}

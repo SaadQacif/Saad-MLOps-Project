@@ -1,0 +1,147 @@
+{
+ "bundles": {
+  "baseline": {
+   "cell": "mobilenet/all/none/linear",
+   "evidence": "d1c844b995a25008b3c07aa5e9569f00ef2c6936ac245cd3a7377b43e446356e",
+   "bundle_mb": 23.1,
+   "cost": {
+    "latency_ms": 13.2,
+    "latency_ms_95": 14.4,
+    "memory_mb": 141,
+    "photographs": 50,
+    "file_mb": 0.13,
+    "parts_ms": {
+     "decoding": 3.07,
+     "preparation": 3.41,
+     "network": 4.16,
+     "served classifier": 0.04,
+     "other classifiers": 0.57,
+     "novelty test": 0.15
+    },
+    "machine": {
+     "processor": "Intel(R) Xeon(R) 6975P-C",
+     "cores": 4,
+     "system": "Linux"
+    }
+   },
+   "against the study": {
+    "photographs": 1251,
+    "largest_difference": 1.3217217307293083e-06,
+    "other_class": 0
+   }
+  },
+  "final": {
+   "cell": "mobilenet/photometric/none/linear",
+   "evidence": "b0bb3c9a898c27412571c765bb38e1aacba9f2208252fca9c341e4b41378ea7a",
+   "bundle_mb": 17.4,
+   "cost": {
+    "latency_ms": 12.1,
+    "latency_ms_95": 13.1,
+    "memory_mb": 139,
+    "photographs": 50,
+    "file_mb": 0.13,
+    "parts_ms": {
+     "decoding": 3.04,
+     "preparation": 3.41,
+     "network": 3.95,
+     "served classifier": 0.04,
+     "other classifiers": 0.0,
+     "novelty test": 0.16
+    },
+    "machine": {
+     "processor": "Intel(R) Xeon(R) 6975P-C",
+     "cores": 4,
+     "system": "Linux"
+    }
+   },
+   "against the study": {
+    "photographs": 1251,
+    "largest_difference": 2.979650537415779e-08,
+    "other_class": 0
+   }
+  },
+  "chosen on PlantVillage": {
+   "cell": "dinov2/all/none/linear",
+   "evidence": "a5973f38f3e824b0b9d123418b9ff6431b9f38cb706eacb0d167ccf64c8dd109",
+   "bundle_mb": 83.0,
+   "cost": {
+    "latency_ms": 84.3,
+    "latency_ms_95": 85.9,
+    "memory_mb": 214,
+    "photographs": 50,
+    "file_mb": 0.13,
+    "parts_ms": {
+     "decoding": 3.56,
+     "preparation": 3.78,
+     "network": 75.05,
+     "served classifier": 0.1,
+     "other classifiers": 0.0,
+     "novelty test": 0.2
+    },
+    "machine": {
+     "processor": "Intel(R) Xeon(R) 6975P-C",
+     "cores": 4,
+     "system": "Linux"
+    }
+   },
+   "against the study": {
+    "photographs": 1251,
+    "largest_difference": 2.9794478217937126e-08,
+    "other_class": 0
+   }
+  }
+ },
+ "registry": {
+  "action": "reject",
+  "scope": "field",
+  "model": "e4729f2d670a",
+  "failed": [
+   "selective risk: at most 10%",
+   "coverage: at least 50%"
+  ],
+  "checks": [
+   {
+    "check": "selective risk: at most 10%",
+    "value": null,
+    "photographs": 642,
+    "groups": 210,
+    "evidence": 1.0,
+    "passed": false
+   },
+   {
+    "check": "coverage: at least 50%",
+    "value": 0.0,
+    "photographs": 642,
+    "groups": 210,
+    "evidence": 1.507e-16,
+    "passed": false
+   },
+   {
+    "check": "latency (ms)",
+    "value": 13.0,
+    "limit": 200,
+    "passed": true
+   },
+   {
+    "check": "memory (MB)",
+    "value": 139,
+    "limit": 1000,
+    "passed": true
+   }
+  ],
+  "threshold": null
+ },
+ "evaluator": {
+  "code": "ad5ce0db05282d27eddcde8513683a0f8eb9a88e2ff7ef3434a7004798280c2e",
+  "python": "3.12.16",
+  "packages": {
+   "numpy": "2.6.0",
+   "onnxruntime": "1.32.0",
+   "pillow": "13.0.0",
+   "scikit-learn": "1.10.0",
+   "scipy": "1.18.1",
+   "timm": "1.0.32",
+   "torch": "2.16.0"
+  }
+ }
+}
