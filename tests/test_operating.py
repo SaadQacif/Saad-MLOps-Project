@@ -96,7 +96,7 @@ def test_the_harm_of_alignment_grows_with_the_difference_of_the_proportions_only
 
 
 def test_conformal_sets_cover_with_fixed_strata():
-    """Proposition 9, for three strata with very different scores and the rank of the study."""
+    """Proposition 10, for three strata with very different scores and the rank of the study."""
     rng, sizes, alpha = np.random.default_rng(3), np.array([38, 38, 39]), 0.1
     n, strata = sizes.sum(), np.repeat([0, 1, 2], sizes)
     scale, shift = np.array([0.1, 1, 3]), np.array([0, 1, 9])

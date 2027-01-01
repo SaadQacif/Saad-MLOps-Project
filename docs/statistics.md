@@ -63,15 +63,17 @@ A candidate is promoted only if every criterion is satisfied. If the candidate v
 
 ## Repeated proposals
 
-Repeated proposals on the same leaves increase the probability of an erroneous promotion. The registry counts the proposals that use the same leaves and the same protocol and tests the $`k`$-th proposal at the level
+Repeated proposals on the same leaves increase the probability of an erroneous promotion. The registry counts the proposals that use the same leaves and the same protocol. The $`k`$-th candidate is compared with the model that is served at this time. This model was selected by the earlier decisions on the same leaves, so it is random, and it can be any of the $`k - 1`$ earlier candidates. The bound has to hold for each of these comparisons at once. The registry therefore tests the $`k`$-th proposal at the level
 
 ```math
-\alpha_k = \frac{\alpha}{k (k + 1)}, \qquad \sum_{k=1}^{\infty} \alpha_k = \alpha \sum_{k=1}^{\infty} \Bigl( \frac{1}{k} - \frac{1}{k + 1} \Bigr) = \alpha .
+\alpha_k = \frac{\alpha}{k (k + 1) \max(1, k - 1)}, \qquad \sum_{k=1}^{\infty} \max(1, k - 1)\, \alpha_k = \alpha \sum_{k=1}^{\infty} \Bigl( \frac{1}{k} - \frac{1}{k + 1} \Bigr) = \alpha .
 ```
 
-The required e-values are 40, then 120, then 240. By the union bound, the probability that any inferior candidate is ever promoted on these leaves is at most $`\alpha`$, regardless of the number of proposals.
+The required e-values are 40, then 120, then 480. If a candidate violates a criterion of minimum performance, which needs no comparison, it is promoted with probability at most $`\alpha_k`$. Otherwise it can be inferior to some of the $`k - 1`$ models that could be served, and the probability that it is promoted in place of one of them is at most $`(k - 1)\, \alpha_k`$. The sum over all proposals is at most $`\alpha`$, regardless of their number.
 
-This argument requires that the candidates are selected without reference to their scores on these leaves. A recipe that was modified after an analysis of the errors on these leaves has used them for training, and only new leaves can then provide valid evidence. The recipes compared in this repository were all evaluated before the rules were applied, and the margins were chosen with knowledge of these results. The decisions among these recipes therefore illustrate the procedure and are not confirmatory. With 38 healthy leaves, a third proposal without an improvement on the healthy class cannot be accepted, since $`(1 - 0.15)^{-38}`$ is approximately 480 and the mixture over the three betting fractions attains 130, which is below 240.
+This argument requires that the candidates are selected without reference to their scores on these leaves. A recipe that was modified after an analysis of the errors on these leaves has used them for training, and only new leaves can then provide valid evidence. The recipes compared in this repository were all evaluated before the rules were applied, and the margins were chosen with knowledge of these results. The decisions among these recipes therefore illustrate the procedure and are not confirmatory. With 38 healthy leaves, the e-value for a candidate that agrees with the served model on all of them is 130. A third proposal requires 480 and can be accepted only if the recall of healthy leaves improves by at least 3.8 percentage points.
+
+The registry cannot verify for the leaves of PlantVillage that a candidate was chosen without reference to its scores, because these leaves are also the training data of every candidate. A release for the laboratory is therefore a decision of model development with a controlled procedure, and not a confirmatory statement. For the field, where the photographs of the test partition are used for nothing else, the registry enforces the condition. It evaluates only candidates that were declared, in a fixed order and with a fixed served model, before the first evaluation, and it refuses test photographs that were examined earlier. Section 10 of the [theoretical framework](research/theory.md) states the resulting guarantee for the complete life of a model.
 
 ## Conformal p-values for individual images
 
@@ -111,17 +113,31 @@ The expected number of images before a false alarm is therefore at least 10,000,
 
 The guarantee holds for the served model with probability at least 0.95 over the calibration leaves. No alarm occurred in 25 folds with 40 streams of 20,000 unchanged images each.
 
-The result requires that the images depict different leaves that are sampled independently from the training distribution as long as no change occurs. Repeated images of one atypical leaf enter the statistic separately although they constitute one observation. If two pods share the traffic, each monitors the images it receives, and the bound applies to each of them.
+The same inequality bounds the probability of an early false alarm. For a fixed number $`n`$ of images, optional stopping at the smaller of $`\tau`$ and $`n`$ gives $`c \, \mathbb P(\tau \le n) \le n`$, so a false alarm within 1,000 images has probability at most 10%.
+
+The result requires that the images depict different leaves that are sampled independently from the training distribution as long as no change occurs. Repeated images of one atypical leaf enter the statistic separately although they constitute one observation.
+
+## Several replicas, restarts and correlated traffic
+
+A deployment distributes its images over several replicas, and each replica monitors only the images that it receives. The following statement separates the guarantee of one replica from the one of the complete system.
+
+**Proposition** (derived). *Let $`N`$ replicas run the detector, and let each image be assigned to a replica without reference to its content. Let the p-value of every image be valid conditionally on all previous images and assignments. Let replicas be restarted at times that depend only on the past, with an initial state after each restart. Let $`T`$ be the total number of images in the system until the first alarm of any replica. Then $`\mathbb E\, T \ge c`$, and $`\mathbb P(T \le n) \le n/c`$.*
+
+*Proof.* Let $`R^i_t`$ be the process $`R`$ of replica $`i`$ after $`t`$ images of the system, and let $`S_t = \sum_i R^i_t`$. Image $`t`$ changes only the process of the replica that receives it, whose conditional expectation is at most $`R^i_{t-1} + 1`$. A restart sets one process to zero and cannot increase the sum. Hence $`S_t - t`$ is a supermartingale that starts at zero. At the first alarm some $`R^i_t`$ is at least $`c`$, so $`S_t \ge c`$, and the argument of the previous section applies to $`S_t`$. $`\blacksquare`$
+
+The bound of 10,000 images between false alarms therefore holds for the traffic of the complete system and does not deteriorate with the number of replicas. What deteriorates is the detection. After a change, each replica accumulates evidence only from its own images, so the delay in images of the system grows in proportion to the number of replicas, and a restart discards the evidence that was collected before. A single detector for the system is obtained from the combined logs, since every record begins with its time: `sort` merges the log files, and `python -m potato_leaf.monitor` applies the detector to the result.
+
+The condition on the p-values excludes correlated traffic. If one user uploads ten photographs of the same unusual plant, the ten p-values are small together, the conditional expectation exceeds one, and neither statement holds. A load balancer that sends all images of one user to one replica concentrates this effect. An alarm under such traffic is evidence that the images are not independent draws from the training distribution, and it does not distinguish a lasting change from a repeated object. The operator has to inspect the images before an alarm is interpreted as a change of the population.
 
 ## Summary of guarantees and assumptions
 
 | Guarantee | Assumptions | Status in this repository |
 |---|---|---|
-| Probability at most 5% of ever promoting an inferior candidate | independent leaves, scores of fixed models, candidates selected without reference to these scores | scores are obtained by cross-validation; the error rate was estimated by simulation |
+| Probability at most 5% of ever promoting an inferior candidate | independent leaves, scores of fixed models, candidates selected without reference to these scores | scores are obtained by cross-validation; the error rate was estimated by simulation; the selection of the candidates is not verified |
 | Probability at most 1% of rejecting an image from the training distribution | new leaf from the training distribution | marginal over the calibration leaves; the observed rate under cross-validation is 0.6% |
-| Probability at most 5% of ever releasing a model for the field that violates an external criterion | independent acquisition groups, which need not be identically distributed or of equal size; candidates selected without reference to the test partition | independence is an assumption; the result refers to the days and the region of the test partition |
-| Expected number of images before a false alarm at least 10,000 | independent images of different leaves from the training distribution | holds for the served model with 95% confidence |
-| Probability at most 1% of reporting an accuracy below 95% in error | labelled images are a random sample of independent predictions | depends on the selection of labelled images; the report states their number |
+| Probability at most 5% of ever releasing a model for the field that violates an external criterion | independent acquisition groups, which need not be identically distributed or of equal size; candidates declared before the evaluation on photographs that were not examined earlier | the registry enforces the declaration; independence is an assumption; the result refers to the days and the region of the test partition and to its reference labels |
+| Expected number of images in the complete system before a false alarm at least 10,000 | independent images of different leaves from the training distribution, assigned to the replicas without reference to their content | holds for the served model with 95% confidence; does not hold for repeated images of one plant |
+| Probability at most 1% of reporting an accuracy below 95% in error | labelled images are a random sample of independent images that received a diagnosis | depends on the selection of labelled images; the report states their number |
 
 ## References
 

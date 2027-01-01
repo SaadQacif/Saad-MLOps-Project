@@ -1,6 +1,7 @@
 """Draw the figures of the report on domain shift: python -m potato_leaf.shift.figures."""
 
 import json
+from datetime import date
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -179,6 +180,30 @@ def parts_figure(results):
     return figure
 
 
+def days_figure(results):
+    """Recall of each class on each day of the test partition. The size of a mark follows the number of groups."""
+    found, known = results["days"]["methods"], results["days"]["groups"]["test"]
+    figure, axes = plt.subplots(1, 3, figsize=(10.4, 3.6), sharey=True, width_ratios=(3, 3, 6), layout="constrained")
+    for i, (ax, (name, days)) in enumerate(zip(axes, known.items(), strict=True)):
+        for k, ((cell, entry), color) in enumerate(zip(found.items(), SERIES.values(), strict=False)):
+            y = [100 * entry["by class and day"][str(i)][day]["value"] for day in days]
+            x, size = np.arange(len(days)) + 0.2 * (k - 1), 24 + 4 * np.array(list(days.values()))
+            role = next(ROLES[r] for r, c in results["focus"].items() if c == cell)
+            ax.plot(x, y, color=color, lw=1, alpha=0.5, zorder=2)
+            ax.scatter(x, y, s=size, color=color, edgecolor="white", lw=1.2, zorder=3, label=None if i else role)
+        ticks = [f"{date.fromisoformat(d):%-d %b}\n{n} groups" for d, n in days.items()]
+        ax.set_xticks(range(len(days)), ticks, fontsize=8)
+        ax.set_xlim(-0.6, len(days) - 0.4)
+        ax.set_title(name.replace("_", " ").capitalize(), fontsize=10, color=INK, loc="left")
+        ax.grid(True, axis="y")
+    axes[0].set_ylim(-3, 103)
+    axes[0].set_ylabel("Recall (%)", color=QUIET)
+    legend = figure.legend(loc="outside upper left", frameon=False, ncols=3, handletextpad=0.3)
+    for handle in legend.legend_handles:
+        handle.set_sizes([60])
+    return figure
+
+
 def images_figure(results):
     return cells_figure(results, IMAGES, Cell)
 
@@ -195,11 +220,12 @@ DRAWN = {
     "adaptation": adaptation_figure,
     "reliability": calibration_figure,
     "parts": parts_figure,
+    "days": days_figure,
 }
 
 
 def main():
-    names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability", "parts")
+    names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability", "parts", "days")
     results = {name: load(name) for name in names}
     FIGURES.mkdir(parents=True, exist_ok=True)
     with plt.rc_context(STYLE):

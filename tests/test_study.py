@@ -35,6 +35,8 @@ def simulated(seed):
             rows.append((partition, name, f"{partition}-{k // 6}", CLASSES[k // 6 % 3]))
     table = pd.DataFrame(rows, columns=["partition", "file", "group", "label"])
     table["sha256"] = [f"{i:064x}" for i in range(len(table))]
+    number = table.group.str.split("-").str[1].astype(int) // 3 % 3  # the healthy leaves have days of their own
+    table["day"] = [f"2023-0{1 + (c == 'healthy')}-1{d}" for c, d in zip(table.label, number, strict=True)]
     y = np.array([CLASSES.index(c) for c in table.label])
     target = 1.5 * (centres[y] + rng.normal(size=(len(y), WIDTH))) + 5 * np.eye(1, WIDTH)  # towards the first class
     versions = ("color", "segmented", "swapped", "camera", "photometric", "swapped_test")
@@ -121,7 +123,7 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     monkeypatch.setattr(figures, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
     figures.main()
-    assert len(list((tmp_path / "figures").glob("*.png"))) == 7
+    assert len(list((tmp_path / "figures").glob("*.png"))) == len(figures.DRAWN) == 8
     monkeypatch.setattr(track, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(track, "TARGETS", tmp_path / "targets.csv")
     track.main()

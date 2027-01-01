@@ -14,7 +14,7 @@ The first equation has a consequence for the comparison of the collections. For 
 
 ## Sample
 
-The command `python -m potato_leaf.shift.labels draw FOLDER` prepares the material for the experts. It draws 40 acquisition groups of each class from the test partition of the first collection and 40 from the second collection, and one photograph of each group, which gives 240 photographs. The photographs receive neutral numbers in random order. Their pixels are stored at the original resolution without the time, the place and the camera, because the day of acquisition identifies the class. The form contains the numbers and no information about the collection, the class or the prediction of a model. The file `key.csv` connects the numbers with the manifest and remains with the investigator.
+The command `python -m potato_leaf.shift.labels draw FOLDER` prepares the material for the experts. It draws 40 acquisition groups of each class from the test partition of the first collection and 40 from the second collection, and one photograph of each group, which gives 240 photographs. The draw and the order follow from a checksum of the content of the photographs, so they look random, can be repeated by anyone, and cannot be influenced. The photographs receive neutral numbers. The options `--manifest` and `--photographs` prepare the same material for another set of field photographs. Their pixels are stored at the original resolution without the time, the place and the camera, because the day of acquisition identifies the class. The form contains the numbers and no information about the collection, the class or the prediction of a model. The file `key.csv` connects the numbers with the manifest and remains with the investigator.
 
 If the published labels agree with the adjudicated class for 90% of 120 photographs, the standard error is 2.7 percentage points, so agreement of 90% is distinguished from agreement of 80% in one collection with a probability above 90%. For the exchange of the two blights, 80 photographs of each collection are available, which distinguishes an exchange of 65% from one of 10% with near certainty.
 
@@ -23,6 +23,16 @@ If the published labels agree with the adjudicated class for 90% of 120 photogra
 At least three plant pathologists who did not take part in the collections classify the photographs independently. They work without contact with each other, with the original resolution, and without knowledge of the published labels or of this study's results. The permitted answers are early blight, late blight, healthy, other, and cannot tell. The last two answers are necessary because other diseases, deficiencies and damage by insects occur in the field and because a single photograph may be insufficient.
 
 Each expert returns the completed form as `form-NAME.csv`. The command `python -m potato_leaf.shift.labels score FOLDER` verifies that every photograph has a permitted answer, reports Cohen's kappa for each pair of experts, and compares the decision of the majority with the published labels for each collection, with intervals from a resampling of the groups. Photographs without a majority are counted and not decided. The complete table of published and adjudicated classes shows whether an error is random or systematic.
+
+## Approval for a release
+
+A release of a model for the field requires the review as a file. The command
+
+```bash
+python -m potato_leaf.shift.labels approve FOLDER --name "NAME" --manifest MANIFEST
+```
+
+writes `review.json` with the checksum of the manifest, the date, the name of the person who is responsible, and the answer of every expert to every photograph. The registry accepts no summary. It determines from the manifest which photographs had to be shown, verifies that at least three experts answered all of them, and computes for each class the proportion of groups whose published label the majority confirms. A photograph without a majority counts as not confirmed. The lower 95% confidence limit of this proportion has to exceed 80% for every class. The [external criteria](promotion.md) describe the further conditions. The names of the experts and the approval are statements of the investigator, which a program cannot verify.
 
 ## Use of the result
 

@@ -4,6 +4,7 @@ The tests compare them with docs/research/report.md, so the report cannot quote 
 """
 
 import json
+from datetime import date
 
 from .. import CLASSES
 from .figures import IMAGES, MAPS, ROLES, TITLES
@@ -270,6 +271,84 @@ def certificates(r):
     return table(head, rows)
 
 
+def sums(r):
+    """The certificates from sums over groups, which need no random draw, and their thresholds on both collections."""
+    limits = list(next(iter(r["operation"].values()))["certificates"])
+    head = ["Method", *(f"Evidence, limit {100 * float(k):.0f}%" for k in limits), "Threshold, limit 20%"]
+    head += ["Coverage, 2023 (%)", "Risk, 2023 (%)", "Coverage, 2025 (%)", "Risk, 2025 (%)"]
+    rows = []
+    for cell, role in focus(r).items():
+        entry = r["operation"][cell]
+        evidence = [f"{entry['certificates'][k]['evidence at the strictest threshold']:.1f}" for k in limits]
+        found, known = entry["sums over groups"], ["none"] + 4 * ["no threshold"]
+        if found["threshold"] is not None:
+            known = [f"{found['threshold']:.3f}"]
+            known += [interval(found[n][k]) for n in COLLECTIONS for k in ("coverage", "risk")]
+        rows.append([role, *evidence, *known])
+    return table(head, rows)
+
+
+def day(text):
+    return date.fromisoformat(text).strftime("%-d %B")
+
+
+def recall_by_day(r):
+    """The share of right answers for every class on every day of the test partition."""
+    methods, known = r["days"]["methods"], r["days"]["groups"]["test"]
+    rows = []
+    for i, (name, title) in enumerate(zip(CLASSES, NAMES, strict=True)):
+        for when, groups in known[name].items():
+            cells = [methods[cell]["by class and day"][str(i)][when] for cell in focus(r)]
+            values = [percent(c["value"]) for c in cells]
+            rows.append([title, day(when), groups, cells[0]["photographs"], *values])
+    return table(["Class", "Day in 2023", "Groups", "Photographs", *(f"{v} (%)" for v in focus(r).values())], rows)
+
+
+COMPARED = {
+    "H1 representation": "H1, representation",
+    "H2 background randomization": "H2, background randomization",
+    "H3 covariance alignment": "H3, covariance alignment",
+    "final method against baseline": "Final method against baseline",
+}
+
+
+def units(r):
+    """Accuracies and differences with the group and with the day as the unit."""
+    head = ["Quantity", "Groups as units", "Days as units", "Days and groups resampled", "Ratio of standard errors"]
+    head += ["p, equal days", "p, exchange of days"]
+    rows, found = [], r["days"]
+    named = [(role, found["methods"][cell]) for cell, role in focus(r).items()]
+    for title, entry in (*named, *((t, found["comparisons"][k]) for k, t in COMPARED.items())):
+        signed = "exchange of days" in entry
+        first, second = (entry[k] for k in ("groups as units", "days as units"))
+        both = entry["days and groups resampled"] | {"value": first["value"]}
+        show = (lambda e: points(e | {"difference": e["value"]})) if signed else interval
+        exchanged = p_value(entry["exchange of days"]["p"]) if signed else "does not apply"
+        ratio = f"{entry['ratio of the standard errors']:.2f}"
+        rows.append([title, *map(show, (first, second, both)), ratio])
+        rows[-1] += [p_value(entry["homogeneity of the days"]), exchanged]
+    return table(head, rows)
+
+
+def left_out(r):
+    """Results without each day, and a threshold that is certified without the day on which it is applied."""
+    head = ["Day left out", "Class", "Baseline (%)", "Final method (%)", "Difference (points)", "Threshold"]
+    head += ["Coverage of the day (%)", "Risk of the day (%)"]
+    found, (baseline, final) = r["days"], (r["focus"][k] for k in ("baseline", "final"))
+    threshold = found["threshold without the day"][final]["sums over groups"]["days"]
+    rows = []
+    for when, entry in threshold.items():
+        a, b = (found["methods"][c]["without each day"][when] for c in (baseline, final))
+        healthy = when in found["groups"]["test"]["healthy"]
+        known = ["none", "no threshold", "no threshold"]
+        if entry["threshold"] is not None:
+            risk = "no answers" if entry["risk"] is None else percent(entry["risk"])
+            known = [f"{entry['threshold']:.3f}", percent(entry["coverage"]), risk]
+        rows.append([day(when), "healthy" if healthy else "both blights", percent(a), percent(b)])
+        rows[-1] += [f"{100 * (b - a):+.1f}", *known]
+    return table(head, rows)
+
+
 def weights(r):
     """The same predictions with equal weights for photographs and with equal weights for groups."""
     head = ["Method", "Collection", "Weights", "Balanced accuracy (%)", "Brier score", "Calibration error (%)"]
@@ -391,9 +470,10 @@ def cost(r):
 
 def everything(r):
     accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
-    reliability = (selective, certified, certificates, weights, rejections, policies, calibration, overlap, novelty)
+    thresholds = (recall_by_day, units, left_out, selective, certified, certificates, sums, rejections)
+    reliability = (weights, policies, calibration, overlap, novelty)
     others = (parts, references, equal_shares, acquisition, exchanged, occlusion, promotion, cost, service)
-    made = {f.__name__: f(r) for f in (*accuracies, *reliability, *others)}
+    made = {f.__name__: f(r) for f in (*accuracies, *thresholds, *reliability, *others)}
     return made | {f"confusion {n}": confusion(r, n) for n in COLLECTIONS}
 
 

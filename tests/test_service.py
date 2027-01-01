@@ -104,6 +104,7 @@ def test_answer_has_the_documented_fields(client, predictor, leaf, monkeypatch):
     assert body["familiarity"] < body["familiarity_bound"] <= 1
     assert abs(sum(body["probabilities"].values()) - 1) < 1e-6
     assert body["label"] in CLASSES
+    assert log.read_text().startswith('{"time": "20')  # so that `sort` merges the logs of several replicas
     record = json.loads(log.read_text())
     assert record["label"] == body["label"]
     assert set(record) == {"time", *body} - {"withheld"}
