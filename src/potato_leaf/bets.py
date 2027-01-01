@@ -13,6 +13,20 @@ BETS = (0.25, 0.5, 0.95)  # shares of the money at risk, fixed in advance and av
 POWERS = (0.5, 0.8)  # bets on small p-values, fixed in advance and averaged
 
 
+def evidence_of_gain(gains, loss):
+    """Evidence that the expectations of independent gains have a positive sum. No gain may lie below -`loss`.
+
+    The gains need neither the same distribution nor a common expectation. With the share b of the money at risk,
+    each factor 1 + b / loss * gain is at least 1 - b, and the expected product is at most one if the sum is not
+    positive.
+    """
+    x = np.asarray(gains, dtype=float)
+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or loss <= 0 or x.min() < -loss * (1 + 1e-12):
+        raise ValueError("Expected a list of numbers that are not below the largest loss.")
+    money = [np.log1p(bet / loss * x).sum() for bet in BETS]
+    return float(np.exp(np.minimum(money, 700)).mean())
+
+
 def e_value(differences, margin=0.0):
     """Evidence that the mean of independent values in [-1, 1] is above -margin."""
     x = np.asarray(differences, dtype=float)
@@ -20,8 +34,7 @@ def e_value(differences, margin=0.0):
         raise ValueError("Expected a list of numbers between -1 and 1.")
     if not -1 < margin < 1:
         raise ValueError("The margin must lie between -1 and 1.")
-    money = [np.log1p(bet / (1 - margin) * (x + margin)).sum() for bet in BETS]
-    return float(np.exp(np.minimum(money, 700)).mean())
+    return evidence_of_gain(x + margin, 1 - margin)
 
 
 class Watch:

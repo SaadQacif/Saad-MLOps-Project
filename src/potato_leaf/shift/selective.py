@@ -79,23 +79,59 @@ def coverage_at_risk(correct, score, risk):
     return float(allowed.max()) if len(allowed) else 0.0
 
 
-def certified_threshold(correct, score, groups, grid, risk, alpha, seed=0):
-    """The lowest threshold of `grid` whose selective risk is shown to be below `risk`, or None.
+def representatives(groups, largest=None, seed=0):
+    """Row numbers of photographs that do not depend on each other through a group, in increasing order of the group.
 
-    One random photograph represents each group. Among the ones that are answered at a threshold, the number of errors
-    is binomial, so an exact test applies. The thresholds are tested from the strictest to the loosest, and the first
-    failure ends the search. This keeps the probability that the returned threshold violates the limit at or below
-    `alpha`, if the groups are independent draws from the population that is served.
+    One photograph is drawn from every group, so each group has the same weight. If `largest` is given, a group with
+    n photographs takes part with probability n / `largest`. Every photograph is then drawn with probability
+    1 / `largest`, and the photographs have the same weight. No group may hold more than `largest` photographs.
     """
+    rng = np.random.default_rng(seed)
+    mixed = rng.permutation(len(groups))
+    _, first, size = np.unique(np.asarray(groups)[mixed], return_index=True, return_counts=True)
+    if largest is None:
+        return mixed[first]
+    if size.max() > largest:
+        raise ValueError(f"A group holds {size.max()} photographs, and at most {largest} were expected.")
+    return mixed[first[rng.random(len(size)) < size / largest]]
+
+
+def certificate(correct, score, threshold, risk):
+    """Answers, errors among them, and the exact p-value of the hypothesis that the error rate is at least `risk`."""
     from scipy.stats import binom
 
+    answered = np.asarray(score) >= threshold
+    answers, errors = int(answered.sum()), int(np.sum(~np.asarray(correct, dtype=bool)[answered]))
+    return answers, errors, float(binom.cdf(errors, answers, risk)) if answers else 1.0
+
+
+def certified_threshold(correct, score, groups, grid, risk, alpha, largest=None, seeds=(0,)):
+    """The lowest threshold of `grid` whose selective risk is shown to be below `risk`, or None.
+
+    Independent photographs are drawn by `representatives`. Among the ones that are answered at a threshold, the
+    number of errors is binomial, so an exact test applies. The thresholds are tested from the strictest to the
+    loosest, and the first failure ends the search. This keeps the probability that the returned threshold violates
+    the limit at or below `alpha`, if the groups are independent draws from the population that is served. The risk
+    refers to a random group, or to a random photograph if `largest` is given.
+
+    The result depends on the draw. With several seeds, twice the mean of the p-values is used. It is again a p-value,
+    whatever the dependence between the draws (Vovk and Wang, 2020).
+    """
     correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)
-    mixed = np.random.default_rng(seed).permutation(len(score))
-    drawn = mixed[np.unique(np.asarray(groups)[mixed], return_index=True)[1]]
-    found = None
+    draws = [representatives(groups, largest, seed) for seed in seeds]
+    found, factor = None, 1 if len(draws) == 1 else 2
     for threshold in sorted(set(grid), reverse=True):
-        answered = drawn[score[drawn] >= threshold]
-        if not len(answered) or binom.cdf(np.sum(~correct[answered]), len(answered), risk) > alpha:
+        p = [certificate(correct[d], score[d], threshold, risk)[2] for d in draws]
+        if factor * np.mean(p) > alpha:
             break
         found = float(threshold)
     return found
+
+
+# The strictest threshold keeps half of the photographs. Fewer answers would leave too few groups for a test.
+SHARES = np.arange(0.05, 0.501, 0.05)
+
+
+def thresholds(score):
+    """The grid of thresholds: ten quantiles of the scores on a partition that the certificate does not use."""
+    return np.quantile(score, SHARES)

@@ -1,118 +1,200 @@
-"""Decides whether a model satisfies the external criteria for promotion. docs/research/promotion.md states them.
+"""Decides whether a model may be used on photographs from the field. docs/research/promotion.md states the criteria.
 
-The criteria add to the rules of `potato_leaf.release`, which remain in force on the source domain. A model has to
-pass both. The evidence holds only the checksums of the photographs and the probabilities. Classes and groups are
-looked up in the manifest of the collection, so an exchange of labels or rows inside the evidence has no effect.
+The criteria add to the rules of `potato_leaf.release`, which remain in force on the source domain. The registry calls
+this module for every release in the scope `field`. All criteria refer to photographs. The photographs of one group
+depend on each other, so each group enters the tests with the sum over its photographs, and large groups count more.
 """
 
 import csv
-from dataclasses import dataclass
+import hashlib
+import json
+from dataclasses import dataclass, fields
 
 import numpy as np
 
 from .. import CLASSES
-from ..bets import e_value
-from ..config import fingerprint
+from ..bets import evidence_of_gain
 from ..predict import checksum
 from ..release import Decision, Refused
+from .selective import certified_threshold, thresholds
+
+PARTITIONS = ("selection", "calibration", "test")
+DRAWS = range(200)  # random draws of independent photographs over which the certificate of the threshold is averaged
 
 
 @dataclass(frozen=True)
 class External:
-    """The answers of one model on the test partition, and what it costs to compute them."""
+    """What `measure` found for one bundle on the three partitions. It states no class, group or partition."""
 
-    model: str  # identifier of the bundle, which is a checksum of its content
-    manifest: str  # checksum of the manifest whose test partition was evaluated
+    model: str  # identifier of the bundle
+    bundle: str  # SHA-256 of bundle.json, which holds the SHA-256 of every file of the bundle
+    manifest: str  # SHA-256 of the manifest of the photographs
+    rules: dict  # the limits and the evaluation settings
+    evaluator: dict  # SHA-256 of the evaluating code, and the versions of the packages that compute the numbers
+    cost: dict  # measured latency and memory of the complete service, with the machine
+    false_alarm: float  # level of the novelty test
     photographs: np.ndarray  # SHA-256 of each photograph
     probabilities: np.ndarray
-    threshold: float  # on the maximum probability, fixed before the test partition was used
-    latency_ms: float
-    memory_mb: float
+    familiarity: np.ndarray  # p-value of the novelty test
 
     def __post_init__(self):
-        p = self.probabilities
-        if p.shape != (len(self.photographs), len(CLASSES)):
-            raise Refused(f"The evidence has shape {p.shape}, expected ({len(self.photographs)}, {len(CLASSES)}).")
+        p, n = self.probabilities, len(self.photographs)
+        if p.shape != (n, len(CLASSES)) or self.familiarity.shape != (n,):
+            raise Refused(f"The evidence has shapes {p.shape} and {self.familiarity.shape} for {n} photographs.")
         if not np.isfinite(p).all() or (p < 0).any() or np.abs(p.sum(axis=1) - 1).max(initial=0) > 1e-6:
             raise Refused("The evidence holds a row that is not a probability distribution.")
-        if not (np.isfinite([self.latency_ms, self.memory_mb]).all() and self.latency_ms > 0 and self.memory_mb > 0):
+        if not np.all((self.familiarity > 0) & (self.familiarity <= 1)):
+            raise Refused("The evidence holds a value of the novelty test that is not a p-value.")
+        cost = [self.cost.get("latency_ms", np.nan), self.cost.get("memory_mb", np.nan)]
+        if not (np.isfinite(cost).all() and min(cost) > 0):
             raise Refused("The latency and the memory have to be measured.")
 
+    @property
+    def settings(self):
+        """Everything except the arrays."""
+        names = [f.name for f in fields(self) if f.type is not np.ndarray]
+        return {name: getattr(self, name) for name in names}
 
-def expected(manifest, partition="test"):
-    """Class and group of every photograph of the partition, in the order of the checksums."""
+    @property
+    def identity(self):
+        """SHA-256 of the exact content. The order of the photographs does not matter, and nothing is rounded."""
+        order = np.argsort(self.photographs)
+        digest = hashlib.sha256(json.dumps(self.settings, sort_keys=True).encode())
+        digest.update("".join(self.photographs[order].tolist()).encode())
+        for values in (self.probabilities, self.familiarity):
+            digest.update(values[order].astype("<f8").tobytes())
+        return digest.hexdigest()
+
+    def save(self, folder):
+        """Write the evidence under its identity and return the identity."""
+        arrays = {f.name: getattr(self, f.name) for f in fields(self) if f.type is np.ndarray}
+        np.savez_compressed(folder / f"{self.identity}.npz", settings=json.dumps(self.settings), **arrays)
+        return self.identity
+
+    @classmethod
+    def load(cls, folder, identity):
+        try:
+            with np.load(folder / f"{identity}.npz", allow_pickle=False) as arrays:
+                values = {k: arrays[k] for k in arrays.files}
+            found = cls(**json.loads(str(values.pop("settings"))), **values)
+        except Refused:
+            raise
+        except Exception as error:
+            raise Refused(f"The external evidence {identity} cannot be read: {error}") from error
+        if found.identity != identity:
+            raise Refused(f"The external evidence {identity} was changed.")
+        return found
+
+
+def easier(rules, limits):
+    """The names of the limits that are easier to satisfy in `rules` than in `limits`."""
+    low = ("alpha", "class_loss", "brier_loss", "risk", "latency_ms", "memory_mb")
+    return [k for k in low if not rules.get(k, np.inf) <= limits[k]] + [
+        k for k in ("coverage", "group") if not rules.get(k, -np.inf) >= limits[k]
+    ]
+
+
+def expected(manifest):
+    """Class, group and partition of every photograph of the three partitions, in the order of the checksums."""
     with open(manifest, encoding="utf-8", newline="") as f:
-        rows = sorted((r["sha256"], r["label"], r["group"]) for r in csv.DictReader(f) if r["partition"] == partition)
-    if len({r[0] for r in rows}) != len(rows):
-        raise Refused("The manifest lists a photograph twice.")
-    names, labels, groups = (np.array(column) for column in zip(*rows, strict=True))
-    return names, np.array([CLASSES.index(c) for c in labels]), np.unique(groups, return_inverse=True)[1]
+        rows = [r for r in csv.DictReader(f) if r["partition"] in PARTITIONS]
+    rows = sorted((r["sha256"], r["label"], r["group"], r["partition"]) for r in rows)
+    if not rows or len({r[0] for r in rows}) != len(rows):
+        raise Refused("The manifest lists a photograph twice, or none.")
+    names, labels, groups, partitions = (np.array(column) for column in zip(*rows, strict=True))
+    groups = np.unique(groups, return_inverse=True)[1]
+    if np.any([len(np.unique(partitions[groups == g])) > 1 for g in range(groups.max() + 1)]):
+        raise Refused("A group of the manifest lies in several partitions.")
+    return names, np.array([CLASSES.index(c) for c in labels]), groups, partitions
 
 
-def aligned(evidence, manifest, model, names):
-    """The probabilities in the order of the manifest, if the evidence covers exactly its test partition."""
-    if evidence.model != model:
-        raise Refused(f"The evidence belongs to {evidence.model}, not to {model}.")
-    if evidence.manifest != checksum(manifest):
-        raise Refused("The evidence was measured on another manifest.")
-    order = np.argsort(evidence.photographs)
-    if not np.array_equal(evidence.photographs[order], names):
-        raise Refused("The evidence does not cover every photograph of the test partition exactly once.")
-    return evidence.probabilities[order]
+class Measured:
+    """The evidence of one model beside the classes, groups and partitions of the manifest."""
+
+    def __init__(self, evidence, rules, manifest):
+        names, self.labels, self.groups, self.partitions = expected(manifest)
+        if evidence.manifest != checksum(manifest):
+            raise Refused("The evidence was measured on another manifest.")
+        if evidence.rules != rules:
+            raise Refused("The evidence was measured with other limits or settings.")
+        order = np.argsort(evidence.photographs)
+        if not np.array_equal(evidence.photographs[order], names):
+            raise Refused("The evidence does not cover every photograph of the three partitions exactly once.")
+        sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=True)[1]
+        if np.bincount(self.groups).max() > rules["group"] or len(sizes) != self.groups.max() + 1:
+            raise Refused(f"A group holds several classes, or more than {rules['group']} photographs.")
+        self.p = evidence.probabilities[order].astype(np.float64)
+        self.right = self.p.argmax(axis=1) == self.labels
+        self.brier = ((self.p - np.eye(len(CLASSES))[self.labels]) ** 2).sum(axis=1) / 2  # in [0, 1]
+        # The service rejects unfamiliar photographs at every threshold, so their score lies below every threshold.
+        familiar = evidence.familiarity[order] >= evidence.false_alarm
+        self.score = np.where(familiar, self.p.max(axis=1), -1.0)
+        self.threshold = self.certify(rules)
+        self.answered = self.score >= (np.inf if self.threshold is None else self.threshold)
+
+    def certify(self, rules):
+        """The threshold of the service, from the selection and calibration partitions alone."""
+        chosen = self.partitions == "selection"
+        accepted = self.score[chosen & (self.score >= 0)]
+        if not len(accepted):
+            return None
+        rows = self.partitions == "calibration"
+        known = self.right[rows], self.score[rows], self.groups[rows]
+        settings = rules["risk"], rules["alpha"], rules["group"]
+        return certified_threshold(*known, thresholds(accepted), *settings, seeds=DRAWS)
 
 
-def group_means(values, groups, chosen=None):
-    """One value per group: the mean over its photographs, or over the chosen ones where a group has any."""
-    chosen = np.ones(len(values), dtype=bool) if chosen is None else chosen
-    count, total = np.bincount(groups, chosen), np.bincount(groups, values * chosen)
-    return total[count > 0] / count[count > 0]
+def decide(new, served, rules, manifest, proposal=1):
+    """Every criterion has to pass. Without `served`, only the criteria that need no comparison are applied.
 
-
-def quantities(p, labels, threshold, risk):
-    """Per photograph: correctness, Brier score scaled to [0, 1], answered or not, and excess risk of the answers."""
-    right = (p.argmax(axis=1) == labels).astype(float)
-    answered = (p.max(axis=1) >= threshold).astype(float)
-    brier = ((p - np.eye(p.shape[1])[labels]) ** 2).sum(axis=1) / 2
-    return right, brier, answered, answered * (1 - right - risk)
-
-
-def decide(new, served, rules, manifest, models, proposal=1):
-    """Every criterion has to pass. `models` names the bundles that the two sets of evidence must belong to."""
-    names, labels, groups = expected(manifest)
-    p, q = (aligned(e, manifest, m, names) for e, m in zip((new, served), models, strict=True))
+    For each criterion, the gain of a photograph has a negative or zero expectation in the sum over the test partition
+    if the model violates the criterion. The gains of a group are added and divided by the largest size of a group,
+    which bounds them, and a betting test decides whether the sum over the groups is positive.
+    """
+    found = Measured(new, rules, manifest)
+    before = None if served is None else Measured(served, rules, manifest)
+    if served is not None and served.evaluator != new.evaluator:
+        raise Refused("The two models were not measured by the same code.")
+    test, groups = found.partitions == "test", found.groups
     needed, checks = proposal * (proposal + 1) / rules["alpha"], []
-    right, brier, answered, excess = quantities(p, labels, new.threshold, rules["risk"])
-    right_before, brier_before, *_ = quantities(q, labels, served.threshold, rules["risk"])
 
-    def add(name, values, margin=0.0):
-        value = e_value(values, margin)
+    def add(name, value, gains, loss, rows=test):
+        sums = np.bincount(groups[rows], gains[rows])[np.unique(groups[rows])] / rules["group"]
+        evidence = evidence_of_gain(sums, loss)
         checks.append(
             {
                 "check": name,
-                "mean": round(float(np.mean(values)), 4),
-                "groups": len(values),
-                "evidence": float(f"{value:.4g}"),
-                "passed": bool(value >= needed),
+                "value": None if value is None else round(float(value), 4),
+                "photographs": int(rows.sum()),
+                "groups": len(sums),
+                "evidence": float(f"{evidence:.4g}"),
+                "passed": bool(evidence >= needed),
             }
         )
 
     def limit(name, value, most):
-        checks.append({"check": name, "mean": round(float(value), 1), "limit": most, "passed": bool(value <= most)})
+        checks.append({"check": name, "value": value, "limit": most, "passed": bool(value <= most)})
 
-    add("external accuracy: higher", group_means(right - right_before, groups))
-    for i, name in enumerate(CLASSES):
-        difference = group_means(right - right_before, groups, labels == i)
+    if before is not None:
+        gain = found.right.astype(float) - before.right
+        add("external accuracy: higher", gain[test].mean(), gain, 1.0)
         margin = rules["class_loss"]
-        add(f"external recall, {name}: loses less than {100 * margin:g} points", difference, margin)
-    add("external Brier score: not worse", group_means(brier_before - brier, groups), rules["brier_loss"])
-    add(f"selective risk: at most {rules['risk']:.0%}", -group_means(excess, groups))
-    add(f"coverage: at least {rules['coverage']:.0%}", group_means(answered, groups) - 1, 1 - rules["coverage"])
-    limit("latency (ms)", new.latency_ms, rules["latency_ms"])
-    limit("memory (MB)", new.memory_mb, rules["memory_mb"])
-    return Decision(all(c["passed"] for c in checks), checks)
-
-
-def evidence_id(evidence):
-    """Checksum of the evidence, for the history of the registry."""
-    rows = sorted(zip(evidence.photographs.tolist(), evidence.probabilities.round(9).tolist(), strict=True))
-    return fingerprint([evidence.model, evidence.manifest, evidence.threshold, rows])
+        for i, name in enumerate(CLASSES):
+            rows = test & (found.labels == i)
+            add(
+                f"external recall, {name}: loses less than {100 * margin:g} points",
+                gain[rows].mean(),
+                gain + margin,
+                1 - margin,
+                rows,
+            )
+        gain, margin = before.brier - found.brier, rules["brier_loss"]
+        add("external Brier score: not worse", gain[test].mean(), gain + margin, 1 - margin)
+    answered, wrong, risk = found.answered, ~found.right, rules["risk"]
+    observed = wrong[test & answered].mean() if (test & answered).any() else None
+    add(f"selective risk: at most {risk:.0%}", observed, answered * (risk - wrong), 1 - risk)
+    least = rules["coverage"]
+    add(f"coverage: at least {least:.0%}", answered[test].mean(), answered - least, least)
+    limit("latency (ms)", new.cost["latency_ms"], rules["latency_ms"])
+    limit("memory (MB)", new.cost["memory_mb"], rules["memory_mb"])
+    return Decision(all(c["passed"] for c in checks), checks), found.threshold
