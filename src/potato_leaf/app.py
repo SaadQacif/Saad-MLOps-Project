@@ -27,21 +27,19 @@ if upload:
         st.stop()
     left, right = st.columns(2)
     left.image(upload)
-    shares = pd.Series({NAMES[k]: v for k, v in answer["probabilities"].items()})
-    if answer["answered"]:
-        right.metric("Prediction", NAMES[answer["label"]], f"{shares.max():.0%}", delta_color="off")
-        right.bar_chart(shares, horizontal=True)
-        place = right
-    else:
+    if not answer["answered"]:
         right.metric("Prediction", "No diagnosis")
         right.warning(
             "The probability of the most likely class is below the threshold of this release."
-            if answer["familiar"]
+            if answer["withheld"] == "unsure"
             else "The novelty test rejects this image as out of distribution. The model was trained on single leaves "
             "on a uniform background and is not reliable for other images."
         )
-        place = right.expander("Show prediction")
-        place.bar_chart(shares, horizontal=True)
+        st.caption(f"Model {answer['model']}")
+        st.stop()
+    shares = pd.Series({NAMES[k]: v for k, v in answer["probabilities"].items()})
+    right.metric("Prediction", NAMES[answer["label"]], f"{shares.max():.0%}", delta_color="off")
+    right.bar_chart(shares, horizontal=True)
     others = pd.DataFrame(
         {
             title: {NAMES[c]: f"{p:.1%}" for c, p in answer["others"][kind].items()}
@@ -49,6 +47,6 @@ if upload:
             if kind in answer["others"]
         }
     )
-    place.caption("Outputs of the other classifiers on the same representation. They do not affect the prediction.")
-    place.table(others.T)
+    right.caption("Outputs of the other classifiers on the same representation. They do not affect the prediction.")
+    right.table(others.T)
     st.caption(f"Model {answer['model']}")

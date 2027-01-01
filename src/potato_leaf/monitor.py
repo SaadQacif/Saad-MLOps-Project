@@ -1,4 +1,4 @@
-"""Checks a log of served predictions, and their accuracy once true labels arrive.
+"""Checks a log of served predictions, and the accuracy of the diagnoses once true labels arrive.
 
     python -m potato_leaf.monitor --log predictions.jsonl [--labels labels.csv]
 
@@ -39,7 +39,7 @@ def is_record(record):
         and record.get("label") in CLASSES
         and share(record.get("familiarity"))
         and share(record.get("familiarity_bound"))
-        and isinstance(record.get("familiar"), bool)
+        and all(isinstance(record.get(name), bool) for name in ("familiar", "answered"))
     )
 
 
@@ -74,27 +74,36 @@ def check_photographs(records, settings):
         "alarms": len(alarms),
         "first_alarm_after": alarms[0] if alarms else None,
         "unfamiliar": sum(not r["familiar"] for r in records),
-        "answers": dict(Counter(r["label"] for r in records)),
+        "withheld": sum(not r["answered"] for r in records),
+        "answers": dict(Counter(r["label"] for r in records if r["answered"])),
     }
 
 
 def check_accuracy(records, labels, settings):
-    """Is the accuracy below the level promised at release? Unlabelled predictions are counted, not judged."""
+    """Is the accuracy of the diagnoses below the level promised at release?
+
+    Photographs without a label are counted and not judged. The same holds for labelled ones without a diagnosis,
+    because nobody received the output of the model for them.
+    """
     from scipy import stats
 
     known = {r["id"]: r["label"] for r in records}
     unknown = [i for i in labels if i not in known]
     if unknown or not set(labels.values()) <= set(CLASSES):
         raise Unusable("The labels name a prediction or a class that the log does not have.")
+    answered = {r["id"] for r in records if r["answered"]}
+    withheld = sum(i not in answered for i in labels)
+    labels = {i: label for i, label in labels.items() if i in answered}
     n = len(labels)
     if n < settings["fewest"]:
-        return {"status": "too few predictions", "labelled": n, "predictions": len(records)}
+        return {"status": "too few predictions", "labelled": n, "withheld": withheld, "predictions": len(records)}
     wrong = [float(known[i] != label) for i, label in labels.items()]
     evidence = e_value(wrong, settings["accuracy"] - 1)
     interval = stats.binomtest(n - int(sum(wrong)), n).proportion_ci(0.95)
     return {
         "status": "changed" if evidence >= 1 / settings["alpha"] else "no change found",
         "labelled": n,
+        "withheld": withheld,
         "predictions": len(records),
         "accuracy": round(1 - sum(wrong) / n, 4),
         "interval": [round(interval.low, 4), round(interval.high, 4)],

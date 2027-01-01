@@ -49,10 +49,18 @@ try {
     await settled();
     const ours = JSON.parse(await page.$eval("#answer", (node) => node.dataset.answer));
     assert.deepEqual([ours.label, ours.familiar, ours.model], [theirs.label, theirs.familiar, theirs.model], file);
+    if (!theirs.answered) {
+      assert.deepEqual([ours.probabilities, ours.others, await text("label")], [null, null, "No diagnosis"], file);
+      assert.match(await text("bars"), /^(\D*withheld){3}$/);
+      assert(await page.$eval("#explain", (button) => button.disabled));
+      continue;
+    }
     for (const [name, p] of Object.entries(theirs.probabilities)) largest = Math.max(largest, Math.abs(p - ours.probabilities[name]));
   }
   assert(largest < 0.02, `The probabilities differ by up to ${largest}.`);
 
+  await page.click(`.leaf:has(img[src="${Object.keys(answers)[0]}"])`);
+  await settled();
   await page.click("#explain");
   await settled();
   const light = await page.$eval("#heat", (canvas) => {

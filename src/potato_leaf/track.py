@@ -45,7 +45,7 @@ SIGNATURE = ModelSignature(
     inputs=Schema([ColSpec("binary", "image")]),
     outputs=Schema(
         [ColSpec("double", c) for c in CLASSES]
-        + [ColSpec("string", "label"), ColSpec("double", "familiarity"), ColSpec("boolean", "familiar")]
+        + [ColSpec("string", "label", required=False), ColSpec("double", "familiarity"), ColSpec("boolean", "familiar")]
         + [ColSpec("double", "familiarity_bound"), ColSpec("boolean", "answered"), ColSpec("string", "model")]
         + [ColSpec("string", f"label_{kind}", required=False) for kind in KINDS]
     ),
