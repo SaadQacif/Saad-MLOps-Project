@@ -8,12 +8,12 @@ docs/research/labels.md describes the procedure. The experts receive the photogr
 
 import csv
 import json
-import shutil
 import sys
 from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+from PIL import Image, ImageOps
 
 from .. import CLASSES
 from .collect import FOLDER, targets
@@ -53,11 +53,15 @@ def write_table(path, rows):
 
 
 def draw(folder, photographs=FOLDER):
+    """Write the material. The pixels are stored again at full size without the time, the place and the camera."""
     folder, table = Path(folder), chosen(targets())
     (folder / "photographs").mkdir(parents=True)
     names = [f"{i:03d}" for i in range(1, len(table) + 1)]
     for name, row in zip(names, table.itertuples(), strict=True):
-        shutil.copyfile(Path(photographs) / f"{row.sha256}.jpg", folder / "photographs" / f"{name}.jpg")
+        with Image.open(Path(photographs) / f"{row.sha256}.jpg") as image:
+            upright = ImageOps.exif_transpose(image).convert("RGB")
+        clean = Image.fromarray(np.asarray(upright))  # carries no metadata
+        clean.save(folder / "photographs" / f"{name}.jpg", quality=95, subsampling=0)
     write_table(folder / "form.csv", [("photograph", "class", "remark"), *((n, "", "") for n in names)])
     key = table.assign(photograph=names)[["photograph", "sha256", "collection", "label", "group"]]
     write_table(folder / "key.csv", [key.columns, *key.itertuples(index=False)])

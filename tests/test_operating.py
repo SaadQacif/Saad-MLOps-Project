@@ -1,10 +1,12 @@
 """Certificates under the real sampling design, weights, policies for abstention, overlap, and the labels."""
 
 import csv
+import zlib
 
 import numpy as np
 import pandas as pd
 import pytest
+from PIL import Image
 from scipy.stats import norm
 
 from potato_leaf import CLASSES
@@ -195,7 +197,9 @@ def sample(tmp_path, monkeypatch):
     table = pd.DataFrame(rows, columns=["collection", "partition", "label", "group", "sha256"])
     (tmp_path / "originals").mkdir()
     for name in table.sha256:
-        (tmp_path / f"originals/{name}.jpg").write_bytes(name.encode())
+        shade, exif = zlib.crc32(name.encode()) % 200, Image.Exif()
+        exif[0x0132], exif[0x0112] = "2023:02:15 10:00:00", 6  # the time of the photograph, and a turned camera
+        Image.new("RGB", (40, 30), (shade, 90, 90)).save(tmp_path / f"originals/{name}.jpg", exif=exif)
     monkeypatch.setattr(labels, "targets", lambda: table)
     monkeypatch.setattr(labels, "GROUPS", 4)
     monkeypatch.setattr(labels.chosen, "__defaults__", (4, labels.SEED))
@@ -217,7 +221,10 @@ def test_the_sample_hides_the_published_label_and_holds_one_photograph_of_a_grou
     text = (sample / "form.csv").read_text()
     assert not any(word in text for word in (*CLASSES, "tanzania", *key.sha256, *key.group))
     for row in key.itertuples():
-        assert (sample / f"photographs/{row.photograph}.jpg").read_bytes() == row.sha256.encode()
+        path = sample / f"photographs/{row.photograph}.jpg"
+        with Image.open(path) as image:
+            assert image.size == (30, 40) and not image.getexif() and b"2023" not in path.read_bytes()
+            assert abs(image.getpixel((5, 5))[0] - zlib.crc32(row.sha256.encode()) % 200) < 4
 
 
 def test_the_agreement_of_the_experts(sample):

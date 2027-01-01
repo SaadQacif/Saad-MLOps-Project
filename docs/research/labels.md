@@ -14,7 +14,7 @@ The first equation has a consequence for the comparison of the collections. For 
 
 ## Sample
 
-The command `python -m potato_leaf.shift.labels draw FOLDER` prepares the material for the experts. It draws 40 acquisition groups of each class from the test partition of the first collection and 40 from the second collection, and one photograph of each group, which gives 240 photographs. The photographs receive neutral numbers in random order. The form contains the numbers and no information about the collection, the class or the prediction of a model. The file `key.csv` connects the numbers with the manifest and remains with the investigator.
+The command `python -m potato_leaf.shift.labels draw FOLDER` prepares the material for the experts. It draws 40 acquisition groups of each class from the test partition of the first collection and 40 from the second collection, and one photograph of each group, which gives 240 photographs. The photographs receive neutral numbers in random order. Their pixels are stored at the original resolution without the time, the place and the camera, because the day of acquisition identifies the class. The form contains the numbers and no information about the collection, the class or the prediction of a model. The file `key.csv` connects the numbers with the manifest and remains with the investigator.
 
 If the published labels agree with the adjudicated class for 90% of 120 photographs, the standard error is 2.7 percentage points, so agreement of 90% is distinguished from agreement of 80% in one collection with a probability above 90%. For the exchange of the two blights, 80 photographs of each collection are available, which distinguishes an exchange of 65% from one of 10% with near certainty.
 
