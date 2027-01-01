@@ -468,6 +468,19 @@ def cost(r):
     return table(head, rows)
 
 
+def reproduction(record):
+    """The largest differences between two complete runs, from research/reproduction.json."""
+    rows = []
+    for kind, found in record["differences"].items():
+        limit, size = found["limit"], found["largest"]
+        if kind == "quantity without a fixed scale":  # its limit is a share of each value
+            shown = ["2% of the value", f"{2 * size / limit:.2g}%"]
+        else:
+            shown = [f"{limit:.2g}", f"{size:.2g}"] if limit else ["identical", "identical"]
+        rows.append([kind[0].upper() + kind[1:], f"{found['comparisons']:,}", *shown])
+    return table(["Quantity", "Comparisons", "Limit", "Largest difference"], rows)
+
+
 def everything(r):
     accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
     thresholds = (recall_by_day, units, left_out, selective, certified, certificates, sums, rejections)
