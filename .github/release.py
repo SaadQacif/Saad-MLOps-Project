@@ -8,29 +8,40 @@ import json
 import re
 import shutil
 import sys
+import tomllib
 from pathlib import Path
 
-NOTES = """The model `{model}` is right for {new}% of photographs of new leaves on a plain sheet and for {web}% of
-222 photographs from the web, so it is a demonstration and not a tool for decisions about a crop. It was released by
-the rules in `docs/promotion.md`. The same model runs in the browser at https://saadqacif.github.io/Saad-MLOps-Project/.
+ROOT = Path(__file__).parents[1]
+REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project"
+NOTES = """This release contains the model `{model}` for potato leaf photographs, its service and the web application.
+The accuracy of the model is {new}% under leaf-grouped cross-validation on PlantVillage and {web}% on 222 PlantDoc
+images, which were collected from the web. On two collections of field photographs from Tanzania, its balanced accuracy
+is {first}% and {second}%.
 
-Start the service, which holds the model, and ask it about a photograph:
+The model is released with the scope `laboratory`, under the [promotion rules]({docs}/promotion.md). It does not satisfy
+the [external criteria]({docs}/research/promotion.md) for the scope `field` and is not suitable for diagnosis in the
+field. The [online demonstration](https://saadqacif.github.io/Saad-MLOps-Project/) executes the same model in the
+browser.
+
+The following commands start the service, which contains the model, and request a prediction for a photograph:
 
 ```bash
 docker run --rm -p 8000:8000 {api}
 curl -F "image=@leaf.jpg" http://localhost:8000/predict
 ```
 
-`kubernetes.yaml` starts the service, the web app, Prometheus and MLflow in a cluster with `kubectl apply -f`, and names
-every image by its digest. `{bundle}` holds the model without the service. `SHA256SUMS` has the checksums of the files.
+With `kubectl apply -f`, the file `kubernetes.yaml` starts the service, the web application, Prometheus and MLflow in a
+cluster. It names every image by its digest. The archive `{bundle}` contains the model without the service, and
+`SHA256SUMS` contains the checksums of the files.
 
-The images and files were built and tested by the workflow in this repository, and GitHub signed a statement of that:
+The images and the files were built and tested by the release workflow of this repository. GitHub signed an attestation
+of their provenance, which the following command verifies:
 
 ```bash
 gh attestation verify oci://{api} --repo SaadQacif/Saad-MLOps-Project
 ```
 
-The code is under the MIT licence and the model under CC BY-SA 3.0, as the authors of PlantVillage ask.
+The code is under the MIT licence. The model is under CC BY-SA 3.0, the licence of the PlantVillage photographs.
 """
 
 
@@ -51,13 +62,18 @@ def write(tested, images, out, manifests):
 
     evaluation = json.loads((tested / "evaluation.json").read_text())
     name = "network, all versions"
+    field = json.loads((ROOT / "research/results/matrix.json").read_text())["mobilenet/all/none/linear"]
     values = {
         "new": 100 * evaluation["models"][name]["color"]["accuracy"]["value"],
         "web": 100 * evaluation["field"][name]["accuracy"]["value"],
+        "first": 100 * field["test"]["balanced_accuracy"],
+        "second": 100 * field["replication"]["balanced_accuracy"],
     }
     values = {k: f"{v + 1e-9:.1f}" for k, v in values.items()}
     model = (tested / "model").read_text().strip()
-    notes = NOTES.format(model=model, api=images["potato-leaf-api"], bundle=bundle.name, **values)
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
+    docs = f"{REPOSITORY}/blob/v{version}/docs"
+    notes = NOTES.format(model=model, api=images["potato-leaf-api"], bundle=bundle.name, docs=docs, **values)
     # GitHub shows every line break of a release note, so each paragraph becomes one line
     blocks = [b if b.startswith("```") else b.replace("\n", " ") for b in notes.strip().split("\n\n")]
     (out / "notes.md").write_text("\n\n".join(blocks) + "\n")

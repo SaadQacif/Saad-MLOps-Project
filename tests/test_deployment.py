@@ -63,7 +63,13 @@ def test_release_files(tmp_path):
         "accuracy"
     ]
     notes = (tmp_path / "out/notes.md").read_text()
-    assert f"{100 * right['value']:.1f}% of photographs of new leaves" in notes
+    assert f"accuracy of the model is {100 * right['value']:.1f}% under leaf-grouped cross-validation" in notes
+    study = (ROOT / "docs/research/report.md").read_text()
+    first, second = re.search(r"balanced accuracy is ([\d.]+)% and ([\d.]+)%", notes).groups()
+    assert f"| Baseline | Tanzania 2023 | photographs | {first} |" in study
+    assert f"| Baseline | Tanzania 2025 | photographs | {second} |" in study
+    pages = re.findall(r"/blob/v[\d.]+/(\S+\.md)\)", notes)
+    assert len(pages) == 2 and all((ROOT / page).exists() for page in pages)
     assert images["potato-leaf-api"] in notes
     with pytest.raises(AssertionError):
         write(tested, tmp_path / "images.txt", tmp_path / "again", "image: potato-leaf-api:1\n")
