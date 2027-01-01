@@ -428,7 +428,7 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <text x="220.0" y="467.8" class="n" style="animation:m43 16s linear infinite">90</text>
 <text x="220.0" y="588.0" class="n" style="animation:m43 16s linear infinite">0</text>
 <text x="202.0" y="492.8" class="q" text-anchor="end" style="animation:m43 16s linear infinite">mean accuracy only</text>
-<text x="202.0" y="554.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">proposed procedure</text>
+<text x="205.0" y="544.8" class="q" text-anchor="end" style="animation:m43 16s linear infinite">proposed procedure</text>
 <path class="first" d="M174.0 705.6L243.3 705.6" pathLength="1" stroke-dasharray="1 2" style="animation:m45 16s linear infinite"/>
 <circle class="ring" cx="243.3" cy="705.6" r="5" style="animation:m46 16s linear infinite"/>
 <circle class="sd" cx="243.3" cy="705.6" r="5" style="animation:m47 16s linear infinite"/>

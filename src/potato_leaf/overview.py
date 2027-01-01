@@ -257,7 +257,7 @@ def promotion_panel(drawing, place, simulation, at=0.2):
     drawing.text(x + 9, above - 4, f"{100 * simulation[rules[0]][index]:.0f}", "n", style=shown)
     drawing.text(x + 9, below - 8, f"{100 * simulation[rules[1]][index]:.0f}", "n", style=shown)
     drawing.text(x - 9, above + 21, "mean accuracy only", "q", "end", shown)
-    drawing.text(x - 9, point(at, 1 / 3)[1] + 4, "proposed procedure", "q", "end", shown)
+    drawing.text(x - 6, point(at, 0.4)[1] + 4, "proposed procedure", "q", "end", shown)
 
 
 def monitor_panel(drawing, place, changes, begin=2.4, pace=1.3):
