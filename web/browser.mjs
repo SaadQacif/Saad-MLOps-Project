@@ -24,7 +24,8 @@ const server = createServer(async (request, response) => {
 await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
 const origin = `http://127.0.0.1:${server.address().port}`;
 
-const browser = await puppeteer.launch({ executablePath: process.env.CHROME ?? "/usr/bin/google-chrome" });
+const executablePath = process.env.CHROME ?? "/usr/bin/google-chrome";
+const browser = await puppeteer.launch({ executablePath, timeout: 120_000 }); // the first start on a busy machine is slow
 try {
   const page = await browser.newPage(), problems = [];
   await page.setViewport({ width: 1100, height: 1000 });
