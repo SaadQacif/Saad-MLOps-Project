@@ -95,7 +95,8 @@ class Drawing:
 
     def draw(self, start, end, pace="linear"):
         """A line with pathLength 1 that is drawn from its first to its last point."""
-        return self.motion((start, "stroke-dashoffset:1.02", pace), (end, "stroke-dashoffset:0"))
+        dash = "stroke-dasharray:1 2;stroke-dashoffset"  # only in the animation, so that the line at rest is solid
+        return self.motion((start, f"{dash}:1.02", pace), (end, f"{dash}:0"))
 
     def text(self, x, y, content, kind="", anchor="start", style="", still=False):
         place = self.still if still else self.data
@@ -107,7 +108,7 @@ class Drawing:
     def line(self, points, kind, style="", still=False, length=False):
         place = self.still if still else self.data
         d = "M" + "L".join(f"{x:.1f} {y:.1f}" for x, y in points)
-        attributes = ' pathLength="1" stroke-dasharray="1 2"' if length else ""
+        attributes = ' pathLength="1"' if length else ""
         attributes += f' style="{style}"' if style else ""
         place.append(f'<path class="{kind}" d="{d}"{attributes}/>')
 
@@ -256,7 +257,7 @@ def promotion_panel(drawing, place, simulation, at=0.2):
     drawing.dot(x, below, 5, "fd", shown)
     drawing.text(x + 9, above - 4, f"{100 * simulation[rules[0]][index]:.0f}", "n", style=shown)
     drawing.text(x + 9, below - 8, f"{100 * simulation[rules[1]][index]:.0f}", "n", style=shown)
-    drawing.text(x - 9, above + 21, "mean accuracy only", "q", "end", shown)
+    drawing.text(x - 6, above + 21, "mean accuracy only", "q", "end", shown)
     drawing.text(x - 6, point(at, 0.4)[1] + 4, "proposed procedure", "q", "end", shown)
 
 

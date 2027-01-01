@@ -13,8 +13,8 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .fd{fill:#338ced;stroke:#0d1117;stroke-width:2}.sd{fill:#e76624;stroke:#0d1117;stroke-width:2}
 .ring{fill:none;stroke:#e76624;stroke-width:2;opacity:0;transform-box:fill-box;transform-origin:center}
 @keyframes m0{0%{opacity:0}1.88%{opacity:0}5.62%{opacity:1}100%{opacity:1}}
-@keyframes m1{0%{stroke-dashoffset:1.02}7.50%{stroke-dashoffset:1.02;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}18.75%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes m2{0%{stroke-dashoffset:1.02}23.12%{stroke-dashoffset:1.02;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}34.38%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m1{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}7.50%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}18.75%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
+@keyframes m2{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}23.12%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}34.38%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m3{0%{opacity:0}18.75%{opacity:0}19.69%{opacity:1}100%{opacity:1}}
 @keyframes m4{0%{opacity:0}34.38%{opacity:0}35.31%{opacity:1}100%{opacity:1}}
 @keyframes m5{0%{transform:translate(0.0px,var(--a));opacity:0}1.88%{transform:translate(0.0px,var(--a));opacity:0}5.62%{transform:translate(0.0px,var(--a));opacity:1}7.50%{transform:translate(0.0px,var(--a));opacity:1;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}18.75%{transform:translate(213.0px,var(--b));opacity:1}23.12%{transform:translate(213.0px,var(--b));opacity:1;animation-timing-function:cubic-bezier(0.45,0,0.2,1)}34.38%{transform:translate(386.0px,var(--c));opacity:1}35.31%{transform:translate(386.0px,var(--c));opacity:0}100%{transform:translate(386.0px,var(--c));opacity:0}}
@@ -54,25 +54,25 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 @keyframes m39{0%{opacity:0}0.00%{opacity:0;animation-timing-function:step-end}32.50%{opacity:1;animation-timing-function:step-end}33.12%{opacity:0;animation-timing-function:step-end}100%{opacity:0}}
 @keyframes m40{0%{opacity:0}0.00%{opacity:0;animation-timing-function:step-end}33.12%{opacity:1;animation-timing-function:step-end}33.75%{opacity:0;animation-timing-function:step-end}100%{opacity:0}}
 @keyframes m41{0%{opacity:0}0.00%{opacity:0;animation-timing-function:step-end}33.75%{opacity:1;animation-timing-function:step-end}34.38%{opacity:0;animation-timing-function:step-end}100%{opacity:0}}
-@keyframes m42{0%{stroke-dashoffset:1.02}26.25%{stroke-dashoffset:1.02;animation-timing-function:linear}29.38%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m42{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}26.25%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}29.38%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m43{0%{opacity:0}28.75%{opacity:0}31.25%{opacity:1}100%{opacity:1}}
-@keyframes m44{0%{stroke-dashoffset:1.02}7.50%{stroke-dashoffset:1.02;animation-timing-function:linear}25.00%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes m45{0%{stroke-dashoffset:1.02}15.00%{stroke-dashoffset:1.02;animation-timing-function:linear}23.12%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m44{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}7.50%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}25.00%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
+@keyframes m45{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}15.00%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}23.12%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m46{0%{opacity:0;transform:scale(1)}23.12%{opacity:0;transform:scale(1)}23.44%{opacity:.9;transform:scale(1);animation-timing-function:ease-out}28.75%{opacity:0;transform:scale(3.4)}100%{opacity:0;transform:scale(3.4)}}
 @keyframes m47{0%{opacity:0}23.12%{opacity:0}23.75%{opacity:1}100%{opacity:1}}
-@keyframes m48{0%{stroke-dashoffset:1.02}15.00%{stroke-dashoffset:1.02;animation-timing-function:linear}24.31%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes m49{0%{stroke-dashoffset:1.02}24.31%{stroke-dashoffset:1.02;animation-timing-function:linear}24.78%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m48{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}15.00%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}24.31%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
+@keyframes m49{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}24.31%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}24.78%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m50{0%{opacity:0;transform:scale(1)}24.31%{opacity:0;transform:scale(1)}24.62%{opacity:.9;transform:scale(1);animation-timing-function:ease-out}29.94%{opacity:0;transform:scale(3.4)}100%{opacity:0;transform:scale(3.4)}}
 @keyframes m51{0%{opacity:0}24.31%{opacity:0}24.94%{opacity:1}100%{opacity:1}}
-@keyframes m52{0%{stroke-dashoffset:1.02}15.00%{stroke-dashoffset:1.02;animation-timing-function:linear}31.98%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes m53{0%{stroke-dashoffset:1.02}31.98%{stroke-dashoffset:1.02;animation-timing-function:linear}34.25%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m52{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}15.00%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}31.98%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
+@keyframes m53{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}31.98%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}34.25%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m54{0%{opacity:0;transform:scale(1)}31.98%{opacity:0;transform:scale(1)}32.29%{opacity:.9;transform:scale(1);animation-timing-function:ease-out}37.61%{opacity:0;transform:scale(3.4)}100%{opacity:0;transform:scale(3.4)}}
 @keyframes m55{0%{opacity:0}31.98%{opacity:0}32.61%{opacity:1}100%{opacity:1}}
-@keyframes m56{0%{stroke-dashoffset:1.02}15.00%{stroke-dashoffset:1.02;animation-timing-function:linear}34.93%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
-@keyframes m57{0%{stroke-dashoffset:1.02}34.93%{stroke-dashoffset:1.02;animation-timing-function:linear}38.19%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m56{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}15.00%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}34.93%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
+@keyframes m57{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}34.93%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}38.19%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m58{0%{opacity:0;transform:scale(1)}34.93%{opacity:0;transform:scale(1)}35.25%{opacity:.9;transform:scale(1);animation-timing-function:ease-out}40.56%{opacity:0;transform:scale(3.4)}100%{opacity:0;transform:scale(3.4)}}
 @keyframes m59{0%{opacity:0}34.93%{opacity:0}35.56%{opacity:1}100%{opacity:1}}
-@keyframes m60{0%{stroke-dashoffset:1.02}15.00%{stroke-dashoffset:1.02;animation-timing-function:linear}39.38%{stroke-dashoffset:0}100%{stroke-dashoffset:0}}
+@keyframes m60{0%{stroke-dasharray:1 2;stroke-dashoffset:1.02}15.00%{stroke-dasharray:1 2;stroke-dashoffset:1.02;animation-timing-function:linear}39.38%{stroke-dasharray:1 2;stroke-dashoffset:0}100%{stroke-dasharray:1 2;stroke-dashoffset:0}}
 @keyframes m61{0%{opacity:0}39.38%{opacity:0}41.88%{opacity:1}100%{opacity:1}}
 @keyframes m62{0%{opacity:1}95.62%{opacity:1}98.75%{opacity:0}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -132,240 +132,240 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <text x="700.0" y="351.6" class="q" text-anchor="end">Replaced background, 25%</text>
 <text x="700.0" y="377.2" class="q" text-anchor="end">PlantDoc, 10%</text>
 <g style="animation:m62 16s linear infinite">
-<path class="other" d="M52.0 71.9L265.0 169.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 169.8L438.0 318.0" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 71.9L265.0 169.8" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 169.8L438.0 318.0" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="71.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="169.8" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="318.0" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:98.0px;--c:246.2px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="71.9" r="3"/>
 </g>
-<path class="other" d="M52.0 70.9L265.0 140.4" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 140.4L438.0 303.3" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 70.9L265.0 140.4" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 140.4L438.0 303.3" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="70.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="140.4" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="303.3" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:69.5px;--c:232.4px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="70.9" r="3"/>
 </g>
-<path class="other" d="M52.0 70.3L265.0 161.7" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 161.7L438.0 282.7" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 70.3L265.0 161.7" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 161.7L438.0 282.7" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="70.3" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="161.7" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="282.7" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:91.4px;--c:212.4px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="70.3" r="3"/>
 </g>
-<path class="other" d="M52.0 77.5L265.0 290.2" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 290.2L438.0 333.5" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 77.5L265.0 290.2" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 290.2L438.0 333.5" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="77.5" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="290.2" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="333.5" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:212.7px;--c:256.0px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="77.5" r="3"/>
 </g>
-<path class="other" d="M52.0 76.3L265.0 279.6" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 279.6L438.0 327.1" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 76.3L265.0 279.6" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 279.6L438.0 327.1" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="76.3" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="279.6" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="327.1" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:203.3px;--c:250.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="76.3" r="3"/>
 </g>
-<path class="other" d="M52.0 77.8L265.0 227.5" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 227.5L438.0 274.6" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 77.8L265.0 227.5" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 227.5L438.0 274.6" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="77.8" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="227.5" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="274.6" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:149.7px;--c:196.8px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="77.8" r="3"/>
 </g>
-<path class="other" d="M52.0 75.9L265.0 253.2" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 253.2L438.0 303.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 75.9L265.0 253.2" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 253.2L438.0 303.8" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="75.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="253.2" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="303.8" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:177.3px;--c:227.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="75.9" r="3"/>
 </g>
-<path class="other" d="M52.0 70.2L265.0 166.7" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 166.7L438.0 295.4" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 70.2L265.0 166.7" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 166.7L438.0 295.4" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="70.2" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="166.7" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="295.4" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:96.5px;--c:225.3px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="70.2" r="3"/>
 </g>
-<path class="other" d="M52.0 67.2L265.0 213.1" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 213.1L438.0 305.0" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 67.2L265.0 213.1" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 213.1L438.0 305.0" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="67.2" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="213.1" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="305.0" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:145.9px;--c:237.8px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="67.2" r="3"/>
 </g>
-<path class="other" d="M52.0 67.9L265.0 215.6" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 215.6L438.0 323.0" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 67.9L265.0 215.6" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 215.6L438.0 323.0" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="67.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="215.6" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="323.0" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:147.7px;--c:255.1px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="67.9" r="3"/>
 </g>
-<path class="other" d="M52.0 65.7L265.0 208.1" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 208.1L438.0 316.6" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 65.7L265.0 208.1" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 208.1L438.0 316.6" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="65.7" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="208.1" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="316.6" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:142.4px;--c:250.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="65.7" r="3"/>
 </g>
-<path class="other" d="M52.0 111.9L265.0 218.1" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 218.1L438.0 325.4" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 111.9L265.0 218.1" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 218.1L438.0 325.4" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="111.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="218.1" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="325.4" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:106.2px;--c:213.6px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="111.9" r="3"/>
 </g>
-<path class="other" d="M52.0 89.2L265.0 226.9" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 226.9L438.0 326.9" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 89.2L265.0 226.9" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 226.9L438.0 326.9" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="89.2" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="226.9" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="326.9" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:137.7px;--c:237.7px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="89.2" r="3"/>
 </g>
-<path class="other" d="M52.0 90.9L265.0 263.2" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 263.2L438.0 288.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 90.9L265.0 263.2" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 263.2L438.0 288.8" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="90.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="263.2" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="288.8" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:172.3px;--c:197.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="90.9" r="3"/>
 </g>
-<path class="other" d="M52.0 81.0L265.0 238.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 238.8L438.0 303.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 81.0L265.0 238.8" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 238.8L438.0 303.8" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="81.0" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="238.8" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="303.8" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:157.8px;--c:222.8px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="81.0" r="3"/>
 </g>
-<path class="other" d="M52.0 92.6L265.0 257.0" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 257.0L438.0 306.7" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 92.6L265.0 257.0" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 257.0L438.0 306.7" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="92.6" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="257.0" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="306.7" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:164.4px;--c:214.1px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="92.6" r="3"/>
 </g>
-<path class="other" d="M52.0 90.3L265.0 269.5" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 269.5L438.0 325.2" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 90.3L265.0 269.5" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 269.5L438.0 325.2" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="90.3" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="269.5" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="325.2" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:179.2px;--c:234.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="90.3" r="3"/>
 </g>
-<path class="other" d="M52.0 102.4L265.0 285.2" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 285.2L438.0 264.2" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 102.4L265.0 285.2" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 285.2L438.0 264.2" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="102.4" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="285.2" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="264.2" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:182.8px;--c:161.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="102.4" r="3"/>
 </g>
-<path class="other" d="M52.0 107.9L265.0 255.7" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 255.7L438.0 269.4" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 107.9L265.0 255.7" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 255.7L438.0 269.4" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="107.9" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="255.7" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="269.4" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:147.8px;--c:161.5px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="107.9" r="3"/>
 </g>
-<path class="other" d="M52.0 71.0L265.0 163.6" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 163.6L438.0 255.6" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 71.0L265.0 163.6" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 163.6L438.0 255.6" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="71.0" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="163.6" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="255.6" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:92.6px;--c:184.6px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="71.0" r="3"/>
 </g>
-<path class="other" d="M52.0 69.5L265.0 195.5" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 195.5L438.0 265.5" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 69.5L265.0 195.5" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 195.5L438.0 265.5" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="69.5" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="195.5" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="265.5" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:126.0px;--c:195.9px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="69.5" r="3"/>
 </g>
-<path class="other" d="M52.0 143.4L265.0 257.0" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 257.0L438.0 276.5" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 143.4L265.0 257.0" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 257.0L438.0 276.5" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="143.4" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="257.0" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="276.5" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:113.5px;--c:133.1px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="143.4" r="3"/>
 </g>
-<path class="other" d="M52.0 92.6L265.0 247.6" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 247.6L438.0 262.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 92.6L265.0 247.6" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 247.6L438.0 262.8" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="92.6" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="247.6" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="262.8" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:155.0px;--c:170.2px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="92.6" r="3"/>
 </g>
-<path class="other" d="M52.0 70.4L265.0 167.3" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 167.3L438.0 307.2" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 70.4L265.0 167.3" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 167.3L438.0 307.2" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="70.4" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="167.3" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="307.2" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:96.9px;--c:236.8px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="70.4" r="3"/>
 </g>
-<path class="other" d="M52.0 190.7L265.0 195.5" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 195.5L438.0 266.4" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 190.7L265.0 195.5" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 195.5L438.0 266.4" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="190.7" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="195.5" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="266.4" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:4.8px;--c:75.8px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="190.7" r="3"/>
 </g>
-<path class="other" d="M52.0 79.4L265.0 244.4" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 244.4L438.0 263.0" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 79.4L265.0 244.4" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 244.4L438.0 263.0" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="79.4" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="244.4" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="263.0" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:165.1px;--c:183.6px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="79.4" r="3"/>
 </g>
-<path class="other" d="M52.0 250.8L265.0 222.5" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 222.5L438.0 216.6" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 250.8L265.0 222.5" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 222.5L438.0 216.6" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="250.8" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="222.5" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="216.6" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:-28.3px;--c:-34.2px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="250.8" r="3"/>
 </g>
-<path class="other" d="M52.0 67.4L265.0 216.9" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 216.9L438.0 327.4" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 67.4L265.0 216.9" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 216.9L438.0 327.4" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="67.4" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="216.9" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="327.4" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:149.5px;--c:260.0px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="67.4" r="3"/>
 </g>
-<path class="other" d="M52.0 121.2L265.0 248.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="other" d="M265.0 248.8L438.0 248.3" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="other" d="M52.0 121.2L265.0 248.8" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="other" d="M265.0 248.8L438.0 248.3" pathLength="1" style="animation:m2 16s linear infinite"/>
 <circle class="od" cx="52.0" cy="121.2" r="3" style="animation:m0 16s linear infinite"/>
 <circle class="od" cx="265.0" cy="248.8" r="3" style="animation:m3 16s linear infinite"/>
 <circle class="od" cx="438.0" cy="248.3" r="3" style="animation:m4 16s linear infinite"/>
 <g opacity="0" style="--a:0.0px;--b:127.6px;--c:127.0px;animation:m5 16s linear infinite">
 <circle class="od" cx="52.0" cy="121.2" r="3"/>
 </g>
-<path class="first" d="M52.0 69.7L265.0 154.8" pathLength="1" stroke-dasharray="1 2" style="animation:m1 16s linear infinite"/>
-<path class="first" d="M265.0 154.8L438.0 272.8" pathLength="1" stroke-dasharray="1 2" style="animation:m2 16s linear infinite"/>
+<path class="first" d="M52.0 69.7L265.0 154.8" pathLength="1" style="animation:m1 16s linear infinite"/>
+<path class="first" d="M265.0 154.8L438.0 272.8" pathLength="1" style="animation:m2 16s linear infinite"/>
 <path class="first" d="M52.0 75.0L52.0 65.8" style="animation:m0 16s linear infinite"/>
 <path class="first" d="M48.0 75.0L56.0 75.0" style="animation:m0 16s linear infinite"/>
 <path class="first" d="M48.0 65.8L56.0 65.8" style="animation:m0 16s linear infinite"/>
@@ -420,35 +420,35 @@ path{fill:none;stroke-linecap:round;stroke-linejoin:round}
 <text x="63.0" y="60.7" class="n" style="animation:m0 16s linear infinite">98.1</text>
 <text x="276.0" y="145.8" class="n" style="animation:m3 16s linear infinite">76.9</text>
 <text x="449.0" y="263.8" class="n" style="animation:m4 16s linear infinite">47.6</text>
-<path class="second" d="M570.0 34.0L588.6 34.0L607.2 34.0L625.9 34.1L644.5 34.8L663.1 34.7L681.8 35.9L700.4 40.7L719.0 47.0L737.6 56.5L756.2 68.2L774.9 83.0L793.5 95.1L812.1 112.7L830.8 122.7L849.4 136.5L868.0 145.4" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
-<path class="first" d="M570.0 34.5L588.6 116.6L607.2 146.9L625.9 158.3L644.5 161.8L663.1 163.7L681.8 163.7L700.4 164.0L719.0 164.0L737.6 164.0L756.2 164.0L774.9 164.0L793.5 164.0L812.1 164.0L830.8 164.0L849.4 164.0L868.0 164.0" pathLength="1" stroke-dasharray="1 2" style="animation:m44 16s linear infinite"/>
-<path class="axis" d="M719.0 164.0L719.0 47.0" pathLength="1" stroke-dasharray="1 2" style="animation:m42 16s linear infinite"/>
+<path class="second" d="M570.0 34.0L588.6 34.0L607.2 34.0L625.9 34.1L644.5 34.8L663.1 34.7L681.8 35.9L700.4 40.7L719.0 47.0L737.6 56.5L756.2 68.2L774.9 83.0L793.5 95.1L812.1 112.7L830.8 122.7L849.4 136.5L868.0 145.4" pathLength="1" style="animation:m44 16s linear infinite"/>
+<path class="first" d="M570.0 34.5L588.6 116.6L607.2 146.9L625.9 158.3L644.5 161.8L663.1 163.7L681.8 163.7L700.4 164.0L719.0 164.0L737.6 164.0L756.2 164.0L774.9 164.0L793.5 164.0L812.1 164.0L830.8 164.0L849.4 164.0L868.0 164.0" pathLength="1" style="animation:m44 16s linear infinite"/>
+<path class="axis" d="M719.0 164.0L719.0 47.0" pathLength="1" style="animation:m42 16s linear infinite"/>
 <circle class="sd" cx="719.0" cy="47.0" r="5" style="animation:m43 16s linear infinite"/>
 <circle class="fd" cx="719.0" cy="164.0" r="5" style="animation:m43 16s linear infinite"/>
 <text x="728.0" y="43.0" class="n" style="animation:m43 16s linear infinite">90</text>
 <text x="728.0" y="156.0" class="n" style="animation:m43 16s linear infinite">0</text>
-<text x="710.0" y="68.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">mean accuracy only</text>
+<text x="713.0" y="68.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">mean accuracy only</text>
 <text x="713.0" y="116.0" class="q" text-anchor="end" style="animation:m43 16s linear infinite">proposed procedure</text>
-<path class="first" d="M710.0 270.8L760.7 270.8" pathLength="1" stroke-dasharray="1 2" style="animation:m45 16s linear infinite"/>
+<path class="first" d="M710.0 270.8L760.7 270.8" pathLength="1" style="animation:m45 16s linear infinite"/>
 <circle class="ring" cx="760.7" cy="270.8" r="5" style="animation:m46 16s linear infinite"/>
 <circle class="sd" cx="760.7" cy="270.8" r="5" style="animation:m47 16s linear infinite"/>
 <text x="751.7" y="264.8" class="n" text-anchor="end" style="animation:m47 16s linear infinite">10</text>
-<path class="first" d="M710.0 296.4L768.1 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m48 16s linear infinite"/>
-<path class="tail" d="M768.1 296.4L771.0 296.4" pathLength="1" stroke-dasharray="1 2" style="animation:m49 16s linear infinite"/>
+<path class="first" d="M710.0 296.4L768.1 296.4" pathLength="1" style="animation:m48 16s linear infinite"/>
+<path class="tail" d="M768.1 296.4L771.0 296.4" pathLength="1" style="animation:m49 16s linear infinite"/>
 <circle class="ring" cx="768.1" cy="296.4" r="5" style="animation:m50 16s linear infinite"/>
 <circle class="sd" cx="768.1" cy="296.4" r="5" style="animation:m51 16s linear infinite"/>
 <text x="759.1" y="290.4" class="n" text-anchor="end" style="animation:m51 16s linear infinite">14</text>
-<path class="first" d="M710.0 322.0L815.9 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m52 16s linear infinite"/>
-<path class="tail" d="M815.9 322.0L830.0 322.0" pathLength="1" stroke-dasharray="1 2" style="animation:m53 16s linear infinite"/>
+<path class="first" d="M710.0 322.0L815.9 322.0" pathLength="1" style="animation:m52 16s linear infinite"/>
+<path class="tail" d="M815.9 322.0L830.0 322.0" pathLength="1" style="animation:m53 16s linear infinite"/>
 <circle class="ring" cx="815.9" cy="322.0" r="5" style="animation:m54 16s linear infinite"/>
 <circle class="sd" cx="815.9" cy="322.0" r="5" style="animation:m55 16s linear infinite"/>
 <text x="806.9" y="316.0" class="n" text-anchor="end" style="animation:m55 16s linear infinite">123</text>
-<path class="first" d="M710.0 347.6L834.3 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m56 16s linear infinite"/>
-<path class="tail" d="M834.3 347.6L854.6 347.6" pathLength="1" stroke-dasharray="1 2" style="animation:m57 16s linear infinite"/>
+<path class="first" d="M710.0 347.6L834.3 347.6" pathLength="1" style="animation:m56 16s linear infinite"/>
+<path class="tail" d="M834.3 347.6L854.6 347.6" pathLength="1" style="animation:m57 16s linear infinite"/>
 <circle class="ring" cx="834.3" cy="347.6" r="5" style="animation:m58 16s linear infinite"/>
 <circle class="sd" cx="834.3" cy="347.6" r="5" style="animation:m59 16s linear infinite"/>
 <text x="825.3" y="341.6" class="n" text-anchor="end" style="animation:m59 16s linear infinite">284</text>
-<path class="tail" d="M710.0 373.2L862.0 373.2" pathLength="1" stroke-dasharray="1 2" style="animation:m60 16s linear infinite"/>
+<path class="tail" d="M710.0 373.2L862.0 373.2" pathLength="1" style="animation:m60 16s linear infinite"/>
 <text x="862.0" y="367.2" class="q" text-anchor="end" style="animation:m61 16s linear infinite">no alarm within 1,000</text>
 </g>
 </svg>
