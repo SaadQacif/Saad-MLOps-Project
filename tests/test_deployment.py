@@ -4,10 +4,12 @@ import hashlib
 import json
 import re
 import runpy
+import tarfile
 import tomllib
 
 import pytest
 
+import potato_leaf
 from potato_leaf.config import RESULTS, ROOT
 
 VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"]
@@ -19,6 +21,9 @@ def test_every_file_names_the_same_version():
     for name in ("docker-compose.yml", "tests/check_kubernetes.py", ".github/workflows/test.yml"):
         found = re.findall(r"potato-leaf-(?:app|mlflow):(\d[\d.]*)", (ROOT / name).read_text())
         assert found and set(found) == {VERSION}, name
+    locked = tomllib.loads((ROOT / "uv.lock").read_text())["package"]
+    assert [p["version"] for p in locked if p["name"] == "potato-leaf"] == [VERSION]
+    assert potato_leaf.__version__ == VERSION, "Install the package again, its metadata are older than pyproject.toml."
 
 
 def test_every_tool_from_elsewhere_is_pinned():
@@ -71,5 +76,13 @@ def test_release_files(tmp_path):
     pages = re.findall(r"/blob/v[\d.]+/(\S+\.md)\)", notes)
     assert len(pages) == 2 and all((ROOT / page).exists() for page in pages)
     assert images["potato-leaf-api"] in notes
+    archive = tmp_path / f"out/potato-leaf-research-{VERSION}.tar.gz"
+    assert sums[archive.name] == hashlib.sha256(archive.read_bytes()).hexdigest() and archive.name in notes
+    with tarfile.open(archive) as packed:
+        held = {name.split("/", 1)[1]: packed.extractfile(name).read() for name in packed.getnames()}
+    needed = {"data/manifest.csv", "research/data/targets.csv", "research/params.yaml", "research/results/matrix.json"}
+    needed |= {f"research/results/parts/{n}.npz" for n in ("mobilenet", "resnet50", "dinov2")}
+    needed |= {str(p.relative_to(ROOT)) for p in (ROOT / "research/results").rglob("*") if p.is_file()}
+    assert needed <= set(held) and all(held[name] == (ROOT / name).read_bytes() for name in needed)
     with pytest.raises(AssertionError):
         write(tested, tmp_path / "images.txt", tmp_path / "again", "image: potato-leaf-api:1\n")
