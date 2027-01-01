@@ -246,6 +246,7 @@ def main():
 
     rows = Parallel(n_jobs=-1, batch_size=16)(delayed(measure)(job) for job in enumerate(load_manifest().itertuples()))
     arrays = {name: np.stack([r[name] for r in rows]).astype(np.float32) for name in rows[0]}
+    FEATURES.parent.mkdir(parents=True, exist_ok=True)
     np.savez(FEATURES, names=np.array(NAMES), **arrays)
     missed = {n: int((a == 0).all(axis=1).sum()) for n, a in arrays.items()}
     print(f"Measured {len(NAMES)} descriptors on {len(rows)} photographs. No leaf found: {missed}")

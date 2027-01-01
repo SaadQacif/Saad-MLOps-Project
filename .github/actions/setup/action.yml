@@ -9,5 +9,5 @@ runs:
     - shell: bash
       run: |
         pip install uv==0.11.32
-        uv sync --extra train
+        uv sync --extra train --extra serve
         echo "$PWD/.venv/bin" >> "$GITHUB_PATH"

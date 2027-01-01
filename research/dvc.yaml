@@ -1,15 +1,38 @@
 # The study on domain shift. Run it with `dvc repro research/dvc.yaml` from the root of the repository, after `dvc repro`.
-# The features are stored in research/features under a name that depends on all of their inputs, and are reused.
+# Every stage lists the modules that it reaches, and tests/test_pipeline.py compares the lists with the imports.
 stages:
   manifest:
     wdir: ..
     frozen: true # downloads both collections completely; `dvc repro -f manifest` or the Research workflow verifies it
     cmd: python -m potato_leaf.shift.manifest --verify
-    deps: [src/potato_leaf/shift/manifest.py, research/data/targets.csv]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/audit.py
+      - src/potato_leaf/shift/collect.py
+      - src/potato_leaf/shift/manifest.py
+      - research/data/targets.csv
+      - research/results/collections.json
+    params:
+      - research/params.yaml: [collections]
   audit:
     wdir: ..
     cmd: python -m potato_leaf.shift.audit
-    deps: [src/potato_leaf/shift/audit.py, data/manifest.csv]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/audit.py
+      - data/manifest.csv
+      - data/raw/plantvillage
+      - data/raw/field
+    params:
+      - params.yaml: [data]
     outs:
       - research/data/plantdoc.csv: { cache: false }
       - research/results/audit.json: { cache: false }
@@ -18,51 +41,238 @@ stages:
     cmd:
       - python -m potato_leaf.shift.collect
       - python -m potato_leaf.shift.represent prepare
-    deps: [src/potato_leaf/shift/collect.py, src/potato_leaf/images.py, research/data/targets.csv]
-    outs: [research/photographs/squares.npz]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/api.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/collect.py
+      - src/potato_leaf/shift/cost.py
+      - src/potato_leaf/shift/networks.py
+      - src/potato_leaf/shift/perturb.py
+      - src/potato_leaf/shift/represent.py
+      - src/potato_leaf/versions.py
+      - research/data/targets.csv
+    params:
+      - research/params.yaml: [collections]
+    outs:
+      - research/photographs: { cache: false, persist: true }
+  features:
+    foreach: [mobilenet, resnet50, dinov2]
+    do:
+      wdir: ..
+      cmd: python -m potato_leaf.shift.represent ${item}
+      deps:
+        - uv.lock
+        - src/potato_leaf/__init__.py
+        - src/potato_leaf/api.py
+        - src/potato_leaf/backbone.py
+        - src/potato_leaf/bets.py
+        - src/potato_leaf/classifiers.py
+        - src/potato_leaf/config.py
+        - src/potato_leaf/data.py
+        - src/potato_leaf/images.py
+        - src/potato_leaf/novelty.py
+        - src/potato_leaf/predict.py
+        - src/potato_leaf/scope.py
+        - src/potato_leaf/shift/__init__.py
+        - src/potato_leaf/shift/collect.py
+        - src/potato_leaf/shift/cost.py
+        - src/potato_leaf/shift/networks.py
+        - src/potato_leaf/shift/perturb.py
+        - src/potato_leaf/shift/represent.py
+        - src/potato_leaf/versions.py
+        - research/data/targets.csv
+        - data/manifest.csv
+        - data/raw/plantvillage
+        - data/raw/field
+        - research/photographs
+      params:
+        - params.yaml: [data]
+        - research/params.yaml: ["networks.${item}"]
+      outs:
+        - research/features/${item}: { cache: false, persist: true }
   network:
     foreach: [mobilenet, resnet50, dinov2]
     do:
       wdir: ..
       cmd:
-        - python -m potato_leaf.shift.represent ${item}
         - python -m potato_leaf.shift.experiment ${item}
         - python -m potato_leaf.shift.occlusion ${item}
+        - python -m potato_leaf.shift.reference ${item}
       deps:
-        - src/potato_leaf/shift/experiment.py
-        - src/potato_leaf/shift/models.py
+        - uv.lock
+        - src/potato_leaf/__init__.py
+        - src/potato_leaf/api.py
+        - src/potato_leaf/backbone.py
+        - src/potato_leaf/bets.py
+        - src/potato_leaf/classifiers.py
+        - src/potato_leaf/config.py
+        - src/potato_leaf/data.py
+        - src/potato_leaf/images.py
+        - src/potato_leaf/novelty.py
+        - src/potato_leaf/predict.py
+        - src/potato_leaf/scope.py
+        - src/potato_leaf/shift/__init__.py
         - src/potato_leaf/shift/align.py
-        - src/potato_leaf/shift/perturb.py
-        - src/potato_leaf/shift/represent.py
+        - src/potato_leaf/shift/collect.py
+        - src/potato_leaf/shift/cost.py
+        - src/potato_leaf/shift/experiment.py
+        - src/potato_leaf/shift/metrics.py
+        - src/potato_leaf/shift/models.py
         - src/potato_leaf/shift/networks.py
         - src/potato_leaf/shift/occlusion.py
+        - src/potato_leaf/shift/perturb.py
+        - src/potato_leaf/shift/reference.py
+        - src/potato_leaf/shift/represent.py
+        - src/potato_leaf/shift/selective.py
+        - src/potato_leaf/versions.py
         - research/data/targets.csv
-        - research/photographs/squares.npz
+        - data/manifest.csv
+        - data/raw/plantvillage
+        - research/features/${item}
       params:
+        - params.yaml: [classifiers, novelty, data]
         - research/params.yaml: ["networks.${item}", sensitivity]
       outs:
         - research/results/parts/${item}.npz: { cache: false }
         - research/results/parts/${item}.json: { cache: false }
         - research/results/occlusion/${item}.npz: { cache: false }
+        - research/results/reference/${item}.npz: { cache: false }
+        - research/results/reference/${item}.json: { cache: false }
+  deployment:
+    wdir: ..
+    cmd: python -m potato_leaf.shift.deployment
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/api.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/features.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
+      - src/potato_leaf/recipes.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/align.py
+      - src/potato_leaf/shift/audit.py
+      - src/potato_leaf/shift/collect.py
+      - src/potato_leaf/shift/cost.py
+      - src/potato_leaf/shift/deployment.py
+      - src/potato_leaf/shift/experiment.py
+      - src/potato_leaf/shift/gate.py
+      - src/potato_leaf/shift/labels.py
+      - src/potato_leaf/shift/measure.py
+      - src/potato_leaf/shift/metrics.py
+      - src/potato_leaf/shift/models.py
+      - src/potato_leaf/shift/networks.py
+      - src/potato_leaf/shift/occlusion.py
+      - src/potato_leaf/shift/operating.py
+      - src/potato_leaf/shift/perturb.py
+      - src/potato_leaf/shift/represent.py
+      - src/potato_leaf/shift/selective.py
+      - src/potato_leaf/shift/study.py
+      - src/potato_leaf/shift/summarise.py
+      - src/potato_leaf/train.py
+      - src/potato_leaf/versions.py
+      - research/data/targets.csv
+      - data/manifest.csv
+      - artifacts/bundle
+      - artifacts/evidence
+      - research/photographs
+      - research/features
+      - research/results/parts
+    params:
+      - params.yaml: [classifiers, novelty, backbone, train, descriptors, evaluate, release, monitor, data]
+      - research/params.yaml: [networks, promotion]
+    outs:
+      - research/results/deployment.json: { cache: false }
+      - research/results/evidence: { cache: false }
   summary:
     wdir: ..
     cmd:
       - python -m potato_leaf.shift.summarise
       - python -m potato_leaf.shift.figures
     deps:
-      - src/potato_leaf/shift/summarise.py
-      - src/potato_leaf/shift/study.py
-      - src/potato_leaf/shift/metrics.py
-      - src/potato_leaf/shift/selective.py
-      - src/potato_leaf/shift/gate.py
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/api.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/report.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/align.py
+      - src/potato_leaf/shift/audit.py
+      - src/potato_leaf/shift/collect.py
+      - src/potato_leaf/shift/cost.py
+      - src/potato_leaf/shift/experiment.py
       - src/potato_leaf/shift/figures.py
-      - research/results/parts
-      - research/results/occlusion
+      - src/potato_leaf/shift/gate.py
+      - src/potato_leaf/shift/labels.py
+      - src/potato_leaf/shift/metrics.py
+      - src/potato_leaf/shift/models.py
+      - src/potato_leaf/shift/networks.py
+      - src/potato_leaf/shift/occlusion.py
+      - src/potato_leaf/shift/operating.py
+      - src/potato_leaf/shift/perturb.py
+      - src/potato_leaf/shift/represent.py
+      - src/potato_leaf/shift/selective.py
+      - src/potato_leaf/shift/study.py
+      - src/potato_leaf/shift/summarise.py
+      - src/potato_leaf/versions.py
       - research/data/targets.csv
       - research/data/plantdoc.csv
+      - data/manifest.csv
+      - research/results/parts
+      - research/results/occlusion
+      - research/results/reference
+      - research/results/deployment.json
+      - research/results/evidence
     params:
       - research/params.yaml: [selective, conformal, promotion]
     outs:
       - research/results/figures: { cache: false }
       - research/results/matrix.json: { cache: false }
+      - research/results/source.json: { cache: false }
       - research/results/hypotheses.json: { cache: false }
+      - research/results/contrasts.json: { cache: false }
+      - research/results/parts.json: { cache: false }
+      - research/results/exploratory.json: { cache: false }
+      - research/results/focus.json: { cache: false }
+      - research/results/selective.json: { cache: false }
+      - research/results/operation.json: { cache: false }
+      - research/results/promotion.json: { cache: false }
+      - research/results/labels.json: { cache: false }
+      - research/results/acquisition.json: { cache: false }
+      - research/results/overlap.json: { cache: false }
+      - research/results/calibration.json: { cache: false }
+      - research/results/reliability.json: { cache: false }
+      - research/results/novelty.json: { cache: false }
+      - research/results/counterfactual.json: { cache: false }
+      - research/results/severity.json: { cache: false }
+      - research/results/errors.json: { cache: false }
+      - research/results/occlusion.json: { cache: false }
+      - research/results/networks.json: { cache: false }

@@ -1,17 +1,32 @@
+# Every stage lists the modules that it reaches, and tests/test_pipeline.py compares the lists with the imports.
 stages:
   fetch:
     cmd: python -m potato_leaf.data
-    deps: [src/potato_leaf/data.py, data/manifest.csv]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - data/manifest.csv
     params: [data]
     outs: [data/raw/plantvillage, data/raw/field]
   backbone:
     cmd: python -m potato_leaf.backbone
-    deps: [src/potato_leaf/backbone.py]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/config.py
     params: [backbone]
     outs: [artifacts/backbone.onnx]
   embed:
     cmd: python -m potato_leaf.embed
     deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
       - src/potato_leaf/embed.py
       - src/potato_leaf/images.py
       - src/potato_leaf/versions.py
@@ -23,6 +38,10 @@ stages:
   features:
     cmd: python -m potato_leaf.features
     deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
       - src/potato_leaf/features.py
       - src/potato_leaf/images.py
       - src/potato_leaf/versions.py
@@ -32,9 +51,16 @@ stages:
   feature_study:
     cmd: python -m potato_leaf.feature_study
     deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
       - src/potato_leaf/bets.py
-      - src/potato_leaf/feature_study.py
       - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/feature_study.py
+      - src/potato_leaf/features.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/embeddings.npz
       - artifacts/features.npz
@@ -45,28 +71,43 @@ stages:
   train:
     cmd: python -m potato_leaf.train
     deps:
-      - src/potato_leaf/train.py
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
       - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/features.py
       - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
       - src/potato_leaf/predict.py
       - src/potato_leaf/recipes.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/train.py
+      - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/backbone.onnx
       - artifacts/embeddings.npz
-    params: [train, classifiers, novelty, backbone]
+    params: [train, classifiers, descriptors, novelty, backbone, data]
     outs: [artifacts/bundle]
   evaluate:
     cmd: python -m potato_leaf.evaluate
     deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
       - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
       - src/potato_leaf/evaluate.py
       - src/potato_leaf/features.py
-      - src/potato_leaf/classifiers.py
       - src/potato_leaf/images.py
       - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
       - src/potato_leaf/recipes.py
       - src/potato_leaf/release.py
+      - src/potato_leaf/scope.py
       - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/embeddings.npz
@@ -79,11 +120,22 @@ stages:
   simulate:
     cmd: python -m potato_leaf.simulate
     deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
       - src/potato_leaf/bets.py
-      - src/potato_leaf/release.py
       - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/features.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
       - src/potato_leaf/recipes.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/scope.py
       - src/potato_leaf/simulate.py
+      - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/embeddings.npz
       - artifacts/evidence
@@ -93,7 +145,13 @@ stages:
           cache: false
   report:
     cmd: python -m potato_leaf.report
-    deps: [src/potato_leaf/report.py, results/evaluation.json, results/release.json]
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/report.py
+      - results/evaluation.json
+      - results/release.json
     plots:
       - results/accuracy.png:
           cache: false
