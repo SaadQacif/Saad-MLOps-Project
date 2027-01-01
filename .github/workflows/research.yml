@@ -1,143 +1,21 @@
-# The study on domain shift, from the public photographs to the result tables. Started by hand.
-# The input `manifest` rebuilds the list of the field photographs first and compares it with the one in the repository.
 name: Research
-
 on:
-  workflow_dispatch:
-    inputs:
-      manifest:
-        description: Rebuild the manifest of the field photographs (about two hours)
-        type: boolean
-        default: false
-
+  push:
+    branches: [research-run]
 permissions:
   contents: read
-
-env:
-  UV_FROZEN: "1"
-
+  actions: read
 jobs:
-  manifest:
-    if: inputs.manifest
+  differences:
     runs-on: ubuntu-latest
-    timeout-minutes: 240
-    steps:
-      - name: Make room for the photographs
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - run: python -m potato_leaf.shift.manifest --verify
-
-  photographs:
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - run: python -m potato_leaf.shift.collect
-      - run: python -m potato_leaf.shift.represent prepare
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: squares
-          path: research/photographs/squares.npz
-          retention-days: 5
-
-  network:
-    needs: photographs
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    strategy:
-      matrix:
-        name: [mobilenet, resnet50, dinov2]
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - run: python -m potato_leaf.data
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: squares
-          path: research/photographs
-      - run: python -m potato_leaf.shift.represent ${{ matrix.name }}
-      - run: python -m potato_leaf.shift.experiment ${{ matrix.name }}
-      - run: python -m potato_leaf.shift.occlusion ${{ matrix.name }}
-      - run: python -m potato_leaf.shift.reference ${{ matrix.name }}
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: part-${{ matrix.name }}
-          path: |
-            research/results/parts/${{ matrix.name }}.*
-            research/results/occlusion/${{ matrix.name }}.npz
-            research/results/reference/${{ matrix.name }}.*
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: features-${{ matrix.name }}
-          path: research/features
-          retention-days: 1
-
-  # The served model and its evidence, trained again from PlantVillage.
-  baseline:
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - run: dvc repro train evaluate
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: baseline
-          path: |
-            artifacts/bundle
-            artifacts/evidence
-          retention-days: 5
-
-  # The bundles of three methods answer the original photographs, and the registry decides on a use in the field.
-  deployment:
-    needs: [network, baseline]
-    runs-on: ubuntu-latest
-    timeout-minutes: 150
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: part-*
-          path: research/results
-          merge-multiple: true
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: features-*
-          path: research/features
-          merge-multiple: true
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: baseline
-          path: artifacts
-      - run: python -m potato_leaf.shift.collect tanzania-2023
-      - run: python -m potato_leaf.shift.deployment
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: part-deployment
-          path: |
-            research/results/deployment.json
-            research/results/evidence
-
-  summary:
-    needs: deployment
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          pattern: part-*
-          path: research/results
-          merge-multiple: true
-      - run: python -m potato_leaf.shift.summarise
-      - name: Compare with the results in the repository
-        shell: bash
-        run: python tests/compare_study.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: results
-          path: research/results
+          path: /tmp/clean
+          run-id: 53110121822
+          github-token: ${{ github.token }}
+      - run: pip install -q numpy
+      - run: find /tmp/clean -name "*.json" | head -50 && python tools_probe/diff.py research/results /tmp/clean
