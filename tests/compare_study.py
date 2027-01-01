@@ -1,7 +1,7 @@
 """Compare the results of a complete run of the study with the ones committed in the repository.
 
 The workflow `Research` calls it after the last step, on a machine that started from the public photographs. It compares
-every stored probability, every number of every result file and every conclusion. The features depend on the processor
+every stored probability, every number of every result file and every conclusion. Features can differ between machines
 in their last digits, so a number may differ by less than a limit that depends on its kind. Any larger difference, any
 other text or decision, and any missing value ends the workflow with an error. Section 15 of docs/research/report.md
 gives the reasons for the limits. `python tests/compare_study.py FILE` also writes the largest differences to a file,

@@ -739,7 +739,7 @@ pytest tests/test_research.py
 
 The command `python -m potato_leaf.shift.manifest --verify` additionally rebuilds the manifest of the field photographs from the published archives, which it reads one after the other. The workflow `Research` performs the same steps on machines of GitHub, and one complete execution of it generated all committed results. At its end, `tests/compare_study.py` compares every stored probability and every number, text and decision of the results with the ones that the repository held before.
 
-The features depend on the processor in their last digits, so a repeated execution does not return identical numbers, and a comparison requires limits. Each kind of quantity has its own limit, which the table at the end of this section contains beside the largest difference that was observed. The limits exceed the differences between two complete executions on different processors, so that rounding causes no error. They are small in relation to the effects that the report discusses. A single probability may differ by 0.005 and the probabilities of one method by 0.0005 on average. The logarithmic loss, the Brier score, the calibration error and the thresholds may differ by 0.001. An accuracy, a recall, a coverage or a risk may differ by 0.006, which is approximately one photograph of a class in the test partition. At most 0.2% of the photographs may be assigned to another class by a method. A p-value of the novelty test is the rank of a score among the calibration scores. If two nearly equal scores exchange their places, it changes by a complete step of 0.0023 to 0.0046, so it may differ by 0.01. Texts, decisions, selected methods and numbers of the design have to be identical. A missing value is an error.
+The features of MobileNetV3 and ResNet-50 can differ between two machines in their last digits, for ResNet-50 even if both have the same type of processor. A repeated execution therefore need not return identical numbers, and a comparison requires limits. Each kind of quantity has its own limit, which the table at the end of this section contains beside the largest differences that were observed. The limits exceed the differences between complete executions on different machines, so that rounding causes no error. They are small in relation to the effects that the report discusses. A single probability may differ by 0.005 and the probabilities of one method by 0.0005 on average. The logarithmic loss, the Brier score, the calibration error and the thresholds may differ by 0.001. An accuracy, a recall, a coverage or a risk may differ by 0.006, which is approximately one photograph of a class in the test partition. At most 0.2% of the photographs may be assigned to another class by a method. A p-value of the novelty test is the rank of a score among the calibration scores. If two nearly equal scores exchange their places, it changes by a complete step of 0.0023 to 0.0046, so it may differ by 0.01. Texts, decisions, selected methods and numbers of the design have to be identical. A missing value is an error.
 
 A comparison of the predicted classes alone would not be sufficient. If every probability $`p`$ of a method is replaced by $`0.01\,p + 0.99/3`$, no predicted class changes, and the probabilities lose all information about the confidence. The tests in `tests/test_research.py` apply this change to each network, and they alter one number of every kind in every result file beyond its limit. The comparison finds each of these changes.
 
@@ -753,26 +753,28 @@ The probabilities that every method assigns to every photograph are stored in `r
 
 All features, classifiers, analyses and deployed bundles were computed at commit `c1dabd930b15`, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
 
-The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different processors differ in the last digits.
+The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different machines can differ in the last digits.
 
-The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) that generated the results of this report started from the published photographs and followed version 1.5 of the protocol. The following table compares it with the previous results, for which the features, the evaluations and the bundles had been computed in separate runs of version 1.4 on other machines. The file `research/reproduction.json` contains the same values with the identifier of the run, its commit and its processors.
+The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) that generated the results of this report started from the published photographs and followed version 1.5 of the protocol. Its results were compared with those of version 1.4, and a [second execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53189694582) at commit `fac20f0c4024` started again from the published photographs and was compared with the results of the first. The following table contains the largest difference in each of the two comparisons, in relation to the limit. The files `research/comparison_with_version_1.4.json` and `research/reproduction.json` contain the same values with the identifiers of the runs, the commits and the processors.
 
-| Quantity | Comparisons | Limit | Largest difference |
-| --- | --- | --- | --- |
-| probability of a class for one photograph | 381 | 0.005 | 0.00049 |
-| probabilities of one method, mean difference | 381 | 0.0005 | 2.2e-05 |
-| share of the photographs with another class | 381 | 0.002 | 0 |
-| novelty score or property of a photograph, relative | 24 | 0.001 | 3.4e-06 |
-| p-value of the novelty test | 21 | 0.01 | 0.0046 |
-| influence of a covered square on the log odds | 12 | 0.006 | 3.9e-05 |
-| accuracy, recall, coverage or risk, with its interval | 15,286 | 0.006 | 0.0004 |
-| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 |
-| logarithmic loss, Brier score, calibration error or threshold | 1,057 | 0.001 | 6.5e-05 |
-| p-value of a comparison of methods | 402 | 0.01 | 0 |
-| evidence, effective number or distance of two distributions | 176 | 2% of the value | 0.014% |
-| text, decision, selected method or number of the design | 3,601 | identical | identical |
+| Quantity | Comparisons | Limit | Version 1.4 | Second execution |
+| --- | --- | --- | --- | --- |
+| probability of a class for one photograph | 381 | 0.005 | 0.00049 | 0 |
+| probabilities of one method, mean difference | 381 | 0.0005 | 2.2e-05 | 0 |
+| share of the photographs with another class | 381 | 0.002 | 0 | 0 |
+| novelty score or property of a photograph, relative | 24 | 0.001 | 3.4e-06 | 0 |
+| p-value of the novelty test | 21 | 0.01 | 0.0046 | 0 |
+| influence of a covered square on the log odds | 12 | 0.006 | 3.9e-05 | 0 |
+| accuracy, recall, coverage or risk, with its interval | 15,286 | 0.006 | 0.0004 | 0 |
+| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 | 0 |
+| logarithmic loss, Brier score, calibration error or threshold | 1,057 | 0.001 | 6.5e-05 | 0 |
+| p-value of a comparison of methods | 402 | 0.01 | 0 | 0 |
+| evidence, effective number or distance of two distributions | 176 | 2% | 0.014% | 0% |
+| text, decision, selected method or number of the design | 3,601 | identical | identical | identical |
 
-For every kind of quantity, the table contains the difference that is largest in relation to its limit. No method, decision or conclusion differs between the two executions. The comparison within this run applied the limit for scores to the p-values of the novelty test as well and reported one array, in which two of 2,152 values had changed by one rank. The limit for p-values was defined afterwards for this reason.
+In comparison with version 1.4, no photograph is assigned to another class, and no probability differs by more than 0.0005. The differences originate from the last digits of the features of MobileNetV3 and ResNet-50, whereas the results of DINOv2 are identical. The largest difference is one step of the format with eleven significant bits, in which the probabilities for the controlled changes are stored. The novelty test returned another p-value for two of 2,152 photographs, and each of them changed by one rank. The comparison within the first run reported them, because it still applied the relative limit for scores to these ranks.
+
+The second execution returned all stored probabilities, results and decisions without any difference, although each network and the evaluated bundles ran on another type of processor than in the first. It did not use stored results. The records of the run contain the computation of all features, of all classifiers and of the evaluated bundles, and its measured times differ from those of the first.
 
 Earlier complete executions followed the versions [1.0](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056), [1.2](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) and [1.4](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) of the protocol, and [one of them](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) computed the features of ResNet-50 on another type of processor. In that execution the rounding of the features changed the balanced accuracy of a compared method by at most 0.3 percentage points and the class of 1.8% of the photographs in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The manifest of the field photographs was [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, and the result is identical to the committed file.
 

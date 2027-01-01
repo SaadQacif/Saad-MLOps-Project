@@ -56,12 +56,14 @@ def test_the_report_quotes_the_tables(results):
 
 def test_the_report_quotes_the_comparison_of_two_executions():
     report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
-    record = json.loads((ROOT / "research/reproduction.json").read_text(encoding="utf-8"))
-    assert record["excessive"] == 0
-    assert set(record["differences"]) == {*tables.QUANTITIES, "text array"}
-    assert all(kind["largest"] <= kind["limit"] for kind in record["differences"].values())
-    assert tables.reproduction(record) in report and f"/actions/runs/{record['run']})" in report
-    assert f"`{record['commit'][:12]}`" in report
+    files = ("comparison_with_version_1.4.json", "reproduction.json")
+    records = [json.loads((ROOT / "research" / file).read_text(encoding="utf-8")) for file in files]
+    for record in records:
+        assert record["excessive"] == 0
+        assert set(record["differences"]) == {*tables.QUANTITIES, "text array"}
+        assert all(kind["largest"] <= kind["limit"] for kind in record["differences"].values())
+        assert f"/actions/runs/{record['run']})" in report and f"`{record['commit'][:12]}`" in report
+    assert tables.reproduction(*records) in report
 
 
 def test_the_report_quotes_the_measured_times(results):

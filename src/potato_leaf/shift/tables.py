@@ -485,18 +485,19 @@ QUANTITIES = {
 }
 
 
-def reproduction(record):
-    """The largest differences between two complete runs, from research/reproduction.json."""
-    rows, found = [], record["differences"]
+def reproduction(*records):
+    """The limits and the largest differences of the comparisons that tests/compare_study.py recorded."""
+    rows, limits = [], {"count of predictions": "1, or 0.2% of the number", "quantity without a fixed scale": "2%"}
     for kind, words in QUANTITIES.items():
-        limit, size = found[kind]["limit"], found[kind]["largest"]
-        shown = [f"{limit:.2g}", f"{size:.2g}"] if limit else ["identical", "identical"]
-        if kind == "count of predictions":
-            shown = ["1, or 0.2% of the number", f"{size:.0f}"]
-        if kind == "quantity without a fixed scale":
-            shown = ["2% of the value", f"{2 * size / limit:.2g}%"]
-        rows.append([words, f"{found[kind]['comparisons']:,}", *shown])
-    return table(["Quantity", "Comparisons", "Limit", "Largest difference"], rows)
+        found = [record["differences"][kind] for record in records]
+        limit, shown = found[0]["limit"], [f"{f['largest']:.2g}" for f in found]
+        if not limit:
+            shown = ["different" if f["largest"] else "identical" for f in found]
+        if kind == "quantity without a fixed scale":  # in percent of each value
+            shown = [f"{2 * f['largest'] / f['limit']:.2g}%" for f in found]
+        most = limits.get(kind, f"{limit:.2g}" if limit else "identical")
+        rows.append([words, f"{found[0]['comparisons']:,}", most, *shown])
+    return table(["Quantity", "Comparisons", "Limit", "Version 1.4", "Second execution"], rows)
 
 
 def everything(r):
