@@ -2843,7 +2843,7 @@
    "workflow": ".github/workflows/test.yml",
    "purpose": "rebuilds the laboratory results for every change and compares them",
    "sha256": {
-    ".github/workflows/test.yml": "de4a71631ef45de423c2df56024a57163813cc6ed448d9a5c0de368e54c167c3"
+    ".github/workflows/test.yml": "60715f1ec16adb87233b419628e3b2ba032f5eedd65ca0deceac051c133df451"
    }
   }
  ]

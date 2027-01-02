@@ -19,7 +19,7 @@ REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project"
 EVIDENCE = ("LICENSE", "NOTICE", "data/manifest.csv", "params.yaml", "uv.lock", "dvc.lock")
 EVIDENCE += ("results/**/*", "docs/**/*.md", "research/data/*", "research/*.yaml", "research/*.json")
 EVIDENCE += ("research/results/**/*", "research/executions/*", "research/approvers", "CITATION.cff")
-EVIDENCE += ("paper/main.pdf", "paper/*.tex", "paper/*.bib", "paper/tables/*", "paper/figures/*")
+EVIDENCE += ("paper/main.pdf", "paper/figures/*")
 NOTES = """This release contains the model `{model}` for potato leaf photographs, its service and the web application.
 The accuracy of the model is {new}% under leaf-grouped cross-validation on PlantVillage and {web}% on 222 PlantDoc
 images, which were collected from the web. On two collections of field photographs from Tanzania, its balanced accuracy

@@ -25,7 +25,9 @@ __pycache__/
 /research/collections/
 /research/features/
 
-# intermediate files of LaTeX
+# the repository contains the article as a PDF; its LaTeX sources and the files made for them are kept elsewhere
 /paper/main.*
-!/paper/main.tex
 !/paper/main.pdf
+/paper/*.tex
+/paper/*.bib
+/paper/tables/

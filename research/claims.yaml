@@ -1,5 +1,5 @@
 # The principal claims of the project and the places of their evidence. `python -m potato_leaf.claims` writes
-# research/provenance.json and paper/numbers.tex from this list, and tests/test_claims.py verifies both.
+# research/provenance.json from this list, and tests/test_claims.py compares it with the results and with the article.
 # kind: observation (measured on photographs or on a machine), simulation (computed from a model of chance),
 #       analytical (proved). role: confirmatory (stated in the protocol before the evaluation), descriptive,
 #       exploratory (found after the results were known), design (a property of the plan or of the data).

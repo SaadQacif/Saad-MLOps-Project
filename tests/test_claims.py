@@ -2,7 +2,10 @@
 
 import json
 import re
+import shutil
+import subprocess
 import tarfile
+import unicodedata
 
 import pytest
 import yaml
@@ -14,39 +17,64 @@ from potato_leaf.predict import checksum
 LISTED = yaml.safe_load(claims.CLAIMS.read_text(encoding="utf-8"))
 STORED = json.loads(claims.RECORD.read_text(encoding="utf-8"))
 
+# numbers of the record that the article leaves out: claims, and single values by their position
+LEFT_OUT = {"laboratory-accuracy", "laboratory-mixed", "laboratory-border", "laboratory-web", "promotion-simulation"}
+LEFT_OUT |= {"h1", "h2", "h3", "certificate-by-sums", "similar-photographs", "service-overload", "service-start"}
+LEFT_OUT |= {"cluster-faults", ("days", 1), ("distances", 2), ("distances", 3), ("service-latency", 1)}
+
+
+def plain(text):
+    """The text without spaces, signs for per cent and LaTeX commands, which the text of a PDF does not keep."""
+    text = unicodedata.normalize("NFKC", text.replace(r"\cdot", "\u00b7"))
+    text = text.replace("\u2212", "-").replace("\u22c5", "\u00b7")
+    return re.sub(r"\\[a-zA-Z]+(?:\[\w+\])?|[$\\{}_^,%\s]", "", text)
+
+
+@pytest.fixture(scope="module")
+def article():
+    """The text of the article, which pdftotext of the package Poppler reads from the PDF."""
+    if shutil.which("pdftotext") is None:
+        pytest.skip("pdftotext is missing")
+    command = ["pdftotext", "-raw", str(ROOT / "paper/main.pdf"), "-"]
+    return subprocess.run(command, capture_output=True, text=True, encoding="utf-8", check=True).stdout
+
+
+@pytest.fixture
+def written(tmp_path, monkeypatch):
+    """The macros and the tables that the command writes for the article."""
+    for name in ("RECORD", "NUMBERS", "TABLES"):
+        monkeypatch.setattr(claims, name, tmp_path / name)
+    claims.main()
+    return "".join(p.read_text(encoding="utf-8") for p in (*sorted((tmp_path / "TABLES").iterdir()), claims.NUMBERS))
+
 
 def test_the_stored_record_follows_from_the_results():
     """It fails if a result, a claim or a step of the pipeline changes and the record does not."""
     assert claims.record() == STORED
-    assert claims.latex(STORED) == claims.NUMBERS.read_text(encoding="utf-8")
 
 
-def test_the_tables_of_the_article_follow_from_the_results(tmp_path, monkeypatch):
-    for name in ("RECORD", "NUMBERS", "TABLES"):
-        monkeypatch.setattr(claims, name, tmp_path / name)
-    claims.main()
-    made = {p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "TABLES").iterdir()}
-    stored = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "paper/tables").iterdir()}
-    assert made == stored and len(made) == len(claims.ARTICLE) + 1
+def test_the_article_contains_the_numbers_of_the_record(article):
+    known = {(c["id"], i): v["text"] for c in STORED["claims"] for i, v in enumerate(c.get("values", ()))}
+    stated = {k: v for k, v in known.items() if k not in LEFT_OUT and k[0] not in LEFT_OUT}
+    assert len(stated) > 60
+    text = plain(article)
+    assert not {k: v for k, v in stated.items() if plain(v) not in text}
 
 
-def test_the_article_takes_every_result_from_the_record():
-    """Its text contains no number with decimals outside of the macros, apart from constants of the design."""
-    text = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
-    body = text[text.index(r"\begin{document}") : text.index(r"\appendix")]
-    used = re.findall(r"\\(?:claim|plain)(?:\[(\d)\])?\{([\w-]+)\}", body)
-    known = {c["id"]: len(c.get("values", ())) for c in STORED["claims"]}
-    assert len(used) > 60 and all(int(n or 1) <= known[name] for n, name in used)
-    words = re.sub(r"%.*", "", re.sub(r"\\%", " percent", body))
-    words = re.sub(
-        r"\\(includegraphics|resizebox|begin\{tikzpicture\}).*?(\n\n|\\end\{tikzpicture\})", " ", words, flags=re.S
-    )
-    found = set(re.findall(r"\d+\.\d+", words)) - {"33.3", "2.0", "3.0"}  # chance, and the two licences
-    assert not found, found
-    for name in re.findall(r"\\(?:resulttable|widetable)\{(\w+)\}", body):
-        assert (ROOT / f"paper/tables/{name}.tex").exists()
-    for name in re.findall(r"\\drawn(?:\[1\])?\{(\w+)\}", body):
-        assert (ROOT / f"paper/figures/{name}.pdf").exists()
+def test_the_tables_of_the_article_follow_from_the_results(article, written):
+    rows = [line[:-3].replace("&", " ") for line in written.splitlines() if "&" in line and line.endswith(r" \\")]
+    assert len(rows) > 80
+    text = plain(article)
+    assert not [row for row in rows if plain(row) not in text]
+
+
+def test_every_number_with_decimals_in_the_article_is_a_result(article, written):
+    """Exceptions are the numbers of sections, the probability of a random guess and the version of a licence."""
+    body = article[: article.index("\nReferences\n")]
+    body = re.sub(r"(?m)^\d\.\d (?=[A-Z])", "", body)
+    body = re.sub(r"Sections?\s\d\.\d(?:(?:,| and| to)\s\d\.\d)*", "", body)
+    found = {n for n in re.findall(r"(?<![\d.])\d+\.\d+(?![\d.])", body) if n not in written}
+    assert found <= {"33.3", "2.0", "3.0"}
 
 
 def test_every_claim_states_its_kind_and_contains_no_number_of_its_own():

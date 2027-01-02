@@ -7,7 +7,8 @@ contains no number of its own. An analytical statement names its proof and the t
 This command writes `research/provenance.json`, which gives for every claim the sentence with its numbers, the exact
 values, the file with its checksum, the step of the pipeline that wrote the file with its command and its inputs, and
 the recorded executions. The names of the fields follow the terms entity, activity and agent of the W3C recommendation
-PROV. The command also writes `paper/numbers.tex` and `paper/tables`, from which the article takes every result.
+PROV. The command also writes `paper/numbers.tex` and `paper/tables`, from which the article takes every result. They
+are not part of the repository, which contains the article as `paper/main.pdf`.
 """
 
 import json
