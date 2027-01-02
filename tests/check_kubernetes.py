@@ -6,8 +6,8 @@
 The images that `docker compose --profile tracking build` makes have to exist. The script checks that
 the web app asks the service, that Prometheus finds the service and reports photographs from the web, and
 that MLflow keeps its records when its pod is replaced. Then, while a client sends photographs without a
-pause, it moves to a second model, tries a model with a damaged file, rolls back, and kills a pod. It writes
-results/kubernetes.json.
+pause, it moves to a second model, tries a model with a damaged file, rolls back, removes Prometheus and MLflow, and
+kills five pods, one after another. It writes results/kubernetes.json.
 """
 
 import argparse
@@ -32,6 +32,7 @@ from potato_leaf.train import build
 
 APP = "potato-leaf-app:2.1.0"
 URL, NAME, SPACE, CLUSTER = "http://localhost:30080", "potato-leaf-api", "potato-leaf", "potato-leaf"
+KILLS = 5  # pods that are killed one after another
 NODE, MLFLOW = f"{CLUSTER}-control-plane", "potato-leaf-mlflow:2.1.0"
 ASK = "import base64, sys; from potato_leaf.client import ask; print(ask(base64.b64decode(sys.stdin.read()))['id'])"
 NODE_PORT = f"""
@@ -70,6 +71,24 @@ def wait_for(condition, seconds, message):
             raise SystemExit(message)
         time.sleep(1)
     return round(time.monotonic() - start)
+
+
+def ready():
+    """The pods of the service that take requests."""
+    query = '{range .items[*]}{.metadata.name} {.status.conditions[?(@.type=="Ready")].status}{"\\n"}{end}'
+    rows = kubectl("get", "pods", "-l", f"app={NAME}", "-o", f"jsonpath={query}").stdout.splitlines()
+    return {row.split()[0] for row in rows if row.endswith(" True")}
+
+
+def kill():
+    """Kill one pod without notice and return the seconds until two others are ready."""
+    gone, start = sorted(ready())[0], time.monotonic()
+    kubectl("delete", "pod", gone, "--grace-period=0", "--force")
+    while len(ready() - {gone}) < 2:
+        if time.monotonic() - start > 60:
+            raise SystemExit("A killed pod was not replaced.")
+        time.sleep(0.2)
+    return round(time.monotonic() - start, 1)
 
 
 def python(pod, code):
@@ -146,9 +165,10 @@ class Client(threading.Thread):
         rows = load_manifest().sample(8, random_state=0).itertuples()
         self.bodies = [body(photo_path(row, "color").read_bytes()) for row in rows]
         self.step, self.counts, self.models, self.stop = "start", {}, {}, threading.Event()
+        self.gaps = {}  # the longest time between two answers during each step
 
     def run(self):
-        number = 0
+        number, latest = 0, time.monotonic()
         while not self.stop.is_set():
             step = self.step
             counts = self.counts.setdefault(step, Counter())
@@ -156,6 +176,8 @@ class Client(threading.Thread):
                 answer = send(self.bodies[number % len(self.bodies)])
                 self.models.setdefault(step, set()).add(answer["model"])
                 counts["answered"] += 1
+                now = time.monotonic()
+                self.gaps[step], latest = max(self.gaps.get(step, 0), now - latest), now
             except OSError as error:
                 counts["failed"] += 1
                 print("  request failed:", error, flush=True)
@@ -243,16 +265,23 @@ def main():
             for p in kubectl("get", "pods", "-o", "name").stdout.split()]  # fmt: skip
     facts["damaged model"]["reason_in_the_log"] = any("does not match the checksum" in text for text in logs)
     step("rollback", lambda: kubectl("rollout", "undo", f"deployment/{NAME}"), wait=60)
-    pod = kubectl("get", "pods", "-o", "name", "--field-selector=status.phase=Running").stdout.split()[0]
-    step("killed pod", lambda: kubectl("delete", pod, "--grace-period=0", "--force"), wait=60)
+
+    def remove_others():
+        kubectl("scale", "deployment/potato-leaf-prometheus", "deployment/potato-leaf-mlflow", "--replicas=0")
+        time.sleep(5)
+
+    step("without Prometheus and MLflow", remove_others)
+    step("killed pod", lambda: facts.update({"killed pod": {"seconds_until_replaced": [kill() for _ in range(KILLS)]}}))
     client.stop.set()
     client.join()
 
     for name, counts in client.counts.items():
-        facts.setdefault(name, {}).update(answered=counts["answered"], failed=counts["failed"])
+        gap = round(client.gaps.get(name, 0), 2)
+        facts.setdefault(name, {}).update(answered=counts["answered"], failed=counts["failed"], longest_gap_seconds=gap)
     facts.pop("start", None)
-    problems = [n for n in ("no change", "new model", "damaged model", "rollback") if facts[n]["failed"]]
-    problems += [n for n in ("new model", "rollback", "killed pod") if not facts[n]["finished"]]
+    planned = ("no change", "new model", "damaged model", "rollback", "without Prometheus and MLflow")
+    problems = [n for n in planned if facts[n]["failed"]]
+    problems += [n for n in ("new model", "rollback") if not facts[n]["finished"]]
     if facts["damaged model"]["finished"] or not facts["damaged model"]["reason_in_the_log"]:
         problems.append("the damaged model was not stopped for the expected reason")
     if facts["killed pod"]["failed"] > 0.05 * facts["killed pod"]["answered"]:

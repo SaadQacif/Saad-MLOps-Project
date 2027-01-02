@@ -1,0 +1,29 @@
+# Measurements of the released container: start, latency, capacity, memory, overload, failures and recovery. By hand.
+# The table in docs/operations.md quotes results/benchmark.json, which this workflow writes.
+name: Measure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  service:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - run: dvc repro
+      - run: python -m potato_leaf.release propose
+      - run: docker compose build api
+      - run: python tests/benchmark.py "potato-leaf-api:$(sed -n s/^MODEL=//p .env)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: benchmark
+          path: results/benchmark.json
