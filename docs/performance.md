@@ -53,7 +53,7 @@ Up to three quarters of the capacity, 99% of the requests were answered within 9
 
 ## 5. Constant load
 
-For 15 minutes, 79 photographs per second arrived, which is 60% of the capacity. All 71,197 requests were answered. The median latency of each minute lay between 17 and 19 ms without a trend, the 99% percentile between 56 and 129 ms, and the resident memory of the process changed by 0.1 MB.
+For 15 minutes, 79 photographs per second arrived, which is 60% of the capacity. All 71,197 requests were answered. The median latency of each minute lay between 17 and 19 ms without a trend, the 99th percentile between 56 and 129 ms, and the resident memory of the process changed by 0.1 MB.
 
 ## 6. Faults of one service
 

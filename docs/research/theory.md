@@ -402,7 +402,7 @@ Theorem 4 is conditional. It bounds the error probability for every outcome $`\m
 
 Theorem 5 fixes the number of declarations and the horizons in advance. For the promotion, no restriction is necessary. For the monitor, no bound of this form can hold without a horizon.
 
-**Proposition 17** (derived). *Let the images be unchanged, independent and identically distributed, and let the smallest possible value of $`\hat p`$ have a positive probability. Then the monitor raises a false alarm with probability one in an unlimited operation.*
+**Proposition 17** (derived). *Let the images be unchanged, independent and identically distributed, and let the smallest possible value of $`\hat p`$ have a positive probability and a bet above one. Then the monitor raises a false alarm with probability one in an unlimited operation.*
 
 *Proof.* The smallest value is $`b_1 = 0.023`$, and there the densities are $`0.5\, b_1^{-0.5} = 3.27`$ and $`0.8\, b_1^{-0.2} = 1.70`$. Nine consecutive images with this value raise the statistic above $`c = 10\,000`$ from every state. Divide the images into disjoint blocks of nine. Each block consists of such images with the same positive probability, independently of the others, so almost surely one of them does. $`\blacksquare`$
 

@@ -130,7 +130,7 @@ def test_measurements_of_the_service(results):
     killed = cluster["killed pod"]["seconds_until_replaced"]
     for sentence in (
         f"the service answers {top:.0f} photographs of 256 by 256 pixels per second",
-        f"median latency is {small[1]['p50_ms']:.0f} ms and the 99% percentile {small[1]['p99_ms']:.0f} ms",
+        f"median latency is {small[1]['p50_ms']:.0f} ms and the 99th percentile {small[1]['p99_ms']:.0f} ms",
         f"99% of the answers arrive within {busy[0.75]['p99_ms']:.0f} ms",
         f"stayed below {-(-peak // 50) * 50:,.0f} MB for the most expensive inputs",
         f"{len(killed)} pods terminated without notice caused 0 failed requests",

@@ -310,7 +310,7 @@ claims:
   - id: service-latency
     kind: observation
     role: descriptive
-    statement: With one client, the median latency is {0} ms, the 95% percentile {1} ms and the 99% percentile {2} ms.
+    statement: With one client, the median latency is {0} ms, the 95th percentile {1} ms and the 99th percentile {2} ms.
     values:
       - { file: results/benchmark.json, at: [256 pixels, { clients: 1 }, p50_ms], as: .1f }
       - { file: results/benchmark.json, at: [256 pixels, { clients: 1 }, p95_ms], as: .1f }
@@ -328,7 +328,7 @@ claims:
   - id: service-overload
     kind: observation
     role: descriptive
-    statement: If requests arrive independently at 75% of the capacity, the 99% percentile of the latency is {0} ms. At twice the
+    statement: If requests arrive independently at 75% of the capacity, the 99th percentile of the latency is {0} ms. At twice the
       capacity it is {1} ms, {2} requests are answered, {3} are refused, and {4} fail in another way.
     values:
       - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 0.75 }, p99_ms], as: .0f }

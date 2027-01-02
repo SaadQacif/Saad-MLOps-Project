@@ -1429,7 +1429,7 @@
    "id": "service-latency",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "With one client, the median latency is 9.7 ms, the 95% percentile 10.3 ms and the 99% percentile 10.9 ms.",
+   "statement": "With one client, the median latency is 9.7 ms, the 95th percentile 10.3 ms and the 99th percentile 10.9 ms.",
    "values": [
     {
      "text": "9.7",
@@ -1512,7 +1512,7 @@
    "id": "service-overload",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "If requests arrive independently at 75% of the capacity, the 99% percentile of the latency is 97 ms. At twice the capacity it is 1,034 ms, 3,350 requests are answered, 4,605 are refused, and 0 fail in another way.",
+   "statement": "If requests arrive independently at 75% of the capacity, the 99th percentile of the latency is 97 ms. At twice the capacity it is 1,034 ms, 3,350 requests are answered, 4,605 are refused, and 0 fail in another way.",
    "values": [
     {
      "text": "97",
