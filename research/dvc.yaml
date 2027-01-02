@@ -283,6 +283,7 @@ stages:
       - research/params.yaml: [selective, conformal, promotion]
     outs:
       - research/results/figures: { cache: false }
+      - paper/figures: { cache: false }
       - research/results/matrix.json: { cache: false }
       - research/results/source.json: { cache: false }
       - research/results/hypotheses.json: { cache: false }

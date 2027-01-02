@@ -155,7 +155,7 @@ claims:
     statement: DINOv2 features with field labels of the first collection tell the blights apart with {0} there and with
       {1} in the second collection.
     values:
-      - { file: research/results/exploratory.json, at: [dinov2, labels of the first collection, test, identification], as: interval }
+      - { file: research/results/exploratory.json, at: [dinov2, labels of the first collection, test, identification, value], as: percent }
       - { file: research/results/exploratory.json, at: [dinov2, labels of the first collection, replication, identification], as: interval }
     documents: [docs/research/report.md]
   - id: acquisition
@@ -242,7 +242,7 @@ claims:
     values:
       - { file: research/results/examples.json, at: [uncertainty of the calibration, deployments with a false alarm, marginal], as: percent }
       - { file: research/results/examples.json, at: [uncertainty of the calibration, runs], as: count }
-      - { file: research/results/examples.json, at: [uncertainty of the calibration, bound], as: percent }
+      - { file: research/results/examples.json, at: [uncertainty of the calibration, bound], as: .0% }
     documents: [docs/research/theory.md]
   - id: prospective-size
     kind: simulation

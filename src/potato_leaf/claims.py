@@ -147,7 +147,7 @@ def latex(found):
     lines.append(r"\newcommand{\plain}[2][1]{\csname plain@#2@#1\endcsname}")
     for claim in found["claims"]:
         for i, value in enumerate(claim.get("values", ()), 1):
-            text = value["text"] if "-" in value["text"] else value["text"].replace(" to ", "--")
+            text = value["text"] if value["text"][0] in "+-" else value["text"].replace(" to ", "--")
             text = re.sub(r"(?<![\w.-])-(?=\d)", "$-$", text).replace("+", "$+$")
             for name, form in (("claim", text.replace("%", r"\%")), ("plain", text.replace("%", ""))):
                 lines.append(rf"\expandafter\def\csname {name}@{claim['id']}@{i}\endcsname{{{form}}}")

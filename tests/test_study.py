@@ -140,8 +140,9 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     summarise.main()
     monkeypatch.setattr(figures, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(figures, "FIGURES", tmp_path / "figures")
+    monkeypatch.setattr(figures, "VECTOR", tmp_path / "vector")
     figures.main()
-    assert len(list((tmp_path / "figures").glob("*.png"))) == len(figures.DRAWN) == 8
+    assert len(list((tmp_path / "figures").glob("*.png"))) == len(list((tmp_path / "vector").glob("*.pdf"))) == 8
     monkeypatch.setattr(track, "RESULTS", tmp_path / "results")
     monkeypatch.setattr(track, "TARGETS", tmp_path / "targets.csv")
     track.main()

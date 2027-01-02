@@ -704,21 +704,18 @@
    "id": "field-labels-reversal",
    "kind": "observation",
    "role": "exploratory",
-   "statement": "DINOv2 features with field labels of the first collection tell the blights apart with 84.1% (78.6 to 89.2) there and with 13.1% (10.4 to 16.3) in the second collection.",
+   "statement": "DINOv2 features with field labels of the first collection tell the blights apart with 84.1% there and with 13.1% (10.4 to 16.3) in the second collection.",
    "values": [
     {
-     "text": "84.1% (78.6 to 89.2)",
-     "value": {
-      "value": 0.8411214953271028,
-      "low": 0.785860486898266,
-      "high": 0.8921603291195747
-     },
+     "text": "84.1%",
+     "value": 0.8411214953271028,
      "entity": "research/results/exploratory.json",
      "at": [
       "dinov2",
       "labels of the first collection",
       "test",
-      "identification"
+      "identification",
+      "value"
      ],
      "activity": "research/dvc.yaml:summary"
     },
@@ -1081,7 +1078,7 @@
    "id": "marginal-monitor",
    "kind": "simulation",
    "role": "design",
-   "statement": "With 20 calibration leaves, a monitor with marginal p-values raises a false alarm in 6.3% of 8,000 deployments, where the bound is 1.0%.",
+   "statement": "With 20 calibration leaves, a monitor with marginal p-values raises a false alarm in 6.3% of 8,000 deployments, where the bound is 1%.",
    "values": [
     {
      "text": "6.3%",
@@ -1105,7 +1102,7 @@
      "activity": "research/dvc.yaml:examples"
     },
     {
-     "text": "1.0%",
+     "text": "1%",
      "value": 0.01,
      "entity": "research/results/examples.json",
      "at": [
@@ -1901,6 +1898,7 @@
    ],
    "outputs": [
     "research/results/figures",
+    "paper/figures",
     "research/results/matrix.json",
     "research/results/source.json",
     "research/results/hypotheses.json",

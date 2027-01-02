@@ -1,4 +1,7 @@
-"""Draw the figures of the report on domain shift: python -m potato_leaf.shift.figures."""
+"""Draw the figures of the study: python -m potato_leaf.shift.figures.
+
+Every figure is written twice, as an image for the report and as a vector graphic for the article.
+"""
 
 import json
 from datetime import date
@@ -6,11 +9,13 @@ from datetime import date
 import matplotlib.pyplot as plt
 import numpy as np
 
+from ..config import ROOT
 from ..report import AQUA, BLUE, INK, ORANGE, QUIET, STYLE
 from .models import NETWORKS, Cell
 from .summarise import RESULTS
 
 FIGURES = RESULTS / "figures"
+VECTOR = ROOT / "paper/figures"
 SERIES = dict(zip(NETWORKS, (BLUE, ORANGE, AQUA), strict=True))
 TITLES = {"mobilenet": "MobileNetV3", "resnet50": "ResNet-50", "dinov2": "DINOv2 ViT-S/14"}
 IMAGES = {
@@ -227,11 +232,13 @@ DRAWN = {
 def main():
     names = ("matrix", "source", "focus", "selective", "counterfactual", "networks", "reliability", "parts", "days")
     results = {name: load(name) for name in names}
-    FIGURES.mkdir(parents=True, exist_ok=True)
-    with plt.rc_context(STYLE):
+    for folder in (FIGURES, VECTOR):
+        folder.mkdir(parents=True, exist_ok=True)
+    with plt.rc_context(STYLE | {"pdf.fonttype": 42}):
         for name, draw in DRAWN.items():
             figure = draw(results)
             figure.savefig(FIGURES / f"{name}.png")
+            figure.savefig(VECTOR / f"{name}.pdf", metadata={"CreationDate": None})
             plt.close(figure)
 
 
