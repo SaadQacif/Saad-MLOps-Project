@@ -1,38 +1,22 @@
-# Measures the released container and the Kubernetes deployment, and returns the two result files.
 name: Research
-
 on:
-  workflow_dispatch:
-
+  push:
+    branches: [research-run]
 permissions:
   contents: read
-
-env:
-  UV_FROZEN: "1"
-
+  actions: read
 jobs:
-  service:
+  results:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      fail-fast: false
-      matrix:
-        part: [benchmark, kubernetes]
+    timeout-minutes: 10
     steps:
-      - name: Make room for the libraries and images
-        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: ./.github/actions/setup
-      - run: dvc repro train evaluate
-      - run: git restore results && python -m potato_leaf.release propose
-      - if: matrix.part == 'benchmark'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: results
+          path: /tmp/found
+          run-id: 53225570416
+          github-token: ${{ github.token }}
+      - name: Print the files
         run: |
-          docker compose build api
-          python tests/benchmark.py "potato-leaf-api:$(sed -n s/^MODEL=//p .env)"
-      - if: matrix.part == 'kubernetes'
-        run: |
-          docker compose --profile tracking build
-          kind create cluster --name potato-leaf --config tests/kind.yaml --wait 180s
-          python tests/check_kubernetes.py "$(sed -n s/^MODEL=//p .env)"
-      - if: always()
-        run: tar czf - results/${{ matrix.part }}.json | base64 -w 200 | sed 's/^/TGZ /'
+          cd /tmp/found && find . -type f | sort | xargs sha256sum
+          tar -czf - . | base64 -w 4000 | sed 's/^/TGZ /'
