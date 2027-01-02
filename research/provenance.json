@@ -1822,6 +1822,35 @@
    ]
   },
   {
+   "id": "inserted-faults",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The tests detect 1,093 of 1,150 faults that a program inserted into the modules that decide about a release.",
+   "values": [
+    {
+     "text": "1,093",
+     "value": 1093,
+     "entity": "results/mutation.json",
+     "at": [
+      "detected"
+     ],
+     "activity": "results/mutation.json"
+    },
+    {
+     "text": "1,150",
+     "value": 1150,
+     "entity": "results/mutation.json",
+     "at": [
+      "inserted"
+     ],
+     "activity": "results/mutation.json"
+    }
+   ],
+   "documents": [
+    "docs/research/verification.md"
+   ]
+  },
+  {
    "id": "pooled-labels",
    "kind": "simulation",
    "role": "design",
@@ -2069,6 +2098,9 @@
   },
   "results/kubernetes.json": {
    "sha256": "afcd25ff8e89071c536b5d96c1a77d54854d87a5ed9342f24ac02e4bfb720fd3"
+  },
+  "results/mutation.json": {
+   "sha256": "a8d53e7bcd19d4f61d0d46ebbde3b6b78006fd8657a70c5201f1c2db54eee64b"
   },
   "results/release.json": {
    "sha256": "b10349d500fe030f6e590a2446e99ff78ed645457273b983fba5f7cff45c5a9d"
@@ -2714,7 +2746,8 @@
     "research/results/severity.json",
     "research/results/errors.json",
     "research/results/occlusion.json",
-    "research/results/networks.json"
+    "research/results/networks.json",
+    "research/results/pauses.json"
    ]
   },
   "results/benchmark.json": {
@@ -2723,7 +2756,10 @@
   },
   "results/kubernetes.json": {
    "command": "python tests/check_kubernetes.py MODEL",
-   "workflow": ".github/workflows/test.yml"
+   "workflow": ".github/workflows/measure.yml"
+  },
+  "results/mutation.json": {
+   "command": "python tests/mutants.py FOLDER"
   }
  },
  "executions": [

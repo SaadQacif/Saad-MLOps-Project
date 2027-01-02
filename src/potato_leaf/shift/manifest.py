@@ -5,10 +5,10 @@ that depend on each other, and assigns the groups to the partitions of docs/rese
 used. The result is research/data/targets.csv, which the other steps read, so this step runs only to verify it.
 """
 
+import argparse
 import json
 import re
 import shutil
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -221,7 +221,12 @@ def second_table(record, setting):
     return organized, kept, all_files | counts(described, labels, table, pairs, organized)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--verify", action="store_true", help="compare the result with the repository and write nothing"
+    )
+    verify = parser.parse_args(argv).verify
     settings = load_params(ROOT / "research/params.yaml")["collections"]
     first, seen, about_first = first_table(settings["tanzania-2023"]["record"], settings["tanzania-2023"]["gap"])
     second, new, about_second = second_table(settings["tanzania-2025"]["record"], settings["tanzania-2025"])
@@ -235,12 +240,12 @@ def main():
     }
     print(table.groupby(["partition", "label"]).agg(photographs=("file", "size"), groups=("group", "nunique")))
     for path, text in outputs.items():
-        if "--verify" not in sys.argv:
+        if not verify:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         elif path.read_text(encoding="utf-8") != text:
             raise SystemExit(f"The collections give another content than {path.name} in the repository.")
-    if "--verify" in sys.argv:
+    if verify:
         print("The manifest and the counts are reproduced exactly.")
 
 

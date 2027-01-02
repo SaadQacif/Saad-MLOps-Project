@@ -185,6 +185,8 @@ def collect(record, rows, by):
 
 def main(only=None):
     settings, rows = load_params(ROOT / "research/params.yaml")["collections"], targets()
+    if only and only not in settings:
+        raise SystemExit(f"{only} is none of the collections {', '.join(settings)}.")
     for name, chosen in rows[rows.collection == only if only else slice(None)].groupby("collection"):
         collect(settings[name]["record"], chosen, settings[name]["by"])
         print(f"{name}: {len(chosen)} photographs have the checksums of the manifest", flush=True)

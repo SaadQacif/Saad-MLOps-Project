@@ -392,6 +392,14 @@ claims:
       - { file: results/kubernetes.json, at: [rollback, failed], as: count }
       - { file: results/kubernetes.json, at: [killed pod, failed], as: count }
     documents: [docs/performance.md]
+  - id: inserted-faults
+    kind: observation
+    role: descriptive
+    statement: The tests detect {0} of {1} faults that a program inserted into the modules that decide about a release.
+    values:
+      - { file: results/mutation.json, at: [detected], as: count }
+      - { file: results/mutation.json, at: [inserted], as: count }
+    documents: [docs/research/verification.md]
 
   # Simulations and plans
   - id: pooled-labels

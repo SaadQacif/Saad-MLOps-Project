@@ -7,6 +7,7 @@ import tomllib
 
 import benchmark
 import compare_results
+import mutants
 import pytest
 import yaml
 
@@ -54,7 +55,7 @@ def comparison(evaluation):
 
 @pytest.fixture(scope="module")
 def results():
-    names = ("evaluation", "features", "release", "benchmark", "kubernetes")
+    names = ("evaluation", "features", "release", "benchmark", "kubernetes", "mutation")
     return {name: json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8")) for name in names}
 
 
@@ -86,6 +87,34 @@ def test_readme(results):
     for sentence in quoted:
         assert sentence in readme, sentence
     assert simulation["released_despite_loss"][at_20] == 0
+
+
+def test_the_audit_and_the_verification_quote_the_results(results):
+    """Every test that the two pages name exists, and their numbers are the ones of the result files."""
+    audit, checks = page("docs/research/final_audit.md"), page("docs/research/verification.md")
+    known = {
+        n
+        for f in (ROOT / "tests").glob("test_*.py")
+        for n in re.findall(r"^def (test_\w+)", f.read_text("utf-8"), re.M)
+    }
+    named = set(re.findall(r"`(test_\w+)`", audit + checks))
+    assert len(named) > 40 and named <= known, named - known
+    mutation = results["mutation"]
+    assert mutants.table(mutation) in checks
+    inserted, detected = mutation["inserted"], mutation["detected"]
+    assert len(mutation["not detected"]) == inserted - detected
+    near = json.loads((ROOT / "research/results/neighbours.json").read_text(encoding="utf-8"))
+    near = near["test groups with a neighbour in another partition"]["30"]
+    stalled, monitor = results["benchmark"]["stalled uploads"], results["benchmark"]["restart of the monitor"]
+    for sentence in (
+        f"{detected:,} of {inserted:,} inserted faults are detected",
+        f"{near:.1%} of the test groups have a group of the same class within 30 seconds",
+        f"another client was answered after {stalled['seconds_until_the_first_answer']} seconds",
+        f"99% of the answers arrive within {results['benchmark']['arrivals'][-1]['p99_ms']:,.0f} ms",
+        f"follows after {monitor['photographs_with_the_combined_log']} photographs with the combined log, and after "
+        f"{monitor['photographs_with_a_restart_before_the_last_one']} without it",
+    ):
+        assert sentence in audit, sentence
 
 
 def test_measurements_of_the_service(results):

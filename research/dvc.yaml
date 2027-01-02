@@ -306,6 +306,7 @@ stages:
       - research/results/errors.json: { cache: false }
       - research/results/occlusion.json: { cache: false }
       - research/results/networks.json: { cache: false }
+      - research/results/pauses.json: { cache: false }
 
   examples: # the calculations and simulations that docs/research/theory.md quotes
     wdir: ..

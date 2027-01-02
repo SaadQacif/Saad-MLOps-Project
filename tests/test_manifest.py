@@ -179,8 +179,10 @@ def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
     monkeypatch.setattr(manifest, "WORK", tmp_path / "work")
     monkeypatch.setattr(manifest, "TARGETS", tmp_path / "data/targets.csv")
     monkeypatch.setattr(manifest, "COUNTS", tmp_path / "results/collections.json")
-    monkeypatch.setattr("sys.argv", ["manifest"])
-    manifest.main()
+    with pytest.raises(SystemExit):
+        manifest.main(["--verfy"])  # a misspelled option writes nothing
+    assert not manifest.TARGETS.exists()
+    manifest.main([])
     table, about = collect.targets(manifest.TARGETS), json.loads(manifest.COUNTS.read_text())
     assert set(table.partition) == {"adaptation", "selection", "calibration", "test", "replication"}
     assert about["tanzania-2023"]["unreadable"] == 1
@@ -189,11 +191,10 @@ def test_the_manifest_is_built_from_the_archives(tmp_path, monkeypatch):
     assert about["tanzania-2025"]["photographs"] == {"early_blight": 10, "healthy": 10, "late_blight": 10}
     assert about["tanzania-2025"]["groups"]["healthy"] == 5, "blocks of two neighbouring numbers"
     assert names[1].split("/")[1] not in set(table.file), "its class is unknown"
-    monkeypatch.setattr("sys.argv", ["manifest", "--verify"])
-    manifest.main()
+    manifest.main(["--verify"])
     manifest.TARGETS.write_text("another manifest")
     with pytest.raises(SystemExit):
-        manifest.main()
+        manifest.main(["--verify"])
 
 
 def test_a_broken_connection_is_tried_again(monkeypatch):

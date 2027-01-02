@@ -1,10 +1,12 @@
 {
  "tool": "mutmut 3.10.0",
+ "inserted": 1150,
+ "detected": 1093,
  "modules": {
   "bets.py": {
    "inserted": 130,
-   "detected": 121,
-   "not detected": 9
+   "detected": 125,
+   "not detected": 5
   },
   "signature.py": {
    "inserted": 39,
@@ -23,29 +25,11 @@
   },
   "shift/selective.py": {
    "inserted": 354,
-   "detected": 330,
-   "not detected": 24
+   "detected": 343,
+   "not detected": 11
   }
  },
  "not detected": [
-  {
-   "module": "bets.py",
-   "function": "evidence_of_gain",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(gains, dtype=float)",
-    "+    x = np.asarray(gains, dtype=None)"
-   ]
-  },
-  {
-   "module": "bets.py",
-   "function": "evidence_of_gain",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(gains, dtype=float)",
-    "+    x = np.asarray(gains, )"
-   ]
-  },
   {
    "module": "bets.py",
    "function": "evidence_of_gain",
@@ -53,24 +37,6 @@
    "change": [
     "-    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or loss <= 0 or x.min() < -loss * (1 + 1e-12):",
     "+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or loss <= 0 or x.min() <= -loss * (1 + 1e-12):"
-   ]
-  },
-  {
-   "module": "bets.py",
-   "function": "e_value",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(differences, dtype=float)",
-    "+    x = np.asarray(differences, dtype=None)"
-   ]
-  },
-  {
-   "module": "bets.py",
-   "function": "e_value",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(differences, dtype=float)",
-    "+    x = np.asarray(differences, )"
    ]
   },
   {
@@ -481,64 +447,10 @@
   {
    "module": "shift/selective.py",
    "function": "confidence",
-   "kind": "default",
-   "change": [
-    "-    p = np.asarray(probabilities, dtype=np.float64)",
-    "+    p = np.asarray(probabilities, dtype=None)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "confidence",
-   "kind": "default",
-   "change": [
-    "-    p = np.asarray(probabilities, dtype=np.float64)",
-    "+    p = np.asarray(probabilities, )"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "confidence",
    "kind": "other",
    "change": [
     "-    ordered = np.sort(p, axis=1)",
     "+    ordered = np.sort(p, )"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "Distances.fit",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(x, dtype=np.float64)",
-    "+    x = np.asarray(x, dtype=None)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "Distances.fit",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(x, dtype=np.float64)",
-    "+    x = np.asarray(x, )"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "Distances.scores",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(x, dtype=np.float64)",
-    "+    x = np.asarray(x, dtype=None)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "Distances.scores",
-   "kind": "default",
-   "change": [
-    "-    x = np.asarray(x, dtype=np.float64)",
-    "+    x = np.asarray(x, )"
    ]
   },
   {
@@ -548,51 +460,6 @@
    "change": [
     "-    nearest = np.partition(similarity, -self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)",
     "+    nearest = np.partition(similarity, -self.neighbours, )[:, -self.neighbours :].mean(axis=1)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "Distances.scores",
-   "kind": "other",
-   "change": [
-    "-    nearest = np.partition(similarity, -self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)",
-    "+    nearest = np.partition(similarity, +self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "risk_coverage",
-   "kind": "default",
-   "change": [
-    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
-    "+    correct, score = np.asarray(correct, dtype=None), np.asarray(score, dtype=np.float64)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "risk_coverage",
-   "kind": "default",
-   "change": [
-    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
-    "+    correct, score = np.asarray(correct, ), np.asarray(score, dtype=np.float64)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "risk_coverage",
-   "kind": "default",
-   "change": [
-    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
-    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=None)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "risk_coverage",
-   "kind": "default",
-   "change": [
-    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
-    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, )"
    ]
   },
   {
@@ -674,24 +541,6 @@
    "change": [
     "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
     "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, )"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "evidence_of_risk",
-   "kind": "default",
-   "change": [
-    "-    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)",
-    "+    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=None)"
-   ]
-  },
-  {
-   "module": "shift/selective.py",
-   "function": "evidence_of_risk",
-   "kind": "default",
-   "change": [
-    "-    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)",
-    "+    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, )"
    ]
   }
  ]

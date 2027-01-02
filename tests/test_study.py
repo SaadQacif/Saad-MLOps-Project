@@ -98,12 +98,14 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
         arrays |= {"properties": rng.random((len(table), 4)), "severity": rng.random(len(data.first))}
         np.savez(parts / f"{network}.npz", **arrays)
         cost = {"one image on one thread": {"latency_ms": 20.0, "memory_mb": 300}}
-        cost |= {"outputs": WIDTH, "file_mb": 1.0, "seconds": 60}
+        cost |= {"outputs": WIDTH, "file_mb": 1.0, "seconds": 60, "peak_memory_mb": 1000, "difference_from_torch": 1e-6}
+        cost |= {"machine": {"processor": "P", "cores": 4}}
         design = DESIGN | {"sizes": [30, 90]}
         measured = experiment.sensitivity(data, network, SETTINGS, design, lambda *a, **k: None)
         record = {
             "distances": experiment.distances(data),
             "features": cost | {"features": network},
+            "seconds": {"a method": 30, "another": 60},
             "sensitivity": measured,
         }
         (parts / f"{network}.json").write_text(json.dumps(record))
@@ -173,7 +175,7 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     limits = [e for cell in set(found["focus"].values()) for e in found["selective"][cell]["certified"]]
     assert made["rejections"].count("\n") == 1 + 3 * sum(e["threshold"] is not None for e in limits)
     filled = {name: text for name, text in made.items() if name not in ("rejections", "risk_by_class")}
-    assert len(filled) == 33 and not [n for n, text in filled.items() if text.count("\n") < 3 or "nan" in text]
+    assert len(filled) == 34 and not [n for n, text in filled.items() if text.count("\n") < 3 or "nan" in text]
     decision = found["promotion"]
     assert decision["served"] == "baseline" and len(decision["checks"]) == 12
     assert all(len(alone_["checks"]) == 7 for alone_ in decision["alone"].values())

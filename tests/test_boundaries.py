@@ -19,10 +19,11 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from test_gate import RULES, distribution, external, write_manifest
 
-from potato_leaf import CLASSES
+from potato_leaf import CLASSES, release
 from potato_leaf.bets import BETS, POWERS, Watch, e_value, evidence_of_gain
+from potato_leaf.config import load_params
 from potato_leaf.predict import checksum
-from potato_leaf.release import Refused
+from potato_leaf.release import CONDITIONS, Refused
 from potato_leaf.shift import review, selective
 from potato_leaf.shift.gate import PARTITIONS, decide, easier, expected
 
@@ -533,6 +534,41 @@ def test_the_decision_agrees_with_a_second_program(field, proposal, against, ris
         assert check["evidence"] == pytest.approx(evidence, rel=6e-4), name
         assert check["passed"] == (evidence >= needed)
     assert decision.release == all(c["passed"] for c in decision.checks)
+
+
+@settings(max_examples=25, deadline=None)
+@given(st.integers(0, 2**32 - 1), st.integers(1, 4))
+def test_the_decision_for_the_laboratory_agrees_with_a_second_program(seed, proposal):
+    """Every quantity reaches its floor and loses less than permitted, and the mean accuracy increases."""
+    rules, rng = load_params()["release"], np.random.default_rng(seed)
+    labels = [0] * 90 + [1] * 70 + [2] * 38
+    scores = [(8 - rng.binomial(8, share, (198, len(CONDITIONS)))) / 8 for share in rng.choice([0.0, 0.01, 0.06], 2)]
+    new, old = (release.Evidence("r", "p", np.arange(198), np.array(labels), s) for s in scores)
+    needed = Fraction(proposal * (proposal + 1) * max(1, proposal - 1)) / Fraction(str(rules["alpha"]))
+
+    def quantities(rows):
+        rows = [[Fraction(v) for v in row] for row in rows.tolist()]
+        means = [sum(row) / len(row) for row in rows]
+        found = {f"accuracy, {name}": [row[i] for row in rows] for i, name in enumerate(CONDITIONS)}
+        found |= {
+            f"recall, {c}": [m for m, y in zip(means, labels, strict=True) if y == i] for i, c in enumerate(CLASSES)
+        }
+        return found, means
+
+    (values, means), (before, means_before) = map(quantities, scores)
+    passed = []
+    for name, rows in values.items():
+        floor = Fraction(str(rules["floor"][name]))
+        passed.append(exact_evidence([v - floor for v in rows], floor) >= needed)
+    alone = list(passed)
+    for name, rows in values.items():
+        loss = Fraction(str(rules["loss"][name]))
+        gains = [a - b + loss for a, b in zip(rows, before[name], strict=True)]
+        passed.append(exact_evidence(gains, 1 - loss) >= needed)
+    passed.append(exact_evidence([a - b for a, b in zip(means, means_before, strict=True)], 1) >= needed)
+    for served, answers in ((None, alone), (old, passed)):
+        decision = release.decide(new, served, rules, proposal)
+        assert [c["passed"] for c in decision.checks] == answers and decision.release == all(answers)
 
 
 def test_the_first_position_is_the_default(field):

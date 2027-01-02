@@ -36,9 +36,10 @@ WORDS = {
     "Baseline": "Served classifier",
 }
 WORKFLOWS = ".github/workflows"
-OTHERS = {  # result files that no pipeline writes, because they describe a machine
+OTHERS = {  # result files that no pipeline writes, because they describe a machine or the tests
     "results/benchmark.json": ("python tests/benchmark.py IMAGE", f"{WORKFLOWS}/measure.yml"),
-    "results/kubernetes.json": ("python tests/check_kubernetes.py MODEL", f"{WORKFLOWS}/test.yml"),
+    "results/kubernetes.json": ("python tests/check_kubernetes.py MODEL", f"{WORKFLOWS}/measure.yml"),
+    "results/mutation.json": ("python tests/mutants.py FOLDER",),
 }
 KINDS = ("observation", "simulation", "analytical")
 ROLES = ("confirmatory", "descriptive", "exploratory", "design")
@@ -106,7 +107,7 @@ def history(names, known):
     while queue:
         name = queue.pop()
         if name not in used:
-            used[name] = known.get(name) or dict(zip(("command", "workflow"), OTHERS[name], strict=True))
+            used[name] = known.get(name) or dict(zip(("command", "workflow"), OTHERS[name], strict=False))
             queue += [n for file in used[name].get("inputs", ()) for n in writers(file, known)]
     return dict(sorted(used.items()))
 

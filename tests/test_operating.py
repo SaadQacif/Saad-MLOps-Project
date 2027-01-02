@@ -6,6 +6,8 @@ import zlib
 import numpy as np
 import pandas as pd
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from PIL import Image
 from scipy.stats import norm
 
@@ -105,6 +107,43 @@ def test_conformal_sets_cover_with_fixed_strata():
     limit = known[:, int(np.ceil((n + 1) * (1 - alpha))) - 1]
     covered = np.mean(shift[new] + scale[new] * rng.normal(size=20_000) <= limit)
     assert covered >= 1 - alpha - alpha / n - 0.005
+
+    def stated(stratum):
+        """Probabilities of the true class whose order is the reverse of the one of the scores."""
+        right = 1 / (1 + np.exp(shift[stratum] + scale[stratum] * rng.normal(size=len(stratum))))
+        return np.column_stack([right, (1 - right) / 2, (1 - right) / 2])
+
+    new, truth = np.repeat(strata, 2), np.zeros(2 * n, dtype=int)
+    draws = [summarise.conformal(stated(strata), truth[:n], stated(new), truth, 1 - alpha) for _ in range(2000)]
+    assert np.mean([d["coverage"] for d in draws]) >= 1 - alpha - alpha / n - 0.004
+
+
+@settings(max_examples=150, deadline=None)
+@given(st.data())
+def test_the_conformal_sets_agree_with_a_second_program(data):
+    """Equal probabilities are frequent here, and small samples allow no limit below one."""
+    rows = st.lists(
+        st.sampled_from([(64, 0, 0), (32, 16, 16), (16, 32, 16), (16, 16, 32), (1, 2, 61), (0, 0, 64)]),
+        min_size=3,
+        max_size=40,
+    )
+    known, new, tenths = data.draw(rows), data.draw(rows), data.draw(st.sampled_from([5, 8, 9]))
+    labels, truth = ([data.draw(st.integers(0, 2)) for _ in r] for r in (known, new))
+    truth[:3] = 0, 1, 2
+    scores = sorted(64 - row[c] for row, c in zip(known, labels, strict=True))
+    rank = -(-(len(known) + 1) * tenths // 10)  # the smallest whole number that is not below (n + 1) * level
+    limit = scores[rank - 1] if rank <= len(known) else 64
+    sets = [{c for c in range(3) if 64 - row[c] <= limit} for row in new]
+    found = summarise.conformal(
+        np.array(known) / 64, np.array(labels), np.array(new) / 64, np.array(truth), tenths / 10
+    )
+    covered = [c in s for s, c in zip(sets, truth, strict=True)]
+    assert found["coverage"] == pytest.approx(sum(covered) / len(new))
+    for c, value in enumerate(found["coverage_by_class"]):
+        members = [x for x, t in zip(covered, truth, strict=True) if t == c]
+        assert value == pytest.approx(sum(members) / len(members))
+    assert found["mean_size"] == pytest.approx(sum(map(len, sets)) / len(new))
+    assert found["single"] == pytest.approx(sum(len(s) == 1 for s in sets) / len(new))
 
 
 # Weights and policies ---------------------------------------------------------------------------
