@@ -1,0 +1,212 @@
+{
+ "plants per visit": 30,
+ "runs": 4000,
+ "evidence needed": 40.0,
+ "fewest visits without an error": 36,
+ "cases": {
+  "low risk": {
+   "risk": 0.02,
+   "standard deviation between visits": 0.03,
+   "coverage": 0.8,
+   "power": {
+    "20": {
+     "risk": 0.0,
+     "risk of one class": 0.0,
+     "coverage": 1.0
+    },
+    "30": {
+     "risk": 0.0,
+     "risk of one class": 0.58575,
+     "coverage": 1.0
+    },
+    "40": {
+     "risk": 0.0,
+     "risk of one class": 0.99975,
+     "coverage": 1.0
+    },
+    "50": {
+     "risk": 0.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "60": {
+     "risk": 0.00025,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "80": {
+     "risk": 0.95125,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "100": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "120": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "150": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "200": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "250": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "300": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    }
+   },
+   "visits for a power of 80%": 80
+  },
+  "moderate risk": {
+   "risk": 0.04,
+   "standard deviation between visits": 0.05,
+   "coverage": 0.7,
+   "power": {
+    "20": {
+     "risk": 0.0,
+     "risk of one class": 0.0,
+     "coverage": 0.9985
+    },
+    "30": {
+     "risk": 0.0,
+     "risk of one class": 0.002,
+     "coverage": 1.0
+    },
+    "40": {
+     "risk": 0.0,
+     "risk of one class": 0.70825,
+     "coverage": 1.0
+    },
+    "50": {
+     "risk": 0.0,
+     "risk of one class": 0.99425,
+     "coverage": 1.0
+    },
+    "60": {
+     "risk": 0.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "80": {
+     "risk": 0.0005,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "100": {
+     "risk": 0.187,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "120": {
+     "risk": 0.793,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "150": {
+     "risk": 0.99475,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "200": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "250": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "300": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    }
+   },
+   "visits for a power of 80%": 150
+  },
+  "high risk": {
+   "risk": 0.06,
+   "standard deviation between visits": 0.06,
+   "coverage": 0.7,
+   "power": {
+    "20": {
+     "risk": 0.0,
+     "risk of one class": 0.0,
+     "coverage": 0.99825
+    },
+    "30": {
+     "risk": 0.0,
+     "risk of one class": 0.0,
+     "coverage": 1.0
+    },
+    "40": {
+     "risk": 0.0,
+     "risk of one class": 0.2545,
+     "coverage": 1.0
+    },
+    "50": {
+     "risk": 0.0,
+     "risk of one class": 0.86525,
+     "coverage": 1.0
+    },
+    "60": {
+     "risk": 0.0,
+     "risk of one class": 0.988,
+     "coverage": 1.0
+    },
+    "80": {
+     "risk": 0.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "100": {
+     "risk": 0.00025,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "120": {
+     "risk": 0.01525,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "150": {
+     "risk": 0.2225,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "200": {
+     "risk": 0.83525,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "250": {
+     "risk": 0.989,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    },
+    "300": {
+     "risk": 1.0,
+     "risk of one class": 1.0,
+     "coverage": 1.0
+    }
+   },
+   "visits for a power of 80%": 200
+  }
+ }
+}

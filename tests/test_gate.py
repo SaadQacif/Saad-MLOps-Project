@@ -20,6 +20,7 @@ RULES = {
     "class_loss": 0.05,
     "brier_loss": 0.02,
     "risk": 0.1,
+    "class_risk": 0.2,
     "coverage": 0.5,
     "latency_ms": 200,
     "memory_mb": 1000,
@@ -29,13 +30,13 @@ RULES = {
 COST = {"latency_ms": 50.0, "memory_mb": 300.0}
 
 
-def write_manifest(path, labels, groups, partitions):
+def write_manifest(path, labels, groups, partitions, **more):
     names = np.array([f"{k:064x}" for k in range(len(labels))])
     with open(path, "w", newline="", encoding="utf-8") as f:
         write = csv.writer(f)
-        write.writerow(["sha256", "label", "group", "partition"])
-        write.writerows(zip(names, np.array(CLASSES)[labels], groups, partitions, strict=True))
-        write.writerow(["f" * 64, "healthy", "x", "adaptation"])
+        write.writerow(["sha256", "label", "group", "partition", *more])
+        write.writerows(zip(names, np.array(CLASSES)[labels], groups, partitions, *more.values(), strict=True))
+        write.writerow(["f" * 64, "healthy", "x", "adaptation", *more])
     return names
 
 
@@ -107,11 +108,65 @@ def test_the_error_rate_of_photographs_decides_and_not_the_one_of_groups(tmp_pat
     right = np.concatenate([np.ones(2 * n, bool), right])  # the other partitions give a threshold
     p = distribution(np.tile(labels, 3), right, np.full(3 * n, 0.98), np.random.default_rng(0))
     for risk in (0.1, 0.2):
-        rules = RULES | {"risk": risk}
+        rules = RULES | {"risk": risk, "class_risk": 0.4}
         decision, threshold = decide(external(path, names, p, rules=rules), None, rules, path)
         assert threshold is not None
         assert decision.failed == [f"selective risk: at most {risk:.0%}"]
         assert decision.checks[0]["value"] == 0.2593 and decision.checks[0]["evidence"] < 1
+
+
+def test_good_results_on_one_collection_cannot_make_up_for_bad_ones_on_another(tmp_path):
+    """The errors of 12% lie in a quarter of the test partition, which holds the photographs of a second farm."""
+    n, rng = 6000, np.random.default_rng(0)
+    labels, where = np.arange(n) % 3, np.repeat(PARTITIONS, [600, 1400, 4000])
+    farm = np.where((where == "test") & (np.arange(n) >= 5000), "b", "a")
+    right = rng.random(n) < np.where(farm == "b", 0.75, 0.999)
+    p, rules = distribution(labels, right, np.full(n, 0.98), rng), RULES | {"risk": 0.15, "class_risk": 0.5, "group": 1}
+    path = tmp_path / "pooled.csv"
+    names = write_manifest(path, labels, np.arange(n), where)
+    assert decide(external(path, names, p, rules=rules), None, rules, path)[0].failed == []
+    path = tmp_path / "farms.csv"
+    names = write_manifest(path, labels, np.arange(n), where, collection=farm)
+    decision, _ = decide(external(path, names, p, rules=rules), None, rules, path)
+    assert decision.failed == ["selective risk: at most 15% (b)"] and len(decision.checks) == 2 * 5 + 2
+    served = external(path, names, distribution(labels, rng.random(n) < 0.5, np.full(n, 0.98), rng), "old", rules)
+    names = {c["check"] for c in decide(external(path, names, p, rules=rules), served, rules, path)[0].checks}
+    assert {f"external accuracy: higher ({f})" for f in "ab"} <= names and len(names) == 2 * 10 + 2
+
+
+def test_a_class_with_few_answers_cannot_hide_its_errors(tmp_path):
+    """Every answer for healthy leaves is wrong, and most of these leaves receive none, so the total risk is small."""
+    n, rng = 9000, np.random.default_rng(0)
+    labels, where = np.arange(n) % 3, np.repeat(PARTITIONS, [1000, 3000, 5000])
+    sure = np.where((labels == 2) & (rng.random(n) < 0.9), 0.4, 0.98)
+    p, path = distribution(labels, labels != 2, sure, rng), tmp_path / "targets.csv"
+    names, rules = write_manifest(path, labels, np.arange(n), where), RULES | {"group": 1}
+    decision, threshold = decide(external(path, names, p, rules=rules), None, rules, path)
+    assert threshold > 0.5 and decision.failed == ["selective risk, healthy: at most 20%"]
+    total = next(c for c in decision.checks if c["check"] == "selective risk: at most 10%")
+    assert total["passed"] and 0.04 < total["value"] < 0.06
+
+
+def test_units_replace_the_groups_if_the_manifest_names_them(tmp_path):
+    """On 2 of 40 visits every answer is wrong. The 5% are certain for the plants and uncertain for the visits."""
+    visits, plants = 120, 30
+    unit, n = np.repeat(np.arange(visits), plants), visits * plants
+    where = np.repeat(PARTITIONS, [40 * plants] * 3)
+    labels, right = np.arange(n) % 3, ~np.isin(unit, [80, 99])
+    p = distribution(labels, right, np.full(n, 0.98), np.random.default_rng(0))
+    rules, path = RULES | {"group": 1, "class_risk": 0.3}, tmp_path / "plants.csv"
+    names = write_manifest(path, labels, np.arange(n), where)
+    assert decide(external(path, names, p, rules=rules), None, rules, path)[0].failed == []
+    path = tmp_path / "visits.csv"
+    names = write_manifest(path, labels, np.arange(n), where, unit=unit)
+    decision, threshold = decide(external(path, names, p, rules=rules), None, rules, path)
+    assert threshold is not None and decision.failed == ["selective risk: at most 10%"]
+    assert [c["groups"] for c in decision.checks[:2]] == [40, 40]
+    for other in (np.arange(n) % 50, np.arange(n) // 15):  # a visit in several partitions, and a plant on two visits
+        path = tmp_path / "wrong.csv"
+        write_manifest(path, labels, np.arange(n) // 20, where, unit=other)
+        with pytest.raises(Refused, match="several partitions"):
+            expected(path)
 
 
 def test_a_model_at_the_limit_is_rarely_accepted():
@@ -128,8 +183,9 @@ def test_the_limits_of_the_study_fit_its_manifest():
     rules = load_params(ROOT / "research/params.yaml")["promotion"]
     assert set(rules) == set(RULES) and rules["group"] == PER_GROUP
     path = ROOT / "research/data/targets.csv"
-    names, labels, groups, partitions, collections = expected(path)
-    assert set(collections) == {"tanzania-2023"}
+    found = expected(path)
+    names, labels, groups, partitions = found[:4]
+    assert set(found.collections) == {"tanzania-2023"} and not found.wide and found.units is not found.groups
     assert {p: int((partitions == p).sum()) for p in PARTITIONS} == {"selection": 219, "calibration": 390, "test": 642}
     p = distribution(labels, np.ones(len(labels), bool), np.full(len(labels), 0.9), np.random.default_rng(0))
     Measured(external(path, names, p, rules=rules), rules, path)

@@ -478,7 +478,7 @@ def test_a_better_model_is_released_for_the_field_and_the_service_applies_its_th
     assert registry.pointer.read_text() == f"MODEL={version(weak)}\nSCOPE=laboratory\n"
     farm.declare(registry, good)
     decision = registry.propose(good, evidence(0.985), RULES, farm.field.photographs)
-    assert decision.failed == [] and len(decision.checks) == 9
+    assert decision.failed == [] and len(decision.checks) == 12
     state, event = registry.state(), registry.events()[-1]
     assert (state.served, state.scope) == (version(good), "field")
     assert registry.pointer.read_text() == f"MODEL={version(good)}\nSCOPE=field\n"
@@ -511,7 +511,7 @@ def test_the_served_model_can_be_extended_to_the_field_and_loses_the_scope_again
     decision = registry.propose(
         good, evidence(0.5), RULES, farm.field.photographs
     )  # the stored laboratory evidence counts
-    assert decision.release and len(decision.checks) == 4
+    assert decision.release and len(decision.checks) == 7
     assert registry.state().scope == "field"
     with pytest.raises(Refused, match="already served"):
         registry.propose(good, evidence(0.965), RULES, farm.field.photographs)

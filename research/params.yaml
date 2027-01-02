@@ -49,6 +49,7 @@ promotion:  # docs/research/promotion.md
   class_loss: 0.05
   brier_loss: 0.02
   risk: 0.1
+  class_risk: 0.2  # of the answers for each class, whose proportions in a field are unknown
   coverage: 0.5
   latency_ms: 200
   memory_mb: 1000

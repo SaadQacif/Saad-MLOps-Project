@@ -66,6 +66,25 @@ stages:
       - research/params.yaml: [collections]
     outs:
       - research/photographs: { cache: false, persist: true }
+  neighbours: # how close the photographs of different partitions are; needs every photograph of the field collections
+    wdir: ..
+    cmd: python -m potato_leaf.shift.neighbours
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/audit.py
+      - src/potato_leaf/shift/collect.py
+      - src/potato_leaf/shift/neighbours.py
+      - research/data/targets.csv
+      - research/photographs
+      - data/manifest.csv
+      - data/raw/plantvillage
+    outs:
+      - research/data/times.csv: { cache: false }
+      - research/results/neighbours.json: { cache: false }
   features:
     foreach: [mobilenet, resnet50, dinov2]
     do:
@@ -182,6 +201,7 @@ stages:
       - src/potato_leaf/shift/measure.py
       - src/potato_leaf/shift/metrics.py
       - src/potato_leaf/shift/models.py
+      - src/potato_leaf/shift/neighbours.py
       - src/potato_leaf/shift/networks.py
       - src/potato_leaf/shift/occlusion.py
       - src/potato_leaf/shift/operating.py
@@ -239,6 +259,7 @@ stages:
       - src/potato_leaf/shift/labels.py
       - src/potato_leaf/shift/metrics.py
       - src/potato_leaf/shift/models.py
+      - src/potato_leaf/shift/neighbours.py
       - src/potato_leaf/shift/networks.py
       - src/potato_leaf/shift/occlusion.py
       - src/potato_leaf/shift/operating.py
@@ -251,6 +272,7 @@ stages:
       - src/potato_leaf/versions.py
       - research/data/targets.csv
       - research/data/plantdoc.csv
+      - research/data/times.csv
       - data/manifest.csv
       - research/results/parts
       - research/results/occlusion
@@ -283,6 +305,37 @@ stages:
       - research/results/errors.json: { cache: false }
       - research/results/occlusion.json: { cache: false }
       - research/results/networks.json: { cache: false }
+
+  prospective: # sample sizes for a validation on new photographs
+    wdir: ..
+    cmd: python -m potato_leaf.shift.prospective size
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/align.py
+      - src/potato_leaf/shift/audit.py
+      - src/potato_leaf/shift/days.py
+      - src/potato_leaf/shift/gate.py
+      - src/potato_leaf/shift/metrics.py
+      - src/potato_leaf/shift/prospective.py
+      - src/potato_leaf/shift/selective.py
+      - src/potato_leaf/signature.py
+      - src/potato_leaf/versions.py
+    params:
+      - research/params.yaml: [promotion]
+    outs:
+      - research/results/prospective.json: { cache: false }
 
   overview: # the animated figure of the README, which also needs the results of the main pipeline
     wdir: ..

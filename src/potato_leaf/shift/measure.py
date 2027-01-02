@@ -80,7 +80,7 @@ def service_cost(bundle, field, names):
 def measure(bundle, field):
     """The external evidence of one bundle. It names everything that the decision depends on."""
     info = read_bundle(bundle)
-    names = gate.expected(field.manifest)[0]
+    names = gate.expected(field.manifest).names
     predictor = Predictor(bundle, threads=1, scope=LABORATORY)  # the threshold of the field is found afterwards
 
     def answer(name):

@@ -3,13 +3,16 @@
 The criteria add to the rules of `potato_leaf.release`, which remain in force on the source domain. The registry calls
 this module for every release in the scope `field`. All criteria refer to photographs. The photographs of one group
 depend on each other, so each group enters the tests with the sum over its photographs, and large groups count more.
-If the test partition holds several collections, every criterion has to be satisfied on each of them.
+If the manifest has a column `unit`, such as one visit to one farm, the units take the place of the groups, and the
+decision then refers to a population of such units. If the test partition holds several collections, every criterion
+has to be satisfied on each of them.
 """
 
 import csv
 import hashlib
 import json
 from dataclasses import dataclass, fields
+from typing import NamedTuple
 
 import numpy as np
 
@@ -88,31 +91,51 @@ class External:
 
 def easier(rules, limits):
     """The names of the limits that are easier to satisfy in `rules` than in `limits`."""
-    low = ("alpha", "class_loss", "brier_loss", "risk", "latency_ms", "memory_mb")
+    low = ("alpha", "class_loss", "brier_loss", "risk", "class_risk", "latency_ms", "memory_mb")
     return [k for k in low if not rules.get(k, np.inf) <= limits[k]] + [
         k for k in ("coverage", "group") if not rules.get(k, -np.inf) >= limits[k]
     ]
 
 
+class Expected(NamedTuple):
+    """What the manifest states about every photograph of the three partitions, in the order of the checksums."""
+
+    names: np.ndarray
+    labels: np.ndarray
+    groups: np.ndarray
+    partitions: np.ndarray
+    collections: np.ndarray
+    units: np.ndarray  # the groups, unless the manifest names larger units
+    wide: bool  # whether it names them
+
+
 def expected(manifest):
-    """Class, group, partition and collection of every photograph of the partitions, in the order of the checksums."""
     with open(manifest, encoding="utf-8", newline="") as f:
         rows = [r for r in csv.DictReader(f) if r["partition"] in PARTITIONS]
-    rows = sorted((r["sha256"], r["label"], r["group"], r["partition"], r.get("collection", "")) for r in rows)
+    wide = bool(rows) and all(r.get("unit") for r in rows)
+    columns = ("sha256", "label", "group", "partition", "collection", "unit" if wide else "group")
+    rows = sorted(tuple(r.get(k) or "" for k in columns) for r in rows)
     if not rows or len({r[0] for r in rows}) != len(rows):
         raise Refused("The manifest lists a photograph twice, or none.")
-    names, labels, groups, partitions, collections = (np.array(column) for column in zip(*rows, strict=True))
-    groups = np.unique(groups, return_inverse=True)[1]
-    if np.any([len(np.unique(partitions[groups == g])) > 1 for g in range(groups.max() + 1)]):
-        raise Refused("A group of the manifest lies in several partitions.")
-    return names, np.array([CLASSES.index(c) for c in labels]), groups, partitions, collections
+    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=True))
+
+    def inside(small, large):
+        """Does every value of `small` occur with one value of `large` only?"""
+        return len(np.unique(np.stack([small, large]), axis=1).T) == len(np.unique(small))
+
+    if not (inside(groups, units) and inside(units, partitions) and inside(units, collections)):
+        raise Refused("A group or a unit of the manifest lies in several partitions, units or collections.")
+    groups, units = (np.unique(v, return_inverse=True)[1] for v in (groups, units))
+    labels = np.array([CLASSES.index(c) for c in labels])
+    return Expected(names, labels, groups, partitions, collections, units, wide)
 
 
 class Measured:
     """The evidence of one model beside the classes, groups and partitions of the manifest."""
 
     def __init__(self, evidence, rules, manifest):
-        names, self.labels, self.groups, self.partitions, self.collections = expected(manifest)
+        names, self.labels, self.groups, self.partitions, self.collections, self.units, wide = expected(manifest)
+        self.most = None if wide else rules["group"]
         if evidence.manifest != checksum(manifest):
             raise Refused("The evidence was measured on another manifest.")
         if evidence.rules != rules:
@@ -139,8 +162,12 @@ class Measured:
         if not len(accepted):
             return None
         rows = self.partitions == "calibration"
-        known = self.right[rows], self.score[rows], self.groups[rows]
-        return certified_by_sums(*known, thresholds(accepted), rules["risk"], rules["alpha"], rules["group"])
+        known = self.right[rows], self.score[rows], self.units[rows]
+        return certified_by_sums(*known, thresholds(accepted), rules["risk"], rules["alpha"], self.largest(rows))
+
+    def largest(self, rows):
+        """The most photographs that a unit has among these rows. The manifest fixes it before the evaluation."""
+        return self.most or int(np.bincount(self.units[rows]).max(initial=1))
 
 
 def decide(new, served, rules, manifest, proposal=1):
@@ -157,10 +184,10 @@ def decide(new, served, rules, manifest, proposal=1):
     before = None if served is None else Measured(served, rules, manifest)
     if served is not None and served.evaluator != new.evaluator:
         raise Refused("The two models were not measured by the same code.")
-    groups, needed, checks = found.groups, proposal * (proposal + 1) / rules["alpha"], []
+    units, needed, checks = found.units, proposal * (proposal + 1) / rules["alpha"], []
 
     def add(name, value, gains, loss, rows):
-        sums = np.bincount(groups[rows], gains[rows])[np.unique(groups[rows])] / rules["group"]
+        sums = np.bincount(units[rows], gains[rows])[np.unique(units[rows])] / found.largest(rows)
         evidence = evidence_of_gain(sums, loss)
         checks.append(
             {
@@ -193,6 +220,12 @@ def decide(new, served, rules, manifest, proposal=1):
         answered, wrong, risk = found.answered, ~found.right, rules["risk"]
         observed = wrong[test & answered].mean() if (test & answered).any() else None
         add(f"selective risk: at most {risk:.0%}{where}", observed, answered * (risk - wrong), 1 - risk, test)
+        # the share of a class in the field is unknown, and the risk can be as high as the one of the worst class
+        for i, name in enumerate(CLASSES):
+            rows, most = test & (found.labels == i), rules["class_risk"]
+            observed = wrong[rows & answered].mean() if (rows & answered).any() else None
+            title = f"selective risk, {name}: at most {most:.0%}{where}"
+            add(title, observed, answered * (most - wrong), 1 - most, rows)
         least = rules["coverage"]
         add(f"coverage: at least {least:.0%}{where}", answered[test].mean(), answered - least, least, test)
 

@@ -19,8 +19,17 @@ from .collect import TARGETS, targets
 from .experiment import PARTS, one_per_group
 from .gate import External, decide
 from .models import BASELINE, NETWORKS, Cell, matrix
+from .neighbours import PAUSES, TIMES, chains
 from .represent import HOME, PROPERTIES, first_photographs
-from .selective import area_under_risk, certified_threshold, confidence, coverage_at_risk, risk_coverage, thresholds
+from .selective import (
+    area_under_risk,
+    certified_threshold,
+    confidence,
+    coverage_at_risk,
+    evidence_of_risk,
+    risk_coverage,
+    thresholds,
+)
 from .study import choose, comparisons, difference, hypotheses, right, table
 
 RESULTS = HOME / "results"
@@ -462,6 +471,39 @@ def day_dependence(stored, found, roles, settings, largest):
     }
 
 
+def joined(stored, pause):
+    """A name for every photograph that is shared by all groups of its class between which nobody paused longer.
+
+    Groups without a known time keep their own name, so the result is a lower bound for the dependence there.
+    """
+    known = pd.read_csv(TIMES)
+    names = {}
+    for (collection, label), part in known.groupby(["collection", "label"]):
+        numbers = chains(part.start, part.end, pause)
+        names |= {g: f"{collection} {label} {n}" for g, n in zip(part.group, numbers, strict=True)}
+    return np.array([names.get(g, g) for g in stored.groups])
+
+
+def longer_pauses(stored, found, roles, settings):
+    """Certificates and hypotheses if groups of one class that follow each other closely count as one group."""
+    risk, result = max(settings["risks"]), {}
+    for pause in PAUSES:
+        names = joined(stored, pause)
+        rows = stored.rows("calibration")
+        sizes = np.unique(names[rows], return_counts=True)[1]
+        entry = {"calibration groups": len(sizes), "most photographs of a group": int(sizes.max()), "evidence": {}}
+        for cell in dict.fromkeys(roles.values()):
+            p, threshold = stored.p(cell, "calibration"), max(thresholds(stored.p(cell, "selection").max(axis=1)))
+            known = right(p, stored.classes[rows]), p.max(axis=1), names[rows]
+            entry["evidence"][cell.name] = evidence_of_risk(*known, threshold, risk, int(sizes.max()))
+        for name in ("test", "replication"):
+            rows = stored.rows(name)
+            truth = {"labels": stored.classes[rows], "groups": names[rows]}
+            entry[name] = {"groups": len(np.unique(names[rows])), "hypotheses": hypotheses(found, name, **truth)}
+        result[str(pause)] = entry
+    return result
+
+
 def focus(stored):
     """The methods on which the report focuses: the baseline, and the ones chosen on the target and on the source."""
     cells, truth = matrix(), stored.set("selection")["labels"]
@@ -517,6 +559,7 @@ def main():
         "operation": operation(stored, references, chosen, settings["selective"], largest),
         "promotion": promotion(settings["promotion"], stored, references, roles),
         "days": day_dependence(stored, found, roles, settings["selective"], largest),
+        "pauses": longer_pauses(stored, found, roles, settings["selective"]),
         "labels": label_uncertainty({c.name: by_part[c.name] for c in chosen}),
         "acquisition": acquisition(stored),
         "overlap": {n: json.loads((MEASURED / f"reference/{n}.json").read_text())["overlap"] for n in NETWORKS},
