@@ -70,7 +70,8 @@
      "coverage": 1.0
     }
    },
-   "visits for a power of 80%": 80
+   "visits for a power of 80%": 80,
+   "calibration visits for a power of 80%": 120
   },
   "moderate risk": {
    "risk": 0.04,
@@ -138,7 +139,8 @@
      "coverage": 1.0
     }
    },
-   "visits for a power of 80%": 150
+   "visits for a power of 80%": 150,
+   "calibration visits for a power of 80%": 150
   },
   "high risk": {
    "risk": 0.06,
@@ -206,7 +208,8 @@
      "coverage": 1.0
     }
    },
-   "visits for a power of 80%": 200
+   "visits for a power of 80%": 200,
+   "calibration visits for a power of 80%": 250
   }
  }
 }

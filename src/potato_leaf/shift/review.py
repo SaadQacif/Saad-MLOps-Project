@@ -47,14 +47,17 @@ def lower_share(confirmed, shown, size, alpha):
 
     `shown` of them were drawn at random without replacement, and `confirmed` of these were confirmed. The number of
     confirmed photographs in the sample then has a hypergeometric distribution, whether or not the photographs depend
-    on each other. The limit is the smallest share that does not make the observed number improbable.
+    on each other. The limit is the smallest share that does not make the observed number improbable. A probability
+    that equals `alpha` up to rounding counts as above it, so the limit is the same on every processor and never too
+    high.
     """
     from scipy.stats import hypergeom
 
     if not 0 <= confirmed <= shown <= size or not shown:
         raise ValueError("Expected 0 <= confirmed <= shown <= size and at least one photograph that was shown.")
     numbers = np.arange(confirmed, size - shown + confirmed + 1)  # what the sample leaves possible
-    return float(numbers[hypergeom.sf(confirmed - 1, size, numbers, shown) > alpha][0] / size)
+    possible = hypergeom.sf(confirmed - 1, size, numbers, shown) > alpha * (1 - 1e-9)
+    return float(numbers[possible][0] / size)
 
 
 def majority(votes):

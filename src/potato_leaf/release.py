@@ -22,7 +22,7 @@ import os
 import secrets
 import shutil
 from dataclasses import dataclass, field, replace
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -38,6 +38,7 @@ CONDITIONS = ("color", "swapped_test", "rotated", "darker", "blurred")
 
 TARGETS, LIMITS = ROOT / "research/data/targets.csv", ROOT / "research/params.yaml"  # of the study in research/
 APPROVERS = ROOT / "research/approvers"  # who may sign decisions about the field, in the format of OpenSSH
+CLOCK = timedelta(minutes=5)  # by which the clocks of two machines may differ
 ACCEPT = "Compare it with another record, such as MLflow, and then run `status --accept-history`."
 
 
@@ -335,11 +336,16 @@ class Registry:
             events = [json.loads(line) for line in lines]
         except (OSError, ValueError) as error:
             raise Refused(f"The history cannot be read: {error}") from error
-        before = ""
+        before, latest = "", datetime.min.replace(tzinfo=UTC)
         for number, event in enumerate(events, 1):
             content = {k: v for k, v in event.items() if k != "sum"}
             if event.get("before") != before or event.get("sum") != digest(content):
                 raise Refused(f"Line {number} of the history was changed, or a line before it is missing.")
+            # the time decides whether a key was valid, so nobody may date a decision back behind an earlier one
+            time = datetime.fromisoformat(event["time"])
+            if not latest <= time <= datetime.now(UTC) + CLOCK:
+                raise Refused(f"Line {number} of the history is older than the line before it, or lies in the future.")
+            latest = time
             if concerns_field(event):
                 self.check_signature(event, number)
             before = event["sum"]
@@ -398,7 +404,8 @@ class Registry:
     def record(self, event):
         events = self.events()
         self.mark(events)
-        event = {"time": datetime.now(UTC).isoformat(timespec="seconds"), **event}
+        now = datetime.now(UTC).isoformat(timespec="seconds")  # not before the latest event, if another clock is ahead
+        event = {"time": max(now, events[-1]["time"] if events else now), **event}
         event["before"] = events[-1]["sum"] if events else ""
         event = self.sign(event) if concerns_field(event) else event
         events.append(event | {"sum": digest(event)})

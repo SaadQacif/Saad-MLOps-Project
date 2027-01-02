@@ -180,7 +180,7 @@ def append(registry, event, signed=True):
     """What an approver can write by hand: a line with fitting checksums and a signature, and a fitting checkpoint."""
     events = registry.events()
     event = {k: v for k, v in event.items() if k not in ("signature", "approver")}
-    event = {"time": "2027-01-01T00:00:00+00:00", "failed": [], **event, "before": events[-1]["sum"]}
+    event = {"time": events[-1]["time"], "failed": [], **event, "before": events[-1]["sum"]}
     event = registry.sign(event) if signed else event
     line = json.dumps(event | {"sum": digest(event)}) + "\n"
     registry.history.write_text(registry.history.read_text() + line)
@@ -429,7 +429,7 @@ def test_a_line_about_the_field_without_a_valid_signature_is_refused(farm, regis
         lambda e: e | ({"signature": events[1]["signature"]} if e["action"] == "release" and "scope" in e else {}),
         lambda e: e | ({"time": "2026-01-01T00:00:00+00:00"} if e is not None and "scope" not in e else {}),
     ):
-        with pytest.raises(Refused, match="without authority"):
+        with pytest.raises(Refused, match="without authority|older than the line before it"):
             rewritten(change).point()
     registry.history.write_text(kept)
     registry.mark([json.loads(line) for line in kept.splitlines()])
@@ -437,6 +437,19 @@ def test_a_line_about_the_field_without_a_valid_signature_is_refused(farm, regis
     registry.approvers.write_text("# nobody\n")  # an approver who is removed from the list loses all decisions
     with pytest.raises(Refused, match="without authority"):
         registry.point()
+
+
+def test_decisions_are_dated_in_their_order_and_not_in_the_future(farm, registry):
+    """Otherwise a person whose key has expired could sign with an earlier date, or prepare later decisions."""
+    registry.propose(farm.bundle("good"), evidence(0.965), RULES)
+    event = {k: v for k, v in registry.events()[0].items() if k not in ("before", "sum")} | {"action": "reject"}
+    kept = registry.history.read_text()
+    for time, reason in (("2020-01-01T00:00:00+00:00", "older than"), ("2099-01-01T00:00:00+00:00", "in the future")):
+        with pytest.raises(Refused, match=reason):
+            append(registry, event | {"time": time}, signed=False)
+        registry.history.write_text(kept)
+    append(registry, event, signed=False)
+    assert len(registry.chain()) == 2
 
 
 def test_a_key_that_expires_keeps_its_earlier_decisions(farm, registry, tmp_path):

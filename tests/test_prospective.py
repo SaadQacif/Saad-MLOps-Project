@@ -49,6 +49,16 @@ def test_the_stored_sample_sizes_follow_from_the_plan():
     assert stored["fewest visits without an error"] == 36
 
 
+def test_the_protocol_quotes_the_computed_sizes():
+    text = (ROOT / "docs/research/prospective.md").read_text(encoding="utf-8")
+    for entry in json.loads(prospective.OUTPUT.read_text(encoding="utf-8"))["cases"].values():
+        cells = [f"{entry[k]:.0%}" for k in ("risk", "standard deviation between visits", "coverage")]
+        cells += [str(entry[k]) for k in ("calibration visits for a power of 80%", "visits for a power of 80%")]
+        assert f"| {' | '.join(cells)} |" in text
+    assert ", ".join(map(str, prospective.VISITS)) in text
+    assert prospective.power(300, (0.08, 0.06, 0.7), RULES, 40)["risk"] == pytest.approx(0.23, abs=0.005)
+
+
 # The manifest -------------------------------------------------------------------------------------
 
 

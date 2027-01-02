@@ -68,12 +68,15 @@ def size(rules):
     for name, case in CASES.items():
         grid = {v: power(v, case, rules, needed) for v in VISITS}
         enough = [v for v, p in grid.items() if min(p.values()) >= 0.8]
+        # the search for the threshold starts at the one that keeps half of the photographs, with the e-value 1 / alpha
+        strictest = {v: power(v, (*case[:2], 0.5), rules, needed / 2)["risk"] for v in VISITS}
         found[name] = {
             "risk": case[0],
             "standard deviation between visits": case[1],
             "coverage": case[2],
             "power": {str(v): p for v, p in grid.items()},
             "visits for a power of 80%": enough[0] if enough else None,
+            "calibration visits for a power of 80%": next((v for v, p in strictest.items() if p >= 0.8), None),
         }
     return {
         "plants per visit": PLANTS,
