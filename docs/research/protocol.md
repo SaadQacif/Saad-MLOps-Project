@@ -138,6 +138,14 @@ The descriptive analyses concern the days of acquisition in the test partition. 
 
 The comparison of a repeated execution with the committed results was made stricter. It previously compared the predicted classes and the conclusions. It now compares every stored probability and every number of the results with limits that Section 15 of the report states.
 
+Version 1.6 was written after all results of version 1.5 were known. It changes no partition, no method, no prediction and no confirmatory comparison. It adds one criterion, changes the conditions for a release after this study, and adds two descriptive analyses.
+
+The additional criterion limits the selective risk of each class to 20%. It was motivated by the result that the threshold certified for DINOv2 at a risk of 20% for all classes answers every healthy leaf of the test partition incorrectly. The criterion can only make a release more difficult. The decisions of the external criteria in this study are unchanged, because no threshold is certified for a risk of 10%.
+
+The conditions for a release after this study are stricter in four respects. The published labels have to be confirmed for each class in each collection, for a sample of photographs that the registry draws at random after the manifest has been stored, with the exact limit for a draw without replacement. Every criterion has to be satisfied on each collection separately. The candidates and the samples of the experts are numbered through all declarations, so the error probability refers to the complete life of the registry. Every decision about the field requires the signature of an approver. The [protocol for a prospective validation](prospective.md) specifies the study that these conditions presuppose.
+
+The descriptive analyses concern the independence of the groups. The distance in time and the similarity of the photographs between the partitions are measured on the original files, as Section 11 of the audit describes. The certificates for a risk of 20% and the three hypothesis tests are repeated with groups that are separated by pauses of 10 to 600 seconds. The limit of 10 seconds, and with it every confirmatory result, remains as specified.
+
 ## References
 
 S. Holm, A simple sequentially rejective multiple test procedure, *Scandinavian Journal of Statistics* 6, 1979. H. Laizer, N. Mduma, D. Machuve, T. Lyimo, C. Babirye, J. Swai and A. Siwingwa, Irish potato imagery dataset for early detection of crop diseases, Zenodo, doi:10.5281/zenodo.8286529, 2023. N. Mduma and R. Mtali, Irish potato leaf image dataset (healthy, early blight, late blight), Zenodo, doi:10.5281/zenodo.17553016, 2025. M. Oquab, T. Darcet, T. Moutakanni, H. Vo, M. Szafraniec, V. Khalidov et al., DINOv2: learning robust visual features without supervision, arXiv:2304.07193, 2023. M. D. Zeiler and R. Fergus, Visualizing and understanding convolutional networks, *ECCV*, 2014.

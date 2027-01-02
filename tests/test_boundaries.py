@@ -232,6 +232,18 @@ def test_a_share_at_the_limit_is_not_above_it(two_farms):
     assert [c["lower"] for c in checks if not c["passed"]] == [0.8]
 
 
+def test_a_manifest_of_one_collection_may_leave_out_its_name(two_farms, tmp_path):
+    path, known = two_farms
+    rows = [r for r in review.read(path) if r["collection"] == "b"]
+    with open(tmp_path / "one.csv", "w", newline="", encoding="utf-8") as f:
+        write = csv.DictWriter(f, ("sha256", "label", "group", "partition"), extrasaction="ignore")
+        write.writeheader()
+        write.writerows(rows)
+    given = {"experts": {k: {n: known[n][1] for n in known} for k in "ABC"}, "approved_by": "P", "date": "2027-01-01"}
+    checks = review.check(given | {"manifest": checksum(tmp_path / "one.csv")}, tmp_path / "one.csv", REVIEW, "seed")
+    assert [c["check"] for c in checks] == [f"published label confirmed, {c}: above 80%" for c in sorted(CLASSES)]
+
+
 def test_a_class_without_photographs_is_named(two_farms, tmp_path):
     path, known = two_farms
     text = [line for line in path.read_text(encoding="utf-8").splitlines() if ",late_blight,b" not in line]

@@ -66,6 +66,42 @@ The documents of the baseline claim neither a diagnostic accuracy in the field n
 
 The study requires an external data set with all three classes, with documented acquisition and with labels that were not derived from web pages. The Tanzanian collections satisfy these requirements after the removal of copies and conflicting labels. Their classes are confounded with the date of acquisition and with the framing of the photograph. A classifier that was trained on PlantVillage cannot have learned these associations. They can nevertheless change its measured accuracy, if a property that is specific to one class in the collection resembles a property on which the classifier depends. The protocol therefore samples the two blights from the same days, in equal numbers of groups. The healthy photographs originate from other days, and results for the healthy class are interpreted with this limitation. A method that uses target labels can learn the associations directly, so its accuracy is an upper bound.
 
+## 11. Similarity and proximity of the partitions
+
+The manifest assigns whole acquisition groups to the partitions, and no content and no near-duplicate occurs twice. Two weaker forms of dependence can remain, which are photographs that resemble each other without being copies, and groups of the same plant. The command `python -m potato_leaf.shift.neighbours` measures both on the original files and writes `research/results/neighbours.json`.
+
+The first measurement concerns the 3,789 field photographs of the manifest and the 2,152 PlantVillage photographs. It uses the method of Section 5 with a wider search, in which the perceptual hashes of a candidate pair may differ in 14 of 63 bits. Among the candidates, no pair of photographs in different partitions, and no pair of a field photograph and a PlantVillage photograph, has a correlation of 0.85 or more. One pair reaches 0.80, in the adaptation and the calibration partition.
+
+The second measurement uses the capture times. Of the 210 groups of the test partition, 21.9% have a group of the same class within 30 seconds in the selection or the calibration partition, 36.2% within 60 seconds and 72.4% within five minutes. Such groups may show one plant or neighbouring plants. No classifier is trained on these partitions, so the accuracies on the test partition are not affected. The selection of the final method and the certified thresholds use photographs that may be closer to the test partition than photographs of another farm would be, and the independence of the groups is uncertain. Section 9 of the [report](report.md) repeats the certificates and the hypothesis tests with longer pauses between two groups. New photographs for a release have to satisfy a stricter rule. The [protocol for a prospective validation](prospective.md) assigns whole farms to one partition.
+
+## 12. Verified and inferred identifiers
+
+The identifiers that define the independent units have a different origin in each collection. In PlantVillage, the names of the files contain the number of the leaf, which the publishers assigned. In the Tanzanian collection of 2023, a group is inferred from capture times with a limit of 10 seconds. In the collection of 2025, the groups of diseased leaves are inferred with a limit of 20 seconds, and those of healthy leaves are blocks of six neighbouring file numbers, because these files contain no capture time. Neither Tanzanian collection contains an identifier of the plant, the plot or the farm.
+
+Only the leaves of PlantVillage are therefore verified units. Every statement about the field that requires independent groups depends on the assumption that an inferred group does not share a plant with another one. Proposition 12 of the [theoretical framework](theory.md) states how much evidence remains if it does, and the report applies it to every certificate.
+
+## 13. Sampling, class proportions and estimands
+
+The quantities that the study estimates are determined by the way in which the photographs were sampled and not only by the classifier. The following table states the effect of each step.
+
+| Step | Effect on the estimated quantity |
+|---|---|
+| Removal of copies | a photograph has the weight one, however often the publishers stored it; the estimates describe different photographs and not files |
+| Exclusion of contents with several labels | the estimates describe photographs with a unique published label, and the error rate of the labels is underestimated |
+| At most five photographs of each group | a long series has at most five times the weight of a single photograph; the risk of a random photograph refers to this weighting |
+| Equal numbers of photographs of each class | the proportions of the classes are not those of a field; the balanced accuracy and the recall of a class do not depend on them, whereas the accuracy, the selective risk, the coverage and the Brier score do |
+| Equal numbers of groups of both blights on each day | the blights are compared under the same conditions; the average describes the three sampled days with these weights |
+| Every fifth photograph of the second collection | the sample represents the order of the files, and groups with many photographs are represented more often |
+| Weights of the classes in the training of the classifiers | each class has the same total weight, so the 7% of healthy leaves in PlantVillage do not lower the predicted probability of this class |
+
+The selective risk at a threshold is consequently a statement about a population with equal proportions of the three classes. For other proportions it lies between the smallest and the largest risk of the single classes, which is the reason for the criterion for each class in the [external criteria](promotion.md).
+
+## 14. Provenance of the data and of every transformation
+
+Every photograph is identified by the SHA-256 checksum of the file that its publishers distribute. The manifests `data/manifest.csv`, `research/data/plantdoc.csv` and `research/data/targets.csv` contain these checksums with the class, the group and the partition, and for the field photographs the name of the archive and the file. Each step that reads photographs verifies the checksums first and stops if one differs.
+
+The transformations are steps of two DVC pipelines, `dvc.yaml` and `research/dvc.yaml`. Each step lists its command, its inputs including the modules and the locked versions of the packages, its parameters and its outputs, and a test compares these lists with the imports of the code. The features of a network are stored under an identifier that is computed from the weights, the manifests and the text of the modules that prepare the images. The command `python -m potato_leaf.shift.manifest --verify` rebuilds the manifest of the field photographs from the published archives. The file [`research/provenance.json`](../../research/provenance.json) connects each principal claim of the project with its value, the result file and its checksum, the steps that led to it with their commands and inputs, and the recorded executions.
+
 ## References
 
 H. Laizer, N. Mduma, D. Machuve, T. Lyimo, C. Babirye, J. Swai and A. Siwingwa, Irish potato imagery dataset for early detection of crop diseases, Zenodo, doi:10.5281/zenodo.8286529, 2023. H. Laizer and N. Mduma, Irish potato imagery dataset for detection of early and late blight diseases, *Data in Brief* 60, 111549, 2025. N. Mduma and R. Mtali, Irish potato leaf image dataset (healthy, early blight, late blight), Zenodo, doi:10.5281/zenodo.17553016, 2025. D. Singh, N. Jain, P. Jain, P. Kayal, S. Kumawat and N. Batra, PlantDoc: a dataset for visual plant disease detection, *CoDS-COMAD*, 2020.

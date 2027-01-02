@@ -273,15 +273,28 @@ The certificates depend on three choices that the previous table does not show. 
 
 The certificates for a risk of 20% are less certain than a single draw suggests. For the baseline a threshold is certified in 60% of the draws for the risk of a random group and in 27% for the risk of a random photograph, and the combination of all draws certifies none. For the final method the proportions are 97% and 76%, and the combination certifies a threshold of 0.842 for groups. If all nine claims are considered together, the certificate of the method chosen on PlantVillage is lost. The failure at 10% does not depend on the draw, since a threshold is certified in at most 7% of them for any method. A calibration partition of 115 groups is consequently too small for a stable statement about risks of 20% or less.
 
-The certificates above depend on a random draw, and under the fixed strata of this study they bound the mean conditional risk of the photographs that were drawn. A statement about the risk of a random photograph in repeated samples from the design requires the test for sums over groups (Proposition 8 of the theoretical framework), which uses all photographs of the calibration partition and no draw. The next table contains its evidence at the strictest threshold, of which 20 is required, and the coverage and the risk of the certified thresholds.
+The certificates above depend on a random draw, and under the fixed strata of this study they bound the mean conditional risk of the photographs that were drawn. A statement about the risk of a random photograph in repeated samples from the design requires the test for sums over groups (Proposition 8 of the theoretical framework), which uses all photographs of the calibration partition and no draw. The next table contains its evidence at the strictest threshold, of which 20 is required, the largest number of acquisition groups of one plant for which the certificate at 20% remains (Proposition 12), and the coverage and the risk of the certified thresholds.
 
-| Method | Evidence, limit 5% | Evidence, limit 10% | Evidence, limit 20% | Threshold, limit 20% | Coverage, 2023 (%) | Risk, 2023 (%) | Coverage, 2025 (%) | Risk, 2025 (%) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | 0.3 | 0.6 | 8.0 | none | no threshold | no threshold | no threshold | no threshold |
-| Final method | 0.6 | 1.9 | 89.6 | 0.812 | 62.6 (57.9 to 67.0) | 11.7 (8.0 to 16.1) | 68.8 (66.4 to 71.3) | 61.0 (58.3 to 63.7) |
-| Chosen on PlantVillage | 0.5 | 1.2 | 23.9 | 0.929 | 50.0 (45.2 to 54.8) | 13.1 (8.6 to 18.0) | 45.0 (41.9 to 48.0) | 76.0 (72.1 to 79.5) |
+| Method | Evidence, limit 5% | Evidence, limit 10% | Evidence, limit 20% | Threshold, limit 20% | Groups of one plant | Coverage, 2023 (%) | Risk, 2023 (%) | Coverage, 2025 (%) | Risk, 2025 (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Baseline | 0.3 | 0.6 | 8.0 | none | no threshold | no threshold | no threshold | no threshold | no threshold |
+| Final method | 0.6 | 1.9 | 89.6 | 0.812 | 1 | 62.6 (57.9 to 67.0) | 11.7 (8.0 to 16.1) | 68.8 (66.4 to 71.3) | 61.0 (58.3 to 63.7) |
+| Chosen on PlantVillage | 0.5 | 1.2 | 23.9 | 0.929 | 1 | 50.0 (45.2 to 54.8) | 13.1 (8.6 to 18.0) | 45.0 (41.9 to 48.0) | 76.0 (72.1 to 79.5) |
 
 This certificate exists for two of the three methods at a limit of 20% and for none at a lower limit. For the final method the threshold is 0.812, which is stricter than the 0.596 of the single draw. It answers 62.6% of the test partition with a risk of 11.7%. For the baseline no threshold is certified, so the certificate of the protocol for this method, which is obtained for 60% of the draws, is not supported by the statement about the population. If all nine claims are to hold together, an evidence of 180 is required, and no threshold remains.
+
+Both certificates require that no two groups of the calibration partition show the same plant. If a plant can occur in two groups, the evidence at a risk of 20% is 7.5 for the final method and 4.3 for the method chosen on PlantVillage instead of the required 20. The published data contain no identifier of the plants, so this condition is an assumption.
+
+A certificate for all classes together does not bound the risk of each class. The next table divides the answers at the two certified thresholds by the reference label.
+
+| Method | Collection | Risk of the answers (%) | Early blight (%) | Late blight (%) | Healthy (%) |
+| --- | --- | --- | --- | --- | --- |
+| Final method | Tanzania 2023 | 11.7 | 13.4 | 12.9 | 6.7 |
+| Final method | Tanzania 2025 | 61.0 | 99.0 | 11.0 | 67.7 |
+| Chosen on PlantVillage | Tanzania 2023 | 13.1 | 4.6 | 2.9 | 100.0 |
+| Chosen on PlantVillage | Tanzania 2025 | 76.0 | 99.5 | 35.1 | 69.6 |
+
+On the first collection, the risk of the final method is at most 13.4% for every class. The threshold of the method chosen on PlantVillage answers 31 photographs of healthy leaves in the test partition, and all 31 answers are wrong, while its risk for all classes is 13.1%. In a field in which most plants are healthy, the same threshold would have a risk near 100%. Version 1.6 of the protocol therefore adds a limit for each class to the external criteria.
 
 Abstention does not constitute adaptation. The accuracy of the classifier is unchanged, and the photographs that are not answered remain without a diagnosis. The following table shows how the answers are distributed over the domains and the classes.
 
@@ -538,6 +551,36 @@ The last table leaves out each day in turn. It contains the balanced accuracy of
 The difference between the final method and the baseline lies between +3.0 and +4.6 points whichever day is removed. The certificates are less stable. Without 2 February or 23 February, no threshold can be certified for a risk of 20%. The threshold that is certified without 27 January has a risk of 30.6% on this day, which exceeds the limit. A certificate from the sampled days does not transfer to a day with other conditions, even within one collection, one team and one month.
 
 No analysis of these data can replace further days. Proposition 11 of the theoretical framework shows that three days cannot support a limit below 63% for the error rate on other days, and nine days none below 28%, even if no error is observed. The second collection cannot be analysed by day. Its records contain two known days, of which the first holds almost only late blight and the second mostly early blight, and 128 of its 456 groups, among them all healthy ones, carry no date. The farm, the plot and the plant are not recorded in either collection, so their influence cannot be separated from that of the day.
+
+### Independence of the acquisition groups
+
+The groups follow from the capture times with a limit of ten seconds. Nobody has verified that two groups show different plants. The analyses of this section were added in version 1.6 of the protocol, after all results were known, and are descriptive.
+
+The following table contains the number of pairs of similar photographs in different partitions, among the pairs with similar perceptual hashes, for four limits of the correlation of their thumbnails. The PlantVillage photographs are included as a partition.
+
+| Correlation at least | Pairs | With different classes | adaptation / calibration |
+| --- | --- | --- | --- |
+| 0.95 | 0 | 0 | 0 |
+| 0.9 | 0 | 0 | 0 |
+| 0.85 | 0 | 0 | 0 |
+| 0.8 | 1 | 0 | 1 |
+
+The search found no photograph that occurs in two partitions as a copy or as a slightly different view. The distance in time is less favourable. Of the 210 groups of the test partition, 21.9% have a group of the same class within 30 seconds in the selection or the calibration partition, and 36.2% within 60 seconds. These groups can show the same plant or neighbouring plants. The classifiers were not trained on either partition, so the accuracies are not affected. The certificates require independent groups and may be affected.
+
+The next table repeats the certificate for a risk of 20% and the three hypothesis tests on the first collection with larger groups, in which two series of photographs of one class are joined unless they are separated by the pause in the first column. The p-values are adjusted for the three hypotheses.
+
+| Pause (s) | Calibration groups | Most photographs | Evidence, Baseline | Evidence, Final method | Evidence, Chosen on PlantVillage | Test groups | H1, p | H2, p | H3, p |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | 115 | 5 | 8.0 | 89.6 | 23.9 | 210 | below 0.001 | 0.143 | below 0.001 |
+| 30 | 100 | 15 | 2.2 | 4.1 | 2.9 | 172 | 0.002 | 0.184 | below 0.001 |
+| 60 | 89 | 46 | 1.3 | 1.5 | 1.4 | 145 | 0.007 | 0.232 | below 0.001 |
+| 120 | 76 | 58 | 1.2 | 1.4 | 1.3 | 119 | 0.016 | 0.289 | below 0.001 |
+| 300 | 61 | 78 | 1.2 | 1.3 | 1.2 | 80 | 0.045 | 0.326 | below 0.001 |
+| 600 | 48 | 78 | 1.2 | 1.3 | 1.2 | 54 | 0.088 | 0.327 | below 0.001 |
+
+The certificates do not remain if the limit is increased. With a limit of 30 seconds the calibration partition contains 100 instead of 115 groups, the largest of which has 15 photographs, and the evidence of every method is below 5. The bound for the influence of a group is then three times as large, so a part of this loss results from the test and not from dependence in the data. The hypothesis tests are less sensitive. The negative effect of covariance alignment remains significant at every limit, and the difference between DINOv2 and MobileNetV3 at every limit up to 300 seconds.
+
+The certificates of Section 8.5 are consequently valid for the groups as they are defined in the protocol, under an assumption that these data cannot support further. A collection for a release has to record an identifier of each plant and to treat the visit of a farm as the unit, as the [protocol for a prospective validation](prospective.md) specifies.
 
 ## 10. Ablation studies
 

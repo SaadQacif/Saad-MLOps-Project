@@ -12,6 +12,7 @@ from potato_leaf.bets import evidence_of_gain
 from potato_leaf.config import ROOT
 from potato_leaf.shift import summarise, tables
 from potato_leaf.shift.collect import targets
+from potato_leaf.shift.selective import evidence_of_risk
 
 DOCUMENTS = ROOT / "docs/research"
 STUDIED = pytest.mark.skipif(not (summarise.RESULTS / "matrix.json").exists(), reason="the study has not run yet")
@@ -221,6 +222,51 @@ def test_the_documents_quote_the_analysis_by_day(results):
     for limit, groups in ((0.05, "132"), (0.1, "64"), (0.2, "30")):
         enough = [evidence_of_gain(np.full(int(groups) - k, 3 * limit / 5), 1 - limit) >= 20 for k in (0, 1)]
         assert enough == [True, False] and groups in theory
+
+
+@STUDIED
+def test_the_documents_quote_the_analysis_of_the_groups(results):
+    """The sentences about shared plants, about the risk of each class and about neighbouring groups."""
+    report, audit, theory = (
+        (DOCUMENTS / f"{name}.md").read_text(encoding="utf-8") for name in ("report", "audit", "theory")
+    )
+    stored, focus = summarise.Stored(), results["focus"]
+    cells = {cell.name: cell for cell in summarise.matrix()}
+    rows, known = stored.rows("calibration"), stored.set("calibration")
+    shown = []
+    for cell in (cells[focus["final"]], cells[focus["chosen on PlantVillage"]]):
+        p = stored.p(cell, "calibration")
+        strictest = max(summarise.thresholds(stored.p(cell, "selection").max(axis=1)))
+        correct = summarise.right(p, stored.classes[rows])
+        found = [evidence_of_risk(correct, p.max(axis=1), known["groups"], strictest, 0.2, 5, n) for n in (1, 2)]
+        assert found[0] >= 20 > found[1]
+        shown.append(found)
+    assert "is {:.1f} for the final method and {:.1f} for the method".format(*(s[1] for s in shown)) in report
+    assert f"is {shown[0][0]:.1f} if all groups are independent and {shown[0][1]:.1f} if pairs" in theory
+
+    entry = results["operation"][focus["final"]]["sums over groups"]["test"]
+    assert f"is at most {tables.percent(max(entry['risk_by_class']))}% for every class" in report
+    cell = cells[focus["chosen on PlantVillage"]]
+    entry, p = results["operation"][cell.name]["sums over groups"], stored.p(cell, "test")
+    healthy = stored.classes[stored.rows("test")] == 2
+    answers = healthy & (p.max(axis=1) >= entry["threshold"])
+    assert answers.sum() == 31 and (p.argmax(axis=1)[answers] != 2).all()
+    for text in (report, theory):
+        assert f"risk for all classes is {tables.percent(entry['test']['risk']['value'])}%" in text or (
+            f"risk over all classes is {tables.percent(entry['test']['risk']['value'])}%" in text
+        )
+
+    near = results["neighbours"]["test groups with a neighbour in another partition"]
+    for text in (report, audit):
+        assert f"{tables.percent(near['30'])}% have a group of the same class within 30 seconds" in text
+        assert f"{tables.percent(near['60'])}% within 60 seconds" in text
+    assert f"{tables.percent(near['300'])}% within five minutes" in audit
+    longer = results["pauses"]
+    assert max(longer["30"]["evidence"].values()) < 5 and longer["30"]["calibration groups"] == 100
+    assert longer["30"]["most photographs of a group"] == 15 and longer["10"]["calibration groups"] == 115
+    adjusted = {k: [h["p_holm"] < 0.05 for h in v["test"]["hypotheses"].values()] for k, v in longer.items()}
+    assert all(v[2] and not v[1] for v in adjusted.values())
+    assert [v[0] for v in adjusted.values()] == [True] * 5 + [False]
 
 
 @STUDIED

@@ -1,0 +1,404 @@
+{
+ "10": {
+  "calibration groups": 115,
+  "most photographs of a group": 5,
+  "evidence": {
+   "mobilenet/all/none/linear": 7.987498596416987,
+   "mobilenet/photometric/none/linear": 89.64444555123004,
+   "dinov2/all/none/linear": 23.874123057127704
+  },
+  "test": {
+   "groups": 210,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.1806350392294969,
+     "high": -0.08139824010648042,
+     "p": 0.00029997000299970003,
+     "groups": 210,
+     "p_holm": 0.0005999400059994001
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.005017325514427795,
+     "high": 0.041679224153253425,
+     "p": 0.14308569143085692,
+     "groups": 210,
+     "p_holm": 0.14308569143085692
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.18160841815565854,
+     "high": -0.13130994582099859,
+     "p": 9.999000099990002e-05,
+     "groups": 210,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 456,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.14326269300809272,
+     "high": -0.0758020747432951,
+     "p": 9.999000099990002e-05,
+     "groups": 456,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.042095616831752905,
+     "high": 0.06803250281239524,
+     "p": 9.999000099990002e-05,
+     "groups": 456,
+     "p_holm": 0.00029997000299970003
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.03673588297555346,
+     "high": 0.0690876277323199,
+     "p": 9.999000099990002e-05,
+     "groups": 456,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ },
+ "30": {
+  "calibration groups": 100,
+  "most photographs of a group": 15,
+  "evidence": {
+   "mobilenet/all/none/linear": 2.2439713814343034,
+   "mobilenet/photometric/none/linear": 4.122797494698834,
+   "dinov2/all/none/linear": 2.881266176683311
+  },
+  "test": {
+   "groups": 172,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.18152125884582185,
+     "high": -0.08214375793190135,
+     "p": 0.0008999100089991,
+     "groups": 172,
+     "p_holm": 0.0017998200179982
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.004423970572760031,
+     "high": 0.041456512521926045,
+     "p": 0.18368163183681632,
+     "groups": 172,
+     "p_holm": 0.18368163183681632
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.18202044066707582,
+     "high": -0.13239455702993214,
+     "p": 9.999000099990002e-05,
+     "groups": 172,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 386,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.14377798332448974,
+     "high": -0.07516209913699647,
+     "p": 9.999000099990002e-05,
+     "groups": 386,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.04268173815470286,
+     "high": 0.06739505501949303,
+     "p": 9.999000099990002e-05,
+     "groups": 386,
+     "p_holm": 0.00029997000299970003
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.037188389078973615,
+     "high": 0.06884212975793565,
+     "p": 9.999000099990002e-05,
+     "groups": 386,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ },
+ "60": {
+  "calibration groups": 89,
+  "most photographs of a group": 46,
+  "evidence": {
+   "mobilenet/all/none/linear": 1.297070544369315,
+   "mobilenet/photometric/none/linear": 1.5365521183369057,
+   "dinov2/all/none/linear": 1.3895104467951123
+  },
+  "test": {
+   "groups": 145,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.18571849898302542,
+     "high": -0.0793883386089289,
+     "p": 0.0036996300369963003,
+     "groups": 145,
+     "p_holm": 0.007399260073992601
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.0036768370082101423,
+     "high": 0.04163116061731149,
+     "p": 0.2323767623237676,
+     "groups": 145,
+     "p_holm": 0.2323767623237676
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.1827446849361517,
+     "high": -0.12958232614992066,
+     "p": 9.999000099990002e-05,
+     "groups": 145,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 225,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.15026024830869925,
+     "high": -0.07199245517822024,
+     "p": 9.999000099990002e-05,
+     "groups": 225,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.04135399198592292,
+     "high": 0.06868560723722585,
+     "p": 9.999000099990002e-05,
+     "groups": 225,
+     "p_holm": 0.00029997000299970003
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.03394559846299009,
+     "high": 0.06994193515850707,
+     "p": 9.999000099990002e-05,
+     "groups": 225,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ },
+ "120": {
+  "calibration groups": 76,
+  "most photographs of a group": 58,
+  "evidence": {
+   "mobilenet/all/none/linear": 1.2292958254267712,
+   "mobilenet/photometric/none/linear": 1.4015304801675292,
+   "dinov2/all/none/linear": 1.2942651030430412
+  },
+  "test": {
+   "groups": 119,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.1886024731457397,
+     "high": -0.08631613179962902,
+     "p": 0.008099190080991902,
+     "groups": 119,
+     "p_holm": 0.016198380161983803
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.0036949430432709368,
+     "high": 0.04403165732660223,
+     "p": 0.28857114288571145,
+     "groups": 119,
+     "p_holm": 0.28857114288571145
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.18030837640448874,
+     "high": -0.12904895153979504,
+     "p": 9.999000099990002e-05,
+     "groups": 119,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 165,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.16712438589178555,
+     "high": -0.07560412501330734,
+     "p": 9.999000099990002e-05,
+     "groups": 165,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.03976084502092652,
+     "high": 0.06987834412859142,
+     "p": 9.999000099990002e-05,
+     "groups": 165,
+     "p_holm": 0.00029997000299970003
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.029136398295167874,
+     "high": 0.06891213852214295,
+     "p": 9.999000099990002e-05,
+     "groups": 165,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ },
+ "300": {
+  "calibration groups": 61,
+  "most photographs of a group": 78,
+  "evidence": {
+   "mobilenet/all/none/linear": 1.1635896699607353,
+   "mobilenet/photometric/none/linear": 1.281861213230593,
+   "dinov2/all/none/linear": 1.2085624048650327
+  },
+  "test": {
+   "groups": 80,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.19057401672495985,
+     "high": -0.08223636186785849,
+     "p": 0.022497750224977502,
+     "groups": 80,
+     "p_holm": 0.044995500449955005
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.004157807646913724,
+     "high": 0.044743966179872786,
+     "p": 0.32626737326267374,
+     "groups": 80,
+     "p_holm": 0.32626737326267374
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.18185154852832472,
+     "high": -0.12162270849210952,
+     "p": 9.999000099990002e-05,
+     "groups": 80,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 149,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.17174378745831748,
+     "high": -0.0720016114428166,
+     "p": 9.999000099990002e-05,
+     "groups": 149,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.03966874309596081,
+     "high": 0.07602423961120776,
+     "p": 9.999000099990002e-05,
+     "groups": 149,
+     "p_holm": 0.00029997000299970003
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.02542447532905671,
+     "high": 0.0697139207222305,
+     "p": 9.999000099990002e-05,
+     "groups": 149,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ },
+ "600": {
+  "calibration groups": 48,
+  "most photographs of a group": 78,
+  "evidence": {
+   "mobilenet/all/none/linear": 1.1634748560030113,
+   "mobilenet/photometric/none/linear": 1.2822491884021805,
+   "dinov2/all/none/linear": 1.2079108696456888
+  },
+  "test": {
+   "groups": 54,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.13239875389408098,
+     "low": -0.19205094103482223,
+     "high": -0.0764979305038197,
+     "p": 0.0438956104389561,
+     "groups": 54,
+     "p_holm": 0.0877912208779122
+    },
+    "H2 background randomization": {
+     "difference": 0.018172377985462087,
+     "low": -0.0033146219920499567,
+     "high": 0.04398617656018881,
+     "p": 0.3267673232676732,
+     "groups": 54,
+     "p_holm": 0.3267673232676732
+    },
+    "H3 covariance alignment": {
+     "difference": -0.1568016614745587,
+     "low": -0.1863725503552849,
+     "high": -0.11826798835477798,
+     "p": 9.999000099990002e-05,
+     "groups": 54,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  },
+  "replication": {
+   "groups": 139,
+   "hypotheses": {
+    "H1 representation": {
+     "difference": -0.10866910866910867,
+     "low": -0.17426227154346505,
+     "high": -0.0729246826805674,
+     "p": 9.999000099990002e-05,
+     "groups": 139,
+     "p_holm": 0.00029997000299970003
+    },
+    "H2 background randomization": {
+     "difference": 0.05535205535205542,
+     "low": 0.03999893350992606,
+     "high": 0.07436271972200308,
+     "p": 0.0008999100089991,
+     "groups": 139,
+     "p_holm": 0.0008999100089991
+    },
+    "H3 covariance alignment": {
+     "difference": 0.05270655270655269,
+     "low": 0.014864995023908997,
+     "high": 0.06963677545247954,
+     "p": 9.999000099990002e-05,
+     "groups": 139,
+     "p_holm": 0.00029997000299970003
+    }
+   }
+  }
+ }
+}

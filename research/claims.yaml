@@ -227,8 +227,8 @@ claims:
   - id: similar-photographs
     kind: observation
     role: exploratory
-    statement: No two photographs in different partitions have thumbnails with a correlation of at least 85% ({0} pairs), and {1}
-      pair reaches 80%.
+    statement: Among the pairs with similar perceptual hashes, {0} pairs of photographs in different partitions have thumbnails
+      with a correlation of at least 85%, and {1} pair reaches 80%.
     values:
       - { file: research/results/neighbours.json, at: [similar pairs in different partitions, "0.85", pairs], as: count }
       - { file: research/results/neighbours.json, at: [similar pairs in different partitions, "0.8", pairs], as: count }

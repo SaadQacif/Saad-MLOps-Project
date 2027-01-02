@@ -3,6 +3,7 @@
 import csv
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -280,6 +281,23 @@ def test_every_input_of_the_decision_changes_the_identity(world, tmp_path):
     assert set(others) == set(External.__dataclass_fields__)
     found = {replace(good, **{name: value}).identity for name, value in others.items()}
     assert len(found | {good.identity}) == len(others) + 1
+
+
+def test_reading_stored_evidence_runs_no_code(tmp_path):
+    """An object in an array of NumPy is stored as a program that runs when it is read."""
+    marks = tmp_path / "marks"
+    marks.mkdir()
+
+    class Harmful:
+        def __reduce__(self):
+            return Path.mkdir, (marks / "ran",)
+
+    np.savez(tmp_path / "x.npz", settings=np.array(Harmful(), dtype=object))
+    with pytest.raises(Refused, match="cannot be read"):
+        External.load(tmp_path, "x")
+    assert not list(marks.iterdir())
+    np.load(tmp_path / "x.npz", allow_pickle=True)["settings"]
+    assert [p.name for p in marks.iterdir()] == ["ran"]
 
 
 def test_stored_evidence_is_read_back_exactly_or_refused(world, tmp_path):

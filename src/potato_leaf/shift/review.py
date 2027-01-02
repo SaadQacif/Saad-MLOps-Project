@@ -3,7 +3,7 @@
 `labels.py` prepares the photographs and the forms. `labels approve` writes the review, a file with every single answer
 of every expert and the name of the person who is responsible for it. The registry keeps this file and computes the
 agreement from the answers, so no summary has to be believed. docs/research/labels.md describes the procedure, and
-Section 9 of docs/research/theory.md proves the certificate.
+Section 10 of docs/research/theory.md proves the certificate.
 """
 
 import csv
