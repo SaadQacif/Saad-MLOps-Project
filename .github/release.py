@@ -18,7 +18,8 @@ REPOSITORY = "https://github.com/SaadQacif/Saad-MLOps-Project"
 # what the numbers of the documents rest on: the manifests, the settings, every result and the evidence of the bundles
 EVIDENCE = ("LICENSE", "NOTICE", "data/manifest.csv", "params.yaml", "uv.lock", "dvc.lock")
 EVIDENCE += ("results/**/*", "docs/**/*.md", "research/data/*", "research/*.yaml", "research/*.json")
-EVIDENCE += ("research/results/**/*",)
+EVIDENCE += ("research/results/**/*", "research/executions/*", "research/approvers", "CITATION.cff")
+EVIDENCE += ("paper/main.pdf", "paper/*.tex", "paper/*.bib", "paper/tables/*", "paper/figures/*")
 NOTES = """This release contains the model `{model}` for potato leaf photographs, its service and the web application.
 The accuracy of the model is {new}% under leaf-grouped cross-validation on PlantVillage and {web}% on 222 PlantDoc
 images, which were collected from the web. On two collections of field photographs from Tanzania, its balanced accuracy
@@ -38,9 +39,9 @@ curl -F "image=@leaf.jpg" http://localhost:8000/predict
 
 With `kubectl apply -f`, the file `kubernetes.yaml` starts the service, the web application, Prometheus and MLflow in a
 cluster. It names every image by its digest. The archive `{bundle}` contains the model without the service. The archive
-`{research}` contains the evidence of the research: the manifests of the photographs, the settings, all stored
-predictions and results, the evidence of the evaluated bundles and the record of the repeated execution. `SHA256SUMS`
-contains the checksums of the files.
+`{research}` contains the article and the evidence of the research: the manifests of the photographs, the settings, all
+stored predictions and results, the evidence of the evaluated bundles, and the comparison and the logs of the complete
+executions. `SHA256SUMS` contains the checksums of the files.
 
 The images and the files were built and tested by the release workflow of this repository. GitHub signed an attestation
 of their provenance, which the following commands verify:
