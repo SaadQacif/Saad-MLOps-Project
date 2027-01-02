@@ -5,6 +5,7 @@ import json
 import re
 import tomllib
 
+import benchmark
 import compare_results
 import pytest
 import yaml
@@ -65,7 +66,6 @@ def test_readme(results):
     simulation = results["release"]["simulation"]
     at_20 = simulation["loss_of_healthy_recall"].index(0.2)
     checks = results["release"]["cross_validation"]
-    largest = max(r["memory_mb"] for r in results["benchmark"]["largest accepted"])
     quoted = [
         f"accuracy of the served model is {percent(served['color']['accuracy']['value'])}% "
         f"(95% confidence interval {span(served['color']['accuracy'])})",
@@ -78,21 +78,56 @@ def test_readme(results):
         f"decreases from {percent(originals['color']['accuracy']['value'])}% to "
         f"{percent(originals['swapped_test']['accuracy']['value'])}%",
         f"{percent(checks['accuracy']['errors'])}% and {percent(checks['recall, healthy']['errors'])}% of the data",
-        f"below {-(-largest // 50) * 50:,.0f} MB for the most expensive inputs",
         *comparison(evaluation),
         f"accepts {100 * simulation['released_despite_loss_plain'][at_20]:.0f}% of the candidates",
         f"after a median of {monitor['changes']['field']['median']:.0f} images on streams of PlantDoc images, "
         f"and after a median of {monitor['changes']['field, 25%']['median']:.0f} images",
-        f"throughput is {results['benchmark']['256 pixels'][1]['answers_per_second']:.0f} images per second",
-        f"caused {results['kubernetes']['killed pod']['failed']} failures in",
-        f"alert was raised {results['kubernetes']['monitoring']['seconds_until_the_alert']} seconds after",
     ]
     for sentence in quoted:
         assert sentence in readme, sentence
     assert simulation["released_despite_loss"][at_20] == 0
-    planned = ("no change", "new model", "damaged model", "rollback")
-    assert not any(results["kubernetes"][step]["failed"] for step in planned)
-    assert results["kubernetes"]["web_app"]["counted_and_recorded_by_the_service"]
+
+
+def test_measurements_of_the_service(results):
+    """The README and docs/performance.md quote the two files with measurements."""
+    found, cluster = results["benchmark"], results["kubernetes"]
+    text, readme = page("docs/performance.md"), page("README.md")
+    for name, rows in benchmark.tables(found, cluster).items():
+        assert rows in text, name
+    small, busy = {r["clients"]: r for r in found["256 pixels"]}, {r["share_of_capacity"]: r for r in found["arrivals"]}
+    top, peak = (max(r[k] for r in v) for k, v in (("answers_per_second", small.values()),
+        ("container_peak_mb", found["largest accepted"])))  # fmt: skip
+    lost = [found[s]["sent_before_the_signal_and_lost"] for s in ("SIGTERM", "SIGKILL")]
+    killed = cluster["killed pod"]["seconds_until_replaced"]
+    for sentence in (
+        f"the service answers {top:.0f} photographs of 256 by 256 pixels per second",
+        f"median latency is {small[1]['p50_ms']:.0f} ms and the 99% percentile {small[1]['p99_ms']:.0f} ms",
+        f"99% of the answers arrive within {busy[0.75]['p99_ms']:.0f} ms",
+        f"stayed below {-(-peak // 50) * 50:,.0f} MB for the most expensive inputs",
+        f"{len(killed)} pods terminated without notice caused 0 failed requests",
+        f"without a second replica {lost[1]} requests were",
+        f"raised {cluster['monitoring']['seconds_until_the_alert']} seconds after the arrival of PlantDoc images",
+    ):
+        assert sentence in readme, sentence
+    stalled, steady, monitor = (found[k] for k in ("stalled uploads", "endurance", "restart of the monitor"))
+    for sentence in (
+        f"processors of the type {found['machine']['processor']} and {found['machine']['memory_gb']} GB",
+        f"The commit was `{found['machine']['commit'][:12]}`",
+        f"a median of {found['start']['seconds_to_healthy'][1]} seconds and at most",
+        f"which is {top:.0f} answers per second",
+        f"led to a peak of {peak:,.0f} MB",
+        f"were answered within {busy[0.75]['p99_ms']:.0f} ms. Above the capacity",
+        f"All {steady['answered']:,} requests were answered",
+        f"its first answer after {stalled['seconds_until_the_first_answer']} seconds",
+        f"{lost[0]} requests that were sent before the signal were lost",
+        f"instead of {monitor['photographs_until_the_alarm']} photographs",
+        f"ready after {min(killed)} to {max(killed)} seconds",
+    ):
+        assert sentence in text, sentence
+    assert peak < found["machine"]["container"]["memory_mb"]
+    steps = ("no change", "new model", "damaged model", "rollback", "without Prometheus and MLflow", "killed pod")
+    assert not any(cluster[step]["failed"] for step in steps) and not steady["refused_busy"] + steady["other_errors"]
+    assert cluster["web_app"]["counted_and_recorded_by_the_service"]
 
 
 def test_model_card_and_report(results):

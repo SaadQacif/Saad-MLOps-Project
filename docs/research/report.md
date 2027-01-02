@@ -421,13 +421,16 @@ The external criteria were evaluated on the files that would be deployed. The ba
 | external recall, healthy: loses less than 5 points | 0.0421 | 11.5 | no |
 | external Brier score: not worse | 0.0293 | 63.8 | yes |
 | selective risk: at most 10% | no answers | 1 | no |
+| selective risk, early_blight: at most 20% | no answers | 1 | no |
+| selective risk, late_blight: at most 20% | no answers | 1 | no |
+| selective risk, healthy: at most 20% | no answers | 1 | no |
 | coverage: at least 50% | 0.0 | 1.51e-16 | no |
-| latency (ms) | 12.9 | limit 200 | yes |
-| memory (MB) | 139 | limit 1000 | yes |
+| latency (ms) | 11.5 | limit 200 | yes |
+| memory (MB) | 138 | limit 1000 | yes |
 
 The bundles reproduce the stored probabilities of the study. The largest difference of a probability is 3e-06, and none of the 3,753 answers names another class.
 
-The final method does not satisfy the criteria. An e-value of at least 40 is required for the first candidate. The accuracy of the final method is higher by 3.6 percentage points, and the e-value of 5.19 does not establish this increase. The non-inferiority of its recall is established for late blight only. The novelty test of the bundle was fitted on PlantVillage and rejects every photograph of the selection and calibration partitions. No threshold can therefore be certified, and the coverage is zero. The decision was repeated for the same answers with the novelty test of Section 8.7 whose reference originates from the field. This test accepts nearly all photographs of the collection, and no threshold is certified for a risk of 10% for any of the three bundles, so the result is the same. The criteria for the Brier score, the latency and the memory are satisfied.
+The final method does not satisfy the criteria. An e-value of at least 40 is required for the first candidate. The accuracy of the final method is higher by 3.6 percentage points, and the e-value of 5.19 does not establish this increase. The non-inferiority of its recall is established for late blight only. The novelty test of the bundle was fitted on PlantVillage and rejects every photograph of the selection and calibration partitions. No threshold can therefore be certified, and the coverage is zero. Without answers there is also no evidence on the risk of a diagnosis, so the criteria for the three classes are not satisfied either. They limit the share of wrong answers among the photographs of each class to 20%, because a certificate for all photographs together permits a model that answers a rare class almost always incorrectly. The decision was repeated for the same answers with the novelty test of Section 8.7 whose reference originates from the field. This test accepts nearly all photographs of the collection, and no threshold is certified for a risk of 10% for any of the three bundles, so the result is the same. The criteria for the Brier score, the latency and the memory are satisfied.
 
 The criteria without a comparison were applied to the served model as well. The limits for the selective risk and for the coverage are not satisfied. The evidence of all three bundles is stored in `research/results/evidence`, and a test repeats each decision from it. The served model remains unchanged.
 
@@ -437,21 +440,21 @@ These evaluations describe the two models and cannot lead to a release. The regi
 
 | Representation | Outputs | File (MB) | Latency (ms) | Memory (MB) | Features, all images (min) |
 | --- | --- | --- | --- | --- | --- |
-| MobileNetV3 | 1280 | 16.0 | 3.8 | 119 | 3 |
-| ResNet-50 | 2048 | 89.6 | 97.1 | 300 | 29 |
-| DINOv2 ViT-S/14 | 384 | 82.6 | 125.5 | 216 | 41 |
+| MobileNetV3 | 1280 | 16.0 | 3.7 | 118 | 3 |
+| ResNet-50 | 2048 | 89.6 | 88.7 | 300 | 27 |
+| DINOv2 ViT-S/14 | 384 | 82.6 | 75.9 | 218 | 29 |
 
-The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In three earlier executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms, then 2.7 ms, 89.5 ms and 73.8 ms, and 4.1 ms, 74.0 ms and 123.9 ms. The order of ResNet-50 and DINOv2 therefore depends on the processor, whereas MobileNetV3 is faster by at least a factor of ten in all four executions.
+The latency was measured for one image on one processor thread, and the memory is the peak resident memory of a process that performs only the inference. The three networks were measured on machines of the same type with different processors, which are listed in Section 15, so the latencies are comparable only approximately. In four earlier executions of the study, on other processors, they were 5.5 ms, 56.6 ms and 155.5 ms, then 2.7 ms, 89.5 ms and 73.8 ms, 4.1 ms, 74.0 ms and 123.9 ms, and 3.8 ms, 97.1 ms and 125.5 ms. The order of ResNet-50 and DINOv2 therefore depends on the processor, whereas MobileNetV3 is faster by at least a factor of ten in all five executions.
 
 The complete service was measured in addition, because the time of the network is only a part of the time of an answer. Fifty original field photographs with a median size of 0.1 MB were sent to the service one after the other. The measured time contains the reception of the upload, the decoding, the preparation of the image, the network, all classifiers, the novelty test, the monitor, the record in the log and the answer. It does not contain the transport over a network.
 
 | Method | Bundle (MB) | Median (ms) | 95th percentile (ms) | Memory (MB) | Decoding (ms) | Preparation (ms) | Network (ms) | Served classifier (ms) | Novelty test (ms) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Baseline | 23.1 | 13.6 | 16.6 | 140 | 3.2 | 3.6 | 3.8 | 0.1 | 0.2 |
-| Final method | 17.4 | 12.9 | 13.8 | 139 | 3.1 | 3.6 | 3.8 | 0.1 | 0.2 |
-| Chosen on PlantVillage | 83.0 | 75.8 | 78.0 | 214 | 3.2 | 3.8 | 67.1 | 0.1 | 0.2 |
+| Baseline | 23.1 | 12.1 | 12.9 | 140 | 2.9 | 3.2 | 4.0 | 0.0 | 0.1 |
+| Final method | 17.4 | 11.5 | 12.2 | 138 | 2.9 | 3.1 | 4.0 | 0.0 | 0.1 |
+| Chosen on PlantVillage | 83.0 | 78.6 | 80.4 | 213 | 3.1 | 3.3 | 70.0 | 0.1 | 0.1 |
 
-For the served model, the median time of an answer is 14 ms. The decoding and the preparation of a photograph require 7 ms of it and the network 4 ms, whereas all classifiers and the novelty test together require 1 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 76 ms, of which the network requires 67 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an AMD EPYC 9V45 96-Core Processor.
+For the served model, the median time of an answer is 12 ms. The decoding and the preparation of a photograph require 6 ms of it and the network 4 ms, whereas all classifiers and the novelty test together require 1 ms. The network alone is therefore an incomplete description of the cost of a light model. For DINOv2 the median time is 79 ms, of which the network requires 70 ms. All three bundles satisfy the limits of 200 ms and 1,000 MB of the external criteria. The processor of this measurement is an Intel(R) Xeon(R) 6973P-C.
 
 ### 8.10 Exploratory evaluation on PlantDoc
 
@@ -725,9 +728,9 @@ The observed accuracy on the second collection would require the exchange of 62%
 
 ## 12. MLOps architecture
 
-The study uses the infrastructure of the baseline and extends it in four places. DVC describes the study in `research/dvc.yaml`, separately from the pipeline of the served model, so that neither can change the results of the other. Every stage lists all modules that its commands import, the locked versions of the packages, its settings, its data and all files that it writes, and a test compares these lists with the source code. The features are stored under an identifier that depends on the weights, the manifests and the code that prepares the images, and an experiment cannot read features that were computed from other inputs. MLflow records every method as a run with its metrics, the checksum of the manifest and the identifier of the features. The model registry distinguishes a release for the laboratory from a release for the field. It grants the second only to a candidate that was declared before the evaluation, on photographs that were not examined before and whose labels were reviewed by at least three experts, if the [external criteria](promotion.md) are satisfied in an evaluation that it performs itself on the stored files and the original photographs. It binds the decision to a checksum of all inputs. Theorem 4 of the theoretical framework states the guarantee that follows for promotion, abstention, monitoring and repeated candidates together, and its assumptions. A service that is configured for the field does not start with a model that lacks this release.
+The study uses the infrastructure of the baseline and extends it. DVC describes the study in `research/dvc.yaml`, separately from the pipeline of the served model, so that neither can change the results of the other. Every stage lists all modules that its commands import, the locked versions of the packages, its settings, its data and all files that it writes, and a test compares these lists with the source code. The features are stored under an identifier that depends on the weights, the manifests and the code that prepares the images, and an experiment cannot read features that were computed from other inputs. MLflow records every method as a run with its metrics, the checksum of the manifest and the identifier of the features. The model registry distinguishes a release for the laboratory from a release for the field. It grants the second only to a candidate that was declared before the evaluation, on photographs that were not examined before and whose labels were confirmed by at least three experts for each class in each collection, if the [external criteria](promotion.md) are satisfied in an evaluation that it performs itself on the stored files and the original photographs. It binds the decision to a checksum of all inputs. Every step that concerns photographs from farms carries the signature of an approver, as the [security document](../security.md) describes. Theorems 4 and 5 of the theoretical framework state the guarantees that follow for promotion, abstention, monitoring and repeated candidates together, and their assumptions. A service that is configured for the field does not start with a model that lacks this release.
 
-The service, the monitor, the container images and the Kubernetes deployment are described in the [technical report of the baseline](../report.md) and in the [operations document](../operations.md). The monitor detects the domain shift that this study investigates. Its alarm states that the submitted images differ from the training images, and it does not state that the predictions are wrong. If the service gives no diagnosis, its answer contains the reason and no class or probability, so a client cannot display a prediction that the release does not support.
+The service, the monitor, the container images and the Kubernetes deployment are described in the [technical report of the baseline](../report.md) and in the [operations document](../operations.md), and the [performance document](../performance.md) contains the measurements of the complete service under load. The monitor detects the domain shift that this study investigates. Its alarm states that the submitted images differ from the training images, and it does not state that the predictions are wrong. If the service gives no diagnosis, its answer contains the reason and no class or probability, so a client cannot display a prediction that the release does not support.
 
 ## 13. Limitations and threats to validity
 
@@ -739,7 +742,7 @@ The service, the monitor, the container images and the Kubernetes deployment are
 
 **Severity and acquisition.** The severity of the disease is not annotated in the field collections. A difference between two groups of photographs can result from the severity, from the circumstances of the acquisition or from both, and Section 11.6 shows that these circumstances separate the classes. The study cannot attribute the errors to one of them.
 
-**Sampling model.** The guarantees assume that acquisition groups are independent and that the groups of one day and class represent the photographs that could have been taken then. The partitions were assigned at random within these strata, which does not verify the assumption. The binomial certificates depend on the random draw of the calibration photographs, as Section 8.5 quantifies, and the certificate from sums over groups does not.
+**Sampling model.** The guarantees assume that acquisition groups are independent and that the groups of one day and class represent the photographs that could have been taken then. The partitions were assigned at random within these strata, which does not verify the assumption. The binomial certificates depend on the random draw of the calibration photographs, as Section 8.5 quantifies, and the certificate from sums over groups does not. If groups that are less than 30 seconds apart are joined, no certificate remains, as Section 9 shows.
 
 **Precision.** The test partition contains 210 bursts. It is too small to establish the non-inferiority of the recall of a class at the margin of 5 points unless the recall improves, as the [external criteria](promotion.md) explain. A difference of less than about nine percentage points between two methods can remain undetected. The sensitivity analyses evaluate many variants on the same test partition. They are descriptive, and their extreme values are subject to selection.
 
@@ -788,38 +791,36 @@ A comparison of the predicted classes alone would not be sufficient. If every pr
 
 The probabilities that every method assigns to every photograph are stored in `research/results/parts`. The reference values of the novelty test, the evidence of the evaluated bundles and their measured cost are stored beside them. All tables, intervals, tests and figures of this report are computed from these files and do not require the photographs or the networks. The tests recompute every result from the stored probabilities and compare each table of this document with it.
 
-| Network | Processor | Features of all images (min) | Fits and evaluations (min) | Peak memory (MB) | Largest difference between ONNX and PyTorch |
-|---|---|---|---|---|---|
-| MobileNetV3 | INTEL(R) XEON(R) PLATINUM 8573C, 4 cores | 3 | 3 | 2,826 | 9.8e-07 |
-| ResNet-50 | AMD EPYC 9V74 80-Core Processor, 4 cores | 22 | 4 | 3,289 | 4.4e-06 |
-| DINOv2 ViT-S/14 | AMD EPYC 9V74 80-Core Processor, 4 cores | 41 | 1 | 3,339 | 1.4e-05 |
+| Network | Processor | Features of all images (min) | Fits of all methods (min) | Peak memory (MB) | Largest difference between ONNX and PyTorch |
+| --- | --- | --- | --- | --- | --- |
+| MobileNetV3 | Intel(R) Xeon(R) 6975P-C, 4 cores | 3 | 2 | 2,769 | 9.8e-07 |
+| ResNet-50 | AMD EPYC 7763 64-Core Processor, 4 cores | 27 | 6 | 3,297 | 3.5e-06 |
+| DINOv2 ViT-S/14 | Intel(R) Xeon(R) 6975P-C, 4 cores | 29 | 1 | 3,349 | 1.5e-05 |
 
-All features, classifiers, analyses and deployed bundles were computed at commit `c1dabd930b15`, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
+All features, classifiers, analyses and deployed bundles were computed at commit `49962666198b`, with Python 3.12.16, numpy 2.6.0, scikit-learn 1.10.0, scipy 1.18.1, onnxruntime 1.32.0, torch 2.16.0, timm 1.0.32 and pillow 13.0.0.
 
 The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different machines can differ in the last digits.
 
-The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) that generated the results of this report started from the published photographs and followed version 1.5 of the protocol. Its results were compared with those of version 1.4, and a [second execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53189694582) at commit `fac20f0c4024` started again from the published photographs and was compared with the results of the first. The following table contains the largest difference in each of the two comparisons, in relation to the limit. The files `research/comparison_with_version_1.4.json` and `research/reproduction.json` contain the same values with the identifiers of the runs, the commits and the processors.
+The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53225570416) that generated the results of this report started from the published photographs and followed version 1.6 of the protocol. Its results were compared with those of version 1.5. The comparison includes every value that both versions define. It leaves out the list of the release criteria, because version 1.6 adds the three criteria for the risk of each class. The following table contains the largest difference in relation to the limit, and the file `research/comparison_with_version_1.5.json` contains the same values with the identifier of the run, the commit and the processors.
 
-| Quantity | Comparisons | Limit | Version 1.4 | Second execution |
-| --- | --- | --- | --- | --- |
-| probability of a class for one photograph | 381 | 0.005 | 0.00049 | 0 |
-| probabilities of one method, mean difference | 381 | 0.0005 | 2.2e-05 | 0 |
-| share of the photographs with another class | 381 | 0.002 | 0 | 0 |
-| novelty score or property of a photograph, relative | 24 | 0.001 | 3.4e-06 | 0 |
-| p-value of the novelty test | 21 | 0.01 | 0.0046 | 0 |
-| influence of a covered square on the log odds | 12 | 0.006 | 3.9e-05 | 0 |
-| accuracy, recall, coverage or risk, with its interval | 15,286 | 0.006 | 0.0004 | 0 |
-| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 | 0 |
-| logarithmic loss, Brier score, calibration error or threshold | 1,057 | 0.001 | 6.5e-05 | 0 |
-| p-value of a comparison of methods | 402 | 0.01 | 0 | 0 |
-| evidence, effective number or distance of two distributions | 176 | 2% | 0.014% | 0% |
-| text, decision, selected method or number of the design | 3,601 | identical | identical | identical |
+| Quantity | Comparisons | Limit | Version 1.5 |
+| --- | --- | --- | --- |
+| probability of a class for one photograph | 381 | 0.005 | 3e-07 |
+| probabilities of one method, mean difference | 381 | 0.0005 | 1.9e-08 |
+| share of the photographs with another class | 381 | 0.002 | 0 |
+| novelty score or property of a photograph, relative | 24 | 0.001 | 0 |
+| p-value of the novelty test | 21 | 0.01 | 0 |
+| influence of a covered square on the log odds | 12 | 0.006 | 0 |
+| accuracy, recall, coverage or risk, with its interval | 15,460 | 0.006 | 1.4e-17 |
+| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 |
+| logarithmic loss, Brier score, calibration error or threshold | 1,178 | 0.001 | 0 |
+| p-value of a comparison of methods | 474 | 0.01 | 0 |
+| evidence, effective number or distance of two distributions | 155 | 2% | 0% |
+| text, decision, selected method or number of the design | 3,568 | identical | identical |
 
-In comparison with version 1.4, no photograph is assigned to another class, and no probability differs by more than 0.0005. The differences originate from the last digits of the features of MobileNetV3 and ResNet-50, whereas the results of DINOv2 are identical. The largest difference is one step of the format with eleven significant bits, in which the probabilities for the controlled changes are stored. The novelty test returned another p-value for two of 2,152 photographs, and each of them changed by one rank. The comparison within the first run reported them, because it still applied the relative limit for scores to these ranks.
+No photograph is assigned to another class, no result differs, and the probabilities of the evaluated bundles differ by less than $`10^{-6}`$, although ResNet-50 and DINOv2 ran on other types of processors than before.
 
-The second execution returned all stored probabilities, results and decisions without any difference, although each network and the evaluated bundles ran on another type of processor than in the first. It did not use stored results. The records of the run contain the computation of all features, of all classifiers and of the evaluated bundles, and its measured times differ from those of the first.
-
-Earlier complete executions followed the versions [1.0](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056), [1.2](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896) and [1.4](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) of the protocol, and [one of them](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) computed the features of ResNet-50 on another type of processor. In that execution the rounding of the features changed the balanced accuracy of a compared method by at most 0.3 percentage points and the class of 1.8% of the photographs in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The manifest of the field photographs was [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, and the result is identical to the committed file.
+Complete executions of earlier versions followed the versions [1.0](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056), [1.2](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896), [1.4](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) and [1.5](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) of the protocol, and version 1.5 was executed [twice](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53189694582) with identical results. An execution between the versions 1.2 and 1.4 with the features of ResNet-50 from [another type of processor](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) showed the influence of rounding: the balanced accuracy of a compared method changed by at most 0.3 percentage points, and the class of 1.8% of the photographs changed in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. Between the versions 1.4 and 1.5 no probability differed by more than 0.0005 and no photograph was assigned to another class. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The manifest of the field photographs was [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, and the result is identical to the committed file.
 
 ## 16. References
 

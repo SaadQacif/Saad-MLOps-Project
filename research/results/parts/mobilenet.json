@@ -3,11 +3,11 @@
   "features": "mobilenet-cb948b48c476",
   "outputs": 1280,
   "images": 34139,
-  "seconds": 157,
-  "seconds_for_the_export": 15,
+  "seconds": 155,
+  "seconds_for_the_export": 14,
   "difference_from_torch": 9.834766387939453e-07,
   "file_mb": 16.0,
-  "peak_memory_mb": 2773,
+  "peak_memory_mb": 2769,
   "machine": {
    "processor": "Intel(R) Xeon(R) 6975P-C",
    "cores": 4,
@@ -22,25 +22,25 @@
     "timm": "1.0.32",
     "torch": "2.16.0"
    },
-   "commit": "c1dabd930b15c7e9b47310d96f0303132caaff08"
+   "commit": "49962666198bbef652c3721621cbad694672727a"
   },
   "one image on one thread": {
-   "latency_ms": 3.8,
-   "latency_ms_95": 4.6,
-   "memory_mb": 119
+   "latency_ms": 3.7,
+   "latency_ms_95": 3.8,
+   "memory_mb": 118
   }
  },
  "seconds": {
   "mobilenet/original/none/linear": 4.5,
-  "mobilenet/photometric/none/linear": 5.6,
-  "mobilenet/background/none/linear": 8.9,
-  "mobilenet/all/none/linear": 13.5,
-  "mobilenet/all/mean/linear": 14.9,
-  "mobilenet/all/diagonal/linear": 15.3,
+  "mobilenet/photometric/none/linear": 5.5,
+  "mobilenet/background/none/linear": 8.5,
+  "mobilenet/all/none/linear": 13.0,
+  "mobilenet/all/mean/linear": 14.4,
+  "mobilenet/all/diagonal/linear": 14.8,
   "mobilenet/all/coral/linear": 16.2,
-  "mobilenet/all/transport/linear": 19.9,
-  "mobilenet/all/none/svm": 8.0,
-  "mobilenet/all/coral/svm": 26.5
+  "mobilenet/all/transport/linear": 20.1,
+  "mobilenet/all/none/svm": 8.2,
+  "mobilenet/all/coral/svm": 27.0
  },
  "distances": {
   "none": {

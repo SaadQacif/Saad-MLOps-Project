@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: Please cite the article if you use the methods or the results, and the software if you use the code.
+title: Statistically governed machine learning under distribution shift
+type: software
+authors:
+  - family-names: Qacif
+    given-names: Saad
+repository-code: https://github.com/SaadQacif/Saad-MLOps-Project
+url: https://saadqacif.github.io/Saad-MLOps-Project/
+license: Apache-2.0
+version: 2.1.0
+keywords:
+  - distribution shift
+  - selective classification
+  - e-values
+  - external validation
+  - model registry
+  - sequential monitoring
+  - plant disease recognition
+preferred-citation:
+  type: article
+  title: "Statistical Governance of Machine Learning Systems under Distribution Shift: Risk-Controlled Deployment and External Validation"
+  authors:
+    - family-names: Qacif
+      given-names: Saad
+  year: 2027
+  status: preprint
+  url: https://github.com/SaadQacif/Saad-MLOps-Project/blob/main/paper/main.pdf

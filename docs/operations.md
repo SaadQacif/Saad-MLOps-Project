@@ -1,6 +1,6 @@
 # Operations
 
-This page describes the deployment of a model, the promotion of a release, rollback, alerting and the behaviour of the service under faults. Each behaviour is verified by an automated test, whose file is given in brackets.
+This page describes the deployment of a model, the promotion of a release, rollback, alerting and the behaviour of the service under faults. Each behaviour is verified by an automated test, whose file is given in brackets. The [measured performance](performance.md) and the [security measures](security.md) are described separately.
 
 ## Build and deployment
 
@@ -38,7 +38,8 @@ The command `python -m potato_leaf.release rollback --reason "..."` restores the
 | `POTATO_LEAF_TOKEN` | bearer token required by `/predict` and `/diagnostics`, if set | unset |
 | `POTATO_LEAF_SLOTS` | number of images processed concurrently | 2 |
 | `POTATO_LEAF_THREADS` | processor threads per image | 1 |
-| `POTATO_LEAF_ADMIN_PORT` | second port for `/health` and `/metrics` | 9000 |
+| `POTATO_LEAF_ADMIN_PORT` | second port, which offers `/health` and `/metrics` and no other address | 9000 |
+| `POTATO_LEAF_UPLOAD_SECONDS` | time in which a client has to send its complete request | 60 |
 | `POTATO_LEAF_MODEL` | identifier of the only model that the service accepts | the model for which the image was built |
 | `POTATO_LEAF_SCOPE` | `laboratory`, or `field` for photographs from farms | the scope in `.env` in Compose, `laboratory` in Kubernetes |
 | `POTATO_LEAF_DIAGNOSTICS` | `1` adds the address `/diagnostics` for research | unset |
@@ -50,7 +51,7 @@ The service does not provide transport encryption. Outside a private network it 
 
 The memory limit is derived from the largest accepted inputs. The dimensions of an image are validated before its pixels are decoded. JPEG images are limited to 50 megapixels, PNG and WebP images to 16 megapixels, and the aspect ratio to 8. Only the central square is resampled, so no intermediate image exceeds the size of the input. Decoding requires at most 400 MB for a progressive JPEG with four colour channels and 250 MB for a WebP image. Two concurrent images require 800 MB, the process itself about 150 MB, and sixteen pending uploads of 15 MB, which are stored in memory under `/tmp`, another 240 MB. The total is approximately 1,200 MB, and the limit of the container is 1,536 MB.
 
-This calculation assumes that the memory of an image is released after its prediction. By default the C library retains large blocks for each thread. The image therefore sets `MALLOC_MMAP_THRESHOLD_`, so that blocks above 1 MB are returned to the operating system. In a load test with the most expensive inputs from 200 clients, resident memory remained below 950 MB and every request received a response. [`benchmark.py`, `test_service.py`]
+This calculation assumes that the memory of an image is released after its prediction. By default the C library retains large blocks for each thread. The image therefore sets `MALLOC_MMAP_THRESHOLD_`, so that blocks above 1 MB are returned to the operating system. In a load test with the most expensive inputs, the memory of the container remained below the limit, as the [measurements](performance.md) show. [`benchmark.py`, `test_service.py`]
 
 ## Alerts
 
@@ -76,11 +77,13 @@ The metric `potato_leaf_disagreements_total` counts the images for which the sup
 | Numerical deviation caused by a library or processor | the prediction for a synthetic reference image differs from the stored value, and the service terminates at startup [`test_service.py`] |
 | Registry locked, corrupted, truncated or unreachable | the release command terminates with exit code 2, and the service is not affected [`test_release.py`] |
 | Disk failure during a release | the history contains either the complete decision or no part of it [`test_release.py`] |
-| Request rate above capacity | a request waits for at most one second and is then rejected with status 503 and a retry interval [`test_service.py`, `benchmark.py`] |
+| Request rate above capacity | a request waits for at most one second in total and is then rejected with status 503 and a retry interval [`test_server.py`, `test_service.py`, `benchmark.py`] |
+| Clients that stop sending, or that do not close their connection | the connection ends after the time limit of an upload, or 0.5 seconds after the answer, and other clients are served again [`test_server.py`, `benchmark.py`] |
 | Truncated, invalid or oversized upload, or an extreme aspect ratio | the request is rejected with status 400 or 413; the dimensions are validated before decoding [`test_service.py`] |
 | Inference service unavailable while the web application is running | the web application reports the failure and resumes operation when the service is available [`test_app.py`] |
 | Log not writable | the prediction is returned, and the failure is counted [`test_service.py`] |
 | Prediction not completed within 30 seconds | the health check fails, and Kubernetes restarts the pod [`test_service.py`] |
 | Pod terminated without notice | the other replica processes new requests; requests in progress are lost and must be repeated [`check_kubernetes.py`] |
-| Prometheus or MLflow unavailable | predictions and releases are not affected; both components store their records on a volume [`check_kubernetes.py` for MLflow] |
+| Prometheus or MLflow unavailable | predictions and releases are not affected; both components store their records on a volume [`check_kubernetes.py`] |
+| Restart of the service during a change of the photographs | the evidence of the monitor is lost and the alarm is delayed; the same test on the combined logs is not affected [`benchmark.py`] |
 | Malformed record in the prediction log | the monitor terminates with exit code 2 and does not return a result [`test_monitor.py`] |

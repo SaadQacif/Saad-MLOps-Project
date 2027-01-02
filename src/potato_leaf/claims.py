@@ -184,6 +184,18 @@ def tabular(text, columns=None):
     return "\n".join([*lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
+def arrivals(measured):
+    """Latency and refusals if photographs arrive at random times, from the measurements of the service."""
+    head = ["Share of the capacity", "Sent per second", "Answered per second", "Median (ms)", "95% (ms)", "99% (ms)"]
+    rows = [
+        [f"{r['share_of_capacity']:.0%}", f"{r['sent_per_second']:.0f}", f"{r['answers_per_second']:.0f}"]
+        + [f"{r[k]:,.0f}" for k in ("p50_ms", "p95_ms", "p99_ms")]
+        + [f"{r['refused_busy'] / (r['answered'] + r['refused_busy']):.0%}"]
+        for r in measured["arrivals"]
+    ]
+    return tables.table([*head, "Refused"], rows)
+
+
 def main():
     found = record()
     RECORD.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
@@ -195,6 +207,8 @@ def main():
         (TABLES / f"{name}.tex").write_text(
             tabular(getattr(tables, name)(results), COLUMNS.get(name)), encoding="utf-8"
         )
+    measured = json.loads((ROOT / "results/benchmark.json").read_text(encoding="utf-8"))
+    (TABLES / "arrivals.tex").write_text(tabular(arrivals(measured)), encoding="utf-8")
     for claim in found["claims"]:
         print(f"{claim['id']}: {claim['statement']}")
 

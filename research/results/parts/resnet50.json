@@ -3,13 +3,13 @@
   "features": "resnet50-76596a2a9f28",
   "outputs": 2048,
   "images": 34139,
-  "seconds": 1743,
-  "seconds_for_the_export": 20,
+  "seconds": 1646,
+  "seconds_for_the_export": 21,
   "difference_from_torch": 3.4570693969726562e-06,
   "file_mb": 89.6,
-  "peak_memory_mb": 3269,
+  "peak_memory_mb": 3297,
   "machine": {
-   "processor": "AMD EPYC 9V74 80-Core Processor",
+   "processor": "AMD EPYC 7763 64-Core Processor",
    "cores": 4,
    "system": "Linux",
    "python": "3.12.16",
@@ -22,25 +22,25 @@
     "timm": "1.0.32",
     "torch": "2.16.0"
    },
-   "commit": "c1dabd930b15c7e9b47310d96f0303132caaff08"
+   "commit": "49962666198bbef652c3721621cbad694672727a"
   },
   "one image on one thread": {
-   "latency_ms": 97.1,
-   "latency_ms_95": 97.8,
+   "latency_ms": 88.7,
+   "latency_ms_95": 89.0,
    "memory_mb": 300
   }
  },
  "seconds": {
-  "resnet50/original/none/linear": 8.9,
-  "resnet50/photometric/none/linear": 12.1,
-  "resnet50/background/none/linear": 24.4,
-  "resnet50/all/none/linear": 34.4,
-  "resnet50/all/mean/linear": 38.2,
+  "resnet50/original/none/linear": 8.6,
+  "resnet50/photometric/none/linear": 11.7,
+  "resnet50/background/none/linear": 23.2,
+  "resnet50/all/none/linear": 35.2,
+  "resnet50/all/mean/linear": 39.6,
   "resnet50/all/diagonal/linear": 36.9,
-  "resnet50/all/coral/linear": 49.6,
-  "resnet50/all/transport/linear": 63.1,
+  "resnet50/all/coral/linear": 50.3,
+  "resnet50/all/transport/linear": 61.9,
   "resnet50/all/none/svm": 18.2,
-  "resnet50/all/coral/svm": 57.7
+  "resnet50/all/coral/svm": 57.9
  },
  "distances": {
   "none": {

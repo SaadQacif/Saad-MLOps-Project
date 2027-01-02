@@ -1,0 +1,698 @@
+{
+ "tool": "mutmut 3.10.0",
+ "modules": {
+  "bets.py": {
+   "inserted": 130,
+   "detected": 121,
+   "not detected": 9
+  },
+  "signature.py": {
+   "inserted": 39,
+   "detected": 35,
+   "not detected": 4
+  },
+  "shift/gate.py": {
+   "inserted": 458,
+   "detected": 432,
+   "not detected": 26
+  },
+  "shift/review.py": {
+   "inserted": 169,
+   "detected": 158,
+   "not detected": 11
+  },
+  "shift/selective.py": {
+   "inserted": 354,
+   "detected": 330,
+   "not detected": 24
+  }
+ },
+ "not detected": [
+  {
+   "module": "bets.py",
+   "function": "evidence_of_gain",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(gains, dtype=float)",
+    "+    x = np.asarray(gains, dtype=None)"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "evidence_of_gain",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(gains, dtype=float)",
+    "+    x = np.asarray(gains, )"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "evidence_of_gain",
+   "kind": "other",
+   "change": [
+    "-    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or loss <= 0 or x.min() < -loss * (1 + 1e-12):",
+    "+    if x.ndim != 1 or not len(x) or not np.isfinite(x).all() or loss <= 0 or x.min() <= -loss * (1 + 1e-12):"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "e_value",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(differences, dtype=float)",
+    "+    x = np.asarray(differences, dtype=None)"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "e_value",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(differences, dtype=float)",
+    "+    x = np.asarray(differences, )"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "Watch.add",
+   "kind": "default",
+   "change": [
+    "-    return self.multiply(np.broadcast_to(np.asarray(p, dtype=float), self.money.shape[1:]))",
+    "+    return self.multiply(np.broadcast_to(np.asarray(p, dtype=None), self.money.shape[1:]))"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "Watch.add",
+   "kind": "default",
+   "change": [
+    "-    return self.multiply(np.broadcast_to(np.asarray(p, dtype=float), self.money.shape[1:]))",
+    "+    return self.multiply(np.broadcast_to(np.asarray(p, ), self.money.shape[1:]))"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "Watch.add_batch",
+   "kind": "default",
+   "change": [
+    "-    return self.multiply(np.asarray(p, dtype=float), together=True)",
+    "+    return self.multiply(np.asarray(p, dtype=None), together=True)"
+   ]
+  },
+  {
+   "module": "bets.py",
+   "function": "Watch.add_batch",
+   "kind": "default",
+   "change": [
+    "-    return self.multiply(np.asarray(p, dtype=float), together=True)",
+    "+    return self.multiply(np.asarray(p, ), together=True)"
+   ]
+  },
+  {
+   "module": "signature.py",
+   "function": "run",
+   "kind": "message",
+   "change": [
+    "-        raise Invalid(f\"The program ssh-keygen of OpenSSH is not available: {error}\") from error",
+    "+        raise Invalid(None) from error"
+   ]
+  },
+  {
+   "module": "signature.py",
+   "function": "verify",
+   "kind": "message",
+   "change": [
+    "-        raise Invalid(\"The record names no approver or has no signature.\")",
+    "+        raise Invalid(None)"
+   ]
+  },
+  {
+   "module": "signature.py",
+   "function": "verify",
+   "kind": "default",
+   "change": [
+    "-        file.write_text(signature, encoding=\"utf-8\")",
+    "+        file.write_text(signature, encoding=None)"
+   ]
+  },
+  {
+   "module": "signature.py",
+   "function": "verify",
+   "kind": "default",
+   "change": [
+    "-        file.write_text(signature, encoding=\"utf-8\")",
+    "+        file.write_text(signature, )"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.__post_init__",
+   "kind": "other",
+   "change": [
+    "-    if not np.isfinite(p).all() or (p < 0).any() or np.abs(p.sum(axis=1) - 1).max(initial=0) > 1e-6:",
+    "+    if not np.isfinite(p).all() or (p < 0).any() or np.abs(p.sum(axis=1) - 1).max(initial=None) > 1e-6:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.__post_init__",
+   "kind": "other",
+   "change": [
+    "-    if not np.isfinite(p).all() or (p < 0).any() or np.abs(p.sum(axis=1) - 1).max(initial=0) > 1e-6:",
+    "+    if not np.isfinite(p).all() or (p < 0).any() or np.abs(p.sum(axis=1) - 1).max(initial=0) >= 1e-6:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.__post_init__",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The evidence holds a value of the novelty test that is not a p-value.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.__post_init__",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The latency and the memory have to be measured.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.load",
+   "kind": "other",
+   "change": [
+    "-        with np.load(folder / f\"{identity}.npz\", allow_pickle=False) as arrays:",
+    "+        with np.load(folder / f\"{identity}.npz\", allow_pickle=None) as arrays:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "External.load",
+   "kind": "other",
+   "change": [
+    "-        with np.load(folder / f\"{identity}.npz\", allow_pickle=False) as arrays:",
+    "+        with np.load(folder / f\"{identity}.npz\", ) as arrays:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=None, newline=\"\") as f:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=\"utf-8\", newline=None) as f:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, newline=\"\") as f:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=\"utf-8\", ) as f:"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=True))",
+    "+    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=None))"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=True))",
+    "+    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, ))"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "expected",
+   "kind": "default",
+   "change": [
+    "-    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=True))",
+    "+    names, labels, groups, partitions, collections, units = (np.array(c) for c in zip(*rows, strict=False))"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The evidence was measured on another manifest.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The evidence was measured with other limits or settings.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The evidence does not cover every photograph of the three partitions exactly once.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "other",
+   "change": [
+    "-    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=True)[1]",
+    "+    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=None)[1]"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "other",
+   "change": [
+    "-    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=True)[1]",
+    "+    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, )[1]"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "other",
+   "change": [
+    "-    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=True)[1]",
+    "+    sizes = np.unique(np.stack([self.groups, self.labels]), axis=1, return_counts=False)[1]"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "default",
+   "change": [
+    "-    self.p = evidence.probabilities[order].astype(np.float64)",
+    "+    self.p = evidence.probabilities[order].astype(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.__init__",
+   "kind": "other",
+   "change": [
+    "-    self.score = np.where(familiar, self.p.max(axis=1), -1.0)",
+    "+    self.score = np.where(familiar, self.p.max(axis=1), -2.0)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.certify",
+   "kind": "other",
+   "change": [
+    "-    accepted = self.score[chosen & (self.score >= 0)]",
+    "+    accepted = self.score[chosen & (self.score > 0)]"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "Measured.largest",
+   "kind": "other",
+   "change": [
+    "-    return self.most or int(np.bincount(self.units[rows]).max(initial=1))",
+    "+    return self.most or int(np.bincount(self.units[rows]).max(initial=None))"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "decide",
+   "kind": "message",
+   "change": [
+    "-        raise Refused(\"The two models were not measured by the same code.\")",
+    "+        raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "decide",
+   "kind": "default",
+   "change": [
+    "-            gain = found.right.astype(float) - before.right",
+    "+            gain = found.right.astype(None) - before.right"
+   ]
+  },
+  {
+   "module": "shift/gate.py",
+   "function": "decide",
+   "kind": "message",
+   "change": [
+    "-                    raise Refused(f\"The test partition has no photograph of the class {name}{where}.\")",
+    "+                    raise Refused(None)"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "domains",
+   "kind": "other",
+   "change": [
+    "-        found.setdefault((row.get(\"collection\", \"\"), row[\"label\"]), []).append(row)",
+    "+        found.setdefault((row.get(\"collection\", None), row[\"label\"]), []).append(row)"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "domains",
+   "kind": "other",
+   "change": [
+    "-        found.setdefault((row.get(\"collection\", \"\"), row[\"label\"]), []).append(row)",
+    "+        found.setdefault((row.get(\"collection\", ), row[\"label\"]), []).append(row)"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "lower_share",
+   "kind": "other",
+   "change": [
+    "-    numbers = np.arange(confirmed, size - shown + confirmed + 1)  # what the sample leaves possible",
+    "+    numbers = np.arange(size - shown + confirmed + 1)  # what the sample leaves possible"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "lower_share",
+   "kind": "other",
+   "change": [
+    "-    numbers = np.arange(confirmed, size - shown + confirmed + 1)  # what the sample leaves possible",
+    "+    numbers = np.arange(confirmed, size + shown + confirmed + 1)  # what the sample leaves possible"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "lower_share",
+   "kind": "other",
+   "change": [
+    "-    numbers = np.arange(confirmed, size - shown + confirmed + 1)  # what the sample leaves possible",
+    "+    numbers = np.arange(confirmed, size - shown + confirmed + 2)  # what the sample leaves possible"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "lower_share",
+   "kind": "other",
+   "change": [
+    "-    possible = hypergeom.sf(confirmed - 1, size, numbers, shown) > alpha * (1 - 1e-9)",
+    "+    possible = hypergeom.sf(confirmed - 1, size, numbers, shown) >= alpha * (1 - 1e-9)"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "read",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=None, newline=\"\") as f:"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "read",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=\"utf-8\", newline=None) as f:"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "read",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, newline=\"\") as f:"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "read",
+   "kind": "default",
+   "change": [
+    "-    with open(manifest, encoding=\"utf-8\", newline=\"\") as f:",
+    "+    with open(manifest, encoding=\"utf-8\", ) as f:"
+   ]
+  },
+  {
+   "module": "shift/review.py",
+   "function": "load",
+   "kind": "default",
+   "change": [
+    "-        found = json.loads(path.read_text(encoding=\"utf-8\"))",
+    "+        found = json.loads(path.read_text(encoding=None))"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "confidence",
+   "kind": "default",
+   "change": [
+    "-    p = np.asarray(probabilities, dtype=np.float64)",
+    "+    p = np.asarray(probabilities, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "confidence",
+   "kind": "default",
+   "change": [
+    "-    p = np.asarray(probabilities, dtype=np.float64)",
+    "+    p = np.asarray(probabilities, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "confidence",
+   "kind": "other",
+   "change": [
+    "-    ordered = np.sort(p, axis=1)",
+    "+    ordered = np.sort(p, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.fit",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(x, dtype=np.float64)",
+    "+    x = np.asarray(x, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.fit",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(x, dtype=np.float64)",
+    "+    x = np.asarray(x, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.scores",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(x, dtype=np.float64)",
+    "+    x = np.asarray(x, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.scores",
+   "kind": "default",
+   "change": [
+    "-    x = np.asarray(x, dtype=np.float64)",
+    "+    x = np.asarray(x, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.scores",
+   "kind": "other",
+   "change": [
+    "-    nearest = np.partition(similarity, -self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)",
+    "+    nearest = np.partition(similarity, -self.neighbours, )[:, -self.neighbours :].mean(axis=1)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "Distances.scores",
+   "kind": "other",
+   "change": [
+    "-    nearest = np.partition(similarity, -self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)",
+    "+    nearest = np.partition(similarity, +self.neighbours, axis=1)[:, -self.neighbours :].mean(axis=1)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=None), np.asarray(score, dtype=np.float64)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, ), np.asarray(score, dtype=np.float64)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    order = np.argsort(-score, kind=\"stable\")",
+    "+    order = np.argsort(-score, kind=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "risk_coverage",
+   "kind": "default",
+   "change": [
+    "-    order = np.argsort(-score, kind=\"stable\")",
+    "+    order = np.argsort(-score, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "representatives",
+   "kind": "other",
+   "change": [
+    "-def representatives(groups, largest=None, seed=0):",
+    "+def representatives(groups, largest=None, seed=1):"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "representatives",
+   "kind": "other",
+   "change": [
+    "-    return mixed[first[rng.random(len(size)) < size / largest]]",
+    "+    return mixed[first[rng.random(len(size)) <= size / largest]]"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "certificate",
+   "kind": "other",
+   "change": [
+    "-    return answers, errors, float(binom.cdf(errors, answers, risk)) if answers else 1.0",
+    "+    return answers, errors, float(binom.cdf(errors, answers, risk)) if (answers) or True else 1.0"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "certified_threshold",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=None), np.asarray(score, dtype=np.float64)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "certified_threshold",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, ), np.asarray(score, dtype=np.float64)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "certified_threshold",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "certified_threshold",
+   "kind": "default",
+   "change": [
+    "-    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, dtype=np.float64)",
+    "+    correct, score = np.asarray(correct, dtype=bool), np.asarray(score, )"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "evidence_of_risk",
+   "kind": "default",
+   "change": [
+    "-    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)",
+    "+    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=None)"
+   ]
+  },
+  {
+   "module": "shift/selective.py",
+   "function": "evidence_of_risk",
+   "kind": "default",
+   "change": [
+    "-    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, dtype=bool)",
+    "+    answered, wrong = np.asarray(score) >= threshold, ~np.asarray(correct, )"
+   ]
+  }
+ ]
+}

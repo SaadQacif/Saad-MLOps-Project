@@ -1,142 +1,593 @@
 {
-  "machine": "Container with 2 cores of an Intel Xeon at 2.10 GHz and 1.5 GB of memory, client on the same machine",
-  "seconds_per_test": 8.0,
-  "256 pixels": [
-    {
-      "clients": 1,
-      "answers_per_second": 102.5,
-      "p50_ms": 9.3,
-      "p95_ms": 10.7,
-      "p99_ms": 12.4,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 13.3,
-      "memory_mb": 126
-    },
-    {
-      "clients": 8,
-      "answers_per_second": 197.4,
-      "p50_ms": 39.0,
-      "p95_ms": 47.8,
-      "p99_ms": 54.3,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 8.0,
-      "memory_mb": 145
-    },
-    {
-      "clients": 64,
-      "answers_per_second": 192.0,
-      "p50_ms": 324.6,
-      "p95_ms": 386.6,
-      "p99_ms": 448.8,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 20.4,
-      "memory_mb": 145
-    },
-    {
-      "clients": 200,
-      "answers_per_second": 188.2,
-      "p50_ms": 1044.4,
-      "p95_ms": 1168.5,
-      "p99_ms": 1183.2,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 4.3,
-      "memory_mb": 145
-    }
+ "machine": {
+  "processor": "Intel(R) Xeon(R) 6973P-C",
+  "processors": 4,
+  "memory_gb": 15.6,
+  "system": "Ubuntu 26.04.1 LTS",
+  "kernel": "7.0.0-1024-azure",
+  "python": "3.12.16",
+  "docker": "29.4.2",
+  "container": {
+   "processors": 2,
+   "memory_mb": 1536
+  },
+  "commit": "76a76ef79d78100993af009a2afef10d02123510"
+ },
+ "start": {
+  "model": "0427e297e0ed",
+  "starts": 20,
+  "seconds_to_healthy": [
+   1.18,
+   1.19,
+   2.89
   ],
-  "12 megapixels": [
-    {
-      "clients": 1,
-      "answers_per_second": 17.9,
-      "p50_ms": 54.8,
-      "p95_ms": 58.9,
-      "p99_ms": 68.2,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 3.2,
-      "memory_mb": 156
-    },
-    {
-      "clients": 8,
-      "answers_per_second": 36.6,
-      "p50_ms": 217.4,
-      "p95_ms": 230.3,
-      "p99_ms": 234.4,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 5.2,
-      "memory_mb": 173
-    },
-    {
-      "clients": 64,
-      "answers_per_second": 35.5,
-      "p50_ms": 1766.6,
-      "p95_ms": 1885.6,
-      "p99_ms": 1903.9,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 27.1,
-      "memory_mb": 175
-    },
-    {
-      "clients": 200,
-      "answers_per_second": 36.1,
-      "p50_ms": 5495.2,
-      "p95_ms": 5575.0,
-      "p99_ms": 5582.9,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 4.5,
-      "memory_mb": 175
-    }
+  "first_answer_ms": [
+   54.7,
+   55.8,
+   57.0
   ],
-  "largest accepted": [
-    {
-      "clients": 1,
-      "answers_per_second": 2.8,
-      "p50_ms": 298.1,
-      "p95_ms": 552.5,
-      "p99_ms": 583.9,
-      "refused_busy": 0,
-      "other_errors": 0,
-      "slowest_health_check_ms": 8.0,
-      "memory_mb": 542
-    },
-    {
-      "clients": 8,
-      "answers_per_second": 5.1,
-      "p50_ms": 1218.0,
-      "p95_ms": 1562.4,
-      "p99_ms": 1657.3,
-      "refused_busy": 14,
-      "other_errors": 0,
-      "slowest_health_check_ms": 37.9,
-      "memory_mb": 930
-    },
-    {
-      "clients": 64,
-      "answers_per_second": 4.8,
-      "p50_ms": 4576.9,
-      "p95_ms": 5212.3,
-      "p99_ms": 5359.9,
-      "refused_busy": 110,
-      "other_errors": 0,
-      "slowest_health_check_ms": 18.3,
-      "memory_mb": 931
-    },
-    {
-      "clients": 200,
-      "answers_per_second": 4.7,
-      "p50_ms": 10378.7,
-      "p95_ms": 15152.3,
-      "p99_ms": 15255.4,
-      "refused_busy": 201,
-      "other_errors": 0,
-      "slowest_health_check_ms": 11.0,
-      "memory_mb": 920
-    }
+  "later_answers_ms": [
+   9.5,
+   9.7,
+   10.2
   ]
+ },
+ "256 pixels": [
+  {
+   "clients": 1,
+   "answers_per_second": 102.6,
+   "answers_per_second_range": [
+    101.5,
+    102.7
+   ],
+   "p50_ms": 9.7,
+   "p50_ms_range": [
+    9.7,
+    9.7
+   ],
+   "p95_ms": 10.3,
+   "p95_ms_range": [
+    10.1,
+    10.4
+   ],
+   "p99_ms": 10.9,
+   "p99_ms_range": [
+    10.6,
+    13.8
+   ],
+   "answered": 3069,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 4.8,
+   "peak_mb": 143,
+   "container_peak_mb": 138
+  },
+  {
+   "clients": 2,
+   "answers_per_second": 129.8,
+   "answers_per_second_range": [
+    126.9,
+    130.3
+   ],
+   "p50_ms": 15.2,
+   "p50_ms_range": [
+    15.1,
+    15.4
+   ],
+   "p95_ms": 17.4,
+   "p95_ms_range": [
+    17.2,
+    18.0
+   ],
+   "p99_ms": 19.2,
+   "p99_ms_range": [
+    18.9,
+    25.7
+   ],
+   "answered": 3873,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 7.8,
+   "peak_mb": 145,
+   "container_peak_mb": 142
+  },
+  {
+   "clients": 4,
+   "answers_per_second": 128.2,
+   "answers_per_second_range": [
+    127.6,
+    129.3
+   ],
+   "p50_ms": 30.6,
+   "p50_ms_range": [
+    30.5,
+    31.0
+   ],
+   "p95_ms": 44.8,
+   "p95_ms_range": [
+    44.7,
+    46.1
+   ],
+   "p99_ms": 53.6,
+   "p99_ms_range": [
+    50.8,
+    60.3
+   ],
+   "answered": 3858,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 11.5,
+   "peak_mb": 145,
+   "container_peak_mb": 144
+  },
+  {
+   "clients": 8,
+   "answers_per_second": 129.3,
+   "answers_per_second_range": [
+    126.8,
+    129.4
+   ],
+   "p50_ms": 61.5,
+   "p50_ms_range": [
+    61.4,
+    62.0
+   ],
+   "p95_ms": 107.6,
+   "p95_ms_range": [
+    106.4,
+    108.1
+   ],
+   "p99_ms": 114.4,
+   "p99_ms_range": [
+    113.4,
+    146.4
+   ],
+   "answered": 3876,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 10.4,
+   "peak_mb": 145,
+   "container_peak_mb": 147
+  },
+  {
+   "clients": 16,
+   "answers_per_second": 130.0,
+   "answers_per_second_range": [
+    129.1,
+    130.2
+   ],
+   "p50_ms": 122.1,
+   "p50_ms_range": [
+    121.5,
+    122.5
+   ],
+   "p95_ms": 230.5,
+   "p95_ms_range": [
+    229.0,
+    230.7
+   ],
+   "p99_ms": 327.3,
+   "p99_ms_range": [
+    322.1,
+    334.9
+   ],
+   "answered": 3936,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 14.3,
+   "peak_mb": 145,
+   "container_peak_mb": 149
+  },
+  {
+   "clients": 32,
+   "answers_per_second": 131.4,
+   "answers_per_second_range": [
+    128.1,
+    132.6
+   ],
+   "p50_ms": 242.6,
+   "p50_ms_range": [
+    239.9,
+    244.0
+   ],
+   "p95_ms": 354.4,
+   "p95_ms_range": [
+    351.9,
+    372.3
+   ],
+   "p99_ms": 455.7,
+   "p99_ms_range": [
+    455.5,
+    511.1
+   ],
+   "answered": 4015,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 13.2,
+   "peak_mb": 145,
+   "container_peak_mb": 152
+  },
+  {
+   "clients": 64,
+   "answers_per_second": 131.0,
+   "answers_per_second_range": [
+    128.2,
+    131.5
+   ],
+   "p50_ms": 486.0,
+   "p50_ms_range": [
+    485.2,
+    489.8
+   ],
+   "p95_ms": 603.1,
+   "p95_ms_range": [
+    602.0,
+    665.8
+   ],
+   "p99_ms": 705.2,
+   "p99_ms_range": [
+    703.8,
+    765.9
+   ],
+   "answered": 4093,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 12.0,
+   "peak_mb": 145,
+   "container_peak_mb": 156
+  }
+ ],
+ "12 megapixels": [
+  {
+   "clients": 1,
+   "answers_per_second": 18.2,
+   "answers_per_second_range": [
+    17.9,
+    18.4
+   ],
+   "p50_ms": 55.0,
+   "p50_ms_range": [
+    54.7,
+    55.5
+   ],
+   "p95_ms": 58.2,
+   "p95_ms_range": [
+    57.1,
+    58.3
+   ],
+   "p99_ms": 60.0,
+   "p99_ms_range": [
+    57.7,
+    75.7
+   ],
+   "answered": 545,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 2.4,
+   "peak_mb": 162,
+   "container_peak_mb": 144
+  },
+  {
+   "clients": 8,
+   "answers_per_second": 25.0,
+   "answers_per_second_range": [
+    24.7,
+    25.0
+   ],
+   "p50_ms": 319.3,
+   "p50_ms_range": [
+    318.3,
+    319.4
+   ],
+   "p95_ms": 332.1,
+   "p95_ms_range": [
+    332.0,
+    390.9
+   ],
+   "p99_ms": 542.1,
+   "p99_ms_range": [
+    343.7,
+    549.7
+   ],
+   "answered": 766,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 53.5,
+   "peak_mb": 174,
+   "container_peak_mb": 173
+  },
+  {
+   "clients": 64,
+   "answers_per_second": 23.2,
+   "answers_per_second_range": [
+    23.0,
+    23.3
+   ],
+   "p50_ms": 1044.7,
+   "p50_ms_range": [
+    1037.8,
+    1051.1
+   ],
+   "p95_ms": 1126.2,
+   "p95_ms_range": [
+    1125.4,
+    1135.1
+   ],
+   "p99_ms": 1146.3,
+   "p99_ms_range": [
+    1143.2,
+    1176.8
+   ],
+   "answered": 766,
+   "refused_busy": 1098,
+   "other_errors": 0,
+   "slowest_health_check_ms": 13.7,
+   "peak_mb": 181,
+   "container_peak_mb": 194
+  }
+ ],
+ "largest accepted": [
+  {
+   "clients": 1,
+   "answers_per_second": 2.4,
+   "answers_per_second_range": [
+    2.4,
+    2.4
+   ],
+   "p50_ms": 386.9,
+   "p50_ms_range": [
+    386.9,
+    386.9
+   ],
+   "p95_ms": 649.3,
+   "p95_ms_range": [
+    649.3,
+    649.3
+   ],
+   "p99_ms": 653.9,
+   "p99_ms_range": [
+    653.9,
+    653.9
+   ],
+   "answered": 36,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 17.4,
+   "peak_mb": 908,
+   "container_peak_mb": 901
+  },
+  {
+   "clients": 16,
+   "answers_per_second": 2.8,
+   "answers_per_second_range": [
+    2.8,
+    2.8
+   ],
+   "p50_ms": 1558.0,
+   "p50_ms_range": [
+    1558.0,
+    1558.0
+   ],
+   "p95_ms": 2050.3,
+   "p95_ms_range": [
+    2050.3,
+    2050.3
+   ],
+   "p99_ms": 2255.6,
+   "p99_ms_range": [
+    2255.6,
+    2255.6
+   ],
+   "answered": 46,
+   "refused_busy": 155,
+   "other_errors": 0,
+   "slowest_health_check_ms": 88.0,
+   "peak_mb": 925,
+   "container_peak_mb": 1020
+  },
+  {
+   "clients": 64,
+   "answers_per_second": 2.0,
+   "answers_per_second_range": [
+    2.0,
+    2.0
+   ],
+   "p50_ms": 2174.9,
+   "p50_ms_range": [
+    2174.9,
+    2174.9
+   ],
+   "p95_ms": 3248.6,
+   "p95_ms_range": [
+    3248.6,
+    3248.6
+   ],
+   "p99_ms": 3435.2,
+   "p99_ms_range": [
+    3435.2,
+    3435.2
+   ],
+   "answered": 33,
+   "refused_busy": 753,
+   "other_errors": 0,
+   "slowest_health_check_ms": 78.7,
+   "peak_mb": 938,
+   "container_peak_mb": 1053
+  }
+ ],
+ "arrivals": [
+  {
+   "share_of_capacity": 0.25,
+   "sent_per_second": 31.7,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 31.7,
+   "p50_ms": 13.2,
+   "p95_ms": 22.1,
+   "p99_ms": 30.9,
+   "answered": 951,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 5.6,
+   "seconds_until_normal": 0.01
+  },
+  {
+   "share_of_capacity": 0.5,
+   "sent_per_second": 64.8,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 64.8,
+   "p50_ms": 16.7,
+   "p95_ms": 36.3,
+   "p99_ms": 46.4,
+   "answered": 1944,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 7.9,
+   "seconds_until_normal": 0.01
+  },
+  {
+   "share_of_capacity": 0.75,
+   "sent_per_second": 96.7,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 96.7,
+   "p50_ms": 22.6,
+   "p95_ms": 72.0,
+   "p99_ms": 97.2,
+   "answered": 2900,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 10.2,
+   "seconds_until_normal": 0.01
+  },
+  {
+   "share_of_capacity": 0.9,
+   "sent_per_second": 115.6,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 115.6,
+   "p50_ms": 50.0,
+   "p95_ms": 202.8,
+   "p99_ms": 312.6,
+   "answered": 3467,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 13.1,
+   "seconds_until_normal": 0.01
+  },
+  {
+   "share_of_capacity": 1.2,
+   "sent_per_second": 155.0,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 131.6,
+   "p50_ms": 916.0,
+   "p95_ms": 1010.1,
+   "p99_ms": 1020.9,
+   "answered": 3948,
+   "refused_busy": 701,
+   "other_errors": 0,
+   "slowest_health_check_ms": 9.8,
+   "seconds_until_normal": 0.01
+  },
+  {
+   "share_of_capacity": 2.0,
+   "sent_per_second": 265.2,
+   "sent_late_p99_ms": 0.3,
+   "answers_per_second": 111.7,
+   "p50_ms": 1013.3,
+   "p95_ms": 1028.6,
+   "p99_ms": 1034.3,
+   "answered": 3350,
+   "refused_busy": 4605,
+   "other_errors": 0,
+   "slowest_health_check_ms": 15.5,
+   "seconds_until_normal": 0.01
+  }
+ ],
+ "endurance": {
+  "seconds": 900,
+  "sent_per_second": 78.8,
+  "answered": 71197,
+  "refused_busy": 0,
+  "other_errors": 0,
+  "p50_ms": [
+   18.5,
+   17.7,
+   18.3,
+   18.2,
+   19.0,
+   19.3,
+   17.3,
+   18.3,
+   18.4,
+   18.6,
+   17.8,
+   17.4,
+   18.4,
+   17.7,
+   18.9
+  ],
+  "p99_ms": [
+   61.5,
+   59.7,
+   78.8,
+   72.4,
+   73.4,
+   65.9,
+   57.7,
+   129.2,
+   59.6,
+   64.7,
+   56.3,
+   60.5,
+   63.9,
+   70.8,
+   63.1
+  ],
+  "resident_mb": [
+   141.5,
+   141.5,
+   141.5,
+   141.5,
+   141.5,
+   141.5,
+   141.4,
+   141.5,
+   141.5,
+   141.5,
+   141.4,
+   141.5,
+   141.5,
+   141.5,
+   141.4
+  ]
+ },
+ "stalled uploads": {
+  "slowest_health_check_ms": 2.0,
+  "stalled_clients": 64,
+  "limit_seconds": 10,
+  "seconds_until_the_first_answer": 12.1,
+  "later_answers_ms": 10.4
+ },
+ "failing log": {
+  "sent": 500,
+  "answered": 500,
+  "failures_counted": 500
+ },
+ "SIGTERM": {
+  "clients": 8,
+  "seconds_until_the_end": 0.49,
+  "answered": 246,
+  "sent_before_the_signal_and_lost": 0
+ },
+ "SIGKILL": {
+  "clients": 8,
+  "seconds_until_the_end": 0.19,
+  "answered": 248,
+  "sent_before_the_signal_and_lost": 5
+ },
+ "restart of the monitor": {
+  "photographs_until_the_alarm": 9,
+  "evidence_before_the_restart": 0.6626,
+  "evidence_after_the_restart": 0.0,
+  "photographs_with_a_restart_before_the_last_one": 17,
+  "photographs_with_the_combined_log": 9
+ }
 }

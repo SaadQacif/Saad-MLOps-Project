@@ -5,7 +5,9 @@ every stored probability, every number of every result file and every conclusion
 in their last digits, so a number may differ by less than a limit that depends on its kind. Any larger difference, any
 other text or decision, and any missing value ends the workflow with an error. Section 15 of docs/research/report.md
 gives the reasons for the limits. `python tests/compare_study.py FILE` also writes the largest differences to a file,
-with the run, its commit and its processors. The repository keeps this file as research/reproduction.json.
+with the run, its commit and its processors. The repository keeps this file as research/reproduction.json. Further
+arguments name fields that are not compared, which is necessary after a change of the protocol that adds or replaces a
+criterion, and the file lists them.
 """
 
 import io
@@ -216,7 +218,8 @@ def origin():
     }
 
 
-def main(record=None):
+def main(record=None, *left_out):
+    IGNORED.update(left_out)
     found = list(compare(committed, lambda name: (RESULTS / name).read_bytes(), stored_files()))
     rows = largest(found)
     head = ["Kind", "Comparisons", "Largest difference", "Limit", "Place"]
@@ -227,7 +230,12 @@ def main(record=None):
     if record:
         kinds = {k: {"comparisons": n, "largest": size, "limit": limit} for k, n, size, limit, _ in rows}
         with open(record, "w", encoding="utf-8") as f:
-            f.write(json.dumps(origin() | {"excessive": len(problems), "differences": kinds}, indent=1) + "\n")
+            f.write(
+                json.dumps(
+                    origin() | {"left out": left_out, "excessive": len(problems), "differences": kinds}, indent=1
+                )
+                + "\n"
+            )
     if problems:
         raise SystemExit("\n".join([f"\n{len(problems)} differences exceed their limits:", *problems[:100]]))
     print("\nAll numbers agree with the repository within their limits, and all conclusions are the same.")

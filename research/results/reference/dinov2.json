@@ -47,7 +47,7 @@
   }
  },
  "machine": {
-  "processor": "AMD EPYC 9V74 80-Core Processor",
+  "processor": "Intel(R) Xeon(R) 6975P-C",
   "cores": 4,
   "system": "Linux",
   "python": "3.12.16",
@@ -60,6 +60,6 @@
    "timm": "1.0.32",
    "torch": "2.16.0"
   },
-  "commit": "c1dabd930b15c7e9b47310d96f0303132caaff08-dirty"
+  "commit": "49962666198bbef652c3721621cbad694672727a-dirty"
  }
 }

@@ -1,0 +1,22 @@
+{
+  "title": "Statistically governed machine learning under distribution shift",
+  "description": "<p>Code, results and article of a study on the release, abstention and monitoring of a classifier whose application differs from its training data. The case study is the recognition of early and late blight on potato leaves, from laboratory photographs to photographs of farms. The archive contains the complete pipeline, the manifests of the photographs with their checksums, all stored predictions and results, the theoretical framework with proofs, and a record that connects every principal claim with its evidence. The data sets are not part of the archive. The pipeline downloads them from their publishers and verifies their checksums.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [{ "name": "Qacif, Saad" }],
+  "keywords": [
+    "distribution shift",
+    "selective classification",
+    "e-values",
+    "external validation",
+    "model registry",
+    "sequential monitoring",
+    "plant disease recognition"
+  ],
+  "related_identifiers": [
+    { "identifier": "10.5281/zenodo.8286529", "relation": "references", "resource_type": "dataset", "scheme": "doi" },
+    { "identifier": "10.5281/zenodo.17553016", "relation": "references", "resource_type": "dataset", "scheme": "doi" }
+  ],
+  "language": "eng"
+}

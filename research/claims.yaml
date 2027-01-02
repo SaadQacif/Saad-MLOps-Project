@@ -6,8 +6,7 @@
 agent: { name: Saad Qacif, repository: "https://github.com/SaadQacif/Saad-MLOps-Project" }
 
 executions: # every complete execution from the original photographs whose results were compared
-  - { record: research/comparison_with_version_1.4.json, purpose: generated the results of version 1.5 of the protocol }
-  - { record: research/reproduction.json, purpose: repeated the study and compared every number }
+  - { record: research/comparison_with_version_1.5.json, purpose: generated the results of version 1.6 of the protocol }
   - { workflow: .github/workflows/test.yml, purpose: rebuilds the laboratory results for every change and compares them }
 
 claims:
@@ -306,6 +305,93 @@ claims:
       - { file: research/results/counterfactual.json, at: [mobilenet/all/none/linear, "framing: 40% of the leaf", change], as: points }
       - { file: research/results/counterfactual.json, at: [mobilenet/all/none/linear, "background: foliage", change], as: points }
     documents: []
+
+  # Operation of the service, measured on one machine
+  - id: service-latency
+    kind: observation
+    role: descriptive
+    statement: With one client, the median latency is {0} ms, the 95% percentile {1} ms and the 99% percentile {2} ms.
+    values:
+      - { file: results/benchmark.json, at: [256 pixels, { clients: 1 }, p50_ms], as: .1f }
+      - { file: results/benchmark.json, at: [256 pixels, { clients: 1 }, p95_ms], as: .1f }
+      - { file: results/benchmark.json, at: [256 pixels, { clients: 1 }, p99_ms], as: .1f }
+    documents: []
+  - id: service-capacity
+    kind: observation
+    role: descriptive
+    statement: With 32 clients, the service answers {0} photographs of 256 by 256 pixels per second, and with 8 clients {1} of
+      12 megapixels.
+    values:
+      - { file: results/benchmark.json, at: [256 pixels, { clients: 32 }, answers_per_second], as: .0f }
+      - { file: results/benchmark.json, at: [12 megapixels, { clients: 8 }, answers_per_second], as: .0f }
+    documents: []
+  - id: service-overload
+    kind: observation
+    role: descriptive
+    statement: If requests arrive independently at 75% of the capacity, the 99% percentile of the latency is {0} ms. At twice the
+      capacity it is {1} ms, {2} requests are answered, {3} are refused, and {4} fail in another way.
+    values:
+      - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 0.75 }, p99_ms], as: .0f }
+      - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 2.0 }, p99_ms], as: ",.0f" }
+      - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 2.0 }, answered], as: count }
+      - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 2.0 }, refused_busy], as: count }
+      - { file: results/benchmark.json, at: [arrivals, { share_of_capacity: 2.0 }, other_errors], as: count }
+    documents: []
+  - id: service-memory
+    kind: observation
+    role: descriptive
+    statement: The memory of the container reaches {0} MB for the largest accepted files from 64 clients, with a limit of {1} MB.
+    values:
+      - { file: results/benchmark.json, at: [largest accepted, { clients: 64 }, container_peak_mb], as: count }
+      - { file: results/benchmark.json, at: [machine, container, memory_mb], as: count }
+    documents: [docs/performance.md]
+  - id: service-endurance
+    kind: observation
+    role: descriptive
+    statement: In {0} seconds of constant load, {1} requests are answered, {2} are refused and {3} fail in another way.
+    values:
+      - { file: results/benchmark.json, at: [endurance, seconds], as: count }
+      - { file: results/benchmark.json, at: [endurance, answered], as: count }
+      - { file: results/benchmark.json, at: [endurance, refused_busy], as: count }
+      - { file: results/benchmark.json, at: [endurance, other_errors], as: count }
+    documents: []
+  - id: service-start
+    kind: observation
+    role: descriptive
+    statement: The service is ready after a median of {0} seconds in {1} starts.
+    values:
+      - { file: results/benchmark.json, at: [start, seconds_to_healthy, 1], as: .2f }
+      - { file: results/benchmark.json, at: [start, starts], as: count }
+    documents: [docs/performance.md]
+  - id: service-end
+    kind: observation
+    role: descriptive
+    statement: After the signal to end, {0} requests in progress are lost, and after a termination without notice {1}.
+    values:
+      - { file: results/benchmark.json, at: [SIGTERM, sent_before_the_signal_and_lost], as: count }
+      - { file: results/benchmark.json, at: [SIGKILL, sent_before_the_signal_and_lost], as: count }
+    documents: [docs/performance.md]
+  - id: monitor-restart
+    kind: observation
+    role: descriptive
+    statement: The alarm follows after {0} photographs of a changed population, after {1} if the service restarts before the
+      last of them, and after {2} in the combined log.
+    values:
+      - { file: results/benchmark.json, at: [restart of the monitor, photographs_until_the_alarm], as: count }
+      - { file: results/benchmark.json, at: [restart of the monitor, photographs_with_a_restart_before_the_last_one], as: count }
+      - { file: results/benchmark.json, at: [restart of the monitor, photographs_with_the_combined_log], as: count }
+    documents: [docs/performance.md]
+  - id: cluster-faults
+    kind: observation
+    role: descriptive
+    statement: In a cluster with two replicas, {0} of the requests fail during a rolling update, {1} with a corrupted model, {2}
+      during a rollback and {3} while pods are terminated without notice.
+    values:
+      - { file: results/kubernetes.json, at: [new model, failed], as: count }
+      - { file: results/kubernetes.json, at: [damaged model, failed], as: count }
+      - { file: results/kubernetes.json, at: [rollback, failed], as: count }
+      - { file: results/kubernetes.json, at: [killed pod, failed], as: count }
+    documents: [docs/performance.md]
 
   # Simulations and plans
   - id: pooled-labels

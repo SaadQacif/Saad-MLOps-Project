@@ -1,6 +1,6 @@
 {
  "candidate": "1a72f5a7e9e7",
- "served": "0427e297e0ed",
+ "served": "f7d29e975e4d",
  "alone": {
   "baseline": {
    "promoted": false,
@@ -15,6 +15,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -24,7 +48,7 @@
     },
     {
      "check": "latency (ms)",
-     "value": 13.6,
+     "value": 12.1,
      "limit": 200,
      "passed": true
     },
@@ -49,6 +73,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -58,13 +106,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 12.9,
+     "value": 11.5,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 138,
      "limit": 1000,
      "passed": true
     }
@@ -83,6 +131,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -92,13 +164,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 75.8,
+     "value": 78.6,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 214,
+     "value": 213,
      "limit": 1000,
      "passed": true
     }
@@ -157,6 +229,30 @@
    "passed": false
   },
   {
+   "check": "selective risk, early_blight: at most 20%",
+   "value": null,
+   "photographs": 214,
+   "groups": 70,
+   "evidence": 1.0,
+   "passed": false
+  },
+  {
+   "check": "selective risk, late_blight: at most 20%",
+   "value": null,
+   "photographs": 214,
+   "groups": 70,
+   "evidence": 1.0,
+   "passed": false
+  },
+  {
+   "check": "selective risk, healthy: at most 20%",
+   "value": null,
+   "photographs": 214,
+   "groups": 70,
+   "evidence": 1.0,
+   "passed": false
+  },
+  {
    "check": "coverage: at least 50%",
    "value": 0.0,
    "photographs": 642,
@@ -166,13 +262,13 @@
   },
   {
    "check": "latency (ms)",
-   "value": 12.9,
+   "value": 11.5,
    "limit": 200,
    "passed": true
   },
   {
    "check": "memory (MB)",
-   "value": 139,
+   "value": 138,
    "limit": 1000,
    "passed": true
   }
@@ -191,6 +287,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -200,7 +320,7 @@
     },
     {
      "check": "latency (ms)",
-     "value": 13.6,
+     "value": 12.1,
      "limit": 200,
      "passed": true
     },
@@ -225,6 +345,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -234,13 +378,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 12.9,
+     "value": 11.5,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 138,
      "limit": 1000,
      "passed": true
     }
@@ -259,6 +403,30 @@
      "passed": false
     },
     {
+     "check": "selective risk, early_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, late_blight: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
+     "check": "selective risk, healthy: at most 20%",
+     "value": null,
+     "photographs": 214,
+     "groups": 70,
+     "evidence": 1.0,
+     "passed": false
+    },
+    {
      "check": "coverage: at least 50%",
      "value": 0.0,
      "photographs": 642,
@@ -268,13 +436,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 75.8,
+     "value": 78.6,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 214,
+     "value": 213,
      "limit": 1000,
      "passed": true
     }

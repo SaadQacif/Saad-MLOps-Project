@@ -346,12 +346,15 @@ def test_the_scores_of_an_answer_follow_their_definitions():
 
 
 def test_the_distances_agree_with_their_formulas():
-    """The mean cosine similarity of the five nearest rows, and the distance to the nearest class of Lee et al."""
+    """The mean cosine similarity of the five nearest rows, and the distance to the nearest class of Lee et al.
+
+    NumPy sorts short rows completely when it selects the largest values, so the training set has 600 rows.
+    """
     from sklearn.covariance import ledoit_wolf
 
     rng = np.random.default_rng(0)
-    labels = rng.integers(0, 3, 90)
-    x = rng.normal(size=(90, 6)) * np.linspace(0.5, 2, 6) + 3 * np.eye(3, 6)[labels] + 1
+    labels = rng.integers(0, 3, 600)
+    x = rng.normal(size=(600, 6)) * np.linspace(0.5, 2, 6) + 3 * np.eye(3, 6)[labels] + 1
     new = rng.normal(size=(7, 6)) + 1
     found = selective.Distances.fit(x, labels).scores(new)
     means = [x[labels == c].mean(axis=0) for c in range(3)]
@@ -360,6 +363,37 @@ def test_the_distances_agree_with_their_formulas():
         cosines = sorted(float(row @ v) / math.sqrt(float(row @ row) * float(v @ v)) for v in x)
         assert near == pytest.approx(np.mean(cosines[-5:]), rel=1e-9)
         assert far == pytest.approx(-min((row - m) @ inverse @ (row - m) for m in means), rel=1e-6)
+
+
+def test_the_number_type_of_the_input_does_not_change_a_result():
+    """Arrays of 16 bits and answers stored as 0 and 1 are converted before anything is computed."""
+    rng = np.random.default_rng(3)
+    gains = (rng.integers(-16, 17, 200) / 16).astype(np.float16)
+    assert evidence_of_gain(gains, 1.0) == evidence_of_gain(gains.astype(float), 1.0)
+    assert e_value(gains, 0.1) == e_value(gains.astype(float), 0.1)
+
+    small = rng.random(50).astype(np.float16)
+    watches = [Watch(1000) for _ in range(4)]
+    for p in small:
+        watches[0].add(p), watches[1].add(float(p))
+    watches[2].add_batch(small), watches[3].add_batch(small.astype(float))
+    assert watches[0].level == watches[1].level and watches[2].level == watches[3].level
+
+    labels, x = np.repeat([0, 1, 2], 40), rng.normal(size=(120, 5)).astype(np.float16)
+    fits = [selective.Distances.fit(v, labels).scores(v[:9]) for v in (x, x.astype(float))]
+    p = rng.dirichlet(np.ones(3), 30).astype(np.float16)
+    for found, exact in (fits, [selective.confidence(v) for v in (p, p.astype(float))]):
+        assert all(np.array_equal(found[k], exact[k]) for k in exact)
+
+    right, score, groups = rng.integers(0, 2, 300), rng.integers(0, 90, 300).astype(np.uint8), np.arange(300) // 2
+    grid, exact = [10, 50, 80], (right == 1, score.astype(float))
+    for one, two in zip(selective.risk_coverage(right, score), selective.risk_coverage(*exact), strict=True):
+        assert np.array_equal(one, two)
+    for function, rest in (
+        (selective.certified_threshold, (groups, grid, 0.6, 0.05)),
+        (selective.evidence_of_risk, (groups, 50, 0.6, 2)),
+    ):
+        assert function(right, score, *rest) == function(*exact, *rest)
 
 
 # The decision about a release ---------------------------------------------------------------------

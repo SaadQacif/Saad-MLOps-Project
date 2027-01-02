@@ -8,7 +8,7 @@ The training data are the potato subset of PlantVillage, collected by D. P. Hugh
 
 The external data are the potato subset of PlantDoc, collected by D. Singh and co-authors in 2020 from search engines. The images were labelled according to the web pages on which they appeared. They are downloaded at commit `5467f60`.
 
-The [study on domain shift](research/protocol.md) uses two further collections, which contain photographs of farms in Tanzania and all three classes. The first was published by Laizer et al. (2023) and the second by Mduma and Mtali (2025), both on Zenodo. They are used for evaluation, and the served model is not trained on them. The manifest `research/data/targets.csv` lists the 3,789 selected photographs with their classes, groups, partitions and checksums.
+The [study on domain shift](research/protocol.md) uses two further collections, which contain photographs of farms in Tanzania and all three classes. The first was published by Laizer et al. (2023) and the second by Mduma and Mtali (2025), both on Zenodo. They are used for evaluation, and the served model is not trained on them. The manifest `research/data/targets.csv` lists the 3,789 selected photographs with their classes, groups, partitions and checksums. The file `research/data/times.csv` contains the first and the last capture time of each group, which the published photographs state.
 
 ## Composition
 

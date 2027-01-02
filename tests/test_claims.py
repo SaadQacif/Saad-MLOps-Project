@@ -20,6 +20,34 @@ def test_the_stored_record_follows_from_the_results():
     assert claims.latex(STORED) == claims.NUMBERS.read_text(encoding="utf-8")
 
 
+def test_the_tables_of_the_article_follow_from_the_results(tmp_path, monkeypatch):
+    for name in ("RECORD", "NUMBERS", "TABLES"):
+        monkeypatch.setattr(claims, name, tmp_path / name)
+    claims.main()
+    made = {p.name: p.read_text(encoding="utf-8") for p in (tmp_path / "TABLES").iterdir()}
+    stored = {p.name: p.read_text(encoding="utf-8") for p in (ROOT / "paper/tables").iterdir()}
+    assert made == stored and len(made) == len(claims.ARTICLE) + 1
+
+
+def test_the_article_takes_every_result_from_the_record():
+    """Its text contains no number with decimals outside of the macros, apart from constants of the design."""
+    text = (ROOT / "paper/main.tex").read_text(encoding="utf-8")
+    body = text[text.index(r"\begin{document}") : text.index(r"\appendix")]
+    used = re.findall(r"\\(?:claim|plain)(?:\[(\d)\])?\{([\w-]+)\}", body)
+    known = {c["id"]: len(c.get("values", ())) for c in STORED["claims"]}
+    assert len(used) > 60 and all(int(n or 1) <= known[name] for n, name in used)
+    words = re.sub(r"%.*", "", re.sub(r"\\%", " percent", body))
+    words = re.sub(
+        r"\\(includegraphics|resizebox|begin\{tikzpicture\}).*?(\n\n|\\end\{tikzpicture\})", " ", words, flags=re.S
+    )
+    found = set(re.findall(r"\d+\.\d+", words)) - {"33.3", "2.0", "3.0"}  # chance, and the two licences
+    assert not found, found
+    for name in re.findall(r"\\(?:resulttable|widetable)\{(\w+)\}", body):
+        assert (ROOT / f"paper/tables/{name}.tex").exists()
+    for name in re.findall(r"\\drawn(?:\[1\])?\{(\w+)\}", body):
+        assert (ROOT / f"paper/figures/{name}.pdf").exists()
+
+
 def test_every_claim_states_its_kind_and_contains_no_number_of_its_own():
     names = [c["id"] for c in LISTED["claims"]]
     assert len(names) == len(set(names)) >= 30

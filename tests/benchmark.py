@@ -468,6 +468,56 @@ def machine():
     return found | {"commit": commit}
 
 
+# The tables of docs/performance.md ----------------------------------------------------------------
+
+
+def table(head, rows):
+    return "\n".join("| " + " | ".join(map(str, line)) + " |" for line in (head, ["---"] * len(head), *rows))
+
+
+def tables(found, cluster):
+    """The tables of docs/performance.md, which tests/test_docs.py compares with the page."""
+    sizes = [(name, row) for name in ("256 pixels", "12 megapixels", "largest accepted") for row in found[name]]
+    percentiles = ("p50_ms", "p95_ms", "p99_ms")
+    head = ["Photographs", "Clients", "Answers per second", "Median (ms)", "95% (ms)", "99% (ms)"]
+    loads = [
+        [
+            *(name, r["clients"], f"{r['answers_per_second']:.1f}", *(f"{r[k]:,.0f}" for k in percentiles)),
+            *(f"{r['answered']:,}", f"{r['refused_busy']:,}", r["other_errors"], f"{r['container_peak_mb']:,.0f}"),
+        ]
+        for name, r in sizes
+    ]
+    planned = [
+        [
+            *(f"{r['share_of_capacity']:.0%}", f"{r['sent_per_second']:.1f}", f"{r['answers_per_second']:.1f}"),
+            *(f"{r[k]:,.0f}" for k in percentiles),
+            *(f"{r['answered']:,}", f"{r['refused_busy']:,}", r["other_errors"]),
+        ]
+        for r in found["arrivals"]
+    ]
+    titles = {
+        "no change": "none",
+        "new model": "rolling update to another model",
+        "damaged model": "update to a model with one changed bit",
+        "rollback": "rollback",
+        "without Prometheus and MLflow": "Prometheus and MLflow stopped",
+        "killed pod": f"{len(cluster['killed pod']['seconds_until_replaced'])} pods terminated without notice",
+    }
+    faults = [
+        [title, r["seconds"], f"{r['answered']:,}", r["failed"], f"{r['longest_gap_seconds']:.2f}"]
+        for title, r in ((t, cluster[k]) for k, t in titles.items())
+    ]
+    return {
+        "loads": table([*head, "Answered", "Refused, 503", "Other errors", "Peak memory (MB)"], loads),
+        "arrivals": table(
+            ["Share of the capacity", "Sent per second", "Answers per second", *head[3:]]
+            + ["Answered", "Refused, 503", "Other errors"],
+            planned,
+        ),
+        "cluster": table(["Event", "Seconds", "Answered", "Failed", "Longest time without an answer (s)"], faults),
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("image", nargs="?")

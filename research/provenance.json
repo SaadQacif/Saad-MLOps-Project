@@ -1049,7 +1049,7 @@
    "id": "similar-photographs",
    "kind": "observation",
    "role": "exploratory",
-   "statement": "No two photographs in different partitions have thumbnails with a correlation of at least 85% (0 pairs), and 1 pair reaches 80%.",
+   "statement": "Among the pairs with similar perceptual hashes, 0 pairs of photographs in different partitions have thumbnails with a correlation of at least 85%, and 1 pair reaches 80%.",
    "values": [
     {
      "text": "0",
@@ -1426,6 +1426,402 @@
    "documents": []
   },
   {
+   "id": "service-latency",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "With one client, the median latency is 9.7 ms, the 95% percentile 10.3 ms and the 99% percentile 10.9 ms.",
+   "values": [
+    {
+     "text": "9.7",
+     "value": 9.7,
+     "entity": "results/benchmark.json",
+     "at": [
+      "256 pixels",
+      {
+       "clients": 1
+      },
+      "p50_ms"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "10.3",
+     "value": 10.3,
+     "entity": "results/benchmark.json",
+     "at": [
+      "256 pixels",
+      {
+       "clients": 1
+      },
+      "p95_ms"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "10.9",
+     "value": 10.9,
+     "entity": "results/benchmark.json",
+     "at": [
+      "256 pixels",
+      {
+       "clients": 1
+      },
+      "p99_ms"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "service-capacity",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "With 32 clients, the service answers 131 photographs of 256 by 256 pixels per second, and with 8 clients 25 of 12 megapixels.",
+   "values": [
+    {
+     "text": "131",
+     "value": 131.4,
+     "entity": "results/benchmark.json",
+     "at": [
+      "256 pixels",
+      {
+       "clients": 32
+      },
+      "answers_per_second"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "25",
+     "value": 25.0,
+     "entity": "results/benchmark.json",
+     "at": [
+      "12 megapixels",
+      {
+       "clients": 8
+      },
+      "answers_per_second"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "service-overload",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "If requests arrive independently at 75% of the capacity, the 99% percentile of the latency is 97 ms. At twice the capacity it is 1,034 ms, 3,350 requests are answered, 4,605 are refused, and 0 fail in another way.",
+   "values": [
+    {
+     "text": "97",
+     "value": 97.2,
+     "entity": "results/benchmark.json",
+     "at": [
+      "arrivals",
+      {
+       "share_of_capacity": 0.75
+      },
+      "p99_ms"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "1,034",
+     "value": 1034.3,
+     "entity": "results/benchmark.json",
+     "at": [
+      "arrivals",
+      {
+       "share_of_capacity": 2.0
+      },
+      "p99_ms"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "3,350",
+     "value": 3350,
+     "entity": "results/benchmark.json",
+     "at": [
+      "arrivals",
+      {
+       "share_of_capacity": 2.0
+      },
+      "answered"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "4,605",
+     "value": 4605,
+     "entity": "results/benchmark.json",
+     "at": [
+      "arrivals",
+      {
+       "share_of_capacity": 2.0
+      },
+      "refused_busy"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/benchmark.json",
+     "at": [
+      "arrivals",
+      {
+       "share_of_capacity": 2.0
+      },
+      "other_errors"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "service-memory",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The memory of the container reaches 1,053 MB for the largest accepted files from 64 clients, with a limit of 1,536 MB.",
+   "values": [
+    {
+     "text": "1,053",
+     "value": 1053,
+     "entity": "results/benchmark.json",
+     "at": [
+      "largest accepted",
+      {
+       "clients": 64
+      },
+      "container_peak_mb"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "1,536",
+     "value": 1536,
+     "entity": "results/benchmark.json",
+     "at": [
+      "machine",
+      "container",
+      "memory_mb"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": [
+    "docs/performance.md"
+   ]
+  },
+  {
+   "id": "service-endurance",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "In 900 seconds of constant load, 71,197 requests are answered, 0 are refused and 0 fail in another way.",
+   "values": [
+    {
+     "text": "900",
+     "value": 900,
+     "entity": "results/benchmark.json",
+     "at": [
+      "endurance",
+      "seconds"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "71,197",
+     "value": 71197,
+     "entity": "results/benchmark.json",
+     "at": [
+      "endurance",
+      "answered"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/benchmark.json",
+     "at": [
+      "endurance",
+      "refused_busy"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/benchmark.json",
+     "at": [
+      "endurance",
+      "other_errors"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "service-start",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The service is ready after a median of 1.19 seconds in 20 starts.",
+   "values": [
+    {
+     "text": "1.19",
+     "value": 1.19,
+     "entity": "results/benchmark.json",
+     "at": [
+      "start",
+      "seconds_to_healthy",
+      1
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "20",
+     "value": 20,
+     "entity": "results/benchmark.json",
+     "at": [
+      "start",
+      "starts"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": [
+    "docs/performance.md"
+   ]
+  },
+  {
+   "id": "service-end",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "After the signal to end, 0 requests in progress are lost, and after a termination without notice 5.",
+   "values": [
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/benchmark.json",
+     "at": [
+      "SIGTERM",
+      "sent_before_the_signal_and_lost"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "5",
+     "value": 5,
+     "entity": "results/benchmark.json",
+     "at": [
+      "SIGKILL",
+      "sent_before_the_signal_and_lost"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": [
+    "docs/performance.md"
+   ]
+  },
+  {
+   "id": "monitor-restart",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The alarm follows after 9 photographs of a changed population, after 17 if the service restarts before the last of them, and after 9 in the combined log.",
+   "values": [
+    {
+     "text": "9",
+     "value": 9,
+     "entity": "results/benchmark.json",
+     "at": [
+      "restart of the monitor",
+      "photographs_until_the_alarm"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "17",
+     "value": 17,
+     "entity": "results/benchmark.json",
+     "at": [
+      "restart of the monitor",
+      "photographs_with_a_restart_before_the_last_one"
+     ],
+     "activity": "results/benchmark.json"
+    },
+    {
+     "text": "9",
+     "value": 9,
+     "entity": "results/benchmark.json",
+     "at": [
+      "restart of the monitor",
+      "photographs_with_the_combined_log"
+     ],
+     "activity": "results/benchmark.json"
+    }
+   ],
+   "documents": [
+    "docs/performance.md"
+   ]
+  },
+  {
+   "id": "cluster-faults",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "In a cluster with two replicas, 0 of the requests fail during a rolling update, 0 with a corrupted model, 0 during a rollback and 0 while pods are terminated without notice.",
+   "values": [
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/kubernetes.json",
+     "at": [
+      "new model",
+      "failed"
+     ],
+     "activity": "results/kubernetes.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/kubernetes.json",
+     "at": [
+      "damaged model",
+      "failed"
+     ],
+     "activity": "results/kubernetes.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/kubernetes.json",
+     "at": [
+      "rollback",
+      "failed"
+     ],
+     "activity": "results/kubernetes.json"
+    },
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "results/kubernetes.json",
+     "at": [
+      "killed pod",
+      "failed"
+     ],
+     "activity": "results/kubernetes.json"
+    }
+   ],
+   "documents": [
+    "docs/performance.md"
+   ]
+  },
+  {
    "id": "pooled-labels",
    "kind": "simulation",
    "role": "design",
@@ -1627,7 +2023,7 @@
    "sha256": "5888f18f4308aa8e775f5ed6cadbafc10756cb4710afbf3e50406d4a9cdb8837"
   },
   "research/results/deployment.json": {
-   "sha256": "feb5abae443d00cf36838c8ccf45a5dd2c6b1612b4a6d39a3d22f574e88b34c3"
+   "sha256": "1e1b6d4cf5d6d695fc70047c1f21a490df080f66a63bba149897a44e02bb5d8b"
   },
   "research/results/examples.json": {
    "sha256": "5420e8aa6cd8e53f7be1ebcb2afa3882acbd8211f4cbaeb33531b4b134096718"
@@ -1645,7 +2041,7 @@
    "sha256": "59ac70f20ae8fc79d54e1d9cee39c66f9d880844f619795de2df3f00edd3b906"
   },
   "research/results/networks.json": {
-   "sha256": "e91345acaaade876cc9cda2f8de6c5ba8b6b6ecbfedaa0183da8247bd72273f0"
+   "sha256": "b5058786a23f48e73c0011ebdf7ccfe042ccb27ef6bbb4ae7255750fdb81e9ce"
   },
   "research/results/novelty.json": {
    "sha256": "683f10eb5dd6f316844a01427eb3dc6eba0f272ddb6709a4e9d4217297f3c5b1"
@@ -1665,8 +2061,14 @@
   "research/results/source.json": {
    "sha256": "9b3c6f62575aca81b3acf65ceb670f311f031e0ce8920fd795b02897a1376309"
   },
+  "results/benchmark.json": {
+   "sha256": "7a4587f2044fcf829010530420b89850deb436b89f2656dea195ac0ac28bc64e"
+  },
   "results/evaluation.json": {
    "sha256": "e8694e346a801a1a936b6b2193f1e73dcc620bffbbf5e0e37ae8c9c715a6bb6c"
+  },
+  "results/kubernetes.json": {
+   "sha256": "afcd25ff8e89071c536b5d96c1a77d54854d87a5ed9342f24ac02e4bfb720fd3"
   },
   "results/release.json": {
    "sha256": "b10349d500fe030f6e590a2446e99ff78ed645457273b983fba5f7cff45c5a9d"
@@ -2314,16 +2716,20 @@
     "research/results/occlusion.json",
     "research/results/networks.json"
    ]
+  },
+  "results/benchmark.json": {
+   "command": "python tests/benchmark.py IMAGE",
+   "workflow": ".github/workflows/measure.yml"
+  },
+  "results/kubernetes.json": {
+   "command": "python tests/check_kubernetes.py MODEL",
+   "workflow": ".github/workflows/test.yml"
   }
  },
  "executions": [
   {
-   "record": "research/comparison_with_version_1.4.json",
-   "purpose": "generated the results of version 1.5 of the protocol"
-  },
-  {
-   "record": "research/reproduction.json",
-   "purpose": "repeated the study and compared every number"
+   "record": "research/comparison_with_version_1.5.json",
+   "purpose": "generated the results of version 1.6 of the protocol"
   },
   {
    "workflow": ".github/workflows/test.yml",

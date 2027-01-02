@@ -507,6 +507,20 @@ def cost(r):
     return table(head, rows)
 
 
+def execution(r):
+    """The machines, times and memory of the execution that generated the committed results."""
+    fits = ("Features of all images (min)", "Fits of all methods (min)", "Peak memory (MB)")
+    head = ["Network", "Processor", *fits, "Largest difference between ONNX and PyTorch"]
+    rows = []
+    for n in NETWORKS:
+        network = r["networks"][n]
+        f = network["features"]
+        processor = f"{f['machine']['processor']}, {f['machine']['cores']} cores"
+        minutes = [round(s / 60) for s in (f["seconds"], sum(network["seconds"].values()))]
+        rows.append([TITLES[n], processor, *minutes, f"{f['peak_memory_mb']:,}", f"{f['difference_from_torch']:.1e}"])
+    return table(head, rows)
+
+
 # The kinds of tests/compare_study.py in the words of the report
 QUANTITIES = {
     "probability": "probability of a class for one photograph",
@@ -524,11 +538,11 @@ QUANTITIES = {
 }
 
 
-def reproduction(*records):
-    """The limits and the largest differences of the comparisons that tests/compare_study.py recorded."""
+def reproduction(compared):
+    """The limits and the largest differences of the comparisons that tests/compare_study.py recorded, by name."""
     rows, limits = [], {"count of predictions": "1, or 0.2% of the number", "quantity without a fixed scale": "2%"}
     for kind, words in QUANTITIES.items():
-        found = [record["differences"][kind] for record in records]
+        found = [record["differences"][kind] for record in compared.values()]
         limit, shown = found[0]["limit"], [f"{f['largest']:.2g}" for f in found]
         if not limit:
             shown = ["different" if f["largest"] else "identical" for f in found]
@@ -536,14 +550,14 @@ def reproduction(*records):
             shown = [f"{2 * f['largest'] / f['limit']:.2g}%" for f in found]
         most = limits.get(kind, f"{limit:.2g}" if limit else "identical")
         rows.append([words, f"{found[0]['comparisons']:,}", most, *shown])
-    return table(["Quantity", "Comparisons", "Limit", "Version 1.4", "Second execution"], rows)
+    return table(["Quantity", "Comparisons", "Limit", *compared], rows)
 
 
 def everything(r):
     accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
     thresholds = (recall_by_day, units, left_out, selective, certified, certificates, sums, risk_by_class, pauses)
     reliability = (rejections, weights, policies, calibration, overlap, novelty, neighbours)
-    others = (parts, references, equal_shares, acquisition, exchanged, occlusion, promotion, cost, service)
+    others = (parts, references, equal_shares, acquisition, exchanged, occlusion, promotion, cost, service, execution)
     made = {f.__name__: f(r) for f in (*accuracies, *thresholds, *reliability, *others)}
     return made | {f"confusion {n}": confusion(r, n) for n in COLLECTIONS}
 
