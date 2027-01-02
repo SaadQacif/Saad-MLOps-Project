@@ -61,6 +61,8 @@ def test_app_gives_no_answer_for_an_unfamiliar_photograph(app):
     assert not app.exception
     assert app.metric[0].value == "No diagnosis"
     assert len(app.warning) == 1
+    assert not app.table and not app.expander
+    assert not any(name in str(app.main) for name in ("Early blight", "Late blight", "Healthy"))
 
 
 def test_app_repeats_why_the_service_refused(app):
@@ -71,7 +73,7 @@ def test_app_repeats_why_the_service_refused(app):
 
 
 def test_client_explains_every_failure(service, monkeypatch):
-    assert ask(noise())["familiar"] is False
+    assert ask(noise())["withheld"] == "unfamiliar"
     with pytest.raises(NoAnswer, match="access token"):
         ask(noise(), token="wrong")
     with pytest.raises(NoAnswer, match="could not answer"):

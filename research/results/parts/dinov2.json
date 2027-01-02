@@ -3,11 +3,11 @@
   "features": "dinov2-a5d4288c17d8",
   "outputs": 384,
   "images": 34139,
-  "seconds": 2446,
-  "seconds_for_the_export": 19,
+  "seconds": 2467,
+  "seconds_for_the_export": 17,
   "difference_from_torch": 1.3649463653564453e-05,
   "file_mb": 82.6,
-  "peak_memory_mb": 3339,
+  "peak_memory_mb": 3373,
   "machine": {
    "processor": "AMD EPYC 9V74 80-Core Processor",
    "cores": 4,
@@ -22,25 +22,25 @@
     "timm": "1.0.32",
     "torch": "2.16.0"
    },
-   "commit": "7d192c10e25aa838e36d8b6191f7c56fb3f6a53d"
+   "commit": "c1dabd930b15c7e9b47310d96f0303132caaff08"
   },
   "one image on one thread": {
-   "latency_ms": 123.9,
-   "latency_ms_95": 125.9,
-   "memory_mb": 217
+   "latency_ms": 125.5,
+   "latency_ms_95": 127.0,
+   "memory_mb": 216
   }
  },
  "seconds": {
-  "dinov2/original/none/linear": 2.5,
-  "dinov2/photometric/none/linear": 0.9,
-  "dinov2/background/none/linear": 1.5,
-  "dinov2/all/none/linear": 2.3,
-  "dinov2/all/mean/linear": 2.7,
-  "dinov2/all/diagonal/linear": 2.6,
-  "dinov2/all/coral/linear": 2.7,
-  "dinov2/all/transport/linear": 2.8,
-  "dinov2/all/none/svm": 4.1,
-  "dinov2/all/coral/svm": 9.2
+  "dinov2/original/none/linear": 3.1,
+  "dinov2/photometric/none/linear": 1.3,
+  "dinov2/background/none/linear": 2.1,
+  "dinov2/all/none/linear": 3.6,
+  "dinov2/all/mean/linear": 3.6,
+  "dinov2/all/diagonal/linear": 3.6,
+  "dinov2/all/coral/linear": 3.9,
+  "dinov2/all/transport/linear": 3.9,
+  "dinov2/all/none/svm": 5.5,
+  "dinov2/all/coral/svm": 12.3
  },
  "distances": {
   "none": {

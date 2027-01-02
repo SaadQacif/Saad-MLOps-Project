@@ -1,0 +1,3 @@
+# The persons who may sign decisions about the field, in the format `allowed_signers` of OpenSSH, one per line:
+# name namespaces="potato-leaf-registry" ssh-ed25519 AAAA...
+# docs/security.md describes the procedure. No person is listed, so no decision about the field can be recorded.

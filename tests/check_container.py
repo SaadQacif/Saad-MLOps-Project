@@ -35,12 +35,17 @@ def largest_difference(expected, probabilities):
     return np.abs(np.array([[p[c] for c in CLASSES] for p in probabilities]) - expected).max()
 
 
+given = np.array([a["answered"] for a in answers])
+assert given.sum() >= 55, f"Only {given.sum()} of {len(rows)} photographs received a diagnosis."
+withheld = [a for a in answers if not a["answered"]]
+assert all(a["label"] is a["probabilities"] is a["others"] is None for a in withheld), "A withheld output was sent."
+embeddings, answers = embeddings[given], [a for a in answers if a["answered"]]
 difference = largest_difference(predictor.classifier.probabilities(embeddings), [a["probabilities"] for a in answers])
 assert difference < 1e-3, f"Probabilities differ by up to {difference:.2g}."
 for kind, model in predictor.others.items():
     found = largest_difference(model.probabilities(embeddings), [a["others"][kind] for a in answers])
     assert found < 0.03, f"Probabilities of {kind} differ by up to {found:.2g}."
-print(f"{len(rows)} served answers agree with the evaluated model (largest difference {difference:.1e})")
+print(f"{len(answers)} served answers agree with the evaluated model (largest difference {difference:.1e})")
 
 if "--app" in sys.argv:
     compose = ["docker", "compose", "exec", "-T"]

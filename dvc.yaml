@@ -108,6 +108,7 @@ stages:
       - src/potato_leaf/recipes.py
       - src/potato_leaf/release.py
       - src/potato_leaf/scope.py
+      - src/potato_leaf/signature.py
       - src/potato_leaf/versions.py
       - data/manifest.csv
       - artifacts/embeddings.npz
@@ -134,6 +135,7 @@ stages:
       - src/potato_leaf/recipes.py
       - src/potato_leaf/release.py
       - src/potato_leaf/scope.py
+      - src/potato_leaf/signature.py
       - src/potato_leaf/simulate.py
       - src/potato_leaf/versions.py
       - data/manifest.csv

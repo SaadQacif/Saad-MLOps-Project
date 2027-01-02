@@ -8,6 +8,7 @@ import compare_study
 import numpy as np
 import pytest
 
+from potato_leaf.bets import evidence_of_gain
 from potato_leaf.config import ROOT
 from potato_leaf.shift import summarise, tables
 from potato_leaf.shift.collect import targets
@@ -51,6 +52,36 @@ def test_the_report_quotes_the_tables(results):
     report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
     for name, text in tables.everything(results).items():
         assert text in report, f"The report does not hold the current table `{name}`."
+
+
+def test_the_report_quotes_the_comparison_of_two_executions():
+    report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
+    files = ("comparison_with_version_1.4.json", "reproduction.json")
+    records = [json.loads((ROOT / "research" / file).read_text(encoding="utf-8")) for file in files]
+    for record in records:
+        assert record["excessive"] == 0
+        assert set(record["differences"]) == {*tables.QUANTITIES, "text array"}
+        assert all(kind["largest"] <= kind["limit"] for kind in record["differences"].values())
+        assert f"/actions/runs/{record['run']})" in report and f"`{record['commit'][:12]}`" in report
+    assert tables.reproduction(*records) in report
+
+
+def test_the_report_quotes_the_measured_times(results):
+    """The sentences of Section 8.8 round the values of its table."""
+    report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
+    cost = {role: bundle["cost"] for role, bundle in results["deployment"]["bundles"].items()}
+    served, large = cost["baseline"], cost["chosen on PlantVillage"]
+    parts = served["parts_ms"]
+    rest = parts["served classifier"] + parts["other classifiers"] + parts["novelty test"]
+    for sentence in (
+        f"the median time of an answer is {served['latency_ms']:.0f} ms",
+        f"require {parts['decoding'] + parts['preparation']:.0f} ms of it and the network {parts['network']:.0f} ms",
+        f"the novelty test together require {rest:.0f} ms",
+        f"For DINOv2 the median time is {large['latency_ms']:.0f} ms, of which the network requires "
+        f"{large['parts_ms']['network']:.0f} ms",
+        f"The processor of this measurement is an {served['machine']['processor']}.",
+    ):
+        assert sentence in report, sentence
 
 
 def test_the_protocol_describes_the_manifest():
@@ -153,6 +184,46 @@ def test_the_other_documents_quote_the_study(results):
 
 
 @STUDIED
+def test_the_documents_quote_the_analysis_by_day(results):
+    """The sentences about days in the report, the README, the model card and the theory."""
+    found, served = results["days"], results["focus"]["baseline"]
+    percent, entry = tables.percent, found["methods"][served]
+    report, readme, card, theory, criteria = (
+        (ROOT / name).read_text(encoding="utf-8")
+        for name in ("docs/research/report.md", "README.md", "docs/model_card.md", "docs/research/theory.md")
+        + ("docs/research/promotion.md",)
+    )
+    late = [v["value"] for v in entry["by class and day"]["1"].values()]
+    assert f"late blight is {percent(min(late))}% on one day and {percent(max(late))}% on another" in readme
+    assert f"{percent(min(late))}% of the photographs of 27 January and in {percent(max(late))}%" in report
+    assert f"by up to {100 * (max(late) - min(late)):.0f} percentage points" in report
+    units = entry["days as units"]
+    assert all(f"{percent(units['low'])}% to {percent(units['high'])}%" in text for text in (readme, card))
+    ratios = [[v["ratio of the standard errors"] for v in found[k].values()] for k in ("methods", "comparisons")]
+    assert f"larger by a factor between {min(ratios[0]):.1f} and {max(ratios[0]):.1f}" in report
+    assert f"the factor lies between {min(ratios[1]):.1f} and {max(ratios[1]):.1f}" in report
+    assert max(v["homogeneity of the days"] for v in found["methods"].values()) <= 0.002
+    exchanged = [
+        found["comparisons"][k]["exchange of days"]["p"] for k in ("H3 covariance alignment", "H1 representation")
+    ]
+    assert f"with a p-value of {exchanged[0]:.3f}. The inferiority" in report
+    assert f"in this test, with a p-value of {exchanged[1]:.3f}." in report
+    final = found["methods"][results["focus"]["final"]]["without each day"]
+    gains = [100 * (final[day] - value) for day, value in entry["without each day"].items()]
+    assert f"lies between {min(gains):+.1f} and {max(gains):+.1f} points whichever day is removed" in report
+    needed, smallest = found["days needed"], found["smallest limit"]
+    assert "at least {}, {} or {} days without".format(*needed.values()) in theory
+    assert (
+        "{:.0f}% for three days, {:.0f}% for six and {:.0f}% for nine".format(*(100 * v for v in smallest.values()))
+        in theory
+    )
+    assert f"at least {needed['0.1']} days without a single error" in criteria
+    for limit, groups in ((0.05, "132"), (0.1, "64"), (0.2, "30")):
+        enough = [evidence_of_gain(np.full(int(groups) - k, 3 * limit / 5), 1 - limit) >= 20 for k in (0, 1)]
+        assert enough == [True, False] and groups in theory
+
+
+@STUDIED
 def test_the_baseline_and_the_study_describe_the_same_model(results):
     """The study computes the features and the classifier again, and both agree with the results of the pipeline."""
     evaluation = json.loads((ROOT / "results/evaluation.json").read_text(encoding="utf-8"))
@@ -162,28 +233,134 @@ def test_the_baseline_and_the_study_describe_the_same_model(results):
     assert rejected == pytest.approx(evaluation["monitor"]["flagged"]["field"], abs=0.02)
 
 
-@STUDIED
-def test_a_complete_run_is_compared_with_the_stored_results(tmp_path, monkeypatch, capsys):
-    """The script of the workflow `Research` accepts equal results and refuses changed answers and conclusions."""
-    shutil.copytree(compare_study.RESULTS, tmp_path / "results")
+@pytest.fixture
+def rerun(tmp_path, monkeypatch):
+    """A copy of the results that stands for a complete run, which the script compares with the stored ones."""
     stored = compare_study.RESULTS
+    shutil.copytree(stored, tmp_path / "results")
     monkeypatch.setattr(compare_study, "committed", lambda name: (stored / name).read_bytes())
     monkeypatch.setattr(compare_study, "RESULTS", tmp_path / "results")
-    compare_study.main()
-    assert "All conclusions agree" in capsys.readouterr().out
-    path = tmp_path / "results/promotion.json"
+    return tmp_path / "results"
+
+
+@STUDIED
+def test_a_complete_run_is_compared_with_the_stored_results(rerun, capsys, tmp_path):
+    """The script of the workflow `Research` accepts equal results and refuses changed answers and conclusions."""
+    compare_study.main(tmp_path / "record.json")
+    assert "all conclusions are the same" in capsys.readouterr().out
+    record = json.loads((tmp_path / "record.json").read_text(encoding="utf-8"))["differences"]
+    assert all(kind["largest"] == 0 for kind in record.values())
+    path = rerun / "promotion.json"
     content = path.read_text(encoding="utf-8")
     changed = json.loads(content)
     changed["checks"][0]["passed"] = not changed["checks"][0]["passed"]
     path.write_text(json.dumps(changed), encoding="utf-8")
-    with pytest.raises(SystemExit, match="Another conclusion, external criteria"):
+    with pytest.raises(SystemExit, match="promotion/checks/0/passed"):
         compare_study.main()
     path.write_text(content, encoding="utf-8")
-    path = tmp_path / "results/parts/resnet50.npz"
-    with np.load(path) as arrays:
-        content = dict(arrays)
     name = "resnet50/original/none/linear/target"
-    content[name] = np.roll(content[name], 1, axis=1)
-    np.savez(path, **content)
+    rewrite(rerun / "parts/resnet50.npz", name, lambda p: np.roll(p, 1, axis=1))
     with pytest.raises(SystemExit, match=f"{name}: .* have another class"):
         compare_study.main()
+
+
+def rewrite(path, name, change):
+    with np.load(path) as file:
+        content = dict(file)
+    content[name] = change(content[name]).astype(content[name].dtype)
+    np.savez(path, **content)
+
+
+@STUDIED
+@pytest.mark.parametrize("network", ["mobilenet", "resnet50", "dinov2"])
+def test_altered_confidence_is_found_although_every_class_stays_the_same(rerun, network):
+    """Probabilities that are moved towards equal ones keep their order, so neither a class nor an accuracy changes."""
+    name = f"{network}/all/none/linear/target"
+    with np.load(rerun / f"parts/{network}.npz") as file:
+        before = file[name].astype(float)
+    for weight in (0.99, 0.02):
+        rewrite(rerun / f"parts/{network}.npz", name, lambda p, w=weight: (1 - w) * p + w / 3)
+        with np.load(rerun / f"parts/{network}.npz") as file:
+            after = file[name].astype(float)
+        assert np.array_equal(before.argmax(axis=1), after.argmax(axis=1))
+        with pytest.raises(SystemExit, match=f"{name}: probability, ") as raised:
+            compare_study.main()
+        assert "have another class" not in str(raised.value)
+        shutil.copyfile(summarise.RESULTS / f"parts/{network}.npz", rerun / f"parts/{network}.npz")
+
+
+def test_a_p_value_of_the_novelty_test_may_change_by_one_rank_and_not_by_five():
+    """It is a rank among the calibration scores, so rounding of two nearly equal scores moves it by a whole step."""
+    p = np.array([1, 88, 216]) / 216
+    for name, key in (("reference/resnet50.npz", "plantvillage/source"), ("parts/resnet50.npz", "scores/a/novelty_p")):
+        for ranks, excessive in ((1, False), (5, True)):
+            (found,) = compare_study.array_differences(name, {key: p}, {key: p + np.array([0, ranks / 216, 0])})
+            assert (found.kind, found.excessive) == ("p-value of the novelty test", excessive)
+
+
+@STUDIED
+def test_altered_confidence_of_an_evaluated_bundle_is_found(rerun):
+    bundles = json.loads((rerun / "deployment.json").read_text(encoding="utf-8"))["bundles"]
+    for role, bundle in bundles.items():
+        path = rerun / f"evidence/{bundle['evidence']}.npz"
+        content = path.read_bytes()
+        rewrite(path, "probabilities", lambda p: 0.9 * p + 0.1 / 3)
+        with pytest.raises(SystemExit, match=f"evidence of the method {role}: probabilities: probability"):
+            compare_study.main()
+        path.write_bytes(content)
+
+
+def places(value, path=()):
+    """Every value of a result file with the containers that lead to it."""
+    for key, member in value.items() if isinstance(value, dict) else enumerate(value):
+        if isinstance(member, dict | list):
+            yield from places(member, (*path, key))
+        else:
+            yield (*path, key), value, key, member
+
+
+@STUDIED
+@pytest.mark.parametrize("name", [n for n in compare_study.stored_files() if n.endswith(".json")])
+def test_a_change_of_any_stored_number_or_text_is_found(name):
+    """For every kind of entry of every result file, one entry is moved beyond its limit, and another within it."""
+    stored = json.loads((summarise.RESULTS / name).read_text(encoding="utf-8"))
+    path, seen = (name.removesuffix(".json"),), set()
+    compared = {d.where: d for d in compare_study.differences(stored, stored, path)}
+    assert compared and not any(d.excessive for d in compared.values())
+    rng = np.random.default_rng(0)
+    entries = list(places(stored))
+    for i in rng.permutation(len(entries)):
+        keys, holder, key, member = entries[i]
+        where = "/".join(map(str, (*path, *keys)))
+        about = compared.get(where), tuple(k for k in keys if isinstance(k, str))[-1:]
+        if about[0] is None or (about[0].kind, about[1]) in seen:
+            continue  # a description of the machine, or an entry like one that was tested
+        seen.add((about[0].kind, about[1]))
+        limit = about[0].limit
+        if isinstance(member, bool | str | None):
+            changes = [(None if member is not None else "x", True)]
+        else:
+            changes = [(member + 1.01 * limit + 1e-9, True), (member - 1.01 * limit - 1e-9, True)]
+            changes += [(member + 0.99 * limit, False)] if limit else []
+        for value, excessive in changes:
+            holder[key] = value
+            again = json.loads(json.dumps(stored))
+            holder[key] = member
+            original = json.loads((summarise.RESULTS / name).read_text(encoding="utf-8"))
+            found = [d.where for d in compare_study.differences(original, again, path) if d.excessive]
+            assert found == ([where] if excessive else []), (where, member, value)
+
+
+@STUDIED
+def test_a_missing_value_or_array_is_found(rerun):
+    matrix = json.loads((rerun / "matrix.json").read_text(encoding="utf-8"))
+    del matrix["mobilenet/all/none/linear"]["test"]["brier"]
+    (rerun / "matrix.json").write_text(json.dumps(matrix), encoding="utf-8")
+    with np.load(rerun / "parts/dinov2.npz") as file:
+        content = dict(file)
+    del content["dinov2/all/none/linear/plantdoc"]
+    np.savez(rerun / "parts/dinov2.npz", **content)
+    with pytest.raises(SystemExit) as raised:
+        compare_study.main()
+    assert "linear/test/brier: missing value" in str(raised.value)
+    assert "parts/dinov2.npz: missing array" in str(raised.value)

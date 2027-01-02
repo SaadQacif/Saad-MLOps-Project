@@ -108,9 +108,12 @@ def test_repeated_proposals_need_more_evidence_and_never_spend_more_than_alpha()
     needed = [evidence_needed(RULES, k) for k in range(1, 2001)]
     assert needed[0] == 2 / RULES["alpha"]
     assert np.all(np.diff(needed) > 0)
-    assert sum(1 / n for n in needed) < RULES["alpha"]
+    # the k-th proposal can be compared with each of the k - 1 models before it
+    assert sum(max(1, k - 1) / n for k, n in enumerate(needed, 1)) < RULES["alpha"]
     assert decide(evidence(0.985), evidence(0.965), RULES, 2).release
     assert not decide(evidence(0.985), evidence(0.965), RULES, 10**6).release
+    # with 38 healthy leaves, a third proposal cannot prove a loss of less than 15 points, whatever its scores
+    assert decide(evidence(1.0), evidence(0.965), RULES, 3).failed == ["recall, healthy: loses less than 15%"]
 
 
 def test_evidence_survives_a_round_trip(tmp_path):
@@ -154,7 +157,7 @@ def test_release_reject_and_rollback(registry, tmp_path):
     assert registry.propose(first, evidence(0.965), RULES).release
     assert not registry.propose(second, evidence(0.965), RULES).release
     assert registry.state().served == version(first)
-    assert registry.propose(third, evidence(0.985), RULES).release
+    assert registry.propose(third, evidence(0.985), RULES | {"loss": RULES["loss"] | {"recall, healthy": 0.3}}).release
     assert (tmp_path / ".env").read_text() == f"MODEL={version(third)}\nSCOPE=laboratory\n"
     assert registry.rollback("complaints from users") == version(first)
     assert (tmp_path / ".env").read_text() == f"MODEL={version(first)}\nSCOPE=laboratory\n"

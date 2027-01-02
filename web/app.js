@@ -161,18 +161,20 @@ async function handle(work) {
     $("label").textContent = "No prediction";
     $("advice").textContent = error.message;
     $("ring").toggleAttribute("hidden", true);
-    $("reveal").hidden = true;
   }
   busy = false;
   delete document.body.dataset.busy;
 }
+
+/** The answer as the service gives it: without a diagnosis it names no class and no probability of any classifier. */
+const shown = (result) => (result.familiar ? result : { ...result, label: null, probabilities: null, others: null });
 
 const best = (p) => predictor.classes.reduce((a, b) => (p[b] > p[a] ? b : a));
 
 function showAnswer(result, milliseconds) {
   const { false_alarm, results, classifier, others } = predictor.info;
   const { label, probabilities, familiar, familiarity } = result;
-  $("answer").dataset.answer = JSON.stringify(result);
+  $("answer").dataset.answer = JSON.stringify(shown(result));
   $("answer").dataset.kind = familiar ? label : "unknown";
   $("known").replaceChildren(icon(familiar ? "check" : "alert"), familiar ? "In distribution" : "Out of distribution");
   $("label").textContent = familiar ? NAMES[label] : "No diagnosis";
@@ -180,34 +182,33 @@ function showAnswer(result, milliseconds) {
     ? "The image is consistent with the training distribution."
     : `The image is out of distribution. The accuracy on web images is only ${percent(results.classifiers[classifier].web.value, 0)}.`;
   $("ring").toggleAttribute("hidden", !familiar);
-  $("reveal").hidden = familiar;
-  $("diagnose").classList.toggle("hush", !familiar);
+  $("explain").disabled = !familiar; // without a diagnosis there is nothing to explain
   const [, arc, text] = $("ring").children;
-  arc.style.strokeDasharray = `${100 * probabilities[label]} 100`;
-  text.textContent = percent(probabilities[label], 0);
+  arc.style.strokeDasharray = `${familiar ? 100 * probabilities[label] : 0} 100`;
+  text.textContent = familiar ? percent(probabilities[label], 0) : "";
 
   if (!$("bars").children.length)
     $("bars").append(...predictor.classes.map((name) => make("div", { class: "bar", "data-kind": name }, NAMES[name], make("i"), make("b"))));
   predictor.classes.forEach((name, i) => {
     const row = $("bars").children[i];
-    row.style.setProperty("--share", percent(probabilities[name]));
-    row.lastChild.textContent = percent(probabilities[name]);
+    row.style.setProperty("--share", familiar ? percent(probabilities[name]) : "0%");
+    row.lastChild.textContent = familiar ? percent(probabilities[name]) : "withheld";
   });
   $("time").textContent = `in ${Math.round(milliseconds)} ms on your device`;
   $("facts").textContent = `p = ${familiarity.toPrecision(2)}, rejected below ${false_alarm}`;
   $("meter").style.setProperty("--place", `${(100 * (Math.log10(familiarity) + 3)) / 3}%`);
 
+  if (!familiar) {
+    $("votes").replaceChildren(make("li", {}, "No output is displayed for an image without a diagnosis."));
+    showGaps("No diagnosis", "the image is out of distribution");
+    return;
+  }
   const votes = [[classifier, probabilities], ...others.map((kind) => [kind, result.others[kind]])];
   $("votes").replaceChildren(...votes.map(([kind, p]) =>
     make("li", { "data-kind": best(p) }, make("span", {}, CLASSIFIERS[kind]), make("span", {}, percent(p[best(p)], 0)), make("b", {}, NAMES[best(p)]))));
   const agree = votes.filter(([, p]) => best(p) === label).length;
   showGaps(`${agree} of ${votes.length}`, "classifiers agree");
 }
-
-$("reveal").addEventListener("click", () => {
-  $("reveal").hidden = true;
-  $("diagnose").classList.remove("hush");
-});
 
 function showExamples() {
   const place = { laboratory: 0, background: 0 };
@@ -276,7 +277,7 @@ async function showParts() {
 }
 $("explain").addEventListener("click", () => {
   if (!busy && !$("heat").hidden) hideParts();
-  else if (current) handle(showParts);
+  else if (current?.result.familiar) handle(showParts);
 });
 
 // Comparison ------------------------------------------------------------------------------------

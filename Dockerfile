@@ -8,7 +8,7 @@ FROM ${PYTHON} AS build
 WORKDIR /srv
 ENV UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never UV_NO_CACHE=1
 RUN pip install --no-cache-dir uv==0.11.32
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
 COPY src ./src
 
 # uv installs the exact files named in uv.lock and compares their checksums
@@ -26,7 +26,8 @@ WORKDIR /srv
 ENV PATH=/srv/.venv/bin:$PATH PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 POTATO_LEAF_ROOT=/srv
 # one thread per matrix product; the requests themselves run in parallel
 ENV OPENBLAS_NUM_THREADS=1
-LABEL org.opencontainers.image.source=https://github.com/SaadQacif/Saad-MLOps-Project
+LABEL org.opencontainers.image.source=https://github.com/SaadQacif/Saad-MLOps-Project \
+      org.opencontainers.image.licenses=Apache-2.0
 RUN useradd --uid 10001 --no-create-home leaf && mkdir log data && chown leaf log data
 COPY params.yaml ./
 USER 10001
@@ -49,6 +50,8 @@ CMD ["streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0
      "--browser.gatherUsageStats=false"]
 
 FROM base AS api
+# the code and the model that this image holds
+LABEL org.opencontainers.image.licenses="Apache-2.0 AND CC-BY-SA-3.0"
 COPY --from=build-api /srv/.venv ./.venv
 ENV POTATO_LEAF_LOG=/srv/log/predictions.jsonl POTATO_LEAF_ADMIN_PORT=9000
 # the C library gives blocks above 1 MB back at once; otherwise each thread keeps the memory of its largest photograph
@@ -56,7 +59,8 @@ ENV MALLOC_MMAP_THRESHOLD_=1048576
 EXPOSE 8000 9000
 HEALTHCHECK CMD ["python", "-c", "import urllib.request as u; u.urlopen('http://localhost:9000/health')"]
 # one process with threads, so that /metrics counts every request and the monitor sees every photograph
-CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=16", "--worker-tmp-dir=/dev/shm", "--no-control-socket", \
+CMD ["gunicorn", "--bind=0.0.0.0:8000", "--workers=1", "--threads=16", "--worker-class=potato_leaf.server.Worker", \
+     "--worker-tmp-dir=/dev/shm", "--no-control-socket", \
      "potato_leaf.api:create_app()"]
 ARG MODEL
 # the service compares this name with the model it finds and does not start with another one

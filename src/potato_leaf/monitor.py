@@ -1,9 +1,11 @@
-"""Checks a log of served predictions, and their accuracy once true labels arrive.
+"""Checks a log of served predictions, and the accuracy of the diagnoses once true labels arrive.
 
-    python -m potato_leaf.monitor --log predictions.jsonl [--labels labels.csv]
+    python -m potato_leaf.monitor --log predictions.jsonl [--labels labels.csv] [--pause SECONDS]
 
 The service itself follows every prediction with `bets.Watch` and reports it in /metrics. This
-command repeats the check on a stored log. `labels.csv` has the columns id and label.
+command repeats the check on a stored log. `labels.csv` has the columns id and label. With `--pause`,
+photographs that follow each other within this time count as one observation, since they may show the
+same plant.
 
 Exit codes: 0 no change found, 1 a change was found, 2 the log or the labels cannot be used, 3 too
 few predictions to say anything.
@@ -14,6 +16,7 @@ import csv
 import json
 import sys
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 
 from . import CLASSES
@@ -39,7 +42,7 @@ def is_record(record):
         and record.get("label") in CLASSES
         and share(record.get("familiarity"))
         and share(record.get("familiarity_bound"))
-        and isinstance(record.get("familiar"), bool)
+        and all(isinstance(record.get(name), bool) for name in ("familiar", "answered"))
     )
 
 
@@ -61,40 +64,68 @@ def read_log(path):
     return list(records.values())
 
 
-def check_photographs(records, settings):
+def batches(records, pause):
+    """The records in groups whose members arrived within `pause` seconds of the one before, or one by one."""
+    try:
+        times = [datetime.fromisoformat(r["time"]).timestamp() for r in records] if pause is not None else []
+    except (KeyError, TypeError, ValueError) as error:
+        raise Unusable(f"The log does not state when each photograph arrived: {error!r}") from error
+    found = []
+    for i, record in enumerate(records):
+        if pause is not None and i and 0 <= times[i] - times[i - 1] <= pause:
+            found[-1].append(record)
+        else:
+            found.append([record])
+    return found
+
+
+def check_photographs(records, settings, pause=None):
     """Has the kind of photograph changed since the latest model was put into service?"""
     records = [r for r in records if r["model"] == records[-1]["model"]] if records else []
-    watch = Watch(settings["mean_run"])
-    alarms = [number for number, r in enumerate(records, 1) if watch.add(r["familiarity_bound"])[0]]
-    quiet = "no change found" if len(records) >= settings["fewest"] else "too few predictions"
+    watch, seen, alarms, groups = Watch(settings["mean_run"]), 0, [], batches(records, pause)
+    for batch in groups:
+        seen += len(batch)
+        if watch.add_batch([r["familiarity_bound"] for r in batch])[0]:
+            alarms.append(seen)
+    quiet = "no change found" if len(groups) >= settings["fewest"] else "too few predictions"
     return {
         "status": "changed" if alarms else quiet,
         "model": records[-1]["model"] if records else None,
         "predictions": len(records),
+        "observations": len(groups),
         "alarms": len(alarms),
         "first_alarm_after": alarms[0] if alarms else None,
         "unfamiliar": sum(not r["familiar"] for r in records),
-        "answers": dict(Counter(r["label"] for r in records)),
+        "withheld": sum(not r["answered"] for r in records),
+        "answers": dict(Counter(r["label"] for r in records if r["answered"])),
     }
 
 
 def check_accuracy(records, labels, settings):
-    """Is the accuracy below the level promised at release? Unlabelled predictions are counted, not judged."""
+    """Is the accuracy of the diagnoses below the level promised at release?
+
+    Photographs without a label are counted and not judged. The same holds for labelled ones without a diagnosis,
+    because nobody received the output of the model for them.
+    """
     from scipy import stats
 
     known = {r["id"]: r["label"] for r in records}
     unknown = [i for i in labels if i not in known]
     if unknown or not set(labels.values()) <= set(CLASSES):
         raise Unusable("The labels name a prediction or a class that the log does not have.")
+    answered = {r["id"] for r in records if r["answered"]}
+    withheld = sum(i not in answered for i in labels)
+    labels = {i: label for i, label in labels.items() if i in answered}
     n = len(labels)
     if n < settings["fewest"]:
-        return {"status": "too few predictions", "labelled": n, "predictions": len(records)}
+        return {"status": "too few predictions", "labelled": n, "withheld": withheld, "predictions": len(records)}
     wrong = [float(known[i] != label) for i, label in labels.items()]
     evidence = e_value(wrong, settings["accuracy"] - 1)
     interval = stats.binomtest(n - int(sum(wrong)), n).proportion_ci(0.95)
     return {
         "status": "changed" if evidence >= 1 / settings["alpha"] else "no change found",
         "labelled": n,
+        "withheld": withheld,
         "predictions": len(records),
         "accuracy": round(1 - sum(wrong) / n, 4),
         "interval": [round(interval.low, 4), round(interval.high, 4)],
@@ -118,10 +149,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Check a log of served predictions.")
     parser.add_argument("--log", default=ROOT / "predictions.jsonl")
     parser.add_argument("--labels")
+    parser.add_argument("--pause", type=float, help="seconds between photographs that count as one observation")
     args = parser.parse_args(argv)
     try:
         records = read_log(args.log)
-        report = {"photographs": check_photographs(records, settings)}
+        report = {"photographs": check_photographs(records, settings, args.pause)}
         if args.labels:
             report["accuracy"] = check_accuracy(records, read_labels(args.labels), settings)
     except Unusable as error:

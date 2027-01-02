@@ -2,84 +2,84 @@
  "bundles": {
   "baseline": {
    "cell": "mobilenet/all/none/linear",
-   "evidence": "7647a2ab9d4a96e53d00815a35594264d0013de70b7acae7d2b178d82bdbbb14",
+   "evidence": "c66d7afd1fa233c8f16089269575854a8baa0fe8954be1702130ba813ffc3435",
    "bundle_mb": 23.1,
    "cost": {
-    "latency_ms": 17.7,
-    "latency_ms_95": 19.2,
-    "memory_mb": 139,
+    "latency_ms": 13.6,
+    "latency_ms_95": 16.6,
+    "memory_mb": 140,
     "photographs": 50,
     "file_mb": 0.13,
     "parts_ms": {
-     "decoding": 3.53,
-     "preparation": 4.8,
-     "network": 5.73,
-     "served classifier": 0.05,
-     "other classifiers": 1.31,
-     "novelty test": 0.2
+     "decoding": 3.19,
+     "preparation": 3.62,
+     "network": 3.84,
+     "served classifier": 0.08,
+     "other classifiers": 0.66,
+     "novelty test": 0.21
     },
     "machine": {
-     "processor": "AMD EPYC 9V74 80-Core Processor",
+     "processor": "AMD EPYC 9V45 96-Core Processor",
      "cores": 4,
      "system": "Linux"
     }
    },
    "against the study": {
     "photographs": 1251,
-    "largest_difference": 9.722895766284267e-08,
+    "largest_difference": 5.64054107754508e-07,
     "other_class": 0
    }
   },
   "final": {
    "cell": "mobilenet/photometric/none/linear",
-   "evidence": "f19cb7efb27626a59d247d446cceaa11b0826aa3602cdcd11d88a646166f37cf",
+   "evidence": "3a04dbe4d7fbcaa23f512bd109ad14e9eac613b22d210a64f70a141addf6fb41",
    "bundle_mb": 17.4,
    "cost": {
-    "latency_ms": 16.2,
-    "latency_ms_95": 17.1,
-    "memory_mb": 138,
+    "latency_ms": 12.9,
+    "latency_ms_95": 13.8,
+    "memory_mb": 139,
     "photographs": 50,
     "file_mb": 0.13,
     "parts_ms": {
-     "decoding": 3.83,
-     "preparation": 4.47,
-     "network": 5.87,
-     "served classifier": 0.06,
+     "decoding": 3.15,
+     "preparation": 3.57,
+     "network": 3.8,
+     "served classifier": 0.08,
      "other classifiers": 0.0,
-     "novelty test": 0.23
+     "novelty test": 0.24
     },
     "machine": {
-     "processor": "AMD EPYC 9V74 80-Core Processor",
+     "processor": "AMD EPYC 9V45 96-Core Processor",
      "cores": 4,
      "system": "Linux"
     }
    },
    "against the study": {
     "photographs": 1251,
-    "largest_difference": 2.6468830569004176e-06,
+    "largest_difference": 2.979802748992455e-08,
     "other_class": 0
    }
   },
   "chosen on PlantVillage": {
    "cell": "dinov2/all/none/linear",
-   "evidence": "dbc96c92ead07ba7ce20ba49a48b237b2c33392f1908c795876f7d2b7fe076a7",
+   "evidence": "42c784694db504c15138567842a8eb87adc430d0b6e533568f71b9f5e9bb04fb",
    "bundle_mb": 83.0,
    "cost": {
-    "latency_ms": 132.8,
-    "latency_ms_95": 134.4,
-    "memory_mb": 213,
+    "latency_ms": 75.8,
+    "latency_ms_95": 78.0,
+    "memory_mb": 214,
     "photographs": 50,
     "file_mb": 0.13,
     "parts_ms": {
-     "decoding": 3.66,
-     "preparation": 4.86,
-     "network": 123.94,
-     "served classifier": 0.09,
+     "decoding": 3.2,
+     "preparation": 3.79,
+     "network": 67.07,
+     "served classifier": 0.1,
      "other classifiers": 0.0,
-     "novelty test": 0.19
+     "novelty test": 0.2
     },
     "machine": {
-     "processor": "AMD EPYC 9V74 80-Core Processor",
+     "processor": "AMD EPYC 9V45 96-Core Processor",
      "cores": 4,
      "system": "Linux"
     }
@@ -91,10 +91,8 @@
    }
   }
  },
- "registry": {
-  "action": "reject",
-  "scope": "field",
-  "model": "f7d29e975e4d",
+ "served model": {
+  "model": "0427e297e0ed",
   "failed": [
    "selective risk: at most 10%",
    "coverage: at least 50%"
@@ -118,13 +116,13 @@
    },
    {
     "check": "latency (ms)",
-    "value": 17.9,
+    "value": 13.6,
     "limit": 200,
     "passed": true
    },
    {
     "check": "memory (MB)",
-    "value": 139,
+    "value": 140,
     "limit": 1000,
     "passed": true
    }
@@ -132,7 +130,7 @@
   "threshold": null
  },
  "evaluator": {
-  "code": "572236f95f920e9174717dcdaf9ea0db765c668e29998ccf43682c47562f583b",
+  "code": "438b329c0bb743f8fc008e767c897f58ace28faf399a5bebd04e85c7f8881f5f",
   "python": "3.12.16",
   "packages": {
    "numpy": "2.6.0",

@@ -2,7 +2,7 @@
 
 ## Intended use
 
-The model assigns a photograph of a potato leaf to one of the classes early blight, late blight and healthy. It returns the class probabilities and a conformal p-value for the hypothesis that the image follows the distribution of the training photographs. The web application and the [online demonstration](https://saadqacif.github.io/Saad-MLOps-Project/) withhold the diagnosis when the p-value is below 0.01. The intended uses are teaching and research on reliable machine learning. Agronomic decisions are outside the intended use, and the model has not been validated for them.
+The model assigns a photograph of a potato leaf to one of the classes early blight, late blight and healthy. It returns the class probabilities and a conformal p-value for the hypothesis that the image follows the distribution of the training photographs. The service, the web application and the [online demonstration](https://saadqacif.github.io/Saad-MLOps-Project/) withhold the diagnosis when the p-value is below 0.01. The answer then contains the reason and no class or probability. The intended uses are teaching and research on reliable machine learning. Agronomic decisions are outside the intended use, and the model has not been validated for them.
 
 ## Training procedure
 
@@ -24,7 +24,7 @@ All estimates refer to leaves that were excluded from training. The 95% confiden
 
 On 222 PlantDoc images of the two blights, the accuracy is 57.7% (50.9 to 64.0). The labels of PlantDoc contain errors that prevent a more precise conclusion, as described in the [data sheet](data_sheet.md).
 
-The [study on domain shift](research/report.md) evaluated the model on photographs from farms in Tanzania with a protocol that was fixed in advance. The intervals are obtained by resampling groups of photographs.
+The [study on domain shift](research/report.md) evaluated the model on photographs from farms in Tanzania with a protocol that was fixed in advance. The intervals are obtained by resampling groups of photographs and describe the days that were sampled. With days as units, the interval for the collection of 2023 is 67.9% to 86.0%. All values are agreements with the published reference labels, which were not confirmed in a laboratory.
 
 | Field collection | Balanced accuracy (%) | Recall, early blight (%) | Recall, late blight (%) | Recall, healthy (%) |
 |---|---|---|---|---|
@@ -43,4 +43,4 @@ Late blight can destroy a crop within days, so an incorrect classification as he
 
 ## Licence
 
-The code is distributed under the MIT licence. The authors of PlantVillage extend CC BY-SA 3.0 to models trained on their photographs, and this licence therefore applies to the trained model.
+The code is distributed under the Apache License 2.0. The authors of PlantVillage extend CC BY-SA 3.0 to models trained on their photographs, and this licence therefore applies to the trained model.

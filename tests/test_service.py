@@ -38,7 +38,8 @@ EXPECTED = [-0.1877, 0.4819, 0.0449, 0.8104, 0.3998, 0.9252, -0.9192, 0.2402, -0
 
 @pytest.fixture
 def client(predictor, tmp_path):
-    return create_app(predictor, tmp_path / "log.jsonl").test_client(), tmp_path / "log.jsonl"
+    http = create_app(predictor, tmp_path / "log.jsonl", diagnostics=True).test_client()
+    return http, tmp_path / "log.jsonl"
 
 
 def encode(image, format="PNG", **options):
@@ -47,8 +48,8 @@ def encode(image, format="PNG", **options):
     return data.getvalue()
 
 
-def send(client, content, **headers):
-    return client.post("/predict", data={"image": (io.BytesIO(content), "leaf")}, headers=headers)
+def send(client, content, path="/predict", **headers):
+    return client.post(path, data={"image": (io.BytesIO(content), "leaf")}, headers=headers)
 
 
 def metric(client, name):
@@ -68,7 +69,9 @@ def test_service_gives_the_probabilities_of_the_evaluated_model(client, predicto
     right = 0
     for i, (row, p, f) in enumerate(zip(rows.itertuples(), expected, familiarity, strict=True)):
         with open(photo_path(row, "color"), "rb") as photo:
-            answer = client[0].post("/predict", data={"image": (photo, "leaf.jpg")}).get_json()
+            body = client[0].post("/diagnostics", data={"image": (photo, "leaf.jpg")}).get_json()
+        answer = body["diagnostics"]
+        assert body["label"] == (answer["label"] if answer["answered"] else None)
         np.testing.assert_allclose([answer["probabilities"][c] for c in CLASSES], p, atol=1e-4)
         assert abs(answer["familiarity"] - f) < 0.01
         assert set(answer["others"]) == {"svm", "mlp", "forest"}
@@ -89,20 +92,53 @@ def test_answer_does_not_depend_on_the_batch(predictor, leaf):
         )
 
 
-def test_answer_has_the_documented_fields(client, leaf):
+def test_answer_has_the_documented_fields(client, predictor, leaf, monkeypatch):
     http, log = client
+    monkeypatch.setitem(predictor.info, "false_alarm", 0.0)  # the drawn leaf counts as familiar
     answer = send(http, encode(leaf[0]))
     assert answer.status_code == 200
     body = answer.get_json()
     fields = {"id", "label", "probabilities", "familiarity", "familiar", "familiarity_bound", "answered", "model"}
-    assert set(body) == fields | {"others"}
-    assert body["answered"] == body["familiar"]  # in the laboratory, only the novelty test withholds a diagnosis
+    assert set(body) == fields | {"others", "withheld"}
+    assert body["answered"] and body["familiar"] and body["withheld"] is None
     assert body["familiarity"] < body["familiarity_bound"] <= 1
     assert abs(sum(body["probabilities"].values()) - 1) < 1e-6
     assert body["label"] in CLASSES
+    assert log.read_text().startswith('{"time": "20')  # so that `sort` merges the logs of several replicas
     record = json.loads(log.read_text())
     assert record["label"] == body["label"]
-    assert set(record) == {"time", *body}
+    assert set(record) == {"time", *body} - {"withheld"}
+
+
+def test_an_answer_without_a_diagnosis_reveals_no_output_of_any_classifier(client, predictor, leaf, monkeypatch):
+    """Unfamiliar photographs, and familiar ones below the threshold of a release for the field."""
+    http, log = client
+    noise = Image.fromarray(np.random.default_rng(0).integers(0, 256, (256, 256, 3), dtype=np.uint8))
+    for image, false_alarm, threshold, reason in ((noise, 0.01, 0.0, "unfamiliar"), (leaf[0], 0.0, 1.1, "unsure")):
+        monkeypatch.setitem(predictor.info, "false_alarm", false_alarm)
+        monkeypatch.setattr(predictor, "threshold", threshold)
+        answer = send(http, encode(image))
+        body, text = answer.get_json(), answer.get_data(as_text=True)
+        assert (body["answered"], body["withheld"]) == (False, reason)
+        assert body["label"] is body["probabilities"] is body["others"] is None
+        assert not any(name in text for name in CLASSES)
+        known = json.loads(log.read_text().splitlines()[-1])  # the operator can measure the accuracy later
+        assert known["id"] == body["id"] and known["label"] in CLASSES and not known["answered"]
+        research = send(http, encode(image), "/diagnostics").get_json()
+        assert research["label"] is None and research["diagnostics"]["label"] == known["label"]
+        assert metric(http, f'withheld_total{{reason="{reason}"}}') == 2
+    lines = http.get("/metrics").get_data(as_text=True).splitlines()
+    assert {x.split("label=")[1].split('"')[1] for x in lines if x.startswith("potato_leaf_answers_total")} == {"none"}
+
+
+def test_diagnostics_have_to_be_switched_on(predictor, leaf, tmp_path, monkeypatch):
+    content = encode(leaf[0])
+    for value, code in (("", 404), ("0", 404), ("1", 200)):
+        monkeypatch.setenv("POTATO_LEAF_DIAGNOSTICS", value)
+        http = create_app(predictor, tmp_path / "log.jsonl", token="secret").test_client()
+        allowed = {"Authorization": "Bearer secret"}
+        assert send(http, content, "/diagnostics", **allowed).status_code == code
+        assert send(http, content, "/diagnostics").status_code == (401 if code == 200 else 404)
 
 
 def test_images_that_are_not_leaves_are_flagged(predictor):
@@ -258,7 +294,7 @@ def test_the_service_reports_a_change_of_photographs(client):
     assert metric(http, "change_alarms_total") >= 1
     report = check_photographs(read_log(log), load_params()["monitor"])
     assert report["alarms"] == metric(http, "change_alarms_total")
-    assert report["unfamiliar"] == 12
+    assert report["unfamiliar"] == report["withheld"] == 12 and report["answers"] == {}
 
 
 def test_a_bundle_that_was_changed_or_does_not_work_here_is_refused(tmp_path):

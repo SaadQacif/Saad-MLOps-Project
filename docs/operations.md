@@ -16,9 +16,15 @@ For Kubernetes, the identifier is entered in `k8s/kustomization.yaml`, and `kube
 
 ## Public release
 
-The workflow Release is started manually under Actions and repeats all tests on the selected commit. It then publishes the tested images and the tested model, together with checksums and a file `kubernetes.yaml` in which every image is identified by its digest. GitHub signs a provenance attestation that records the workflow and the commit, and `gh attestation verify` verifies it. The version is defined in `pyproject.toml`, and an existing version is not overwritten. All actions used by the workflows are pinned to a commit.
+The workflow Release is started manually under Actions and repeats all tests on the selected commit. It then publishes the tested images and the tested model, together with checksums and a file `kubernetes.yaml` in which every image is identified by its digest. The release also contains an archive of the research evidence: the manifests of the photographs, the settings, the stored predictions, all results, the evidence of the evaluated bundles and the record of the repeated execution. Artifacts of a workflow are deleted after a limited time, and the files of a release are kept. GitHub signs a provenance attestation for the images and for every file, which records the workflow and the commit, and `gh attestation verify` verifies it. The version is defined in `pyproject.toml`, from which the package reads it, and an existing version is not overwritten. All actions used by the workflows are pinned to a commit.
 
 The demonstration at https://saadqacif.github.io/Saad-MLOps-Project/ executes the released model in the browser of the visitor. Continuous integration generates it with `python -m potato_leaf.page`, compares its predictions in Chrome with those of the service, and publishes it after all other tests have passed. It has no server component and does not transmit images. The function Explain computes an occlusion sensitivity map. It replaces one square of the image at a time by the mean colour and displays the resulting decrease in the log odds of the predicted class.
+
+## Answers without a diagnosis
+
+The service gives a diagnosis if the novelty test accepts the image and, in the scope `field`, the probability of the most likely class reaches the threshold of the release. Otherwise the answer has `answered` equal to `false`, states the reason in `withheld` as `unfamiliar` or `unsure`, and contains neither a class nor a probability of any classifier. A client cannot display a prediction that the release does not support. The web application, the demonstration and the model in MLflow behave in the same way. [`tests/test_service.py`, `tests/test_app.py`, `web/browser.mjs`, `tests/test_track.py`]
+
+For research, the service can offer a second address. With `POTATO_LEAF_DIAGNOSTICS=1`, a request to `/diagnostics` returns the same answer and the outputs of all classifiers in a separate object. The address does not exist without this setting, which no configuration in this repository activates. The log of the service contains the outputs in every case, because the operator needs them to measure the accuracy after labels have been collected. Access to the log has to be restricted accordingly.
 
 ## Rollback
 
@@ -29,12 +35,13 @@ The command `python -m potato_leaf.release rollback --reason "..."` restores the
 | Variable | Definition | Value in the container |
 |---|---|---|
 | `POTATO_LEAF_LOG` | file for one record per prediction, or `-` for standard output | a volume in Compose, `-` in Kubernetes |
-| `POTATO_LEAF_TOKEN` | bearer token required by `/predict`, if set | unset |
+| `POTATO_LEAF_TOKEN` | bearer token required by `/predict` and `/diagnostics`, if set | unset |
 | `POTATO_LEAF_SLOTS` | number of images processed concurrently | 2 |
 | `POTATO_LEAF_THREADS` | processor threads per image | 1 |
 | `POTATO_LEAF_ADMIN_PORT` | second port for `/health` and `/metrics` | 9000 |
 | `POTATO_LEAF_MODEL` | identifier of the only model that the service accepts | the model for which the image was built |
 | `POTATO_LEAF_SCOPE` | `laboratory`, or `field` for photographs from farms | the scope in `.env` in Compose, `laboratory` in Kubernetes |
+| `POTATO_LEAF_DIAGNOSTICS` | `1` adds the address `/diagnostics` for research | unset |
 | `POTATO_LEAF_API` | address of the inference service, for the web application | `http://api:8000` in Compose, `http://potato-leaf-api` in Kubernetes |
 
 The service does not provide transport encryption. Outside a private network it should be deployed behind a reverse proxy that provides HTTPS and limits the request rate, and the token should be set. The web application reads the same token and includes it in its requests.
@@ -57,7 +64,7 @@ Prometheus is included in the Docker Compose configuration on port 9090 and in t
 | Busy | more than 1% of the requests are rejected because of load | increase the number of replicas |
 | Slow | the 95th percentile of the latency exceeds one second | increase the number of replicas or the processor limit |
 
-Each replica monitors only the images that it receives, so the detection delay in terms of total traffic increases approximately in proportion to the number of replicas. A detected shift does not imply a decrease in accuracy. The accuracy can be assessed only with labels, for which the monitor tests the hypothesis that it is at least 95%.
+Each replica monitors only the images that it receives. The bound on false alarms holds for the traffic of the complete system, while the detection delay in images of the system increases approximately in proportion to the number of replicas and a restart discards the evidence of a replica. Many images of the same plant violate the assumptions of the test and can cause an alarm by themselves. [statistics.md](statistics.md) proves these statements and describes the analysis of the combined logs. A detected shift does not imply a decrease in accuracy. The accuracy can be assessed only with labels, for which the monitor tests the hypothesis that the accuracy of the diagnoses is at least 95%. Images without a diagnosis are counted separately and do not enter this test.
 
 The metric `potato_leaf_disagreements_total` counts the images for which the support vector machine, the multilayer perceptron or the random forest disagrees with the served prediction. No alert is defined for it. An increase identifies images that merit inspection and provides a comparison of the candidate models on production traffic.
 

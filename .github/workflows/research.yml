@@ -1,22 +1,23 @@
+# Measures how close the partitions of the field collections are to each other, and returns the two small result files.
 name: Research
+
 on:
-  push:
-    branches: [research-run]
+  workflow_dispatch:
+
 permissions:
   contents: read
-  actions: read
+
+env:
+  UV_FROZEN: "1"
+
 jobs:
-  results:
+  neighbours:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 180
     steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: results
-          path: /tmp/found
-          run-id: 53189694582
-          github-token: ${{ github.token }}
-      - name: Print the files
-        run: |
-          cd /tmp/found && find . -type f | sort | xargs sha256sum
-          tar -czf - . | base64 -w 4000 | sed 's/^/TGZ /'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: ./.github/actions/setup
+      - run: python -m potato_leaf.shift.collect
+      - run: python -m potato_leaf.data
+      - run: python -m potato_leaf.shift.neighbours
+      - run: tar czf - research/results/neighbours.json research/data/times.csv | base64 -w 200 | sed 's/^/TGZ /'

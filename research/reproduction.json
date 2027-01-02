@@ -1,0 +1,79 @@
+{
+ "run": "53189694582",
+ "commit": "fac20f0c402434af5693bceca22e23a380a12527",
+ "date": "2027-01-01",
+ "processors": {
+  "mobilenet": "AMD EPYC 9V74 80-Core Processor",
+  "resnet50": "AMD EPYC 7763 64-Core Processor",
+  "dinov2": "AMD EPYC 9V45 96-Core Processor",
+  "bundles": "Intel(R) Xeon(R) 6975P-C"
+ },
+ "excessive": 0,
+ "differences": {
+  "count of predictions": {
+   "comparisons": 1737,
+   "largest": 0.0,
+   "limit": 1.678
+  },
+  "influence of a square": {
+   "comparisons": 12,
+   "largest": 0.0,
+   "limit": 0.006
+  },
+  "mean difference of the probabilities": {
+   "comparisons": 381,
+   "largest": 0.0,
+   "limit": 0.0005
+  },
+  "measure of the probabilities": {
+   "comparisons": 1057,
+   "largest": 0.0,
+   "limit": 0.001
+  },
+  "p-value": {
+   "comparisons": 402,
+   "largest": 0.0,
+   "limit": 0.01
+  },
+  "p-value of the novelty test": {
+   "comparisons": 21,
+   "largest": 0.0,
+   "limit": 0.01
+  },
+  "photographs with another class": {
+   "comparisons": 381,
+   "largest": 0.0,
+   "limit": 0.002
+  },
+  "probability": {
+   "comparisons": 381,
+   "largest": 0.0,
+   "limit": 0.005
+  },
+  "quantity without a fixed scale": {
+   "comparisons": 176,
+   "largest": 0.0,
+   "limit": 0.016585163611203928
+  },
+  "score": {
+   "comparisons": 24,
+   "largest": 0.0,
+   "limit": 0.001
+  },
+  "share of photographs": {
+   "comparisons": 15286,
+   "largest": 0.0,
+   "limit": 0.006
+  },
+  "text array": {
+   "comparisons": 3,
+   "largest": 0.0,
+   "limit": 0.0
+  },
+  "text, decision or number of the design": {
+   "comparisons": 3601,
+   "largest": 0.0,
+   "limit": 0.0
+  }
+ }
+}

@@ -1,14 +1,19 @@
 """Uncertainty of the published labels, and a kit for an independent adjudication.
 
 python -m potato_leaf.shift.labels draw FOLDER    photographs under neutral names, a form for each expert, and a key
+                                                 (--seed, from `release sample`, for a release for the field)
 python -m potato_leaf.shift.labels score FOLDER   agreement between the experts and with the published labels
+python -m potato_leaf.shift.labels approve FOLDER --name NAME    the review that a release for the field requires
 
 docs/research/labels.md describes the procedure. The experts receive the photographs and the form, never the key.
+Without `--seed`, the sample is the one of the study, which a constant seed defines.
+`--manifest` and `--photographs` name another set of field photographs than the one of the study.
 """
 
+import argparse
 import csv
 import json
-import sys
+from datetime import date
 from itertools import combinations
 from pathlib import Path
 
@@ -16,11 +21,13 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from .. import CLASSES
-from .collect import FOLDER, targets
+from ..predict import checksum
+from .collect import FOLDER, TARGETS
 from .metrics import interval
+from .review import ANSWERS, drawn, read
 
-SEED, GROUPS = 20270101, 40  # groups of each class from each collection
-ANSWERS = (*CLASSES, "other", "cannot tell")
+NUMBER = 40  # photographs of each class from each collection
+SEED = 20270101  # of the sample for the two published collections
 
 
 def exchange_rate(observed, true):
@@ -38,33 +45,26 @@ def corrected(observed, rate):
     return float(np.clip((observed - rate) / (1 - 2 * rate), 0, 1))
 
 
-def chosen(table, groups=GROUPS, seed=SEED):
-    """One photograph of `groups` random groups of every class in both evaluated collections, in random order."""
-    rng = np.random.default_rng(seed)
-    table = table[table.partition.isin(["test", "replication"])]
-    table = table.iloc[rng.permutation(len(table))].drop_duplicates("group")
-    drawn = table.groupby(["collection", "label"]).head(groups)
-    return drawn.iloc[rng.permutation(len(drawn))].reset_index(drop=True)
-
-
 def write_table(path, rows):
     with open(path, "w", newline="", encoding="utf-8") as f:
         csv.writer(f).writerows(rows)
 
 
-def draw(folder, photographs=FOLDER):
+def draw(folder, photographs=FOLDER, manifest=TARGETS, seed=SEED):
     """Write the material. The pixels are stored again at full size without the time, the place and the camera."""
-    folder, table = Path(folder), chosen(targets())
+    folder = Path(folder)
+    table = drawn([r for r in read(manifest) if r["partition"] in ("test", "replication")], NUMBER, seed)
     (folder / "photographs").mkdir(parents=True)
     names = [f"{i:03d}" for i in range(1, len(table) + 1)]
-    for name, row in zip(names, table.itertuples(), strict=True):
-        with Image.open(Path(photographs) / f"{row.sha256}.jpg") as image:
+    for name, row in zip(names, table, strict=True):
+        with Image.open(Path(photographs) / f"{row['sha256']}.jpg") as image:
             upright = ImageOps.exif_transpose(image).convert("RGB")
         clean = Image.fromarray(np.asarray(upright))  # carries no metadata
         clean.save(folder / "photographs" / f"{name}.jpg", quality=95, subsampling=0)
     write_table(folder / "form.csv", [("photograph", "class", "remark"), *((n, "", "") for n in names)])
-    key = table.assign(photograph=names)[["photograph", "sha256", "collection", "label", "group"]]
-    write_table(folder / "key.csv", [key.columns, *key.itertuples(index=False)])
+    columns = ("sha256", "collection", "label", "group")
+    key = [(name, *(row.get(k, "") for k in columns)) for name, row in zip(names, table, strict=True)]
+    write_table(folder / "key.csv", [("photograph", *columns), *key])
 
 
 def read_form(path, names):
@@ -85,17 +85,36 @@ def kappa(first, second):
     return 1.0 if chance == 1 else float((agreed - chance) / (1 - chance))
 
 
-def score(folder):
-    """Compare the returned files form-NAME.csv with each other, and their majority with the published labels."""
-    folder = Path(folder)
-    with open(folder / "key.csv", encoding="utf-8", newline="") as f:
-        key = sorted(csv.DictReader(f), key=lambda row: row["photograph"])
-    names, published, place, groups = (
-        np.array([row[k] for row in key]) for k in ("photograph", "label", "collection", "group")
-    )
+def returned(folder):
+    """The rows of the key, and the answers of every expert in the same order."""
+    key = sorted(read(folder / "key.csv"), key=lambda row: row["photograph"])
+    names = [row["photograph"] for row in key]
     forms = {p.stem.removeprefix("form-"): read_form(p, names) for p in sorted(folder.glob("form-*.csv"))}
     if not forms:
         raise SystemExit("No file form-NAME.csv was found.")
+    return key, forms
+
+
+def approve(folder, name, manifest=TARGETS):
+    """Write review.json, with every answer under the checksum of its photograph, for the declaration of candidates."""
+    folder = Path(folder)
+    key, forms = returned(folder)
+    review = {"manifest": checksum(manifest), "approved_by": name, "date": date.today().isoformat()}
+    review["experts"] = {
+        expert: {row["sha256"]: answer for row, answer in zip(key, answers, strict=True)}
+        for expert, answers in forms.items()
+    }
+    (folder / "review.json").write_text(json.dumps(review, indent=1) + "\n", encoding="utf-8")
+    return {"review": str(folder / "review.json"), "experts": list(forms), "photographs": len(key)}
+
+
+def score(folder):
+    """Compare the returned files form-NAME.csv with each other, and their majority with the published labels."""
+    folder = Path(folder)
+    key, forms = returned(folder)
+    names, published, place, groups = (
+        np.array([row[k] for row in key]) for k in ("photograph", "label", "collection", "group")
+    )
     votes = np.array([np.sum(np.array(list(forms.values())) == c, axis=0) for c in ANSWERS])
     reference = np.array(ANSWERS)[votes.argmax(axis=0)]
     decided = (2 * votes.max(axis=0) > len(forms)) & np.isin(reference, CLASSES)
@@ -119,6 +138,24 @@ def score(folder):
     return found
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Verify the published labels with independent experts.")
+    parser.add_argument("command", choices=("draw", "score", "approve"))
+    parser.add_argument("folder", type=Path)
+    parser.add_argument("--manifest", type=Path, default=TARGETS)
+    parser.add_argument("--photographs", type=Path, default=FOLDER)
+    parser.add_argument("--name", help="the person who is responsible for the review")
+    parser.add_argument("--seed", default=SEED, help="the seed that `potato_leaf.release sample` printed")
+    args = parser.parse_args(argv)
+    if args.command == "draw":
+        draw(args.folder, args.photographs, args.manifest, args.seed)
+    elif args.command == "score":
+        print(json.dumps(score(args.folder), indent=1))
+    elif not args.name:
+        parser.error("approve needs --name")
+    else:
+        print(json.dumps(approve(args.folder, args.name, args.manifest), indent=1))
+
+
 if __name__ == "__main__":
-    command, folder = sys.argv[1:]
-    print(json.dumps({"draw": draw, "score": score}[command](folder), indent=1))
+    main()

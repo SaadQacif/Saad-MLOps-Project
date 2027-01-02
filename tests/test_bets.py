@@ -61,6 +61,40 @@ def test_watch_keeps_its_distance_between_false_alarms():
     assert 2000 * 1000 / alarms > 200
 
 
+def first_alarms(replicas, repeats=1, restart=0.01, systems=3000, length=300, limit=100):
+    """Images of a whole system until the first false alarm of any replica, for systems with replicas that restart.
+
+    Every image goes to a random replica. With `repeats`, the same plant appears in several images in a row.
+    """
+    rng = np.random.default_rng(replicas)
+    watch, first = Watch(limit, streams=systems * replicas), np.full(systems, np.inf)
+    for t in range(length):
+        if t % repeats == 0:
+            p, place = 1 - rng.random(systems), rng.integers(replicas, size=systems)
+        chosen = np.zeros((systems, replicas), bool)
+        chosen[np.arange(systems), place] = True
+        before = watch.money.copy()
+        alarm = watch.add(np.repeat(p, replicas)) & chosen.ravel()
+        watch.money[:, ~chosen.ravel()] = before[:, ~chosen.ravel()]
+        first[alarm.reshape(systems, replicas).any(axis=1) & np.isinf(first)] = t + 1
+        watch.money[:, rng.random(systems * replicas) < restart] = 1
+    return first
+
+
+@pytest.mark.parametrize("replicas", [1, 5])
+def test_false_alarms_of_all_replicas_together_respect_the_bound_of_the_system(replicas):
+    """P(first alarm within n images of the system) <= n / limit, although every replica can raise an alarm."""
+    first = first_alarms(replicas)
+    for n in (10, 30, 60, 100):
+        assert np.mean(first <= n) <= n / 100
+    assert np.minimum(first, 300).mean() >= 100
+
+
+def test_repeated_images_of_one_plant_break_the_bound():
+    """The assumption of independent images is necessary. Twenty images of each plant give early false alarms."""
+    assert np.mean(first_alarms(2, repeats=20, limit=1000) <= 20) > 2 * 20 / 1000
+
+
 def test_watch_sees_a_change_and_starts_afresh():
     watch = Watch(10000)
     seen = [bool(watch.add(0.001)[0]) for _ in range(12)]

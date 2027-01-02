@@ -28,6 +28,8 @@ TARGETS = ROOT / "research/data/targets.csv"
 FOLDER = ROOT / "research/photographs"
 BLOCK = 64 * 2**20
 READERS = 6  # archives that are read at the same time
+# seconds between the attempts to read the same bytes, 35 minutes in total, because an outage of the server can last
+WAITS = (5, 10, 20, 40, 80, 160, *6 * [300])
 
 
 def targets(path=None):
@@ -35,22 +37,22 @@ def targets(path=None):
 
 
 def request(address, start=None, end=None):
-    """Read an address, or its bytes from `start` up to `end`. The server says with status 429 when to wait."""
+    """Read an address, or its bytes from `start` up to `end`. The server can state with an error how long to wait."""
     headers = {"User-Agent": "potato-leaf (research pipeline)"}
     if start is not None:
         headers["Range"] = f"bytes={start}-{end - 1}"
-    for attempt in range(12):
+    for wait in (*WAITS, None):
         try:
             with urllib.request.urlopen(urllib.request.Request(address, headers=headers), timeout=300) as response:
                 return response.read()
         except urllib.error.HTTPError as error:
-            if error.code not in (429, 500, 502, 503, 504) or attempt == 11:
+            if error.code not in (429, 500, 502, 503, 504) or wait is None:
                 raise
-            time.sleep(min(90, int(error.headers.get("Retry-After") or 20)) + 1)
+            time.sleep(max(wait, min(300, int(error.headers.get("Retry-After") or 0) + 1)))
         except (OSError, http.client.HTTPException):  # also a connection that ends in the middle of the answer
-            if attempt == 11:
+            if wait is None:
                 raise
-            time.sleep(5)
+            time.sleep(wait)
 
 
 @lru_cache

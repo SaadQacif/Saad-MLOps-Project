@@ -10,7 +10,9 @@ from PIL import Image
 from scipy.stats import norm
 
 from potato_leaf import CLASSES
-from potato_leaf.shift import labels, operating, reference, selective, summarise
+from potato_leaf.config import load_params
+from potato_leaf.release import Refused
+from potato_leaf.shift import labels, operating, reference, review, selective, summarise
 
 
 def design(rng, strata, sizes):
@@ -94,7 +96,7 @@ def test_the_harm_of_alignment_grows_with_the_difference_of_the_proportions_only
 
 
 def test_conformal_sets_cover_with_fixed_strata():
-    """Proposition 9, for three strata with very different scores and the rank of the study."""
+    """Proposition 10, for three strata with very different scores and the rank of the study."""
     rng, sizes, alpha = np.random.default_rng(3), np.array([38, 38, 39]), 0.1
     n, strata = sizes.sum(), np.repeat([0, 1, 2], sizes)
     scale, shift = np.array([0.1, 1, 3]), np.array([0, 1, 9])
@@ -195,16 +197,19 @@ def sample(tmp_path, monkeypatch):
         for k in range(2)
     ]
     table = pd.DataFrame(rows, columns=["collection", "partition", "label", "group", "sha256"])
+    table.to_csv(tmp_path / "targets.csv", index=False)
     (tmp_path / "originals").mkdir()
     for name in table.sha256:
         shade, exif = zlib.crc32(name.encode()) % 200, Image.Exif()
         exif[0x0132], exif[0x0112] = "2023:02:15 10:00:00", 6  # the time of the photograph, and a turned camera
         Image.new("RGB", (40, 30), (shade, 90, 90)).save(tmp_path / f"originals/{name}.jpg", exif=exif)
-    monkeypatch.setattr(labels, "targets", lambda: table)
-    monkeypatch.setattr(labels, "GROUPS", 4)
-    monkeypatch.setattr(labels.chosen, "__defaults__", (4, labels.SEED))
-    labels.draw(tmp_path / "kit", tmp_path / "originals")
+    monkeypatch.setattr(labels, "NUMBER", 4)
+    labels.main(["draw", str(tmp_path / "kit"), *manifest_of(tmp_path), "--photographs", str(tmp_path / "originals")])
     return tmp_path / "kit"
+
+
+def manifest_of(folder):
+    return ["--manifest", str(folder / "targets.csv")]
 
 
 def returned(folder, expert, change=lambda label, i: label):
@@ -214,9 +219,10 @@ def returned(folder, expert, change=lambda label, i: label):
     labels.write_table(folder / f"form-{expert}.csv", [("photograph", "class", "remark"), *rows])
 
 
-def test_the_sample_hides_the_published_label_and_holds_one_photograph_of_a_group(sample):
+def test_the_sample_hides_the_published_label_and_holds_equal_numbers_of_every_class(sample):
     key = pd.read_csv(sample / "key.csv", dtype=str)
-    assert len(key) == 2 * 3 * 4 == key.group.nunique() == len(list((sample / "photographs").iterdir()))
+    assert len(key) == 2 * 3 * 4 == key.sha256.nunique() == len(list((sample / "photographs").iterdir()))
+    assert set(key.groupby(["collection", "label"]).size()) == {4}
     assert set(key.collection) == {"tanzania-2023", "tanzania-2025"} and not key.label.is_monotonic_increasing
     text = (sample / "form.csv").read_text()
     assert not any(word in text for word in (*CLASSES, "tanzania", *key.sha256, *key.group))
@@ -240,6 +246,40 @@ def test_the_agreement_of_the_experts(sample):
     returned(sample, "d", lambda label, i: "blight")
     with pytest.raises(SystemExit, match="permitted answer"):
         labels.score(sample)
+
+
+def test_the_approved_review_holds_every_answer_and_passes_the_check_of_the_registry(sample):
+    for expert in "abc":
+        returned(sample, expert, lambda label, i, expert=expert: "other" if (i, expert) == (3, "c") else label)
+    with pytest.raises(SystemExit):
+        labels.main(["approve", str(sample), *manifest_of(sample.parent)])
+    labels.main(["approve", str(sample), "--name", "A. Name", *manifest_of(sample.parent)])
+    found, manifest = review.load(sample / "review.json"), sample.parent / "targets.csv"
+    key = pd.read_csv(sample / "key.csv", dtype=str)
+    assert found["approved_by"] == "A. Name" and set(found["experts"]["a"]) == set(key.sha256)
+    assert sum(a != b for a, b in zip(found["experts"]["a"].values(), found["experts"]["c"].values(), strict=True)) == 1
+    rules = {"experts": 3, "photographs": 4, "agreement": 0.5, "alpha": 0.1}
+    checks = review.check(found, manifest, rules, labels.SEED)
+    assert [c["passed"] for c in checks] == [True] * 3
+    # four of twelve photographs were confirmed, and with six right ones this has the probability 15/495
+    assert checks[0]["of"] == 12 and checks[0]["lower"] == round(7 / 12, 4)
+    assert not any(c["passed"] for c in review.check(found, manifest, rules | {"agreement": 0.6}, labels.SEED))
+    with pytest.raises(Refused, match="permitted answer"):
+        review.check(found, manifest, rules | {"photographs": 7}, labels.SEED)
+    with pytest.raises(Refused, match="permitted answer"):
+        review.check(found, manifest, rules, "another seed")
+    assert load_params(summarise.HOME / "params.yaml")["review"]["photographs"] == 40
+
+
+def test_the_drawn_photographs_follow_from_the_seed_and_the_content():
+    rows = [{"sha256": f"{i:064x}", "label": "healthy", "group": str(i // 3)} for i in range(60)]
+    found = review.drawn(rows, 10, "seed")
+    assert review.drawn(list(reversed(rows)), 10, "seed") == found and len(found) == 10
+    assert review.drawn(rows, 10, "other") != found and len(review.drawn(rows, 99, "seed")) == 60
+    times = np.zeros(60)
+    for seed in range(2000):
+        times[[int(r["sha256"], 16) for r in review.drawn(rows, 10, seed)]] += 1
+    assert np.abs(times / 2000 - 1 / 6).max() < 0.04  # every photograph has the same chance
 
 
 def test_kappa_agrees_with_scikit_learn():

@@ -8,7 +8,7 @@ the answer that the model gave to one drawn test image when it was built.
 import hashlib
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
 import numpy as np
@@ -108,6 +108,17 @@ class Prediction:
     answered: bool  # the service gives a diagnosis: the photograph is familiar, and in the field the model is sure
     model: str
     others: dict  # what the other classifiers say about the same photograph; it never changes the answer
+
+    @property
+    def withheld(self):
+        """Why there is no diagnosis, or None."""
+        return None if self.answered else "unsure" if self.familiar else "unfamiliar"
+
+
+def public(prediction):
+    """The answer for the user. Without a diagnosis it names no class and no probability of any classifier."""
+    found = asdict(prediction) | {"withheld": prediction.withheld}
+    return found if prediction.answered else found | {"label": None, "probabilities": None, "others": None}
 
 
 class Predictor:

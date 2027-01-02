@@ -24,7 +24,7 @@ A candidate must satisfy every criterion. The thresholds are defined in `params.
 
 The first release requires only the criteria of minimum performance. An improvement in one quantity does not compensate for a deterioration in another. The mean accuracy was specified as the quantity for superiority before any comparison. A candidate that is equivalent to the served model is rejected, because a replacement without a measurable improvement introduces operational risk without benefit.
 
-If the leaves are independent, a candidate that violates a criterion is promoted with probability at most 5%, simultaneously for all candidates that are proposed on the same leaves. The registry counts the proposals and requires an e-value of 40 for the first, 120 for the second and 240 for the third. The candidates must be selected without reference to their scores on these leaves. Evidence from cross-validation satisfies the assumption of independence only approximately, and [statistics.md](statistics.md) quantifies the effect. In the simulation shown below, the candidate corrects most errors on diseased leaves and loses recall on healthy leaves. A decision based on mean accuracy alone promotes a candidate that loses 20 percentage points of this recall in nine of ten runs.
+If the leaves are independent, a candidate that violates a criterion is promoted with probability at most 5%, simultaneously for all candidates that are proposed on the same leaves. The registry counts the proposals and requires an e-value of 40 for the first, 120 for the second and 480 for the third. The candidates must be selected without reference to their scores on these leaves, which the registry cannot verify for leaves that are also training data. For the scope `field` it enforces this condition by a declaration. Evidence from cross-validation satisfies the assumption of independence only approximately, and [statistics.md](statistics.md) quantifies the effect. In the simulation shown below, the candidate corrects most errors on diseased leaves and loses recall on healthy leaves. A decision based on mean accuracy alone promotes a candidate that loses 20 percentage points of this recall in nine of ten runs.
 
 ![Promotion probability under each decision rule, simulated](../results/release.png)
 
@@ -34,17 +34,18 @@ The evaluated recipes include a support vector machine, a multilayer perceptron 
 
 ## State transitions
 
-A model in the registry is served in one scope, superseded, withdrawn or rejected. Five events change its state. The registry stores the state of a superseded model as `earlier`.
+A model in the registry is served in one scope, superseded, withdrawn or rejected. Six events are recorded. The registry stores the state of a superseded model as `earlier`.
 
 | Event | Precondition | Effect |
 |---|---|---|
 | First release | no model is served, and the criteria of minimum performance are satisfied | the model is served |
 | Release | all criteria are satisfied relative to the served model | the model is served, and its predecessor is superseded |
-| Extension | the served model has the scope `laboratory` and satisfies the external criteria that need no comparison | the same model is served with the scope `field` |
+| Declaration | a model is served, the labels of new field photographs were reviewed, and no photograph of their test partition was examined before | the candidates for the field, their order, the limits and the served model are fixed until the next release or rollback |
+| Extension | the served model has the scope `laboratory`, was declared as a candidate, and satisfies the external criteria that need no comparison | the same model is served with the scope `field` |
 | Rejection | at least one criterion is not satisfied | only the history changes |
 | Rollback | a superseded release exists | the most recent superseded model is served in its scope, and the current release is withdrawn |
 
-All other requests are refused without any change of state. This includes evidence with missing or impossible values, evidence of another recipe, protocol, leaf or class, a file that does not match its checksum, a bundle whose identifier does not follow from its content, a stored copy that belongs to another model, a model that is already served in the requested scope, a withdrawn model, a release for the laboratory while a model for the field is served, field photographs that are missing or different from the manifest, and a registry that is locked, corrupted or unreachable. The service does not access the registry at run time and continues with its model in all of these cases.
+All other requests are refused without any change of state. This includes evidence with missing or impossible values, evidence of another recipe, protocol, leaf or class, a file that does not match its checksum, a bundle whose identifier does not follow from its content, a stored copy that belongs to another model, a model that is already served in the requested scope, a withdrawn model, a release for the laboratory while a model for the field is served, a candidate for the field that was not declared or that was already evaluated, a review of the labels that is incomplete or does not confirm them, field photographs that were examined before, field photographs that are missing or different from the manifest, and a registry that is locked, corrupted or unreachable. The service does not access the registry at run time and continues with its model in all of these cases.
 
 ## Invariants and integrity limitations
 

@@ -3,13 +3,13 @@
   "features": "mobilenet-cb948b48c476",
   "outputs": 1280,
   "images": 34139,
-  "seconds": 172,
-  "seconds_for_the_export": 16,
+  "seconds": 157,
+  "seconds_for_the_export": 15,
   "difference_from_torch": 9.834766387939453e-07,
   "file_mb": 16.0,
-  "peak_memory_mb": 2826,
+  "peak_memory_mb": 2773,
   "machine": {
-   "processor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "processor": "Intel(R) Xeon(R) 6975P-C",
    "cores": 4,
    "system": "Linux",
    "python": "3.12.16",
@@ -22,49 +22,49 @@
     "timm": "1.0.32",
     "torch": "2.16.0"
    },
-   "commit": "7d192c10e25aa838e36d8b6191f7c56fb3f6a53d"
+   "commit": "c1dabd930b15c7e9b47310d96f0303132caaff08"
   },
   "one image on one thread": {
-   "latency_ms": 4.1,
-   "latency_ms_95": 4.2,
-   "memory_mb": 118
+   "latency_ms": 3.8,
+   "latency_ms_95": 4.6,
+   "memory_mb": 119
   }
  },
  "seconds": {
-  "mobilenet/original/none/linear": 7.0,
-  "mobilenet/photometric/none/linear": 9.3,
-  "mobilenet/background/none/linear": 14.6,
-  "mobilenet/all/none/linear": 21.9,
-  "mobilenet/all/mean/linear": 24.9,
-  "mobilenet/all/diagonal/linear": 23.7,
-  "mobilenet/all/coral/linear": 24.3,
-  "mobilenet/all/transport/linear": 30.7,
-  "mobilenet/all/none/svm": 10.5,
-  "mobilenet/all/coral/svm": 34.6
+  "mobilenet/original/none/linear": 4.5,
+  "mobilenet/photometric/none/linear": 5.6,
+  "mobilenet/background/none/linear": 8.9,
+  "mobilenet/all/none/linear": 13.5,
+  "mobilenet/all/mean/linear": 14.9,
+  "mobilenet/all/diagonal/linear": 15.3,
+  "mobilenet/all/coral/linear": 16.2,
+  "mobilenet/all/transport/linear": 19.9,
+  "mobilenet/all/none/svm": 8.0,
+  "mobilenet/all/coral/svm": 26.5
  },
  "distances": {
   "none": {
-   "mmd2": 0.35474524698317866,
+   "mmd2": 0.3547452469831796,
    "p": 0.001996007984031936,
    "proxy": 2.0
   },
   "mean": {
-   "mmd2": 0.0948411281324506,
+   "mmd2": 0.09484112813245049,
    "p": 0.001996007984031936,
    "proxy": 2.0
   },
   "diagonal": {
-   "mmd2": 0.08391750739763804,
+   "mmd2": 0.08391750739763815,
    "p": 0.001996007984031936,
    "proxy": 1.9661016949152543
   },
   "coral": {
-   "mmd2": 0.015812847295229693,
+   "mmd2": 0.01581284729521959,
    "p": 0.001996007984031936,
    "proxy": 1.0749165143973285
   },
   "transport": {
-   "mmd2": 0.021683282424014294,
+   "mmd2": 0.021683282424010852,
    "p": 0.001996007984031936,
    "proxy": 1.2774242328775756
   },

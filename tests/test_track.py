@@ -74,12 +74,17 @@ def test_the_logged_model_answers_like_the_service(life):
     model = mlflow.pyfunc.load_model(f"models:/{track.NAME}@{track.SERVED}")
     table = model.predict(pd.DataFrame({"image": [p.read_bytes() for p in photographs]}))
     answers = Predictor()([open_photo(p) for p in photographs])
-    np.testing.assert_allclose(table[list(answers[0].probabilities)], [list(a.probabilities.values()) for a in answers])
+    given = np.array([a.answered for a in answers])
+    assert given.sum() > 3
+    expected = np.array([list(a.probabilities.values()) for a in answers])
+    np.testing.assert_allclose(table[list(answers[0].probabilities)][given], expected[given])
+    assert table[list(answers[0].probabilities)][~given].isna().all(axis=None) and table.label[~given].isna().all()
     np.testing.assert_allclose(table.familiarity, [a.familiarity for a in answers])
-    assert table.label.tolist() == [a.label for a in answers]
+    assert table.label[given].tolist() == [a.label for a in answers if a.answered]
     assert set(table.model) == {life["second"]}
     for kind in answers[0].others:
-        assert table[f"label_{kind}"].tolist() == [max(a.others[kind], key=a.others[kind].get) for a in answers]
+        named = [max(a.others[kind], key=a.others[kind].get) for a in answers if a.answered]
+        assert table[f"label_{kind}"][given].tolist() == named and table[f"label_{kind}"][~given].isna().all()
 
 
 def test_a_decision_can_be_repeated_from_mlflow_alone(life, tmp_path):

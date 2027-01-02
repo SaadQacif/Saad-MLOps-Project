@@ -1,6 +1,6 @@
 {
  "candidate": "1a72f5a7e9e7",
- "served": "f7d29e975e4d",
+ "served": "0427e297e0ed",
  "alone": {
   "baseline": {
    "promoted": false,
@@ -24,13 +24,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 17.7,
+     "value": 13.6,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 140,
      "limit": 1000,
      "passed": true
     }
@@ -58,13 +58,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 16.2,
+     "value": 12.9,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 138,
+     "value": 139,
      "limit": 1000,
      "passed": true
     }
@@ -92,13 +92,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 132.8,
+     "value": 75.8,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 213,
+     "value": 214,
      "limit": 1000,
      "passed": true
     }
@@ -166,13 +166,13 @@
   },
   {
    "check": "latency (ms)",
-   "value": 16.2,
+   "value": 12.9,
    "limit": 200,
    "passed": true
   },
   {
    "check": "memory (MB)",
-   "value": 138,
+   "value": 139,
    "limit": 1000,
    "passed": true
   }
@@ -200,13 +200,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 17.7,
+     "value": 13.6,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 139,
+     "value": 140,
      "limit": 1000,
      "passed": true
     }
@@ -234,13 +234,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 16.2,
+     "value": 12.9,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 138,
+     "value": 139,
      "limit": 1000,
      "passed": true
     }
@@ -268,13 +268,13 @@
     },
     {
      "check": "latency (ms)",
-     "value": 132.8,
+     "value": 75.8,
      "limit": 200,
      "passed": true
     },
     {
      "check": "memory (MB)",
-     "value": 213,
+     "value": 214,
      "limit": 1000,
      "passed": true
     }

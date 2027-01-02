@@ -12,6 +12,7 @@ GOOD = {
     "label": "healthy",
     "familiarity": 0.5,
     "familiar": True,
+    "answered": True,
     "familiarity_bound": 0.6,
     "model": "a",
 }
@@ -23,6 +24,7 @@ def write(tmp_path):
         with open(tmp_path / "log.jsonl", "a", encoding="utf-8") as f:
             for i, p in enumerate(p_values, start):
                 record = GOOD | {"id": str(i), "familiarity": p, "familiar": p >= 0.01, "model": model}
+                record["answered"] = record["familiar"]
                 record["familiarity_bound"] = p
                 f.write(json.dumps(record) + "\n")
         if labels:
@@ -67,6 +69,7 @@ def test_unchanged_and_changed_photographs(write, run):
     + [json.dumps({k: v for k, v in GOOD.items() if k != missing}) for missing in GOOD]
     + [json.dumps(GOOD | {"id": "0"}), json.dumps(GOOD | {"id": 7}), json.dumps(GOOD | {"label": "tomato"})]
     + [json.dumps(GOOD | {"label": ["healthy"]}), json.dumps(GOOD | {"familiar": "yes"})]
+    + [json.dumps(GOOD | {"answered": 1})]
     + [json.dumps(GOOD | {n: p}) for n in ("familiarity", "familiarity_bound") for p in (0, 1.2, "high", None, True)],
 )
 def test_a_log_of_another_form_gives_no_verdict(write, run, tmp_path, line):
@@ -80,6 +83,15 @@ def test_a_log_of_another_form_gives_no_verdict(write, run, tmp_path, line):
 
 def test_a_missing_log_gives_no_verdict(run):
     assert run()[0] == 2
+
+
+def test_the_accuracy_refers_to_the_diagnoses_that_were_given(write, run):
+    """Errors on photographs without a diagnosis reached nobody. They are counted and not judged."""
+    write([0.5] * 60 + [0.005] * 40, labels=["healthy"] * 60 + ["late_blight"] * 40)
+    _, report = run(labels=True)
+    assert report["accuracy"]["status"] == "no change found" and report["accuracy"]["accuracy"] == 1
+    assert (report["accuracy"]["labelled"], report["accuracy"]["withheld"]) == (60, 40)
+    assert report["photographs"]["withheld"] == 40 and report["photographs"]["answers"] == {"healthy": 60}
 
 
 def test_accuracy_from_labels(write, run, tmp_path):

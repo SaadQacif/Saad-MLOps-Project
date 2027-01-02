@@ -1,13 +1,12 @@
-"""Evaluate the files that would be deployed, and ask the registry for the field: ... shift.deployment.
+"""Evaluate the files that would be deployed, and apply the external criteria: ... shift.deployment.
 
 Every other number of the study comes from stored features. Here the three methods on which the report focuses are
 written as bundles, and each bundle answers the original field photographs through the code of the service. The result
-is compared with the stored probabilities, and it is the evidence for the external criteria. At the end, a registry that
-serves the baseline decides whether this model may be used in the field. It is a registry of its own, so the decision
-can be repeated and the one of the repository stays as it is.
+is compared with the stored probabilities, and it is the evidence for the external criteria, which are applied to the
+served model at the end. The registry releases no model on this evidence, whatever it shows, because the photographs
+have been examined in the study and their labels have not been reviewed.
 
-The step needs the trained model and its evidence, which `dvc repro` writes, the original photographs and the features
-of the networks.
+The step needs the trained model, which `dvc repro` writes, the original photographs and the features of the networks.
 """
 
 import json
@@ -18,10 +17,9 @@ from pathlib import Path
 import numpy as np
 
 from ..classifiers import Linear, fit
-from ..config import BUNDLE, EVIDENCE, fingerprint, load_params
+from ..config import BUNDLE, fingerprint, load_params
 from ..data import load_manifest
 from ..novelty import fit_novelty
-from ..release import Evidence, Registry
 from ..train import write_bundle
 from . import gate
 from .collect import targets
@@ -94,16 +92,11 @@ def main():
             entry = {"cell": cell.name, "evidence": evidence.save(KEPT), "bundle_mb": round(size / 2**20, 1)}
             found["bundles"][title] = entry | {"cost": evidence.cost, "against the study": compared(evidence, cell)}
             print(title, found["bundles"][title], flush=True)
-        place = Path(folder) / "registry", Path(folder) / ".env"
-        registry = Registry(*place, targets=field.manifest, limits=field.params)
-        rules = load_params()["release"]
-        laboratory = Evidence.load(EVIDENCE / "released.npz")
-        if not registry.propose(BUNDLE, laboratory, rules).release:
-            raise SystemExit("The baseline does not pass the rules for the laboratory.")
-        decision, event = registry.propose(BUNDLE, laboratory, rules, field.photographs), registry.events()[-1]
-    found["registry"] = {k: event[k] for k in ("action", "scope", "model", "failed")}
-    found["registry"] |= {"checks": decision.checks, "threshold": event["external"]["threshold"]}
-    found["evaluator"] = gate.External.load(KEPT, found["bundles"]["baseline"]["evidence"]).evaluator
+    served = gate.External.load(KEPT, found["bundles"]["baseline"]["evidence"])
+    decision, threshold = gate.decide(served, None, field.rules, field.manifest)
+    found["served model"] = {"model": served.model, "failed": decision.failed, "checks": decision.checks}
+    found["served model"] |= {"threshold": threshold}
+    found["evaluator"] = served.evaluator
     OUTPUT.write_text(json.dumps(found, indent=1) + "\n", encoding="utf-8")
 
 

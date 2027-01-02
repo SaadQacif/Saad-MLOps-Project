@@ -7,10 +7,18 @@ threshold on the maximum probability, so they are evaluated together as well as 
 import numpy as np
 
 from .metrics import BINS, multiplicities
-from .selective import certificate, certified_threshold, representatives, thresholds
+from .selective import (
+    certificate,
+    certified_by_sums,
+    certified_threshold,
+    evidence_of_risk,
+    representatives,
+    thresholds,
+)
 
 LEVEL = 0.01 - 1e-6  # of the novelty test; the stored p-values have single precision
 DRAWS = 1000
+SHARED = 10  # most groups of one plant that the sensitivity of a certificate considers
 
 
 def weights(groups, by_group):
@@ -40,12 +48,17 @@ def measures(p, labels, groups, answered, by_group=False, count=2000, seed=0):
         low, high = np.nanquantile(values, [0.025, 0.975])
         return {"value": float(sums[:, above].sum() / sums[:, below].sum()), "low": float(low), "high": float(high)}
 
+    def risk_of(rows):
+        return float(np.average(~right[rows], weights=w[rows])) if rows.any() else None
+
     return {
         "balanced_accuracy": float(np.mean(recall)),
         "brier": float(np.average(brier, weights=w)),
         "calibration_error": float(sum(abs(w[b] @ (stated[b] - right[b])) for b in bins) / w.sum()),
         "coverage": ratio(1, 0),
         "risk": ratio(2, 1),
+        # with other proportions of the classes, the risk is another average of these values and never above the largest
+        "risk_by_class": [risk_of(answered & (labels == c)) for c in range(p.shape[1])],
     }
 
 
@@ -68,8 +81,20 @@ def stability(correct, score, groups, grid, risk, alpha, largest):
     }
 
 
+def tolerance(known, threshold, risk, alpha, largest):
+    """How many groups may show the same plant before the evidence no longer suffices, or 0 if it never does.
+
+    The groups follow from the capture times, so nobody has verified that two of them show different plants.
+    """
+    enough = [evidence_of_risk(*known, threshold, risk, largest, n) >= 1 / alpha for n in range(1, SHARED + 1)]
+    return SHARED if all(enough) else enough.index(False)
+
+
 def certificates(correct, score, selection, groups, settings, models, largest):
-    """Every certificate for one method: for groups, for photographs, over all draws, and for all claims at once."""
+    """Every certificate for one method: for groups, for photographs, over all draws, and for all claims at once.
+
+    The ones from sums over groups use all photographs and need no draw. They hold for the fixed strata of the study.
+    """
     grid, found = thresholds(selection), {}
     claims = models * len(settings["risks"])
     for risk in settings["risks"]:
@@ -78,6 +103,10 @@ def certificates(correct, score, selection, groups, settings, models, largest):
             "group": certified_threshold(*known, settings["alpha"]),
             "photograph": certified_threshold(*known, settings["alpha"], largest),
             "group, all claims together": certified_threshold(*known, settings["alpha"] / claims),
+            "sums over groups": certified_by_sums(*known, settings["alpha"], largest),
+            "sums over groups, all claims together": certified_by_sums(*known, settings["alpha"] / claims, largest),
+            "evidence at the strictest threshold": evidence_of_risk(*known[:3], max(grid), risk, largest),
+            "groups of one plant": tolerance(known[:3], max(grid), risk, settings["alpha"], largest),
             "stability, group": stability(*known, settings["alpha"], None),
             "stability, photograph": stability(*known, settings["alpha"], largest),
         }
