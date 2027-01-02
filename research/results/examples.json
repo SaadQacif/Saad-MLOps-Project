@@ -1,0 +1,32 @@
+{
+ "labels of two collections": {
+  "photographs of each collection": 214,
+  "share of confirmed labels in the second": 0.7,
+  "level": 0.025,
+  "accepted by one pooled test": 0.17330788893910504,
+  "accepted by separate tests": 0.00021801285840086803
+ },
+ "confirmations needed of 40": {
+  "1": 37,
+  "2": 38,
+  "3": 38
+ },
+ "uncertainty of the calibration": {
+  "leaves": 20,
+  "limit": 100000,
+  "images": 1000,
+  "runs": 8000,
+  "bound": 0.01,
+  "deployments with a false alarm": {
+   "marginal": 0.06325,
+   "corrected": 0.0
+  }
+ },
+ "horizon": {
+  "images": 1000,
+  "bound after a release for the field": 0.2,
+  "bound in the laboratory": 0.15000000000000002,
+  "smallest p-value": 0.02333127063928895,
+  "images with this value until an alarm": 9
+ }
+}

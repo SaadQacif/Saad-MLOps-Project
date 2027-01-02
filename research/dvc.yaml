@@ -306,6 +306,33 @@ stages:
       - research/results/occlusion.json: { cache: false }
       - research/results/networks.json: { cache: false }
 
+  examples: # the calculations and simulations that docs/research/theory.md quotes
+    wdir: ..
+    cmd: python -m potato_leaf.shift.examples
+    deps:
+      - uv.lock
+      - src/potato_leaf/__init__.py
+      - src/potato_leaf/backbone.py
+      - src/potato_leaf/bets.py
+      - src/potato_leaf/classifiers.py
+      - src/potato_leaf/config.py
+      - src/potato_leaf/data.py
+      - src/potato_leaf/images.py
+      - src/potato_leaf/novelty.py
+      - src/potato_leaf/predict.py
+      - src/potato_leaf/release.py
+      - src/potato_leaf/scope.py
+      - src/potato_leaf/shift/__init__.py
+      - src/potato_leaf/shift/examples.py
+      - src/potato_leaf/shift/review.py
+      - src/potato_leaf/signature.py
+      - src/potato_leaf/versions.py
+    params:
+      - params.yaml: [monitor]
+      - research/params.yaml: [review, promotion]
+    outs:
+      - research/results/examples.json: { cache: false }
+
   prospective: # sample sizes for a validation on new photographs
     wdir: ..
     cmd: python -m potato_leaf.shift.prospective size

@@ -1,0 +1,1943 @@
+{
+ "description": "Evidence for the principal claims, written by `python -m potato_leaf.claims`.",
+ "agent": {
+  "name": "Saad Qacif",
+  "repository": "https://github.com/SaadQacif/Saad-MLOps-Project"
+ },
+ "claims": [
+  {
+   "id": "laboratory-accuracy",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The served classifier attains an accuracy of 98.3% (97.6 to 98.9) on held-out PlantVillage leaves.",
+   "values": [
+    {
+     "text": "98.3% (97.6 to 98.9)",
+     "value": {
+      "value": 0.9833,
+      "low": 0.9758,
+      "high": 0.9894
+     },
+     "entity": "results/evaluation.json",
+     "at": [
+      "models",
+      "network, all versions",
+      "color",
+      "accuracy"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    }
+   ],
+   "documents": [
+    "docs/report.md",
+    "README.md"
+   ]
+  },
+  {
+   "id": "laboratory-mixed",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "If photographs of one leaf can lie in the training and in the test set, the estimate is 99.1%.",
+   "values": [
+    {
+     "text": "99.1%",
+     "value": 0.9905,
+     "entity": "results/evaluation.json",
+     "at": [
+      "models",
+      "network, leaves mixed",
+      "color",
+      "accuracy",
+      "value"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    }
+   ],
+   "documents": [
+    "docs/report.md"
+   ]
+  },
+  {
+   "id": "laboratory-border",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "A random forest on eight border pixels attains 85.0% on PlantVillage.",
+   "values": [
+    {
+     "text": "85.0%",
+     "value": 0.8497,
+     "entity": "results/evaluation.json",
+     "at": [
+      "models",
+      "border pixels",
+      "color",
+      "accuracy",
+      "value"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    }
+   ],
+   "documents": [
+    "docs/report.md"
+   ]
+  },
+  {
+   "id": "laboratory-web",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The served classifier attains 57.7% (50.9 to 64.0) on the PlantDoc images, and the novelty test rejects 99.3% of them.",
+   "values": [
+    {
+     "text": "57.7% (50.9 to 64.0)",
+     "value": {
+      "value": 0.5766,
+      "low": 0.509,
+      "high": 0.6396
+     },
+     "entity": "results/evaluation.json",
+     "at": [
+      "field",
+      "network, all versions",
+      "accuracy"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    },
+    {
+     "text": "99.3%",
+     "value": 0.993,
+     "entity": "results/evaluation.json",
+     "at": [
+      "monitor",
+      "flagged",
+      "field"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    }
+   ],
+   "documents": [
+    "docs/report.md"
+   ]
+  },
+  {
+   "id": "laboratory-rejected",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The novelty test rejects 0.6% of the photographs of held-out PlantVillage leaves.",
+   "values": [
+    {
+     "text": "0.6%",
+     "value": 0.0062,
+     "entity": "results/evaluation.json",
+     "at": [
+      "monitor",
+      "flagged",
+      "color"
+     ],
+     "activity": "dvc.yaml:evaluate"
+    }
+   ],
+   "documents": [
+    "docs/report.md"
+   ]
+  },
+  {
+   "id": "promotion-simulation",
+   "kind": "simulation",
+   "role": "descriptive",
+   "statement": "Without the test for the recall of each class, a candidate that loses 20 points of the recall of healthy leaves is promoted in 90.0% of 2,000 simulated proposals, and with the test in 0.0%.",
+   "values": [
+    {
+     "text": "90.0%",
+     "value": 0.9,
+     "entity": "results/release.json",
+     "at": [
+      "simulation",
+      "released_despite_loss_plain",
+      8
+     ],
+     "activity": "dvc.yaml:simulate"
+    },
+    {
+     "text": "2,000",
+     "value": 2000,
+     "entity": "results/release.json",
+     "at": [
+      "simulation",
+      "runs"
+     ],
+     "activity": "dvc.yaml:simulate"
+    },
+    {
+     "text": "0.0%",
+     "value": 0.0,
+     "entity": "results/release.json",
+     "at": [
+      "simulation",
+      "released_despite_loss",
+      8
+     ],
+     "activity": "dvc.yaml:simulate"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "baseline",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "The served classifier attains a balanced accuracy of 98.1% (96.8 to 99.0) on PlantVillage, 76.9% (72.7 to 81.2) on the first field collection and 47.6% (44.8 to 50.6) on the second.",
+   "values": [
+    {
+     "text": "98.1% (96.8 to 99.0)",
+     "value": {
+      "value": 0.9808947368421053,
+      "low": 0.9677333333333333,
+      "high": 0.9904736842105263
+     },
+     "entity": "research/results/source.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "color"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "76.9% (72.7 to 81.2)",
+     "value": {
+      "value": 0.7694704049844238,
+      "low": 0.7265324711878713,
+      "high": 0.8119671791464496
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "test",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "47.6% (44.8 to 50.6)",
+     "value": {
+      "value": 0.4761904761904762,
+      "low": 0.4475886418983734,
+      "high": 0.5064443217543049
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "replication",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md",
+    "README.md"
+   ]
+  },
+  {
+   "id": "final-method",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "The method chosen on the selection partition attains 80.5% (76.6 to 84.5) and 40.0% (38.1 to 42.0).",
+   "values": [
+    {
+     "text": "80.5% (76.6 to 84.5)",
+     "value": {
+      "value": 0.8052959501557632,
+      "low": 0.7656810184349024,
+      "high": 0.8453818029875299
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/photometric/none/linear",
+      "test",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "40.0% (38.1 to 42.0)",
+     "value": {
+      "value": 0.40048840048840056,
+      "low": 0.3806105120530794,
+      "high": 0.42030201370501036
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/photometric/none/linear",
+      "replication",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "source-choice",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The method with the highest accuracy on PlantVillage, 99.1% (98.5 to 99.6), attains 63.7% (60.7 to 66.4) and 36.8% (34.2 to 39.3) in the field.",
+   "values": [
+    {
+     "text": "99.1% (98.5 to 99.6)",
+     "value": {
+      "value": 0.9908070175438596,
+      "low": 0.9846127192982457,
+      "high": 0.9956666666666667
+     },
+     "entity": "research/results/source.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "color"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "63.7% (60.7 to 66.4)",
+     "value": {
+      "value": 0.6370716510903427,
+      "low": 0.6070418484064127,
+      "high": 0.664433307765693
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "test",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "36.8% (34.2 to 39.3)",
+     "value": {
+      "value": 0.36752136752136755,
+      "low": 0.3423984088132672,
+      "high": 0.3930643271047676
+     },
+     "entity": "research/results/matrix.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "replication",
+      "interval"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "final-against-baseline",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "The final method differs from the served one by +3.6 (+0.3 to +6.9) points on the first collection and by -7.6 (-10.4 to -5.0) on the second.",
+   "values": [
+    {
+     "text": "+3.6 (+0.3 to +6.9)",
+     "value": {
+      "difference": 0.03582554517133957,
+      "low": 0.0031211209998894367,
+      "high": 0.06853148491359806,
+      "p": 0.049595040495950406,
+      "groups": 210
+     },
+     "entity": "research/results/contrasts.json",
+     "at": [
+      "final method against baseline",
+      "test"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "-7.6 (-10.4 to -5.0)",
+     "value": {
+      "difference": -0.0757020757020757,
+      "low": -0.10383492334792771,
+      "high": -0.05005812650692953,
+      "p": 9.999000099990002e-05,
+      "groups": 456
+     },
+     "entity": "research/results/contrasts.json",
+     "at": [
+      "final method against baseline",
+      "replication"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "h1",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "H1, DINOv2 against MobileNetV3: -13.2 (-17.9 to -8.6) points (adjusted p below 0.001) and -10.9 (-14.2 to -7.7) points (adjusted p below 0.001).",
+   "values": [
+    {
+     "text": "-13.2 (-17.9 to -8.6)",
+     "value": {
+      "difference": -0.13239875389408098,
+      "low": -0.17877165777259416,
+      "high": -0.08621195928035154,
+      "p": 0.00029997000299970003,
+      "groups": 210,
+      "p_holm": 0.0005999400059994001
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H1 representation"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "below 0.001",
+     "value": 0.0005999400059994001,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H1 representation",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "-10.9 (-14.2 to -7.7)",
+     "value": {
+      "difference": -0.10866910866910867,
+      "low": -0.14220020965584607,
+      "high": -0.07663682938894993,
+      "p": 9.999000099990002e-05,
+      "groups": 456,
+      "p_holm": 0.00029997000299970003
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H1 representation"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "below 0.001",
+     "value": 0.00029997000299970003,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H1 representation",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "h2",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "H2, random backgrounds: +1.8 (-0.5 to +4.2) points (adjusted p 0.145) and +5.5 (+4.2 to +6.8) points (adjusted p below 0.001).",
+   "values": [
+    {
+     "text": "+1.8 (-0.5 to +4.2)",
+     "value": {
+      "difference": 0.018172377985462087,
+      "low": -0.005334096483556574,
+      "high": 0.041743371095628194,
+      "p": 0.14528547145285473,
+      "groups": 210,
+      "p_holm": 0.14528547145285473
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H2 background randomization"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "0.145",
+     "value": 0.14528547145285473,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H2 background randomization",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "+5.5 (+4.2 to +6.8)",
+     "value": {
+      "difference": 0.05535205535205542,
+      "low": 0.04167729596044383,
+      "high": 0.06757260769411834,
+      "p": 9.999000099990002e-05,
+      "groups": 456,
+      "p_holm": 0.00029997000299970003
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H2 background randomization"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "below 0.001",
+     "value": 0.00029997000299970003,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H2 background randomization",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "h3",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "H3, covariance alignment: -15.7 (-18.2 to -13.2) points (adjusted p below 0.001) and +5.3 (+3.7 to +6.8) points (adjusted p below 0.001).",
+   "values": [
+    {
+     "text": "-15.7 (-18.2 to -13.2)",
+     "value": {
+      "difference": -0.1568016614745587,
+      "low": -0.18235314246970327,
+      "high": -0.13240399688660526,
+      "p": 9.999000099990002e-05,
+      "groups": 210,
+      "p_holm": 0.00029997000299970003
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H3 covariance alignment"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "below 0.001",
+     "value": 0.00029997000299970003,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "test",
+      "H3 covariance alignment",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "+5.3 (+3.7 to +6.8)",
+     "value": {
+      "difference": 0.05270655270655269,
+      "low": 0.036669790303278695,
+      "high": 0.06819258808513576,
+      "p": 9.999000099990002e-05,
+      "groups": 456,
+      "p_holm": 0.00029997000299970003
+     },
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H3 covariance alignment"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "below 0.001",
+     "value": 0.00029997000299970003,
+     "entity": "research/results/hypotheses.json",
+     "at": [
+      "replication",
+      "H3 covariance alignment",
+      "p_holm"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "days",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "With days as units, the interval of the served classifier on the first collection is 76.9% (67.9 to 86.0), and the standard error is larger by a factor of 1.35.",
+   "values": [
+    {
+     "text": "76.9% (67.9 to 86.0)",
+     "value": {
+      "value": 0.7694704049844238,
+      "low": 0.6785536949063472,
+      "high": 0.8603871150625003,
+      "standard_error": 0.030014043618519212,
+      "degrees": 3.290754883897152
+     },
+     "entity": "research/results/days.json",
+     "at": [
+      "methods",
+      "mobilenet/all/none/linear",
+      "days as units"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "1.35",
+     "value": 1.3495096937010482,
+     "entity": "research/results/days.json",
+     "at": [
+      "methods",
+      "mobilenet/all/none/linear",
+      "ratio of the standard errors"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "equal-shares",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "Mean alignment of DINOv2 with known class proportions attains 85.8% (82.2 to 89.0) and 56.7% (54.7 to 58.6).",
+   "values": [
+    {
+     "text": "85.8% (82.2 to 89.0)",
+     "value": {
+      "value": 0.8582554517133957,
+      "low": 0.8216582040718076,
+      "high": 0.8901215780121254
+     },
+     "entity": "research/results/exploratory.json",
+     "at": [
+      "dinov2",
+      "equal shares, mean",
+      "test",
+      "accuracy"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "56.7% (54.7 to 58.6)",
+     "value": {
+      "value": 0.5665445665445666,
+      "low": 0.5469810852805405,
+      "high": 0.5858216548680363
+     },
+     "entity": "research/results/exploratory.json",
+     "at": [
+      "dinov2",
+      "equal shares, mean",
+      "replication",
+      "accuracy"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "identification",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The served classifier tells the two blights apart with a balanced accuracy of 79.0% (73.9 to 84.0) in the first collection and of 41.7% (37.8 to 45.7) in the second.",
+   "values": [
+    {
+     "text": "79.0% (73.9 to 84.0)",
+     "value": {
+      "value": 0.7897196261682243,
+      "low": 0.7394433401590009,
+      "high": 0.8402985259270472
+     },
+     "entity": "research/results/parts.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "test",
+      "identification"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "41.7% (37.8 to 45.7)",
+     "value": {
+      "value": 0.4166666666666667,
+      "low": 0.37777834126613313,
+      "high": 0.45725813833247414
+     },
+     "entity": "research/results/parts.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "replication",
+      "identification"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "field-labels-reversal",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "DINOv2 features with field labels of the first collection tell the blights apart with 84.1% (78.6 to 89.2) there and with 13.1% (10.4 to 16.3) in the second collection.",
+   "values": [
+    {
+     "text": "84.1% (78.6 to 89.2)",
+     "value": {
+      "value": 0.8411214953271028,
+      "low": 0.785860486898266,
+      "high": 0.8921603291195747
+     },
+     "entity": "research/results/exploratory.json",
+     "at": [
+      "dinov2",
+      "labels of the first collection",
+      "test",
+      "identification"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "13.1% (10.4 to 16.3)",
+     "value": {
+      "value": 0.13095238095238096,
+      "low": 0.10354140199566811,
+      "high": 0.16278388851280562
+     },
+     "entity": "research/results/exploratory.json",
+     "at": [
+      "dinov2",
+      "labels of the first collection",
+      "replication",
+      "identification"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "acquisition",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "Four global image properties separate the blights of the second collection with 88.8% (85.6 to 91.7).",
+   "values": [
+    {
+     "text": "88.8% (85.6 to 91.7)",
+     "value": {
+      "value": 0.8882783882783882,
+      "low": 0.8555202054569432,
+      "high": 0.9173528070310588
+     },
+     "entity": "research/results/acquisition.json",
+     "at": [
+      "replication",
+      "the two blights"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "threshold-of-the-protocol",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "The threshold that was certified for a risk of 20% answers 61.7% of the first collection with a risk of 12.4% and 49.4% of the second with a risk of 52.9%.",
+   "values": [
+    {
+     "text": "61.7%",
+     "value": 0.616822429906542,
+     "entity": "research/results/selective.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certified",
+      2,
+      "test",
+      "coverage"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "12.4%",
+     "value": 0.12373737373737374,
+     "entity": "research/results/selective.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certified",
+      2,
+      "test",
+      "risk"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "49.4%",
+     "value": 0.4938949938949939,
+     "entity": "research/results/selective.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certified",
+      2,
+      "replication",
+      "coverage"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "52.9%",
+     "value": 0.5290482076637825,
+     "entity": "research/results/selective.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certified",
+      2,
+      "replication",
+      "risk"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "certificate-stability",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "A threshold for a risk of 20% is certified for 60.4% of the random draws of the calibration photographs.",
+   "values": [
+    {
+     "text": "60.4%",
+     "value": 0.604,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certificates",
+      "0.2",
+      "stability, group",
+      "found"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "certificate-by-sums",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The test for sums over groups gives the e-value 8.0 for the served classifier, 89.6 for the final method and 23.9 for DINOv2 at the limit of 20%, and 20 is required.",
+   "values": [
+    {
+     "text": "8.0",
+     "value": 7.987498596416987,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "certificates",
+      "0.2",
+      "evidence at the strictest threshold"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "89.6",
+     "value": 89.64444555123016,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/photometric/none/linear",
+      "certificates",
+      "0.2",
+      "evidence at the strictest threshold"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "23.9",
+     "value": 23.874123057127704,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "certificates",
+      "0.2",
+      "evidence at the strictest threshold"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "class-risk",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The certified threshold of DINOv2 has a risk of 13.1% on the first collection, of 4.6% for early blight, 2.9% for late blight and 100.0% for healthy leaves.",
+   "values": [
+    {
+     "text": "13.1%",
+     "value": 0.1308411214953271,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "sums over groups",
+      "test",
+      "risk",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "4.6%",
+     "value": 0.046052631578947366,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "sums over groups",
+      "test",
+      "risk_by_class",
+      0
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "2.9%",
+     "value": 0.028985507246376812,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "sums over groups",
+      "test",
+      "risk_by_class",
+      1
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "100.0%",
+     "value": 1.0,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "sums over groups",
+      "test",
+      "risk_by_class",
+      2
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "conformal",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "Conformal sets with a nominal coverage of 90% contain the class for 90.2% of the first collection if they are calibrated there, for 67.5% of the second collection, and for 45.6% of the first if they are calibrated on PlantVillage.",
+   "values": [
+    {
+     "text": "90.2%",
+     "value": 0.9018691588785047,
+     "entity": "research/results/calibration.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "test",
+      "conformal",
+      "target",
+      "coverage"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "67.5%",
+     "value": 0.6746031746031746,
+     "entity": "research/results/calibration.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "replication",
+      "conformal",
+      "target",
+      "coverage"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "45.6%",
+     "value": 0.45638629283489096,
+     "entity": "research/results/calibration.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "test",
+      "conformal",
+      "source",
+      "coverage"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "novelty-field",
+   "kind": "observation",
+   "role": "confirmatory",
+   "statement": "The novelty test of the service rejects 100.0% and 99.8% of the field photographs.",
+   "values": [
+    {
+     "text": "100.0%",
+     "value": 1.0,
+     "entity": "research/results/novelty.json",
+     "at": [
+      "mobilenet",
+      "test",
+      "0.01"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "99.8%",
+     "value": 0.9981684981684982,
+     "entity": "research/results/novelty.json",
+     "at": [
+      "mobilenet",
+      "replication",
+      "0.01"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "pooled-labels",
+   "kind": "simulation",
+   "role": "design",
+   "statement": "If 70% of the labels of one of two collections are right, a pooled test accepts the labels with a probability of 17.3% and separate tests with 0.02%.",
+   "values": [
+    {
+     "text": "17.3%",
+     "value": 0.17330788893910504,
+     "entity": "research/results/examples.json",
+     "at": [
+      "labels of two collections",
+      "accepted by one pooled test"
+     ],
+     "activity": "research/dvc.yaml:examples"
+    },
+    {
+     "text": "0.02%",
+     "value": 0.00021801285840086803,
+     "entity": "research/results/examples.json",
+     "at": [
+      "labels of two collections",
+      "accepted by separate tests"
+     ],
+     "activity": "research/dvc.yaml:examples"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "marginal-monitor",
+   "kind": "simulation",
+   "role": "design",
+   "statement": "With 20 calibration leaves, a monitor with marginal p-values raises a false alarm in 6.3% of 8,000 deployments, where the bound is 1.0%.",
+   "values": [
+    {
+     "text": "6.3%",
+     "value": 0.06325,
+     "entity": "research/results/examples.json",
+     "at": [
+      "uncertainty of the calibration",
+      "deployments with a false alarm",
+      "marginal"
+     ],
+     "activity": "research/dvc.yaml:examples"
+    },
+    {
+     "text": "8,000",
+     "value": 8000,
+     "entity": "research/results/examples.json",
+     "at": [
+      "uncertainty of the calibration",
+      "runs"
+     ],
+     "activity": "research/dvc.yaml:examples"
+    },
+    {
+     "text": "1.0%",
+     "value": 0.01,
+     "entity": "research/results/examples.json",
+     "at": [
+      "uncertainty of the calibration",
+      "bound"
+     ],
+     "activity": "research/dvc.yaml:examples"
+    }
+   ],
+   "documents": [
+    "docs/research/theory.md"
+   ]
+  },
+  {
+   "id": "prospective-size",
+   "kind": "simulation",
+   "role": "design",
+   "statement": "A validation that assumes a risk of 4% needs 150 farm visits for the calibration and 150 for the test.",
+   "values": [
+    {
+     "text": "150",
+     "value": 150,
+     "entity": "research/results/prospective.json",
+     "at": [
+      "cases",
+      "moderate risk",
+      "calibration visits for a power of 80%"
+     ],
+     "activity": "research/dvc.yaml:prospective"
+    },
+    {
+     "text": "150",
+     "value": 150,
+     "entity": "research/results/prospective.json",
+     "at": [
+      "cases",
+      "moderate risk",
+      "visits for a power of 80%"
+     ],
+     "activity": "research/dvc.yaml:prospective"
+    }
+   ],
+   "documents": [
+    "docs/research/prospective.md"
+   ]
+  },
+  {
+   "id": "release-life",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "For a fixed number of declarations and images, the probability of an unjustified release or a false alarm is at most alpha plus the sum of n_j / c + m_j delta over the releases.",
+   "proof": "docs/research/theory.md, Theorem 5",
+   "tests": [
+    "tests/test_guarantees.py::test_the_uncertainty_of_the_calibration_cannot_be_left_out"
+   ],
+   "documents": []
+  },
+  {
+   "id": "no-indefinite-guarantee",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "The monitor raises a false alarm with probability one if it runs without end.",
+   "proof": "docs/research/theory.md, Proposition 17",
+   "tests": [
+    "tests/test_guarantees.py::test_an_unlimited_operation_ends_with_a_false_alarm"
+   ],
+   "documents": []
+  },
+  {
+   "id": "sums-over-groups",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "The wealth of independent groups with bounded gains is an e-value for the sum of their expectations.",
+   "proof": "docs/research/theory.md, Proposition 5",
+   "tests": [
+    "tests/test_bets.py::test_expected_evidence_is_at_most_one_when_the_hypothesis_holds",
+    "tests/test_boundaries.py::test_evidence_agrees_with_exact_arithmetic_and_does_not_depend_on_order_or_scale"
+   ],
+   "documents": []
+  },
+  {
+   "id": "shared-plants",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "If up to L groups can show one plant, the root of order L of the wealth is an e-value.",
+   "proof": "docs/research/theory.md, Proposition 12",
+   "tests": [
+    "tests/test_guarantees.py::test_the_root_of_the_evidence_is_valid_for_groups_that_show_the_same_plant"
+   ],
+   "documents": []
+  },
+  {
+   "id": "label-certificate",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "The hypergeometric limit for the share of confirmed labels holds for every dependence between the photographs.",
+   "proof": "docs/research/theory.md, Proposition 15",
+   "tests": [
+    "tests/test_guarantees.py::test_the_limit_for_the_labels_is_exact_for_every_finite_population",
+    "tests/test_boundaries.py::test_the_limit_of_the_share_agrees_with_exact_counting"
+   ],
+   "documents": []
+  },
+  {
+   "id": "shift-of-a-certificate",
+   "kind": "analytical",
+   "role": "design",
+   "statement": "A certificate for the risk r at the coverage c loses at most epsilon / c under a shift of size epsilon.",
+   "proof": "docs/research/theory.md, Proposition 13",
+   "tests": [
+    "tests/test_guarantees.py::test_a_certificate_loses_at_most_the_size_of_a_shift_over_the_coverage"
+   ],
+   "documents": []
+  }
+ ],
+ "entities": {
+  "data/manifest.csv": {
+   "sha256": "83323adc4fa34913eddf049c39e4aa954ad05f8374cb72defd410c1c9700f920"
+  },
+  "research/data/plantdoc.csv": {
+   "sha256": "6eddbf6fc2fd621814a419655053aaddf41ac3284cb7bf2debeb76b827d17aa2"
+  },
+  "research/data/targets.csv": {
+   "sha256": "6cfc24ea77e1415d2ef267c01cfa0ef9a560c7ed9cc68e8a8a3f385434df2dab"
+  },
+  "research/results/acquisition.json": {
+   "sha256": "0bbec9306bdcfa9d0e94023672d1b08ba3bff10d4006091f361970ef4f86406b"
+  },
+  "research/results/calibration.json": {
+   "sha256": "8cdd36a0755166fe2d38a4023aae1d1adae860015b72304e4ab0694ead387f30"
+  },
+  "research/results/contrasts.json": {
+   "sha256": "18ce7238243339fec36eb2f7f1fcc9a9fda5a604e4bc9479041332e5bda1fb73"
+  },
+  "research/results/days.json": {
+   "sha256": "5888f18f4308aa8e775f5ed6cadbafc10756cb4710afbf3e50406d4a9cdb8837"
+  },
+  "research/results/deployment.json": {
+   "sha256": "feb5abae443d00cf36838c8ccf45a5dd2c6b1612b4a6d39a3d22f574e88b34c3"
+  },
+  "research/results/examples.json": {
+   "sha256": "5420e8aa6cd8e53f7be1ebcb2afa3882acbd8211f4cbaeb33531b4b134096718"
+  },
+  "research/results/exploratory.json": {
+   "sha256": "a2a94a2a640938b00a9b82789e02f05384b04436b7db762e4d0ae061ea5b6d69"
+  },
+  "research/results/hypotheses.json": {
+   "sha256": "d4af6d26418588aa35e878dad8c4c7fe908adc2b7928f75ca9b1090244f63ace"
+  },
+  "research/results/matrix.json": {
+   "sha256": "46dc39e7641b52f849cc42f3843099cd7935771c2fa5021b60a93130065e92d5"
+  },
+  "research/results/novelty.json": {
+   "sha256": "683f10eb5dd6f316844a01427eb3dc6eba0f272ddb6709a4e9d4217297f3c5b1"
+  },
+  "research/results/operation.json": {
+   "sha256": "0cf4425c5860bc8c55cdae4efac4921ef3cb565b489bc2e3f19997024af390fc"
+  },
+  "research/results/parts.json": {
+   "sha256": "cfb100613096dea736b0a8af744a0cfba1466c0116f6bccadc6a13a1ac6f5154"
+  },
+  "research/results/prospective.json": {
+   "sha256": "e5d33b06ae317745e313916bea10035b990b437e61459ae77745ce97614fb877"
+  },
+  "research/results/selective.json": {
+   "sha256": "62c1a70f5cdc47837624c5483805596744c45dc3ed3ee5cdc0b32d78807452e7"
+  },
+  "research/results/source.json": {
+   "sha256": "9b3c6f62575aca81b3acf65ceb670f311f031e0ce8920fd795b02897a1376309"
+  },
+  "results/evaluation.json": {
+   "sha256": "e8694e346a801a1a936b6b2193f1e73dcc620bffbbf5e0e37ae8c9c715a6bb6c"
+  },
+  "results/release.json": {
+   "sha256": "b10349d500fe030f6e590a2446e99ff78ed645457273b983fba5f7cff45c5a9d"
+  }
+ },
+ "activities": {
+  "dvc.yaml:backbone": {
+   "command": "python -m potato_leaf.backbone",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/config.py"
+   ],
+   "outputs": [
+    "artifacts/backbone.onnx"
+   ]
+  },
+  "dvc.yaml:embed": {
+   "command": "python -m potato_leaf.embed",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/embed.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/versions.py",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "data/raw/field",
+    "artifacts/backbone.onnx"
+   ],
+   "outputs": [
+    "artifacts/embeddings.npz"
+   ]
+  },
+  "dvc.yaml:evaluate": {
+   "command": "python -m potato_leaf.evaluate",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/evaluate.py",
+    "src/potato_leaf/features.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/recipes.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/versions.py",
+    "data/manifest.csv",
+    "artifacts/embeddings.npz",
+    "artifacts/features.npz"
+   ],
+   "outputs": [
+    "artifacts/evidence",
+    "results/evaluation.json"
+   ]
+  },
+  "dvc.yaml:features": {
+   "command": "python -m potato_leaf.features",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/features.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/versions.py",
+    "data/manifest.csv",
+    "data/raw/plantvillage"
+   ],
+   "outputs": [
+    "artifacts/features.npz"
+   ]
+  },
+  "dvc.yaml:fetch": {
+   "command": "python -m potato_leaf.data",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "data/manifest.csv"
+   ],
+   "outputs": [
+    "data/raw/plantvillage",
+    "data/raw/field"
+   ]
+  },
+  "dvc.yaml:simulate": {
+   "command": "python -m potato_leaf.simulate",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/features.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/recipes.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/simulate.py",
+    "src/potato_leaf/versions.py",
+    "data/manifest.csv",
+    "artifacts/embeddings.npz",
+    "artifacts/evidence"
+   ],
+   "outputs": [
+    "results/release.json"
+   ]
+  },
+  "dvc.yaml:train": {
+   "command": "python -m potato_leaf.train",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/features.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/recipes.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/train.py",
+    "src/potato_leaf/versions.py",
+    "data/manifest.csv",
+    "artifacts/backbone.onnx",
+    "artifacts/embeddings.npz"
+   ],
+   "outputs": [
+    "artifacts/bundle"
+   ]
+  },
+  "research/dvc.yaml:audit": {
+   "command": "python -m potato_leaf.shift.audit",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/audit.py",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "data/raw/field"
+   ],
+   "outputs": [
+    "research/data/plantdoc.csv",
+    "research/results/audit.json"
+   ]
+  },
+  "research/dvc.yaml:deployment": {
+   "command": "python -m potato_leaf.shift.deployment",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/features.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/recipes.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/audit.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/days.py",
+    "src/potato_leaf/shift/deployment.py",
+    "src/potato_leaf/shift/experiment.py",
+    "src/potato_leaf/shift/gate.py",
+    "src/potato_leaf/shift/labels.py",
+    "src/potato_leaf/shift/measure.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/models.py",
+    "src/potato_leaf/shift/neighbours.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/occlusion.py",
+    "src/potato_leaf/shift/operating.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/shift/review.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/shift/study.py",
+    "src/potato_leaf/shift/summarise.py",
+    "src/potato_leaf/train.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "artifacts/bundle",
+    "artifacts/evidence",
+    "research/photographs",
+    "research/features",
+    "research/results/parts"
+   ],
+   "outputs": [
+    "research/results/deployment.json",
+    "research/results/evidence"
+   ]
+  },
+  "research/dvc.yaml:examples": {
+   "command": "python -m potato_leaf.shift.examples",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/examples.py",
+    "src/potato_leaf/shift/review.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/versions.py"
+   ],
+   "outputs": [
+    "research/results/examples.json"
+   ]
+  },
+  "research/dvc.yaml:features@dinov2": {
+   "command": "python -m potato_leaf.shift.represent dinov2",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "data/raw/field",
+    "research/photographs"
+   ],
+   "outputs": [
+    "research/features/dinov2"
+   ]
+  },
+  "research/dvc.yaml:features@mobilenet": {
+   "command": "python -m potato_leaf.shift.represent mobilenet",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "data/raw/field",
+    "research/photographs"
+   ],
+   "outputs": [
+    "research/features/mobilenet"
+   ]
+  },
+  "research/dvc.yaml:features@resnet50": {
+   "command": "python -m potato_leaf.shift.represent resnet50",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "data/raw/field",
+    "research/photographs"
+   ],
+   "outputs": [
+    "research/features/resnet50"
+   ]
+  },
+  "research/dvc.yaml:neighbours": {
+   "command": "python -m potato_leaf.shift.neighbours",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/audit.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/neighbours.py",
+    "research/data/targets.csv",
+    "research/photographs",
+    "data/manifest.csv",
+    "data/raw/plantvillage"
+   ],
+   "outputs": [
+    "research/data/times.csv",
+    "research/results/neighbours.json"
+   ]
+  },
+  "research/dvc.yaml:network@dinov2": {
+   "command": [
+    "python -m potato_leaf.shift.experiment dinov2",
+    "python -m potato_leaf.shift.occlusion dinov2",
+    "python -m potato_leaf.shift.reference dinov2"
+   ],
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/experiment.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/models.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/occlusion.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/reference.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "research/features/dinov2"
+   ],
+   "outputs": [
+    "research/results/parts/dinov2.npz",
+    "research/results/parts/dinov2.json",
+    "research/results/occlusion/dinov2.npz",
+    "research/results/reference/dinov2.npz",
+    "research/results/reference/dinov2.json"
+   ]
+  },
+  "research/dvc.yaml:network@mobilenet": {
+   "command": [
+    "python -m potato_leaf.shift.experiment mobilenet",
+    "python -m potato_leaf.shift.occlusion mobilenet",
+    "python -m potato_leaf.shift.reference mobilenet"
+   ],
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/experiment.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/models.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/occlusion.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/reference.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "research/features/mobilenet"
+   ],
+   "outputs": [
+    "research/results/parts/mobilenet.npz",
+    "research/results/parts/mobilenet.json",
+    "research/results/occlusion/mobilenet.npz",
+    "research/results/reference/mobilenet.npz",
+    "research/results/reference/mobilenet.json"
+   ]
+  },
+  "research/dvc.yaml:network@resnet50": {
+   "command": [
+    "python -m potato_leaf.shift.experiment resnet50",
+    "python -m potato_leaf.shift.occlusion resnet50",
+    "python -m potato_leaf.shift.reference resnet50"
+   ],
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/experiment.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/models.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/occlusion.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/reference.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "data/manifest.csv",
+    "data/raw/plantvillage",
+    "research/features/resnet50"
+   ],
+   "outputs": [
+    "research/results/parts/resnet50.npz",
+    "research/results/parts/resnet50.json",
+    "research/results/occlusion/resnet50.npz",
+    "research/results/reference/resnet50.npz",
+    "research/results/reference/resnet50.json"
+   ]
+  },
+  "research/dvc.yaml:photographs": {
+   "command": [
+    "python -m potato_leaf.shift.collect",
+    "python -m potato_leaf.shift.represent prepare"
+   ],
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv"
+   ],
+   "outputs": [
+    "research/photographs"
+   ]
+  },
+  "research/dvc.yaml:prospective": {
+   "command": "python -m potato_leaf.shift.prospective size",
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/audit.py",
+    "src/potato_leaf/shift/days.py",
+    "src/potato_leaf/shift/gate.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/prospective.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/versions.py"
+   ],
+   "outputs": [
+    "research/results/prospective.json"
+   ]
+  },
+  "research/dvc.yaml:summary": {
+   "command": [
+    "python -m potato_leaf.shift.summarise",
+    "python -m potato_leaf.shift.figures"
+   ],
+   "inputs": [
+    "uv.lock",
+    "src/potato_leaf/__init__.py",
+    "src/potato_leaf/api.py",
+    "src/potato_leaf/backbone.py",
+    "src/potato_leaf/bets.py",
+    "src/potato_leaf/classifiers.py",
+    "src/potato_leaf/config.py",
+    "src/potato_leaf/data.py",
+    "src/potato_leaf/images.py",
+    "src/potato_leaf/novelty.py",
+    "src/potato_leaf/predict.py",
+    "src/potato_leaf/release.py",
+    "src/potato_leaf/report.py",
+    "src/potato_leaf/scope.py",
+    "src/potato_leaf/signature.py",
+    "src/potato_leaf/shift/__init__.py",
+    "src/potato_leaf/shift/align.py",
+    "src/potato_leaf/shift/audit.py",
+    "src/potato_leaf/shift/collect.py",
+    "src/potato_leaf/shift/cost.py",
+    "src/potato_leaf/shift/days.py",
+    "src/potato_leaf/shift/experiment.py",
+    "src/potato_leaf/shift/figures.py",
+    "src/potato_leaf/shift/gate.py",
+    "src/potato_leaf/shift/labels.py",
+    "src/potato_leaf/shift/metrics.py",
+    "src/potato_leaf/shift/models.py",
+    "src/potato_leaf/shift/neighbours.py",
+    "src/potato_leaf/shift/networks.py",
+    "src/potato_leaf/shift/occlusion.py",
+    "src/potato_leaf/shift/operating.py",
+    "src/potato_leaf/shift/perturb.py",
+    "src/potato_leaf/shift/represent.py",
+    "src/potato_leaf/shift/review.py",
+    "src/potato_leaf/shift/selective.py",
+    "src/potato_leaf/shift/study.py",
+    "src/potato_leaf/shift/summarise.py",
+    "src/potato_leaf/versions.py",
+    "research/data/targets.csv",
+    "research/data/plantdoc.csv",
+    "research/data/times.csv",
+    "data/manifest.csv",
+    "research/results/parts",
+    "research/results/occlusion",
+    "research/results/reference",
+    "research/results/deployment.json",
+    "research/results/evidence"
+   ],
+   "outputs": [
+    "research/results/figures",
+    "research/results/matrix.json",
+    "research/results/source.json",
+    "research/results/hypotheses.json",
+    "research/results/contrasts.json",
+    "research/results/parts.json",
+    "research/results/exploratory.json",
+    "research/results/focus.json",
+    "research/results/selective.json",
+    "research/results/operation.json",
+    "research/results/promotion.json",
+    "research/results/days.json",
+    "research/results/labels.json",
+    "research/results/acquisition.json",
+    "research/results/overlap.json",
+    "research/results/calibration.json",
+    "research/results/reliability.json",
+    "research/results/novelty.json",
+    "research/results/counterfactual.json",
+    "research/results/severity.json",
+    "research/results/errors.json",
+    "research/results/occlusion.json",
+    "research/results/networks.json"
+   ]
+  }
+ },
+ "executions": [
+  {
+   "record": "research/comparison_with_version_1.4.json",
+   "purpose": "generated the results of version 1.5 of the protocol"
+  },
+  {
+   "record": "research/reproduction.json",
+   "purpose": "repeated the study and compared every number"
+  },
+  {
+   "workflow": ".github/workflows/test.yml",
+   "purpose": "rebuilds the laboratory results for every change and compares them"
+  }
+ ]
+}

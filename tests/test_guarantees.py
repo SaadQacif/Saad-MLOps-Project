@@ -15,14 +15,16 @@ from scipy.stats import binom, hypergeom
 
 from potato_leaf.bets import POWERS, Watch, evidence_of_gain
 from potato_leaf.novelty import simultaneous_bounds
+from potato_leaf.shift import examples
 from potato_leaf.shift.review import lower_share
 
 # The review of the labels -------------------------------------------------------------------------
 
 
-def needed(size, shown, limit, alpha):
-    """The fewest confirmed photographs that the registry accepts."""
-    return next((k for k in range(shown + 1) if lower_share(k, shown, size, alpha) > limit), shown + 1)
+def needed(*arguments):
+    """The fewest confirmed photographs that the registry accepts, or more than all if no number suffices."""
+    found = examples.needed(*arguments)
+    return arguments[1] + 1 if found is None else found
 
 
 @given(st.integers(1, 60), st.data())
@@ -59,12 +61,14 @@ def test_the_limit_for_the_labels_does_not_depend_on_dependence_between_photogra
 
 
 def test_a_pooled_sample_hides_the_bad_labels_of_one_collection():
-    size, shown, limit = 214, 40, 0.8
+    size, shown, limit, level = 214, 40, 0.8, 0.025
     bad = round(0.7 * size)
-    pooled = needed(2 * size, 2 * shown, limit, 0.05)
+    pooled = needed(2 * size, 2 * shown, limit, level)
     accepted = sum(hypergeom.pmf(k, size, bad, shown) for k in range(shown + 1) if shown + k >= pooled)
-    alone = hypergeom.sf(needed(size, shown, limit, 0.05) - 1, size, bad, shown)
-    assert accepted == pytest.approx(0.29, abs=0.005) and alone < 0.0003
+    alone = hypergeom.sf(needed(size, shown, limit, level) - 1, size, bad, shown)
+    found = examples.pooled_labels({"photographs": shown, "agreement": limit, "alpha": 2 * level})
+    assert found["accepted by one pooled test"] == pytest.approx(accepted) and accepted > 0.17
+    assert found["accepted by separate tests"] == pytest.approx(alone) and alone < 0.0003
 
 
 def successes(shares, drawn):
@@ -177,26 +181,11 @@ def test_photographs_that_arrive_together_count_as_one_observation():
         a.add_batch([])
 
 
-def alarms(calibration, limit, images, runs, corrected, seed=0):
-    """Share of the deployments with a false alarm, each with its own calibration leaves."""
-    rng, powers = np.random.default_rng(seed), np.array(POWERS)[:, None]
-    scores = rng.random((runs, calibration))
-    values = (np.arange(calibration + 1) + 1) / (calibration + 1)
-    if corrected:
-        values = np.append(simultaneous_bounds(calibration, 0.95), 1.0)
-    money, found = np.ones((2, runs)), np.zeros(runs, dtype=bool)
-    for _ in range(images):
-        p = values[(scores >= rng.random(runs)[:, None]).sum(axis=1)]
-        money = np.maximum(money, 1) * powers * p ** (powers - 1)
-        found |= money.mean(axis=0) >= limit
-    return found.mean()
-
-
 def test_the_uncertainty_of_the_calibration_cannot_be_left_out():
     """Theorem 5: with marginal p-values, more than n / c of the deployments have a false alarm."""
-    setting = {"calibration": 20, "limit": 100_000, "images": 1000, "runs": 3000}
-    assert alarms(**setting, corrected=False) > 0.04 > 4 * 1000 / 100_000 - 1e-9
-    assert alarms(**setting, corrected=True) <= 1000 / 100_000 + 0.05
+    setting = {"leaves": 20, "limit": 100_000, "images": 1000, "runs": 3000}
+    assert examples.false_alarms(**setting, corrected=False) > 0.04 > 4 * 1000 / 100_000 - 1e-9
+    assert examples.false_alarms(**setting, corrected=True) <= 1000 / 100_000 + 0.05
 
 
 def test_an_unlimited_operation_ends_with_a_false_alarm():

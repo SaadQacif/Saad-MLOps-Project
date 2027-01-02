@@ -21,7 +21,7 @@ UPLOAD = 60.0  # seconds for a complete request, enough for 15 MB at 2 Mbit/s
 ADMIN_SILENCE = 5.0  # seconds without a byte after which the second server closes a connection
 ADMIN_THREADS = 64
 LINGER = 0.5  # seconds for the rest of a refused upload, and for a client to close its side of the connection
-WAITED = "potato_leaf.waited"  # seconds that a request spent in the queue, in its environment
+WAITED = "potato-leaf.waited"  # seconds that a request spent in the queue, in its environment
 
 
 def finish(connection):

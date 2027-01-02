@@ -275,16 +275,55 @@ def sums(r):
     """The certificates from sums over groups, which need no random draw, and their thresholds on both collections."""
     limits = list(next(iter(r["operation"].values()))["certificates"])
     head = ["Method", *(f"Evidence, limit {100 * float(k):.0f}%" for k in limits), "Threshold, limit 20%"]
-    head += ["Coverage, 2023 (%)", "Risk, 2023 (%)", "Coverage, 2025 (%)", "Risk, 2025 (%)"]
+    head += ["Groups of one plant", "Coverage, 2023 (%)", "Risk, 2023 (%)", "Coverage, 2025 (%)", "Risk, 2025 (%)"]
     rows = []
     for cell, role in focus(r).items():
         entry = r["operation"][cell]
         evidence = [f"{entry['certificates'][k]['evidence at the strictest threshold']:.1f}" for k in limits]
-        found, known = entry["sums over groups"], ["none"] + 4 * ["no threshold"]
+        found, known = entry["sums over groups"], ["none"] + 5 * ["no threshold"]
         if found["threshold"] is not None:
-            known = [f"{found['threshold']:.3f}"]
+            known = [f"{found['threshold']:.3f}", entry["certificates"]["0.2"]["groups of one plant"]]
             known += [interval(found[n][k]) for n in COLLECTIONS for k in ("coverage", "risk")]
         rows.append([role, *evidence, *known])
+    return table(head, rows)
+
+
+def risk_by_class(r):
+    """The risk of the answers for every class, at the thresholds of `sums`."""
+    head = ["Method", "Collection", "Risk of the answers (%)", *(f"{n} (%)" for n in NAMES)]
+    rows = []
+    for cell, role in focus(r).items():
+        for name, title in COLLECTIONS.items():
+            found = r["operation"][cell]["sums over groups"][name]
+            if found["risk"] is not None:
+                each = ["no answers" if v is None else percent(v) for v in found["risk_by_class"]]
+                rows.append([role, title, percent(found["risk"]["value"]), *each])
+    return table(head, rows)
+
+
+def pauses(r):
+    """Certificates and hypotheses if a group ends only after a longer pause, which joins photographs of one plant."""
+    roles = focus(r)
+    head = ["Pause (s)", "Calibration groups", "Most photographs", *(f"Evidence, {v}" for v in roles.values())]
+    head += ["Test groups", "H1, p", "H2, p", "H3, p"]
+    rows = []
+    for pause, entry in r["pauses"].items():
+        evidence = [f"{entry['evidence'][cell]:.1f}" for cell in roles]
+        p = [p_value(h["p_holm"]) for h in entry["test"]["hypotheses"].values()]
+        number = entry["calibration groups"], entry["most photographs of a group"]
+        rows.append([int(float(pause)), *number, *evidence, entry["test"]["groups"], *p])
+    return table(head, rows)
+
+
+def neighbours(r):
+    """Pairs of similar photographs in different partitions, for every limit of the similarity."""
+    found = r["neighbours"]["similar pairs in different partitions"]
+    kinds = sorted({k for entry in found.values() for k in entry["by partitions"]})
+    head = ["Correlation at least", "Pairs", "With different classes", *kinds]
+    rows = [
+        [k, e["pairs"], e["with different classes"], *(e["by partitions"].get(n, 0) for n in kinds)]
+        for k, e in found.items()
+    ]
     return table(head, rows)
 
 
@@ -502,8 +541,8 @@ def reproduction(*records):
 
 def everything(r):
     accuracies = (images, alignments, machines, hypotheses, contrasts, details, classes, web)
-    thresholds = (recall_by_day, units, left_out, selective, certified, certificates, sums, rejections)
-    reliability = (weights, policies, calibration, overlap, novelty)
+    thresholds = (recall_by_day, units, left_out, selective, certified, certificates, sums, risk_by_class, pauses)
+    reliability = (rejections, weights, policies, calibration, overlap, novelty, neighbours)
     others = (parts, references, equal_shares, acquisition, exchanged, occlusion, promotion, cost, service)
     made = {f.__name__: f(r) for f in (*accuracies, *thresholds, *reliability, *others)}
     return made | {f"confusion {n}": confusion(r, n) for n in COLLECTIONS}

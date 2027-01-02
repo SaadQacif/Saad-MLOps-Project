@@ -10,7 +10,18 @@ from potato_leaf import CLASSES
 from potato_leaf.config import load_params
 from potato_leaf.novelty import fit_novelty
 from potato_leaf.predict import checksum
-from potato_leaf.shift import experiment, figures, gate, metrics, occlusion, reference, summarise, tables, track
+from potato_leaf.shift import (
+    experiment,
+    figures,
+    gate,
+    metrics,
+    neighbours,
+    occlusion,
+    reference,
+    summarise,
+    tables,
+    track,
+)
 from potato_leaf.shift.experiment import Data, drawn, evaluate, one_per_group
 from potato_leaf.shift.models import ALIGNMENTS, NETWORKS, Cell, fitted, matrix
 from potato_leaf.shift.perturb import FACTORS
@@ -112,6 +123,13 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     monkeypatch.setattr(occlusion, "OUTPUT", tmp_path / "results/occlusion")
     table.to_csv(tmp_path / "targets.csv", index=False)
     monkeypatch.setattr(summarise, "TARGETS", tmp_path / "targets.csv")
+    seconds = pd.Series(np.arange(len(table)) * 7 + 20 * (np.arange(len(table)) // 6))
+    taken = (pd.Timestamp("2023-02-02") + pd.to_timedelta(seconds, "s")).dt.strftime("%Y:%m:%d %H:%M:%S")
+    neighbours.times(table.assign(collection="a"), taken).to_csv(tmp_path / "times.csv", index=False)
+    monkeypatch.setattr(summarise, "TIMES", tmp_path / "times.csv")
+    pairs = {"pairs": 1, "with different classes": 0, "by partitions": {"calibration / test": 1}}
+    similar = {"similar pairs in different partitions": {str(v): pairs for v in neighbours.LIKENESS}}
+    (tmp_path / "results/neighbours.json").write_text(json.dumps(similar))
     web = pd.DataFrame({"label": table.label[:40], "group": np.arange(40) // 2, "confirmed": np.arange(40) % 2 == 0})
     web.to_csv(tmp_path / "plantdoc.csv")
     monkeypatch.setattr(summarise, "PLANTDOC", tmp_path / "plantdoc.csv")
@@ -153,12 +171,14 @@ def test_the_study_runs_from_features_to_tables(tmp_path, monkeypatch, store):
     made = tables.everything(tables.load())
     limits = [e for cell in set(found["focus"].values()) for e in found["selective"][cell]["certified"]]
     assert made["rejections"].count("\n") == 1 + 3 * sum(e["threshold"] is not None for e in limits)
-    filled = [text for name, text in made.items() if name != "rejections"]
-    assert len(filled) == 31 and all(text.count("\n") >= 3 and "nan" not in text for text in filled)
+    filled = {name: text for name, text in made.items() if name not in ("rejections", "risk_by_class")}
+    assert len(filled) == 33 and not [n for n, text in filled.items() if text.count("\n") < 3 or "nan" in text]
     decision = found["promotion"]
-    assert decision["served"] == "baseline" and len(decision["checks"]) == 9
-    assert all(len(alone_["checks"]) == 4 for alone_ in decision["alone"].values())
+    assert decision["served"] == "baseline" and len(decision["checks"]) == 12
+    assert all(len(alone_["checks"]) == 7 for alone_ in decision["alone"].values())
     assert decision["promoted"] == all(c["passed"] for c in decision["checks"])
+    groups = [entry["calibration groups"] for entry in found["pauses"].values()]
+    assert groups == sorted(groups, reverse=True) and groups[0] > groups[-1] >= 3
     added = found["exploratory"]["resnet50"]
     assert added["labels of the second collection"]["replication"]["accuracy"]["value"] > 0.8
     assert "test" not in added["labels of the second collection"]

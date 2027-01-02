@@ -1,0 +1,293 @@
+# The principal claims of the project and the places of their evidence. `python -m potato_leaf.claims` writes
+# research/provenance.json and paper/numbers.tex from this list, and tests/test_claims.py verifies both.
+# kind: observation (measured on photographs or on a machine), simulation (computed from a model of chance),
+#       analytical (proved). role: confirmatory (stated in the protocol before the evaluation), descriptive,
+#       exploratory (found after the results were known), design (a property of the plan or of the data).
+agent: { name: Saad Qacif, repository: "https://github.com/SaadQacif/Saad-MLOps-Project" }
+
+executions: # every complete execution from the original photographs whose results were compared
+  - { record: research/comparison_with_version_1.4.json, purpose: generated the results of version 1.5 of the protocol }
+  - { record: research/reproduction.json, purpose: repeated the study and compared every number }
+  - { workflow: .github/workflows/test.yml, purpose: rebuilds the laboratory results for every change and compares them }
+
+claims:
+  # Laboratory
+  - id: laboratory-accuracy
+    kind: observation
+    role: descriptive
+    statement: The served classifier attains an accuracy of {0} on held-out PlantVillage leaves.
+    values: [{ file: results/evaluation.json, at: [models, "network, all versions", color, accuracy], as: interval }]
+    documents: [docs/report.md, README.md]
+  - id: laboratory-mixed
+    kind: observation
+    role: descriptive
+    statement: If photographs of one leaf can lie in the training and in the test set, the estimate is {0}.
+    values: [{ file: results/evaluation.json, at: [models, "network, leaves mixed", color, accuracy, value], as: percent }]
+    documents: [docs/report.md]
+  - id: laboratory-border
+    kind: observation
+    role: descriptive
+    statement: A random forest on eight border pixels attains {0} on PlantVillage.
+    values: [{ file: results/evaluation.json, at: [models, border pixels, color, accuracy, value], as: percent }]
+    documents: [docs/report.md]
+  - id: laboratory-web
+    kind: observation
+    role: exploratory
+    statement: The served classifier attains {0} on the PlantDoc images, and the novelty test rejects {1} of them.
+    values:
+      - { file: results/evaluation.json, at: [field, "network, all versions", accuracy], as: interval }
+      - { file: results/evaluation.json, at: [monitor, flagged, field], as: percent }
+    documents: [docs/report.md]
+  - id: laboratory-rejected
+    kind: observation
+    role: descriptive
+    statement: The novelty test rejects {0} of the photographs of held-out PlantVillage leaves.
+    values: [{ file: results/evaluation.json, at: [monitor, flagged, color], as: percent }]
+    documents: [docs/report.md]
+  - id: promotion-simulation
+    kind: simulation
+    role: descriptive
+    statement: Without the test for the recall of each class, a candidate that loses 20 points of the recall of healthy
+      leaves is promoted in {0} of {1} simulated proposals, and with the test in {2}.
+    values:
+      - { file: results/release.json, at: [simulation, released_despite_loss_plain, 8], as: percent }
+      - { file: results/release.json, at: [simulation, runs], as: count }
+      - { file: results/release.json, at: [simulation, released_despite_loss, 8], as: percent }
+    documents: []
+
+  # Field: accuracy
+  - id: baseline
+    kind: observation
+    role: confirmatory
+    statement: The served classifier attains a balanced accuracy of {0} on PlantVillage, {1} on the first field
+      collection and {2} on the second.
+    values:
+      - { file: research/results/source.json, at: [mobilenet/all/none/linear, color], as: interval }
+      - { file: research/results/matrix.json, at: [mobilenet/all/none/linear, test, interval], as: interval }
+      - { file: research/results/matrix.json, at: [mobilenet/all/none/linear, replication, interval], as: interval }
+    documents: [docs/research/report.md, README.md]
+  - id: final-method
+    kind: observation
+    role: confirmatory
+    statement: The method chosen on the selection partition attains {0} and {1}.
+    values:
+      - { file: research/results/matrix.json, at: [mobilenet/photometric/none/linear, test, interval], as: interval }
+      - { file: research/results/matrix.json, at: [mobilenet/photometric/none/linear, replication, interval], as: interval }
+    documents: [docs/research/report.md]
+  - id: source-choice
+    kind: observation
+    role: descriptive
+    statement: The method with the highest accuracy on PlantVillage, {0}, attains {1} and {2} in the field.
+    values:
+      - { file: research/results/source.json, at: [dinov2/all/none/linear, color], as: interval }
+      - { file: research/results/matrix.json, at: [dinov2/all/none/linear, test, interval], as: interval }
+      - { file: research/results/matrix.json, at: [dinov2/all/none/linear, replication, interval], as: interval }
+    documents: [docs/research/report.md]
+  - id: final-against-baseline
+    kind: observation
+    role: descriptive
+    statement: The final method differs from the served one by {0} points on the first collection and by {1} on the second.
+    values:
+      - { file: research/results/contrasts.json, at: [final method against baseline, test], as: points }
+      - { file: research/results/contrasts.json, at: [final method against baseline, replication], as: points }
+    documents: [docs/research/report.md]
+
+  # Field: hypotheses
+  - id: h1
+    kind: observation
+    role: confirmatory
+    statement: "H1, DINOv2 against MobileNetV3: {0} points (adjusted p {1}) and {2} points (adjusted p {3})."
+    values:
+      - { file: research/results/hypotheses.json, at: [test, H1 representation], as: points }
+      - { file: research/results/hypotheses.json, at: [test, H1 representation, p_holm], as: p }
+      - { file: research/results/hypotheses.json, at: [replication, H1 representation], as: points }
+      - { file: research/results/hypotheses.json, at: [replication, H1 representation, p_holm], as: p }
+    documents: [docs/research/report.md]
+  - id: h2
+    kind: observation
+    role: confirmatory
+    statement: "H2, random backgrounds: {0} points (adjusted p {1}) and {2} points (adjusted p {3})."
+    values:
+      - { file: research/results/hypotheses.json, at: [test, H2 background randomization], as: points }
+      - { file: research/results/hypotheses.json, at: [test, H2 background randomization, p_holm], as: p }
+      - { file: research/results/hypotheses.json, at: [replication, H2 background randomization], as: points }
+      - { file: research/results/hypotheses.json, at: [replication, H2 background randomization, p_holm], as: p }
+    documents: [docs/research/report.md]
+  - id: h3
+    kind: observation
+    role: confirmatory
+    statement: "H3, covariance alignment: {0} points (adjusted p {1}) and {2} points (adjusted p {3})."
+    values:
+      - { file: research/results/hypotheses.json, at: [test, H3 covariance alignment], as: points }
+      - { file: research/results/hypotheses.json, at: [test, H3 covariance alignment, p_holm], as: p }
+      - { file: research/results/hypotheses.json, at: [replication, H3 covariance alignment], as: points }
+      - { file: research/results/hypotheses.json, at: [replication, H3 covariance alignment, p_holm], as: p }
+    documents: [docs/research/report.md]
+  - id: days
+    kind: observation
+    role: exploratory
+    statement: With days as units, the interval of the served classifier on the first collection is {0}, and the standard
+      error is larger by a factor of {1}.
+    values:
+      - { file: research/results/days.json, at: [methods, mobilenet/all/none/linear, days as units], as: interval }
+      - { file: research/results/days.json, at: [methods, mobilenet/all/none/linear, ratio of the standard errors], as: .2f }
+    documents: [docs/research/report.md]
+  - id: equal-shares
+    kind: observation
+    role: exploratory
+    statement: Mean alignment of DINOv2 with known class proportions attains {0} and {1}.
+    values:
+      - { file: research/results/exploratory.json, at: [dinov2, "equal shares, mean", test, accuracy], as: interval }
+      - { file: research/results/exploratory.json, at: [dinov2, "equal shares, mean", replication, accuracy], as: interval }
+    documents: [docs/research/report.md]
+  - id: identification
+    kind: observation
+    role: exploratory
+    statement: The served classifier tells the two blights apart with a balanced accuracy of {0} in the first collection
+      and of {1} in the second.
+    values:
+      - { file: research/results/parts.json, at: [mobilenet/all/none/linear, test, identification], as: interval }
+      - { file: research/results/parts.json, at: [mobilenet/all/none/linear, replication, identification], as: interval }
+    documents: [docs/research/report.md]
+  - id: field-labels-reversal
+    kind: observation
+    role: exploratory
+    statement: DINOv2 features with field labels of the first collection tell the blights apart with {0} there and with
+      {1} in the second collection.
+    values:
+      - { file: research/results/exploratory.json, at: [dinov2, labels of the first collection, test, identification], as: interval }
+      - { file: research/results/exploratory.json, at: [dinov2, labels of the first collection, replication, identification], as: interval }
+    documents: [docs/research/report.md]
+  - id: acquisition
+    kind: observation
+    role: exploratory
+    statement: Four global image properties separate the blights of the second collection with {0}.
+    values: [{ file: research/results/acquisition.json, at: [replication, the two blights], as: interval }]
+    documents: [docs/research/report.md]
+
+  # Field: reliability
+  - id: threshold-of-the-protocol
+    kind: observation
+    role: confirmatory
+    statement: The threshold that was certified for a risk of 20% answers {0} of the first collection with a risk of {1}
+      and {2} of the second with a risk of {3}.
+    values:
+      - { file: research/results/selective.json, at: [mobilenet/all/none/linear, certified, 2, test, coverage], as: percent }
+      - { file: research/results/selective.json, at: [mobilenet/all/none/linear, certified, 2, test, risk], as: percent }
+      - { file: research/results/selective.json, at: [mobilenet/all/none/linear, certified, 2, replication, coverage], as: percent }
+      - { file: research/results/selective.json, at: [mobilenet/all/none/linear, certified, 2, replication, risk], as: percent }
+    documents: [docs/research/report.md]
+  - id: certificate-stability
+    kind: observation
+    role: exploratory
+    statement: A threshold for a risk of 20% is certified for {0} of the random draws of the calibration photographs.
+    values:
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, certificates, "0.2", "stability, group", found], as: percent }
+    documents: [docs/research/report.md]
+  - id: certificate-by-sums
+    kind: observation
+    role: exploratory
+    statement: The test for sums over groups gives the e-value {0} for the served classifier, {1} for the final method and
+      {2} for DINOv2 at the limit of 20%, and 20 is required.
+    values:
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, certificates, "0.2", evidence at the strictest threshold], as: .1f }
+      - { file: research/results/operation.json, at: [mobilenet/photometric/none/linear, certificates, "0.2", evidence at the strictest threshold], as: .1f }
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, certificates, "0.2", evidence at the strictest threshold], as: .1f }
+    documents: [docs/research/report.md]
+  - id: class-risk
+    kind: observation
+    role: exploratory
+    statement: The certified threshold of DINOv2 has a risk of {0} on the first collection, of {1} for early blight, {2}
+      for late blight and {3} for healthy leaves.
+    values:
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, sums over groups, test, risk, value], as: percent }
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, sums over groups, test, risk_by_class, 0], as: percent }
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, sums over groups, test, risk_by_class, 1], as: percent }
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, sums over groups, test, risk_by_class, 2], as: percent }
+    documents: [docs/research/report.md]
+  - id: conformal
+    kind: observation
+    role: confirmatory
+    statement: Conformal sets with a nominal coverage of 90% contain the class for {0} of the first collection if they are
+      calibrated there, for {1} of the second collection, and for {2} of the first if they are calibrated on PlantVillage.
+    values:
+      - { file: research/results/calibration.json, at: [mobilenet/all/none/linear, test, conformal, target, coverage], as: percent }
+      - { file: research/results/calibration.json, at: [mobilenet/all/none/linear, replication, conformal, target, coverage], as: percent }
+      - { file: research/results/calibration.json, at: [mobilenet/all/none/linear, test, conformal, source, coverage], as: percent }
+    documents: [docs/research/report.md]
+  - id: novelty-field
+    kind: observation
+    role: confirmatory
+    statement: The novelty test of the service rejects {0} and {1} of the field photographs.
+    values:
+      - { file: research/results/novelty.json, at: [mobilenet, test, "0.01"], as: percent }
+      - { file: research/results/novelty.json, at: [mobilenet, replication, "0.01"], as: percent }
+    documents: [docs/research/report.md]
+
+  # Simulations and plans
+  - id: pooled-labels
+    kind: simulation
+    role: design
+    statement: If 70% of the labels of one of two collections are right, a pooled test accepts the labels with a probability
+      of {0} and separate tests with {1}.
+    values:
+      - { file: research/results/examples.json, at: [labels of two collections, accepted by one pooled test], as: percent }
+      - { file: research/results/examples.json, at: [labels of two collections, accepted by separate tests], as: .2% }
+    documents: []
+  - id: marginal-monitor
+    kind: simulation
+    role: design
+    statement: With 20 calibration leaves, a monitor with marginal p-values raises a false alarm in {0} of {1} deployments,
+      where the bound is {2}.
+    values:
+      - { file: research/results/examples.json, at: [uncertainty of the calibration, deployments with a false alarm, marginal], as: percent }
+      - { file: research/results/examples.json, at: [uncertainty of the calibration, runs], as: count }
+      - { file: research/results/examples.json, at: [uncertainty of the calibration, bound], as: percent }
+    documents: [docs/research/theory.md]
+  - id: prospective-size
+    kind: simulation
+    role: design
+    statement: A validation that assumes a risk of 4% needs {0} farm visits for the calibration and {1} for the test.
+    values:
+      - { file: research/results/prospective.json, at: [cases, moderate risk, calibration visits for a power of 80%], as: count }
+      - { file: research/results/prospective.json, at: [cases, moderate risk, visits for a power of 80%], as: count }
+    documents: [docs/research/prospective.md]
+
+  # Proofs
+  - id: release-life
+    kind: analytical
+    role: design
+    statement: For a fixed number of declarations and images, the probability of an unjustified release or a false alarm is at
+      most alpha plus the sum of n_j / c + m_j delta over the releases.
+    proof: "docs/research/theory.md, Theorem 5"
+    tests: [tests/test_guarantees.py::test_the_uncertainty_of_the_calibration_cannot_be_left_out]
+  - id: no-indefinite-guarantee
+    kind: analytical
+    role: design
+    statement: The monitor raises a false alarm with probability one if it runs without end.
+    proof: "docs/research/theory.md, Proposition 17"
+    tests: [tests/test_guarantees.py::test_an_unlimited_operation_ends_with_a_false_alarm]
+  - id: sums-over-groups
+    kind: analytical
+    role: design
+    statement: The wealth of independent groups with bounded gains is an e-value for the sum of their expectations.
+    proof: "docs/research/theory.md, Proposition 5"
+    tests: [tests/test_bets.py::test_expected_evidence_is_at_most_one_when_the_hypothesis_holds, tests/test_boundaries.py::test_evidence_agrees_with_exact_arithmetic_and_does_not_depend_on_order_or_scale]
+  - id: shared-plants
+    kind: analytical
+    role: design
+    statement: If up to L groups can show one plant, the root of order L of the wealth is an e-value.
+    proof: "docs/research/theory.md, Proposition 12"
+    tests: [tests/test_guarantees.py::test_the_root_of_the_evidence_is_valid_for_groups_that_show_the_same_plant]
+  - id: label-certificate
+    kind: analytical
+    role: design
+    statement: The hypergeometric limit for the share of confirmed labels holds for every dependence between the photographs.
+    proof: "docs/research/theory.md, Proposition 15"
+    tests: [tests/test_guarantees.py::test_the_limit_for_the_labels_is_exact_for_every_finite_population, tests/test_boundaries.py::test_the_limit_of_the_share_agrees_with_exact_counting]
+  - id: shift-of-a-certificate
+    kind: analytical
+    role: design
+    statement: A certificate for the risk r at the coverage c loses at most epsilon / c under a shift of size epsilon.
+    proof: "docs/research/theory.md, Proposition 13"
+    tests: [tests/test_guarantees.py::test_a_certificate_loses_at_most_the_size_of_a_shift_over_the_coverage]

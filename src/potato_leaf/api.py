@@ -123,7 +123,7 @@ def create_app(predictor=None, log=None, token=None, slots=None, diagnostics=Non
         ):
             return refuse("token", "Send the access token.", 401, **{"WWW-Authenticate": "Bearer"})
         start, busy = time.perf_counter(), ("busy", "The service is busy. Try again shortly.", 503)
-        waited = request.environ.get("potato_leaf.waited", 0.0)  # set by server.Worker
+        waited = request.environ.get("potato-leaf.waited", 0.0)  # set by server.Worker
         if waited > WAIT:
             return refuse(*busy, **{"Retry-After": "2"})
         upload = request.files.get("image")
