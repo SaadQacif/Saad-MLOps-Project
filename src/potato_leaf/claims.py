@@ -40,6 +40,7 @@ OTHERS = {  # result files that no pipeline writes, because they describe a mach
     "results/benchmark.json": ("python tests/benchmark.py IMAGE", f"{WORKFLOWS}/measure.yml"),
     "results/kubernetes.json": ("python tests/check_kubernetes.py MODEL", f"{WORKFLOWS}/measure.yml"),
     "results/mutation.json": ("python tests/mutants.py FOLDER",),
+    "research/reproduction.json": ("python tests/compare_study.py FILE", f"{WORKFLOWS}/research.yml"),
 }
 KINDS = ("observation", "simulation", "analytical")
 ROLES = ("confirmatory", "descriptive", "exploratory", "design")

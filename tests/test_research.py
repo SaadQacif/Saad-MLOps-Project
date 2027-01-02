@@ -57,7 +57,7 @@ def test_the_report_quotes_the_tables(results):
 
 def test_the_report_quotes_the_comparison_of_two_executions():
     report = (DOCUMENTS / "report.md").read_text(encoding="utf-8")
-    files = {"Version 1.5": "comparison_with_version_1.5.json"}
+    files = {"Version 1.5": "comparison_with_version_1.5.json", "Second execution": "reproduction.json"}
     records = {k: json.loads((ROOT / "research" / file).read_text(encoding="utf-8")) for k, file in files.items()}
     for record in records.values():
         assert record["excessive"] == 0

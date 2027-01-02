@@ -9,6 +9,9 @@ executions: # every complete execution from the original photographs whose resul
   - record: research/comparison_with_version_1.5.json
     logs: research/executions/53225570416.tar.xz
     purpose: generated the results of version 1.6 of the protocol
+  - record: research/reproduction.json
+    logs: research/executions/53249775004.tar.xz
+    purpose: repeated the study and compared every number
   - { workflow: .github/workflows/test.yml, purpose: rebuilds the laboratory results for every change and compares them }
 
 claims:
@@ -401,6 +404,16 @@ claims:
       - { file: results/mutation.json, at: [detected], as: count }
       - { file: results/mutation.json, at: [inserted], as: count }
     documents: [docs/research/verification.md]
+
+  - id: repeated-study
+    kind: observation
+    role: descriptive
+    statement: In a second complete execution, no probability differs by more than {0}, and {1} of the photographs are assigned
+      to another class.
+    values:
+      - { file: research/reproduction.json, at: [differences, probability, largest], as: .5f }
+      - { file: research/reproduction.json, at: [differences, photographs with another class, largest], as: percent }
+    documents: [docs/research/report.md]
 
   # Simulations and plans
   - id: pooled-labels

@@ -801,24 +801,24 @@ All features, classifiers, analyses and deployed bundles were computed at commit
 
 The partitions, the cross-validation, the image versions, the controlled changes and all resampling procedures use fixed seeds, which are part of the source code. The weights of the networks are identified by SHA-256 checksums in `research/params.yaml`, the photographs by the checksums in `data/manifest.csv` and `research/data/targets.csv`, and the Python packages by `uv.lock`. Features computed on different machines can differ in the last digits.
 
-The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53225570416) that generated the results of this report started from the published photographs and followed version 1.6 of the protocol. Its results were compared with those of version 1.5. The comparison includes every value that both versions define. It leaves out the list of the release criteria, because version 1.6 adds the three criteria for the risk of each class. The following table contains the largest difference in relation to the limit, and the file `research/comparison_with_version_1.5.json` contains the same values with the identifier of the run, the commit and the processors. The complete logs of the run are stored in `research/executions`, because GitHub deletes them after 90 days.
+The [execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53225570416) that generated the results of this report started from the published photographs and followed version 1.6 of the protocol. Its results were compared with those of version 1.5. The comparison includes every value that both versions define. It leaves out the list of the release criteria, because version 1.6 adds the three criteria for the risk of each class. A [second execution](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53249775004) at commit `e53678723ac2` started again from the published photographs, did not use any stored result, and was compared with the first in every value. The following table contains the largest difference of each comparison in relation to the limit. The files `research/comparison_with_version_1.5.json` and `research/reproduction.json` contain the same values with the identifiers of the runs, the commits and the processors. The complete logs of both runs are stored in `research/executions`, because GitHub deletes them after 90 days.
 
-| Quantity | Comparisons | Limit | Version 1.5 |
-| --- | --- | --- | --- |
-| probability of a class for one photograph | 381 | 0.005 | 3e-07 |
-| probabilities of one method, mean difference | 381 | 0.0005 | 1.9e-08 |
-| share of the photographs with another class | 381 | 0.002 | 0 |
-| novelty score or property of a photograph, relative | 24 | 0.001 | 0 |
-| p-value of the novelty test | 21 | 0.01 | 0 |
-| influence of a covered square on the log odds | 12 | 0.006 | 0 |
-| accuracy, recall, coverage or risk, with its interval | 15,460 | 0.006 | 1.4e-17 |
-| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 |
-| logarithmic loss, Brier score, calibration error or threshold | 1,178 | 0.001 | 0 |
-| p-value of a comparison of methods | 474 | 0.01 | 0 |
-| evidence, effective number or distance of two distributions | 155 | 2% | 0% |
-| text, decision, selected method or number of the design | 3,568 | identical | identical |
+| Quantity | Comparisons | Limit | Version 1.5 | Second execution |
+| --- | --- | --- | --- | --- |
+| probability of a class for one photograph | 381 | 0.005 | 3e-07 | 0.00049 |
+| probabilities of one method, mean difference | 381 | 0.0005 | 1.9e-08 | 2.2e-05 |
+| share of the photographs with another class | 381 | 0.002 | 0 | 0 |
+| novelty score or property of a photograph, relative | 24 | 0.001 | 0 | 3.4e-06 |
+| p-value of the novelty test | 21 | 0.01 | 0 | 0.0046 |
+| influence of a covered square on the log odds | 12 | 0.006 | 0 | 3.9e-05 |
+| accuracy, recall, coverage or risk, with its interval | 15,460 | 0.006 | 1.4e-17 | 9e-08 |
+| number of predictions in a table | 1,737 | 1, or 0.2% of the number | 0 | 0 |
+| logarithmic loss, Brier score, calibration error or threshold | 1,178 | 0.001 | 0 | 6.5e-05 |
+| p-value of a comparison of methods | 474 | 0.01 | 0 | 0 |
+| evidence, effective number or distance of two distributions | 155 | 2% | 0% | 0.008% |
+| text, decision, selected method or number of the design | 3,568 | identical | identical | identical |
 
-No photograph is assigned to another class, no result differs, and the probabilities of the evaluated bundles differ by less than $`10^{-6}`$, although ResNet-50 and DINOv2 ran on other types of processors than before.
+In the comparison with version 1.5, no result differs and the probabilities of the evaluated bundles differ by less than $`10^{-6}`$, although ResNet-50 and DINOv2 ran on other types of processors than before. In the second execution, the features of ResNet-50 differ in their last digits. The largest consequence is a difference of 0.00049 in the probability of one class, which is one step of the format with eleven significant bits in which the probabilities for the controlled changes are stored, and a change by one rank in the novelty test. In both comparisons, no photograph is assigned to another class, and every selected method, decision and conclusion is the same.
 
 Complete executions of earlier versions followed the versions [1.0](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53009215056), [1.2](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53024220896), [1.4](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53110121822) and [1.5](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53162036392) of the protocol, and version 1.5 was executed [twice](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53189694582) with identical results. An execution between the versions 1.2 and 1.4 with the features of ResNet-50 from [another type of processor](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53082370679) showed the influence of rounding: the balanced accuracy of a compared method changed by at most 0.3 percentage points, and the class of 1.8% of the photographs changed in one exploratory analysis. Version 1.4 of the protocol therefore computes the classifiers at the minimum of their objective and does not transform features that are constant, which removes the influence of rounding on the answers. Between the versions 1.4 and 1.5 no probability differed by more than 0.0005 and no photograph was assigned to another class. If all features of ResNet-50 are multiplied by random factors that differ from one by about $`10^{-6}`$, no probability of the evaluated methods [changes](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53106911287) by more than 0.0003. The manifest of the field photographs was [rebuilt](https://github.com/SaadQacif/Saad-MLOps-Project/actions/runs/53021524329) from the published archives on another machine, and the result is identical to the committed file.
 

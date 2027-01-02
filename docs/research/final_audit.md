@@ -61,7 +61,7 @@ A finding with the status "corrected" has been changed in the code or in the doc
 | Wording that praises the project or calls an empirical result proved | minor | neutral wording; a statement is called proved only if the framework contains its proof | | complete reading of all documents | corrected |
 | Numbers of the article | | every number that results from data is inserted by a program | | `test_claims.py` | verified |
 | References of the article | | each entry was compared with a public record of the publication | | `paper/references.bib` | verified |
-| Repetition of the study from the published photographs and the declared weights | | none | no photograph is assigned to another class, and no result differs from the previous version by more than the last digits | `research/comparison_with_version_1.5.json`, Section 15 of the report | verified |
+| Repetition of the study from the published photographs and the declared weights | | none | two complete executions with version 1.6 of the protocol; no photograph is assigned to another class, no probability differs by more than 0.0005, and all decisions are the same | `research/comparison_with_version_1.5.json`, `research/reproduction.json`, `research/executions`, Section 15 of the report | verified |
 | The command that rebuilds the manifest of the field photographs accepted unknown options, so a misspelled `--verify` would have replaced the manifest | minor | unknown options are refused | | `test_manifest.py` | corrected |
 | One result file of the study was not declared as an output of its step | minor | declared in `research/dvc.yaml` | | T42 | corrected |
 

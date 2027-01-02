@@ -1849,6 +1849,39 @@
    ]
   },
   {
+   "id": "repeated-study",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "In a second complete execution, no probability differs by more than 0.00049, and 0.0% of the photographs are assigned to another class.",
+   "values": [
+    {
+     "text": "0.00049",
+     "value": 0.00048828125,
+     "entity": "research/reproduction.json",
+     "at": [
+      "differences",
+      "probability",
+      "largest"
+     ],
+     "activity": "research/reproduction.json"
+    },
+    {
+     "text": "0.0%",
+     "value": 0.0,
+     "entity": "research/reproduction.json",
+     "at": [
+      "differences",
+      "photographs with another class",
+      "largest"
+     ],
+     "activity": "research/reproduction.json"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
    "id": "pooled-labels",
    "kind": "simulation",
    "role": "design",
@@ -2033,6 +2066,9 @@
   },
   "research/data/times.csv": {
    "sha256": "2b2c63a8da0ebc33c2731a47be518592b1381fa6ed12d2d0ac5a82fb3a09a8f1"
+  },
+  "research/reproduction.json": {
+   "sha256": "59d7c368606e4fd324859d9b19fa0f1fb07a4cfbfd8861e56aa02e85dbfc04de"
   },
   "research/results/acquisition.json": {
    "sha256": "0bbec9306bdcfa9d0e94023672d1b08ba3bff10d4006091f361970ef4f86406b"
@@ -2748,6 +2784,10 @@
     "research/results/pauses.json"
    ]
   },
+  "research/reproduction.json": {
+   "command": "python tests/compare_study.py FILE",
+   "workflow": ".github/workflows/research.yml"
+  },
   "results/benchmark.json": {
    "command": "python tests/benchmark.py IMAGE",
    "workflow": ".github/workflows/measure.yml"
@@ -2778,6 +2818,25 @@
    "sha256": {
     "research/comparison_with_version_1.5.json": "ff6c3153a06ef435cc602db3ea70d6765ca03d8ac2e4c219b58f5146503b55e8",
     "research/executions/53225570416.tar.xz": "730ded6aa3288d579d0f35e46fd0936a4f8b290f309899fcc145f20cf5b2dbde"
+   }
+  },
+  {
+   "record": "research/reproduction.json",
+   "logs": "research/executions/53249775004.tar.xz",
+   "purpose": "repeated the study and compared every number",
+   "run": "53249775004",
+   "commit": "e53678723ac2dcc8826def05ecf3bc5f636b64d8",
+   "date": "2027-01-02",
+   "processors": {
+    "mobilenet": "AMD EPYC 9V74 80-Core Processor",
+    "resnet50": "AMD EPYC 9V74 80-Core Processor",
+    "dinov2": "AMD EPYC 9V74 80-Core Processor",
+    "bundles": "AMD EPYC 7763 64-Core Processor"
+   },
+   "excessive": 0,
+   "sha256": {
+    "research/reproduction.json": "59d7c368606e4fd324859d9b19fa0f1fb07a4cfbfd8861e56aa02e85dbfc04de",
+    "research/executions/53249775004.tar.xz": "c003ee273e309e967d9a2970acf65e4df7dc1aa3ca9d51c0417dee857fd28fe0"
    }
   },
   {

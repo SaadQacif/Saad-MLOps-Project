@@ -39,7 +39,7 @@ The products of Proposition 5 are computed as sums of logarithms. They cannot ov
 
 A decision compares a computed number with a limit, so the cases of equality need a rule. The evidence satisfies a criterion if it equals the requirement. The limit of Proposition 15 treats a probability that equals the error level up to a relative difference of $`10^{-9}`$ as above it, which can only make the statement weaker. All photographs with equal scores are answered or rejected together. Each rule is tested at the limit itself and at the next representable number.
 
-The features of a network can differ between processors in their last digits. The classifiers are therefore computed at the minimum of their objective, and constant features are not transformed, as Section 15 of the report describes. The results of a repeated execution are compared with the limits that the same section states, and the last comparison used only a small part of them.
+The features of a network can differ between processors in their last digits. The classifiers are therefore computed at the minimum of their objective, and constant features are not transformed, as Section 15 of the report describes. The results of a repeated execution are compared with the limits that the same section states.
 
 ## 5. Inserted faults
 
