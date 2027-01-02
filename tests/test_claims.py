@@ -80,5 +80,5 @@ def test_the_macros_of_the_article():
     value = {"text": "-1.0 (-2.0 to +0.5)"}, {"text": "50.0% (25.0 to 75.0)"}
     lines = claims.latex({"claims": [{"id": "x", "values": list(value)}]}).splitlines()
     assert r"\expandafter\def\csname claim@x@1\endcsname{$-$1.0 ($-$2.0 to $+$0.5)}" in lines
-    assert r"\expandafter\def\csname claim@x@2\endcsname{50.0\% (25.0--75.0)}" in lines
-    assert r"\expandafter\def\csname plain@x@2\endcsname{50.0 (25.0--75.0)}" in lines
+    assert r"\expandafter\def\csname claim@x@2\endcsname{50.0\% (25.0 to 75.0)}" in lines
+    assert r"\expandafter\def\csname plain@x@2\endcsname{50.0 (25.0 to 75.0)}" in lines

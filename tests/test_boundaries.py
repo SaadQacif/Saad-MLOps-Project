@@ -24,7 +24,7 @@ from potato_leaf.bets import BETS, POWERS, Watch, e_value, evidence_of_gain
 from potato_leaf.predict import checksum
 from potato_leaf.release import Refused
 from potato_leaf.shift import review, selective
-from potato_leaf.shift.gate import PARTITIONS, decide, expected
+from potato_leaf.shift.gate import PARTITIONS, decide, easier, expected
 
 WORDS = "Expected a list of numbers that are not below the largest loss."
 
@@ -295,7 +295,71 @@ def test_the_certified_threshold_agrees_with_a_second_program(seeds, largest):
         assert selective.certified_threshold(correct, score, groups, grid, 0.1, alpha, largest) == found
 
 
+def test_a_threshold_is_certified_if_its_evidence_or_p_value_equals_the_limit():
+    """Theory: the certificate requires p <= alpha, and evidence of at least 1 / alpha."""
+    correct, score, groups = np.ones(8, bool), np.ones(8), np.repeat(np.arange(4), 2)
+    p = selective.certificate(correct[:4], score[:4], 1.0, 0.25)[2]
+    assert p == pytest.approx(0.75**4, rel=1e-12)
+    for alpha, found in ((p, 1.0), (np.nextafter(p, 0), None)):
+        assert selective.certified_threshold(correct, score, groups, [1.0], 0.25, alpha) == found
+    evidence = selective.evidence_of_risk(correct, score, groups, 1.0, 0.25, 2)
+    assert evidence == pytest.approx(sum((1 + b / 3) ** 4 for b in BETS) / 3, rel=1e-12)
+    alpha = next(a for a in (1 / evidence, np.nextafter(1 / evidence, 1)) if 1 / a <= evidence)
+    assert selective.certified_by_sums(correct, score, groups, [1.0], 0.25, alpha, 2) == 1.0
+    assert selective.certified_by_sums(correct, score, groups, [1.0], 0.25, alpha * (1 - 1e-12), 2) is None
+
+
+@pytest.mark.parametrize("shared", [1, 2, 3])
+def test_the_evidence_of_a_threshold_allows_for_groups_of_one_plant(shared):
+    correct, score, groups = np.arange(60) % 9 != 0, np.linspace(0, 1, 60), np.arange(60) // 3
+    gains = [sum((0.2 - (not correct[i])) for i in range(3 * g, 3 * g + 3) if score[i] >= 0.3) / 3 for g in range(20)]
+    wanted = exact_evidence(gains, Fraction(0.8), shared)
+    assert selective.evidence_of_risk(correct, score, groups, 0.3, 0.2, 3, shared) == pytest.approx(wanted, rel=1e-12)
+
+
+def test_tied_scores_enter_the_curve_together():
+    correct = [True, False, True, True, False, True]
+    score = [0.5, 0.9, 0.5, 0.9, 0.1, 0.5]
+    coverage, risk = selective.risk_coverage(correct, score)
+    assert coverage.tolist() == [2 / 6, 5 / 6, 1.0] and risk.tolist() == [1 / 2, 1 / 5, 2 / 6]
+
+
+def test_the_scores_of_an_answer_follow_their_definitions():
+    p = [[0.7, 0.2, 0.1], [1.0, 0.0, 0.0], [0.25, 0.25, 0.5]]
+    found = selective.confidence(p)
+    assert found["maximum"].tolist() == [0.7, 1.0, 0.5]
+    assert found["margin"] == pytest.approx([0.5, 1.0, 0.25])
+    entropy = [-sum(v * math.log(v) for v in row if v) for row in p]
+    assert -found["entropy"] == pytest.approx(entropy) and set(found) == {"maximum", "margin", "entropy"}
+
+
+def test_the_distances_agree_with_their_formulas():
+    """The mean cosine similarity of the five nearest rows, and the distance to the nearest class of Lee et al."""
+    from sklearn.covariance import ledoit_wolf
+
+    rng = np.random.default_rng(0)
+    labels = rng.integers(0, 3, 90)
+    x = rng.normal(size=(90, 6)) * np.linspace(0.5, 2, 6) + 3 * np.eye(3, 6)[labels] + 1
+    new = rng.normal(size=(7, 6)) + 1
+    found = selective.Distances.fit(x, labels).scores(new)
+    means = [x[labels == c].mean(axis=0) for c in range(3)]
+    inverse = np.linalg.inv(ledoit_wolf(np.stack([v - means[c] for v, c in zip(x, labels, strict=True)]))[0])
+    for row, near, far in zip(new, found["neighbours"], found["mahalanobis"], strict=True):
+        cosines = sorted(float(row @ v) / math.sqrt(float(row @ row) * float(v @ v)) for v in x)
+        assert near == pytest.approx(np.mean(cosines[-5:]), rel=1e-9)
+        assert far == pytest.approx(-min((row - m) @ inverse @ (row - m) for m in means), rel=1e-6)
+
+
 # The decision about a release ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("name", [n for n in RULES if n != "timed"])
+def test_a_limit_that_is_missing_or_undefined_counts_as_easier(name):
+    """A record that does not state a limit cannot prove that the limit was respected."""
+    harder = {k: v * (1.1 if k in ("coverage", "group") else 0.9) for k, v in RULES.items()}
+    assert easier(RULES, RULES) == easier(harder, RULES) == [] and name in easier(RULES, harder)
+    for changed in ({k: v for k, v in RULES.items() if k != name}, RULES | {name: float("nan")}):
+        assert easier(changed, RULES) == [name]
 
 
 @pytest.fixture(scope="module", params=["groups", "units and two collections"])

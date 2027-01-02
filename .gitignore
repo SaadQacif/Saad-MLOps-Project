@@ -24,3 +24,8 @@ __pycache__/
 /research/photographs/
 /research/collections/
 /research/features/
+
+# intermediate files of LaTeX
+/paper/main.*
+!/paper/main.tex
+!/paper/main.pdf

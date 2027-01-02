@@ -1046,6 +1046,386 @@
    ]
   },
   {
+   "id": "similar-photographs",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "No two photographs in different partitions have thumbnails with a correlation of at least 85% (0 pairs), and 1 pair reaches 80%.",
+   "values": [
+    {
+     "text": "0",
+     "value": 0,
+     "entity": "research/results/neighbours.json",
+     "at": [
+      "similar pairs in different partitions",
+      "0.85",
+      "pairs"
+     ],
+     "activity": "research/dvc.yaml:neighbours"
+    },
+    {
+     "text": "1",
+     "value": 1,
+     "entity": "research/results/neighbours.json",
+     "at": [
+      "similar pairs in different partitions",
+      "0.8",
+      "pairs"
+     ],
+     "activity": "research/dvc.yaml:neighbours"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "neighbouring-groups",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "Of the test groups, 21.9% have a group of the same class within 30 seconds in another partition, and 36.2% within 60 seconds.",
+   "values": [
+    {
+     "text": "21.9%",
+     "value": 0.219,
+     "entity": "research/results/neighbours.json",
+     "at": [
+      "test groups with a neighbour in another partition",
+      "30"
+     ],
+     "activity": "research/dvc.yaml:neighbours"
+    },
+    {
+     "text": "36.2%",
+     "value": 0.3619,
+     "entity": "research/results/neighbours.json",
+     "at": [
+      "test groups with a neighbour in another partition",
+      "60"
+     ],
+     "activity": "research/dvc.yaml:neighbours"
+    }
+   ],
+   "documents": []
+  },
+  {
+   "id": "day-recall",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The served classifier finds late blight in 37.1% of its photographs of 27 January and in 91.7% of those of 2 February.",
+   "values": [
+    {
+     "text": "37.1%",
+     "value": 0.37142857142857144,
+     "entity": "research/results/days.json",
+     "at": [
+      "methods",
+      "mobilenet/all/none/linear",
+      "by class and day",
+      "1",
+      "2023-01-27",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "91.7%",
+     "value": 0.9166666666666666,
+     "entity": "research/results/days.json",
+     "at": [
+      "methods",
+      "mobilenet/all/none/linear",
+      "by class and day",
+      "1",
+      "2023-02-02",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "day-left-out",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The threshold that is certified for the final method without the photographs of 27 January has a risk of 30.6% on this day.",
+   "values": [
+    {
+     "text": "30.6%",
+     "value": 0.3055555555555556,
+     "entity": "research/results/days.json",
+     "at": [
+      "threshold without the day",
+      "mobilenet/photometric/none/linear",
+      "sums over groups",
+      "days",
+      "2023-01-27",
+      "risk"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "groups-of-one-plant",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "The certificate for a risk of 20% requires that every plant occurs in at most 1 group of photographs for the final method, and in at most 1 for DINOv2.",
+   "values": [
+    {
+     "text": "1",
+     "value": 1,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/photometric/none/linear",
+      "certificates",
+      "0.2",
+      "groups of one plant"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "1",
+     "value": 1,
+     "entity": "research/results/operation.json",
+     "at": [
+      "dinov2/all/none/linear",
+      "certificates",
+      "0.2",
+      "groups of one plant"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "field-policy",
+   "kind": "observation",
+   "role": "exploratory",
+   "statement": "With a novelty test that was fitted in the field, the served classifier answers 61.4% of the first collection with a risk of 12.4% and 19.7% of the second with a risk of 36.8%.",
+   "values": [
+    {
+     "text": "61.4%",
+     "value": 0.6137071651090342,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "policies",
+      "novelty, field, and threshold",
+      "test",
+      "coverage",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "12.4%",
+     "value": 0.12436548223350254,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "policies",
+      "novelty, field, and threshold",
+      "test",
+      "risk",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "19.7%",
+     "value": 0.19719169719169719,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "policies",
+      "novelty, field, and threshold",
+      "replication",
+      "coverage",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "36.8%",
+     "value": 0.3684210526315789,
+     "entity": "research/results/operation.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "policies",
+      "novelty, field, and threshold",
+      "replication",
+      "risk",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "distances",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "Covariance alignment changes the squared discrepancy of the domains from 0.355 to 0.016 and the proxy distance from 2.00 to 1.07.",
+   "values": [
+    {
+     "text": "0.355",
+     "value": 0.3547452469831796,
+     "entity": "research/results/networks.json",
+     "at": [
+      "mobilenet",
+      "distances",
+      "none",
+      "mmd2"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "0.016",
+     "value": 0.01581284729521959,
+     "entity": "research/results/networks.json",
+     "at": [
+      "mobilenet",
+      "distances",
+      "coral",
+      "mmd2"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "2.00",
+     "value": 2.0,
+     "entity": "research/results/networks.json",
+     "at": [
+      "mobilenet",
+      "distances",
+      "none",
+      "proxy"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "1.07",
+     "value": 1.0749165143973285,
+     "entity": "research/results/networks.json",
+     "at": [
+      "mobilenet",
+      "distances",
+      "coral",
+      "proxy"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "coral",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "Covariance alignment changes the balanced accuracy of the served classifier on the first collection from 76.9% to 50.0%.",
+   "values": [
+    {
+     "text": "76.9%",
+     "value": 0.7694704049844238,
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "test",
+      "interval",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "50.0%",
+     "value": 0.5000000000000001,
+     "entity": "research/results/matrix.json",
+     "at": [
+      "mobilenet/all/coral/linear",
+      "test",
+      "interval",
+      "value"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": [
+    "docs/research/report.md"
+   ]
+  },
+  {
+   "id": "controlled-changes",
+   "kind": "observation",
+   "role": "descriptive",
+   "statement": "On PlantVillage, a leaf of 40% of its size on foliage changes the accuracy of the served classifier by -53.4 (-57.9 to -47.9) points, a view of the central 40% of the leaf by -28.9 (-33.9 to -23.4), and another background at the same scale by -4.2 (-7.6 to -0.9).",
+   "values": [
+    {
+     "text": "-53.4 (-57.9 to -47.9)",
+     "value": {
+      "difference": -0.5343859649122807,
+      "low": -0.5790315789473683,
+      "high": -0.4790684210526316,
+      "p": 0.000999000999000999,
+      "groups": 538
+     },
+     "entity": "research/results/counterfactual.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "scale: 40% on foliage",
+      "change"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "-28.9 (-33.9 to -23.4)",
+     "value": {
+      "difference": -0.2894736842105263,
+      "low": -0.33888596491228073,
+      "high": -0.23359473684210524,
+      "p": 0.000999000999000999,
+      "groups": 538
+     },
+     "entity": "research/results/counterfactual.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "framing: 40% of the leaf",
+      "change"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    },
+    {
+     "text": "-4.2 (-7.6 to -0.9)",
+     "value": {
+      "difference": -0.042105263157894736,
+      "low": -0.07642105263157895,
+      "high": -0.00912280701754386,
+      "p": 0.003996003996003996,
+      "groups": 538
+     },
+     "entity": "research/results/counterfactual.json",
+     "at": [
+      "mobilenet/all/none/linear",
+      "background: foliage",
+      "change"
+     ],
+     "activity": "research/dvc.yaml:summary"
+    }
+   ],
+   "documents": []
+  },
+  {
    "id": "pooled-labels",
    "kind": "simulation",
    "role": "design",
@@ -1228,6 +1608,9 @@
   "research/data/targets.csv": {
    "sha256": "6cfc24ea77e1415d2ef267c01cfa0ef9a560c7ed9cc68e8a8a3f385434df2dab"
   },
+  "research/data/times.csv": {
+   "sha256": "2b2c63a8da0ebc33c2731a47be518592b1381fa6ed12d2d0ac5a82fb3a09a8f1"
+  },
   "research/results/acquisition.json": {
    "sha256": "0bbec9306bdcfa9d0e94023672d1b08ba3bff10d4006091f361970ef4f86406b"
   },
@@ -1236,6 +1619,9 @@
   },
   "research/results/contrasts.json": {
    "sha256": "18ce7238243339fec36eb2f7f1fcc9a9fda5a604e4bc9479041332e5bda1fb73"
+  },
+  "research/results/counterfactual.json": {
+   "sha256": "ee7ac97b46db4f025890840c776baa607eb329201f4d15e3c07b0e36bac78678"
   },
   "research/results/days.json": {
    "sha256": "5888f18f4308aa8e775f5ed6cadbafc10756cb4710afbf3e50406d4a9cdb8837"
@@ -1254,6 +1640,12 @@
   },
   "research/results/matrix.json": {
    "sha256": "46dc39e7641b52f849cc42f3843099cd7935771c2fa5021b60a93130065e92d5"
+  },
+  "research/results/neighbours.json": {
+   "sha256": "59ac70f20ae8fc79d54e1d9cee39c66f9d880844f619795de2df3f00edd3b906"
+  },
+  "research/results/networks.json": {
+   "sha256": "e91345acaaade876cc9cda2f8de6c5ba8b6b6ecbfedaa0183da8247bd72273f0"
   },
   "research/results/novelty.json": {
    "sha256": "683f10eb5dd6f316844a01427eb3dc6eba0f272ddb6709a4e9d4217297f3c5b1"

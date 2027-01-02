@@ -238,6 +238,7 @@ def main():
         for name, draw in DRAWN.items():
             figure = draw(results)
             figure.savefig(FIGURES / f"{name}.png")
+            figure.set_size_inches(figure.get_size_inches() * (0.86, 0.9))  # larger letters on a printed page
             figure.savefig(VECTOR / f"{name}.pdf", metadata={"CreationDate": None})
             plt.close(figure)
 

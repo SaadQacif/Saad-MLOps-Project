@@ -156,7 +156,11 @@ def test_units_replace_the_groups_if_the_manifest_names_them(tmp_path):
     p = distribution(labels, right, np.full(n, 0.98), np.random.default_rng(0))
     rules, path = RULES | {"group": 1, "class_risk": 0.3}, tmp_path / "plants.csv"
     names = write_manifest(path, labels, np.arange(n), where)
-    assert decide(external(path, names, p, rules=rules), None, rules, path)[0].failed == []
+    alone = decide(external(path, names, p, rules=rules), None, rules, path)
+    assert alone[0].failed == []
+    path = tmp_path / "named.csv"  # every photograph is a unit of its own, as in the manifest without units
+    names = write_manifest(path, labels, np.arange(n), where, unit=np.arange(n))
+    assert decide(external(path, names, p, rules=rules), None, rules, path) == alone
     path = tmp_path / "visits.csv"
     names = write_manifest(path, labels, np.arange(n), where, unit=unit)
     decision, threshold = decide(external(path, names, p, rules=rules), None, rules, path)

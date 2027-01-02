@@ -10,6 +10,7 @@ import io
 import json
 import shutil
 import subprocess
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -20,7 +21,7 @@ import yaml
 from PIL import Image
 from test_release import RULES, evidence, version
 
-from potato_leaf import CLASSES, release
+from potato_leaf import CLASSES, release, signature
 from potato_leaf.api import create_app
 from potato_leaf.backbone import Embedder
 from potato_leaf.classifiers import Linear
@@ -396,6 +397,25 @@ def test_every_decision_about_the_field_needs_the_signature_of_an_approver(farm,
     assert [e["action"] for e in registry.events() if "signature" in e] == ["sample", "declare", "release", "rollback"]
 
 
+@pytest.mark.parametrize("zone", ["UTC", "Asia/Tokyo", "America/Lima"])
+def test_a_key_is_valid_in_its_period_only_in_every_time_zone(tmp_path, monkeypatch, zone):
+    """The file of approvers limits a key to two hours of universal time, whatever the zone of the computer is."""
+    name, key = approver(tmp_path, "saad")
+    file = tmp_path / "approvers"
+    period = 'valid-after="20260601120000Z",valid-before="20260601140000Z"'
+    file.write_text(file.read_text().replace("saad ", f"saad {period},", 1))
+    monkeypatch.setenv("TZ", zone)
+    time.tzset()
+    signed = signature.sign("text", key)
+    for moment in ("2026-06-01T13:00:00+00:00", "2026-06-01T22:00:00+09:00", "2026-06-01T08:00:00-05:00"):
+        signature.verify("text", signed, name, file, moment)
+    for moment in ("2026-06-01T11:00:00+00:00", "2026-06-01T15:00:00+00:00", "2026-06-01T13:00:00+09:00"):
+        with pytest.raises(signature.Invalid, match="not a valid one of the approver saad"):
+            signature.verify("text", signed, name, file, moment)
+    monkeypatch.undo()
+    time.tzset()
+
+
 def test_a_line_about_the_field_without_a_valid_signature_is_refused(farm, registry, tmp_path):
     """Whoever can write all files can compute every checksum. Without the key of an approver that is not enough."""
     good = farm.bundle("good")
@@ -444,9 +464,9 @@ def test_decisions_are_dated_in_their_order_and_not_in_the_future(farm, registry
     registry.propose(farm.bundle("good"), evidence(0.965), RULES)
     event = {k: v for k, v in registry.events()[0].items() if k not in ("before", "sum")} | {"action": "reject"}
     kept = registry.history.read_text()
-    for time, reason in (("2020-01-01T00:00:00+00:00", "older than"), ("2099-01-01T00:00:00+00:00", "in the future")):
+    for moment, reason in (("2020-01-01T00:00:00+00:00", "older than"), ("2099-01-01T00:00:00+00:00", "in the future")):
         with pytest.raises(Refused, match=reason):
-            append(registry, event | {"time": time}, signed=False)
+            append(registry, event | {"time": moment}, signed=False)
         registry.history.write_text(kept)
     append(registry, event, signed=False)
     assert len(registry.chain()) == 2

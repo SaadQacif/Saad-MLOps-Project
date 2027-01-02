@@ -6,8 +6,8 @@ contains no number of its own. An analytical statement names its proof and the t
 
 This command writes `research/provenance.json`, which gives for every claim the sentence with its numbers, the exact
 values, the file with its checksum, the step of the pipeline that wrote the file with its command and its inputs, and
-the recorded executions. It also writes `paper/numbers.tex`, from which the article takes every number. The names of the
-fields follow the terms entity, activity and agent of the W3C recommendation PROV.
+the recorded executions. The names of the fields follow the terms entity, activity and agent of the W3C recommendation
+PROV. The command also writes `paper/numbers.tex` and `paper/tables`, from which the article takes every result.
 """
 
 import json
@@ -18,9 +18,23 @@ import yaml
 
 from .config import ROOT
 from .predict import checksum
+from .shift import tables
 
 CLAIMS, RECORD, NUMBERS = (ROOT / p for p in ("research/claims.yaml", "research/provenance.json", "paper/numbers.tex"))
 PIPELINES = ("dvc.yaml", "research/dvc.yaml")
+TABLES = ROOT / "paper/tables"  # tables of the report that the article contains as well
+ARTICLE = ("images", "alignments", "hypotheses", "sums", "risk_by_class", "parts", "references", "equal_shares")
+ARTICLE += ("promotion",)
+COLUMNS = {"sums": 6}  # the article shows the first columns only
+WORDS = {
+    "_": " ",
+    "external ": "",
+    "Tanzania ": "",
+    "DINOv2 ViT-S/14": "DINOv2",
+    "p, adjusted": "adjusted p",
+    "Chosen on PlantVillage": "DINOv2",
+    "Baseline": "Served classifier",
+}
 WORKFLOWS = ".github/workflows"
 OTHERS = {  # result files that no pipeline writes, because they describe a machine
     "results/benchmark.json": ("python tests/benchmark.py IMAGE", f"{WORKFLOWS}/measure.yml"),
@@ -147,11 +161,27 @@ def latex(found):
     lines.append(r"\newcommand{\plain}[2][1]{\csname plain@#2@#1\endcsname}")
     for claim in found["claims"]:
         for i, value in enumerate(claim.get("values", ()), 1):
-            text = value["text"] if value["text"][0] in "+-" else value["text"].replace(" to ", "--")
-            text = re.sub(r"(?<![\w.-])-(?=\d)", "$-$", text).replace("+", "$+$")
+            text = re.sub(r"(?<![\w.-])-(?=\d)", "$-$", value["text"]).replace("+", "$+$")
             for name, form in (("claim", text.replace("%", r"\%")), ("plain", text.replace("%", ""))):
                 lines.append(rf"\expandafter\def\csname {name}@{claim['id']}@{i}\endcsname{{{form}}}")
     return "\n".join(lines) + "\n"
+
+
+def tabular(text, columns=None):
+    """The first columns of a table of the report in LaTeX. A repeated value in the first column is shown once."""
+    for old, new in WORDS.items():
+        text = text.replace(old, new)
+    text = re.sub(r"(?<![\w.-])-(?=\d)", "$-$", text).replace("+", "$+$").replace("%", r"\%")
+    text = re.sub(r"([\d.]+)e-0?(\d+)", r"$\1 \\cdot 10^{-\2}$", text)
+    lines = [[cell.strip() for cell in line.strip("| ").split(" | ")][:columns] for line in text.splitlines()]
+    head, rows = [rf"\makecell[lb]{{{v.replace(', ', r', \\ ')}}}" if ", " in v else v for v in lines[0]], lines[2:]
+    lines = [rf"\begin{{tabular}}{{@{{}}{'l' * len(head)}@{{}}}}", r"\toprule", " & ".join(head) + r" \\", r"\midrule"]
+    for i, row in enumerate(rows):
+        again = i > 0 and row[0] == rows[i - 1][0]
+        if i and not again and len({r[0] for r in rows}) < len(rows):
+            lines.append(r"\addlinespace")
+        lines.append(" & ".join(["" if again else row[0], *row[1:]]) + r" \\")
+    return "\n".join([*lines, r"\bottomrule", r"\end{tabular}"]) + "\n"
 
 
 def main():
@@ -159,6 +189,12 @@ def main():
     RECORD.write_text(json.dumps(found, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     Path(NUMBERS).parent.mkdir(exist_ok=True)
     NUMBERS.write_text(latex(found), encoding="utf-8")
+    TABLES.mkdir(exist_ok=True)
+    results = tables.load()
+    for name in ARTICLE:
+        (TABLES / f"{name}.tex").write_text(
+            tabular(getattr(tables, name)(results), COLUMNS.get(name)), encoding="utf-8"
+        )
     for claim in found["claims"]:
         print(f"{claim['id']}: {claim['statement']}")
 

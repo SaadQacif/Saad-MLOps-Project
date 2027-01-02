@@ -224,6 +224,89 @@ claims:
       - { file: research/results/novelty.json, at: [mobilenet, replication, "0.01"], as: percent }
     documents: [docs/research/report.md]
 
+  - id: similar-photographs
+    kind: observation
+    role: exploratory
+    statement: No two photographs in different partitions have thumbnails with a correlation of at least 85% ({0} pairs), and {1}
+      pair reaches 80%.
+    values:
+      - { file: research/results/neighbours.json, at: [similar pairs in different partitions, "0.85", pairs], as: count }
+      - { file: research/results/neighbours.json, at: [similar pairs in different partitions, "0.8", pairs], as: count }
+    documents: []
+  - id: neighbouring-groups
+    kind: observation
+    role: exploratory
+    statement: Of the test groups, {0} have a group of the same class within 30 seconds in another partition, and {1} within
+      60 seconds.
+    values:
+      - { file: research/results/neighbours.json, at: [test groups with a neighbour in another partition, "30"], as: percent }
+      - { file: research/results/neighbours.json, at: [test groups with a neighbour in another partition, "60"], as: percent }
+    documents: []
+  - id: day-recall
+    kind: observation
+    role: exploratory
+    statement: The served classifier finds late blight in {0} of its photographs of 27 January and in {1} of those of 2 February.
+    values:
+      - { file: research/results/days.json, at: [methods, mobilenet/all/none/linear, by class and day, "1", "2023-01-27", value], as: percent }
+      - { file: research/results/days.json, at: [methods, mobilenet/all/none/linear, by class and day, "1", "2023-02-02", value], as: percent }
+    documents: [docs/research/report.md]
+  - id: day-left-out
+    kind: observation
+    role: exploratory
+    statement: The threshold that is certified for the final method without the photographs of 27 January has a risk of {0} on this day.
+    values:
+      - { file: research/results/days.json, at: [threshold without the day, mobilenet/photometric/none/linear, sums over groups, days, "2023-01-27", risk], as: percent }
+    documents: [docs/research/report.md]
+  - id: groups-of-one-plant
+    kind: observation
+    role: exploratory
+    statement: The certificate for a risk of 20% requires that every plant occurs in at most {0} group of photographs for the
+      final method, and in at most {1} for DINOv2.
+    values:
+      - { file: research/results/operation.json, at: [mobilenet/photometric/none/linear, certificates, "0.2", groups of one plant], as: count }
+      - { file: research/results/operation.json, at: [dinov2/all/none/linear, certificates, "0.2", groups of one plant], as: count }
+    documents: [docs/research/report.md]
+  - id: field-policy
+    kind: observation
+    role: exploratory
+    statement: With a novelty test that was fitted in the field, the served classifier answers {0} of the first collection with a
+      risk of {1} and {2} of the second with a risk of {3}.
+    values:
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, policies, "novelty, field, and threshold", test, coverage, value], as: percent }
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, policies, "novelty, field, and threshold", test, risk, value], as: percent }
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, policies, "novelty, field, and threshold", replication, coverage, value], as: percent }
+      - { file: research/results/operation.json, at: [mobilenet/all/none/linear, policies, "novelty, field, and threshold", replication, risk, value], as: percent }
+    documents: [docs/research/report.md]
+  - id: distances
+    kind: observation
+    role: descriptive
+    statement: Covariance alignment changes the squared discrepancy of the domains from {0} to {1} and the proxy distance from
+      {2} to {3}.
+    values:
+      - { file: research/results/networks.json, at: [mobilenet, distances, none, mmd2], as: .3f }
+      - { file: research/results/networks.json, at: [mobilenet, distances, coral, mmd2], as: .3f }
+      - { file: research/results/networks.json, at: [mobilenet, distances, none, proxy], as: .2f }
+      - { file: research/results/networks.json, at: [mobilenet, distances, coral, proxy], as: .2f }
+    documents: [docs/research/report.md]
+  - id: coral
+    kind: observation
+    role: descriptive
+    statement: Covariance alignment changes the balanced accuracy of the served classifier on the first collection from {0} to {1}.
+    values:
+      - { file: research/results/matrix.json, at: [mobilenet/all/none/linear, test, interval, value], as: percent }
+      - { file: research/results/matrix.json, at: [mobilenet/all/coral/linear, test, interval, value], as: percent }
+    documents: [docs/research/report.md]
+  - id: controlled-changes
+    kind: observation
+    role: descriptive
+    statement: On PlantVillage, a leaf of 40% of its size on foliage changes the accuracy of the served classifier by {0} points, a
+      view of the central 40% of the leaf by {1}, and another background at the same scale by {2}.
+    values:
+      - { file: research/results/counterfactual.json, at: [mobilenet/all/none/linear, "scale: 40% on foliage", change], as: points }
+      - { file: research/results/counterfactual.json, at: [mobilenet/all/none/linear, "framing: 40% of the leaf", change], as: points }
+      - { file: research/results/counterfactual.json, at: [mobilenet/all/none/linear, "background: foliage", change], as: points }
+    documents: []
+
   # Simulations and plans
   - id: pooled-labels
     kind: simulation
