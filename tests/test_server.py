@@ -1,15 +1,19 @@
 """The two ports of the service as they run in the container: what each of them offers, and what slow clients can do."""
 
+import io
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from PIL import Image
 
 from potato_leaf.config import ROOT
 
@@ -109,5 +113,43 @@ def test_the_administrative_port_drops_a_client_that_does_not_ask(ports):
     clients = [stall(admin, b"GET /hea") for _ in range(40)]
     time.sleep(6)
     assert ask(admin, "/health")[0] == 200
+    for client in clients:
+        client.close()
+
+
+def test_no_request_waits_long_under_more_load_than_the_service_can_take(ports):
+    """Seconds of work arrive at once. Every request gets an answer or a refusal, and none waits behind the others."""
+    public, admin = ports
+    data = io.BytesIO()
+    Image.new("RGB", (6900, 6900), "green").save(data, "JPEG", progressive=True)
+
+    def refused():
+        return float(re.search(r'refused_total{reason="busy"} (\S+)', ask(admin, "/metrics")[1])[1])
+
+    before = refused()
+
+    def one(_):
+        start = time.monotonic()
+        code = ask(public, "/predict", upload(data.getvalue()), Authorization="Bearer secret")[0]
+        return code, time.monotonic() - start
+
+    alone = one(0)[1]
+    with ThreadPoolExecutor(60) as pool:
+        found = list(pool.map(one, range(60)))
+    codes, work = [code for code, _ in found], 60 * alone / 2
+    assert work > 4 and set(codes) == {200, 503}, (work, codes)
+    assert max(seconds for _, seconds in found) < 1.5 + 4 * alone
+    assert refused() - before == codes.count(503)
+    assert ask(public, "/health")[0] == 200
+
+
+def test_clients_that_keep_their_connection_open_after_the_answer_delay_nobody(ports):
+    """Gunicorn itself waits up to two seconds for each of them in the thread that accepts all connections."""
+    public, _ = ports
+    clients = [stall(public, b"GET /health HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n") for _ in range(24)]
+    start = time.monotonic()
+    assert ask(public, "/health")[0] == 200
+    assert time.monotonic() - start < 6
+    assert all(client.recv(15) == b"HTTP/1.1 200 OK" for client in clients)
     for client in clients:
         client.close()

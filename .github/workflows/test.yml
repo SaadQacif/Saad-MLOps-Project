@@ -67,7 +67,7 @@ jobs:
             python -c "from potato_leaf.predict import Predictor; Predictor()" 2> refusal.txt; then exit 1; fi
           grep "has not released model" refusal.txt
       - name: Short load test
-        run: python tests/benchmark.py http://localhost:8000 --seconds 5
+        run: python tests/benchmark.py "potato-leaf-api:$(sed -n s/^MODEL=//p .env)" --quick
       - name: Record the experiments and the release in MLflow
         run: MLFLOW_TRACKING_URI=http://localhost:5000 python -m potato_leaf.track
       - name: Logs of the containers

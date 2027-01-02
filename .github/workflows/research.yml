@@ -1,4 +1,4 @@
-# Measures how close the partitions of the field collections are to each other, and returns the two small result files.
+# Measures the released container and the Kubernetes deployment, and returns the two result files.
 name: Research
 
 on:
@@ -11,13 +11,28 @@ env:
   UV_FROZEN: "1"
 
 jobs:
-  neighbours:
+  service:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [benchmark, kubernetes]
     steps:
+      - name: Make room for the libraries and images
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: ./.github/actions/setup
-      - run: python -m potato_leaf.shift.collect
-      - run: python -m potato_leaf.data
-      - run: python -m potato_leaf.shift.neighbours
-      - run: tar czf - research/results/neighbours.json research/data/times.csv | base64 -w 200 | sed 's/^/TGZ /'
+      - run: dvc repro train evaluate
+      - run: git restore results && python -m potato_leaf.release propose
+      - if: matrix.part == 'benchmark'
+        run: |
+          docker compose build api
+          python tests/benchmark.py "potato-leaf-api:$(sed -n s/^MODEL=//p .env)"
+      - if: matrix.part == 'kubernetes'
+        run: |
+          docker compose --profile tracking build
+          kind create cluster --name potato-leaf --config tests/kind.yaml --wait 180s
+          python tests/check_kubernetes.py "$(sed -n s/^MODEL=//p .env)"
+      - if: always()
+        run: tar czf - results/${{ matrix.part }}.json | base64 -w 200 | sed 's/^/TGZ /'

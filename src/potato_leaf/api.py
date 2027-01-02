@@ -45,7 +45,7 @@ from .config import ROOT, load_params
 from .predict import PhotoError, Predictor, open_photo, public
 
 MAX_BYTES = 15 * 1024 * 1024
-WAIT = 1.0  # seconds that a photograph may wait for a free slot
+WAIT = 1.0  # seconds that a photograph may wait for a thread and for a free slot together
 STUCK = 30.0  # seconds after which a photograph in work means that the service hangs
 BUCKETS = (0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5)
 
@@ -122,12 +122,15 @@ def create_app(predictor=None, log=None, token=None, slots=None, diagnostics=Non
             request.headers.get("Authorization", "").encode(), f"Bearer {token}".encode()
         ):
             return refuse("token", "Send the access token.", 401, **{"WWW-Authenticate": "Bearer"})
-        start = time.perf_counter()
+        start, busy = time.perf_counter(), ("busy", "The service is busy. Try again shortly.", 503)
+        waited = request.environ.get("potato_leaf.waited", 0.0)  # set by server.Worker
+        if waited > WAIT:
+            return refuse(*busy, **{"Retry-After": "2"})
         upload = request.files.get("image")
         if upload is None:
             return refuse("photo", 'Send one photograph in the form field "image".', 400)
-        if not free.acquire(timeout=WAIT):
-            return refuse("busy", "The service is busy. Try again shortly.", 503, **{"Retry-After": "2"})
+        if not free.acquire(timeout=WAIT - waited):
+            return refuse(*busy, **{"Retry-After": "2"})
         in_work[threading.get_ident()] = time.monotonic()
         try:
             found = predictor([open_photo(upload.stream)])[0]
