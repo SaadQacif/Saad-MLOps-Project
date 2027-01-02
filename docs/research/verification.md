@@ -4,24 +4,24 @@ A theorem of the [theoretical framework](theory.md) concerns a formula, and a re
 
 ## 1. Statements, programs and tests
 
-The following table connects every guarantee on which a release, a rejection or an alarm depends with the function that computes it and with the tests. The tests in the third column compare the function with a second computation or with known values. The tests in the fourth column examine the probability statement itself, either exactly for a finite case or by simulation of a design in which the assumptions hold, and by a design in which one of them is violated.
+The following table connects every guarantee on which a release, a rejection or an alarm depends with the function that computes it and with the tests, whose names follow in Section 7. The tests in the third column compare the function with a second computation or with known values. The tests in the fourth column examine the probability statement itself, either exactly for a finite case or by simulation of a design in which the assumptions hold, and by a design in which one of them is violated.
 
 | Statement | Program | Comparison of the computation | Examination of the probability |
 |---|---|---|---|
-| Test for sums over groups, Proposition 5 | `bets.evidence_of_gain` | `test_evidence_agrees_with_exact_arithmetic_and_does_not_depend_on_order_or_scale` | `test_expected_evidence_is_at_most_one_when_the_hypothesis_holds` |
-| Groups that show the same plant, Proposition 12 | `bets.evidence_of_gain` | `test_the_evidence_of_a_threshold_allows_for_groups_of_one_plant` | `test_the_root_of_the_evidence_is_valid_for_groups_that_show_the_same_plant` |
-| Certificate from drawn photographs, Propositions 6 and 7 | `selective.certified_threshold` | `test_the_certified_threshold_agrees_with_a_second_program` | `test_certificates_hold_for_fixed_strata_with_different_error_rates` |
-| Certificate from sums over groups, Proposition 8 | `selective.certified_by_sums` | `test_the_certified_threshold_agrees_with_a_second_program` | `test_the_certificate_from_sums_holds_for_fixed_strata_and_groups_of_any_size` |
-| Conformal sets, Propositions 9 and 10 | `summarise.conformal` | `test_the_conformal_sets_agree_with_a_second_program` | `test_conformal_sets_cover_with_fixed_strata` |
-| Number of days, Proposition 11 | `days.days_needed` | `test_the_number_of_days_that_a_statement_about_other_days_needs` | analytical |
-| Shift of a certificate, Proposition 13 | no program, the bound is stated in the documents | `test_a_certificate_loses_at_most_the_size_of_a_shift_over_the_coverage` | the same test, for random finite distributions |
-| Confirmation of the labels, Proposition 15 | `review.lower_share` | `test_the_limit_of_the_share_agrees_with_exact_counting` | `test_the_limit_for_the_labels_is_exact_for_every_finite_population` |
-| Decision about a release for the field, Theorem 4 | `gate.decide` | `test_the_decision_agrees_with_a_second_program` | `test_a_model_at_the_limit_is_rarely_accepted` |
-| Decision about a release for the laboratory | `release.decide` | `test_the_decision_for_the_laboratory_agrees_with_a_second_program` | `test_repeated_proposals_need_more_evidence_and_never_spend_more_than_alpha` |
-| Numbers of candidates and samples, Theorem 5 | `release.Registry` | `test_candidates_and_samples_are_numbered_through_all_declarations` | analytical |
-| Monitor, Theorem 5 and Proposition 14 | `bets.Watch` | `test_the_monitor_follows_its_formula_and_restarts` | `test_watch_keeps_its_distance_between_false_alarms` |
-| Several replicas | `bets.Watch` | `test_a_batch_counts_as_one_step_with_the_mean_of_its_factors` | `test_false_alarms_of_all_replicas_together_respect_the_bound_of_the_system` |
-| Novelty test, conditional p-value | `novelty.simultaneous_bounds` | `test_the_exact_probability_of_the_bounds` | `test_the_bound_holds_for_all_photographs_of_most_training_sets` |
+| Test for sums over groups, Proposition 5 | `bets.evidence_of_gain` | T1 | T2 |
+| Groups that show the same plant, Proposition 12 | `bets.evidence_of_gain` | T3 | T4 |
+| Certificate from drawn photographs, Propositions 6 and 7 | `selective.certified_threshold` | T5 | T6 |
+| Certificate from sums over groups, Proposition 8 | `selective.certified_by_sums` | T5 | T7 |
+| Conformal sets, Propositions 9 and 10 | `summarise.conformal` | T8 | T9 |
+| Number of days, Proposition 11 | `days.days_needed` | T10 | analytical |
+| Shift of a certificate, Proposition 13 | no program, the bound is stated in the documents | T11 | the same test, for random finite distributions |
+| Confirmation of the labels, Proposition 15 | `review.lower_share` | T12 | T13 |
+| Decision about a release for the field, Theorem 4 | `gate.decide` | T14 | T15 |
+| Decision about a release for the laboratory | `release.decide` | T16 | T17 |
+| Numbers of candidates and samples, Theorem 5 | `release.Registry` | T18 | analytical |
+| Monitor, Theorem 5 and Proposition 14 | `bets.Watch` | T19 | T20 |
+| Several replicas | `bets.Watch` | T21 | T22 |
+| Novelty test, conditional p-value | `novelty.simultaneous_bounds` | T23 | T24 |
 
 Assumptions are examined as well. `test_repeated_images_of_one_plant_break_the_bound`, `test_a_pooled_sample_hides_the_bad_labels_of_one_collection` and `test_the_uncertainty_of_the_calibration_cannot_be_left_out` contain designs in which a statement fails because one of its assumptions does not hold. They show that the assumption is necessary for the implemented procedure and not only convenient for the proof.
 
@@ -73,3 +73,52 @@ By this reading, no undetected fault changes a decision for an input that the re
 ## 6. What these tests do not show
 
 Tests with finitely many inputs do not prove that a program computes its formula for all inputs. The faults were generated by fixed rules, so an error in the understanding of a formula is not among them. The proofs, the second implementation and the exact examination of finite cases address this kind of error, and they have the same author as the program. The proofs have not been verified by a proof assistant or by an independent reader. No test of this document examines whether the assumptions hold for real photographs, which is the subject of Section 13 of the [theoretical framework](theory.md) and of the [protocol for a prospective validation](prospective.md).
+
+## 7. List of the tests
+
+The numbers are used in Section 1 and in the [final audit](final_audit.md).
+
+| Number | Test | File |
+|---|---|---|
+| T1 | `test_evidence_agrees_with_exact_arithmetic_and_does_not_depend_on_order_or_scale` | `test_boundaries.py` |
+| T2 | `test_expected_evidence_is_at_most_one_when_the_hypothesis_holds` | `test_bets.py` |
+| T3 | `test_the_evidence_of_a_threshold_allows_for_groups_of_one_plant` | `test_boundaries.py` |
+| T4 | `test_the_root_of_the_evidence_is_valid_for_groups_that_show_the_same_plant` | `test_guarantees.py` |
+| T5 | `test_the_certified_threshold_agrees_with_a_second_program` | `test_boundaries.py` |
+| T6 | `test_certificates_hold_for_fixed_strata_with_different_error_rates` | `test_operating.py` |
+| T7 | `test_the_certificate_from_sums_holds_for_fixed_strata_and_groups_of_any_size` | `test_days.py` |
+| T8 | `test_the_conformal_sets_agree_with_a_second_program` | `test_operating.py` |
+| T9 | `test_conformal_sets_cover_with_fixed_strata` | `test_operating.py` |
+| T10 | `test_the_number_of_days_that_a_statement_about_other_days_needs` | `test_days.py` |
+| T11 | `test_a_certificate_loses_at_most_the_size_of_a_shift_over_the_coverage` | `test_guarantees.py` |
+| T12 | `test_the_limit_of_the_share_agrees_with_exact_counting` | `test_boundaries.py` |
+| T13 | `test_the_limit_for_the_labels_is_exact_for_every_finite_population` | `test_guarantees.py` |
+| T14 | `test_the_decision_agrees_with_a_second_program` | `test_boundaries.py` |
+| T15 | `test_a_model_at_the_limit_is_rarely_accepted` | `test_gate.py` |
+| T16 | `test_the_decision_for_the_laboratory_agrees_with_a_second_program` | `test_boundaries.py` |
+| T17 | `test_repeated_proposals_need_more_evidence_and_never_spend_more_than_alpha` | `test_release.py` |
+| T18 | `test_candidates_and_samples_are_numbered_through_all_declarations` | `test_field.py` |
+| T19 | `test_the_monitor_follows_its_formula_and_restarts` | `test_boundaries.py` |
+| T20 | `test_watch_keeps_its_distance_between_false_alarms` | `test_bets.py` |
+| T21 | `test_a_batch_counts_as_one_step_with_the_mean_of_its_factors` | `test_boundaries.py` |
+| T22 | `test_false_alarms_of_all_replicas_together_respect_the_bound_of_the_system` | `test_bets.py` |
+| T23 | `test_the_exact_probability_of_the_bounds` | `test_models.py` |
+| T24 | `test_the_bound_holds_for_all_photographs_of_most_training_sets` | `test_models.py` |
+| T25 | `test_a_pooled_sample_hides_the_bad_labels_of_one_collection` | `test_guarantees.py` |
+| T26 | `test_the_registry_draws_the_photographs_after_the_manifest_is_fixed` | `test_field.py` |
+| T27 | `test_an_unlimited_operation_ends_with_a_false_alarm` | `test_guarantees.py` |
+| T28 | `test_a_class_with_few_answers_cannot_hide_its_errors` | `test_gate.py` |
+| T29 | `test_good_results_on_one_collection_cannot_make_up_for_bad_ones_on_another` | `test_gate.py` |
+| T30 | `test_photographs_that_arrive_together_count_as_one_observation` | `test_guarantees.py` |
+| T31 | `test_repeated_images_of_one_plant_break_the_bound` | `test_bets.py` |
+| T32 | `test_the_risk_for_other_class_proportions_is_an_average_of_the_risks_of_the_classes` | `test_guarantees.py` |
+| T33 | `test_photographs_that_were_examined_cannot_support_a_release` | `test_field.py` |
+| T34 | `test_the_administrative_port_has_two_addresses_and_no_other` | `test_server.py` |
+| T35 | `test_clients_that_stop_sending_cannot_hold_the_service` | `test_server.py` |
+| T36 | `test_no_request_waits_long_under_more_load_than_the_service_can_take` | `test_server.py` |
+| T37 | `test_clients_that_keep_their_connection_open_after_the_answer_delay_nobody` | `test_server.py` |
+| T38 | `test_a_line_about_the_field_without_a_valid_signature_is_refused` | `test_field.py` |
+| T39 | `test_decisions_are_dated_in_their_order_and_not_in_the_future` | `test_field.py` |
+| T40 | `test_the_report_quotes_the_tables` | `test_research.py` |
+| T41 | `test_measurements_of_the_service` | `test_docs.py` |
+| T42 | `test_every_result_of_the_study_has_a_stage` | `test_pipeline.py` |

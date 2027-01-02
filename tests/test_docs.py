@@ -90,15 +90,14 @@ def test_readme(results):
 
 
 def test_the_audit_and_the_verification_quote_the_results(results):
-    """Every test that the two pages name exists, and their numbers are the ones of the result files."""
+    """Every test that the two pages number exists, and their results are the ones of the result files."""
     audit, checks = page("docs/research/final_audit.md"), page("docs/research/verification.md")
-    known = {
-        n
-        for f in (ROOT / "tests").glob("test_*.py")
-        for n in re.findall(r"^def (test_\w+)", f.read_text("utf-8"), re.M)
-    }
-    named = set(re.findall(r"`(test_\w+)`", audit + checks))
-    assert len(named) > 40 and named <= known, named - known
+    listed = re.findall(r"^\| T(\d+) \| `(test_\w+)` \| `(test_\w+\.py)` \|$", checks, re.M)
+    assert [int(number) for number, _, _ in listed] == list(range(1, len(listed) + 1)) and len(listed) > 40
+    for _, name, file in listed:
+        assert f"\ndef {name}(" in (ROOT / "tests" / file).read_text(encoding="utf-8"), name
+    used = {int(n) for n in re.findall(r"\bT(\d+)\b", audit + checks[: checks.index("## 7.")])}
+    assert used == set(range(1, len(listed) + 1))
     mutation = results["mutation"]
     assert mutants.table(mutation) in checks
     inserted, detected = mutation["inserted"], mutation["detected"]
