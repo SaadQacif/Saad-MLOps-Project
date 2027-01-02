@@ -2,6 +2,7 @@
 
 import json
 import re
+import tarfile
 
 import pytest
 import yaml
@@ -83,9 +84,13 @@ def test_the_history_of_a_result_begins_with_the_photographs():
     for name, entry in STORED["entities"].items():
         assert checksum(ROOT / name) == entry["sha256"], name
     for execution in STORED["executions"]:
+        assert execution["sha256"] == {file: checksum(ROOT / file) for file in execution["sha256"]}
         if "record" in execution:
-            found = json.loads((ROOT / execution["record"]).read_text(encoding="utf-8"))
-            assert found["excessive"] == 0 and re.fullmatch(r"\d+", str(found["run"])) and len(found["commit"]) == 40
+            assert execution["excessive"] == 0 and len(execution["commit"]) == 40
+            assert execution["logs"] == f"research/executions/{execution['run']}.tar.xz"
+            with tarfile.open(ROOT / execution["logs"]) as logs:
+                text = logs.extractfile("./photographs.log").read().decode()
+            assert execution["commit"] in text and "photographs have the checksums of the manifest" in text
 
 
 @pytest.mark.parametrize(
@@ -102,6 +107,13 @@ def test_the_history_of_a_result_begins_with_the_photographs():
 )
 def test_the_text_of_a_value(value, style, text):
     assert claims.shown(value, style) == text
+
+
+def test_the_place_of_a_value():
+    rows = {"a": [{"n": 1, "x": 5}, {"n": 2, "x": 9}, {"n": 3, "x": 7}]}
+    assert [
+        claims.pick(rows, ["a", p, *more]) for p, more in ((0, ["x"]), ({"n": 3}, ["x"]), ({"largest": "x"}, []))
+    ] == [5, 7, 9]
 
 
 def test_the_macros_of_the_article():

@@ -11,560 +11,560 @@
    "processors": 2,
    "memory_mb": 1536
   },
-  "commit": "76a76ef79d78100993af009a2afef10d02123510"
+  "commit": "e53678723ac2dcc8826def05ecf3bc5f636b64d8"
  },
  "start": {
   "model": "0427e297e0ed",
   "starts": 20,
   "seconds_to_healthy": [
-   1.18,
-   1.19,
-   2.89
+   1.1,
+   1.12,
+   2.83
   ],
   "first_answer_ms": [
-   54.7,
-   55.8,
-   57.0
+   51.6,
+   52.2,
+   59.4
   ],
   "later_answers_ms": [
    9.5,
-   9.7,
-   10.2
+   9.9,
+   11.1
   ]
  },
  "256 pixels": [
   {
    "clients": 1,
-   "answers_per_second": 102.6,
+   "answers_per_second": 102.4,
    "answers_per_second_range": [
-    101.5,
-    102.7
+    102.2,
+    102.6
    ],
-   "p50_ms": 9.7,
+   "p50_ms": 9.6,
    "p50_ms_range": [
-    9.7,
+    9.5,
     9.7
    ],
-   "p95_ms": 10.3,
+   "p95_ms": 10.8,
    "p95_ms_range": [
-    10.1,
-    10.4
-   ],
-   "p99_ms": 10.9,
-   "p99_ms_range": [
     10.6,
-    13.8
+    10.8
    ],
-   "answered": 3069,
+   "p99_ms": 11.6,
+   "p99_ms_range": [
+    11.2,
+    13.1
+   ],
+   "answered": 3073,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 4.8,
+   "slowest_health_check_ms": 3.9,
    "peak_mb": 143,
    "container_peak_mb": 138
   },
   {
    "clients": 2,
-   "answers_per_second": 129.8,
+   "answers_per_second": 131.2,
    "answers_per_second_range": [
-    126.9,
-    130.3
+    128.0,
+    131.2
    ],
-   "p50_ms": 15.2,
+   "p50_ms": 15.0,
    "p50_ms_range": [
-    15.1,
-    15.4
+    15.0,
+    15.1
    ],
-   "p95_ms": 17.4,
+   "p95_ms": 17.7,
    "p95_ms_range": [
-    17.2,
-    18.0
+    17.7,
+    18.4
    ],
-   "p99_ms": 19.2,
+   "p99_ms": 19.1,
    "p99_ms_range": [
-    18.9,
-    25.7
+    19.0,
+    30.1
    ],
-   "answered": 3873,
+   "answered": 3908,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 7.8,
-   "peak_mb": 145,
-   "container_peak_mb": 142
+   "slowest_health_check_ms": 8.9,
+   "peak_mb": 146,
+   "container_peak_mb": 141
   },
   {
    "clients": 4,
-   "answers_per_second": 128.2,
+   "answers_per_second": 136.2,
    "answers_per_second_range": [
-    127.6,
-    129.3
+    131.3,
+    136.6
    ],
-   "p50_ms": 30.6,
+   "p50_ms": 28.9,
    "p50_ms_range": [
-    30.5,
-    31.0
+    28.5,
+    30.0
    ],
-   "p95_ms": 44.8,
+   "p95_ms": 44.4,
    "p95_ms_range": [
-    44.7,
-    46.1
+    42.9,
+    45.1
    ],
-   "p99_ms": 53.6,
+   "p99_ms": 56.5,
    "p99_ms_range": [
-    50.8,
-    60.3
+    53.9,
+    58.2
    ],
-   "answered": 3858,
+   "answered": 4051,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 11.5,
-   "peak_mb": 145,
-   "container_peak_mb": 144
+   "slowest_health_check_ms": 11.1,
+   "peak_mb": 146,
+   "container_peak_mb": 145
   },
   {
    "clients": 8,
-   "answers_per_second": 129.3,
+   "answers_per_second": 138.2,
    "answers_per_second_range": [
-    126.8,
-    129.4
+    137.0,
+    139.9
    ],
-   "p50_ms": 61.5,
+   "p50_ms": 56.8,
    "p50_ms_range": [
-    61.4,
-    62.0
+    56.8,
+    57.3
    ],
-   "p95_ms": 107.6,
+   "p95_ms": 99.3,
    "p95_ms_range": [
-    106.4,
-    108.1
+    97.8,
+    99.8
    ],
-   "p99_ms": 114.4,
+   "p99_ms": 115.9,
    "p99_ms_range": [
-    113.4,
-    146.4
+    106.7,
+    131.4
    ],
-   "answered": 3876,
+   "answered": 4171,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 10.4,
-   "peak_mb": 145,
-   "container_peak_mb": 147
+   "slowest_health_check_ms": 12.1,
+   "peak_mb": 146,
+   "container_peak_mb": 148
   },
   {
    "clients": 16,
-   "answers_per_second": 130.0,
+   "answers_per_second": 143.3,
    "answers_per_second_range": [
-    129.1,
-    130.2
+    141.5,
+    145.3
    ],
-   "p50_ms": 122.1,
+   "p50_ms": 109.9,
    "p50_ms_range": [
-    121.5,
-    122.5
+    109.5,
+    111.0
    ],
-   "p95_ms": 230.5,
+   "p95_ms": 209.1,
    "p95_ms_range": [
-    229.0,
-    230.7
+    208.4,
+    209.1
    ],
-   "p99_ms": 327.3,
+   "p99_ms": 301.1,
    "p99_ms_range": [
-    322.1,
-    334.9
+    296.4,
+    301.8
    ],
-   "answered": 3936,
+   "answered": 4341,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 14.3,
-   "peak_mb": 145,
-   "container_peak_mb": 149
+   "slowest_health_check_ms": 11.4,
+   "peak_mb": 146,
+   "container_peak_mb": 150
   },
   {
    "clients": 32,
-   "answers_per_second": 131.4,
+   "answers_per_second": 141.9,
    "answers_per_second_range": [
-    128.1,
-    132.6
+    134.7,
+    142.3
    ],
-   "p50_ms": 242.6,
+   "p50_ms": 220.3,
    "p50_ms_range": [
-    239.9,
-    244.0
+    219.9,
+    228.6
    ],
-   "p95_ms": 354.4,
+   "p95_ms": 353.6,
    "p95_ms_range": [
-    351.9,
-    372.3
+    353.0,
+    366.0
    ],
-   "p99_ms": 455.7,
+   "p99_ms": 445.1,
    "p99_ms_range": [
-    455.5,
-    511.1
+    417.9,
+    471.1
    ],
-   "answered": 4015,
+   "answered": 4281,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 13.2,
-   "peak_mb": 145,
-   "container_peak_mb": 152
+   "slowest_health_check_ms": 11.2,
+   "peak_mb": 146,
+   "container_peak_mb": 154
   },
   {
    "clients": 64,
-   "answers_per_second": 131.0,
+   "answers_per_second": 141.3,
    "answers_per_second_range": [
-    128.2,
-    131.5
+    138.4,
+    141.5
    ],
-   "p50_ms": 486.0,
+   "p50_ms": 444.2,
    "p50_ms_range": [
-    485.2,
-    489.8
+    442.0,
+    447.7
    ],
-   "p95_ms": 603.1,
+   "p95_ms": 596.9,
    "p95_ms_range": [
-    602.0,
-    665.8
+    579.9,
+    599.2
    ],
-   "p99_ms": 705.2,
+   "p99_ms": 689.9,
    "p99_ms_range": [
-    703.8,
-    765.9
+    660.6,
+    695.4
    ],
-   "answered": 4093,
+   "answered": 4401,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 12.0,
-   "peak_mb": 145,
-   "container_peak_mb": 156
+   "slowest_health_check_ms": 10.1,
+   "peak_mb": 146,
+   "container_peak_mb": 158
   }
  ],
  "12 megapixels": [
   {
    "clients": 1,
-   "answers_per_second": 18.2,
+   "answers_per_second": 19.9,
    "answers_per_second_range": [
-    17.9,
-    18.4
+    19.4,
+    19.9
    ],
-   "p50_ms": 55.0,
+   "p50_ms": 49.9,
    "p50_ms_range": [
-    54.7,
-    55.5
+    49.9,
+    51.0
    ],
-   "p95_ms": 58.2,
+   "p95_ms": 55.7,
    "p95_ms_range": [
-    57.1,
-    58.3
+    54.7,
+    55.7
    ],
-   "p99_ms": 60.0,
+   "p99_ms": 57.8,
    "p99_ms_range": [
-    57.7,
-    75.7
+    57.6,
+    69.8
    ],
-   "answered": 545,
+   "answered": 595,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 2.4,
-   "peak_mb": 162,
-   "container_peak_mb": 144
+   "slowest_health_check_ms": 2.5,
+   "peak_mb": 159,
+   "container_peak_mb": 145
   },
   {
    "clients": 8,
-   "answers_per_second": 25.0,
+   "answers_per_second": 26.9,
    "answers_per_second_range": [
-    24.7,
-    25.0
+    26.7,
+    27.2
    ],
-   "p50_ms": 319.3,
+   "p50_ms": 292.2,
    "p50_ms_range": [
-    318.3,
-    319.4
+    291.4,
+    293.1
    ],
-   "p95_ms": 332.1,
+   "p95_ms": 324.5,
    "p95_ms_range": [
-    332.0,
-    390.9
+    318.1,
+    329.5
    ],
-   "p99_ms": 542.1,
+   "p99_ms": 426.6,
    "p99_ms_range": [
-    343.7,
-    549.7
+    336.1,
+    495.8
    ],
-   "answered": 766,
+   "answered": 827,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 53.5,
+   "slowest_health_check_ms": 9.0,
    "peak_mb": 174,
    "container_peak_mb": 173
   },
   {
    "clients": 64,
-   "answers_per_second": 23.2,
+   "answers_per_second": 24.9,
    "answers_per_second_range": [
-    23.0,
-    23.3
+    24.3,
+    25.7
    ],
-   "p50_ms": 1044.7,
+   "p50_ms": 1034.4,
    "p50_ms_range": [
-    1037.8,
-    1051.1
+    1030.3,
+    1044.5
    ],
-   "p95_ms": 1126.2,
+   "p95_ms": 1129.2,
    "p95_ms_range": [
-    1125.4,
-    1135.1
+    1121.2,
+    1131.6
    ],
-   "p99_ms": 1146.3,
+   "p99_ms": 1172.2,
    "p99_ms_range": [
-    1143.2,
-    1176.8
+    1166.4,
+    1178.7
    ],
-   "answered": 766,
-   "refused_busy": 1098,
+   "answered": 825,
+   "refused_busy": 1045,
    "other_errors": 0,
-   "slowest_health_check_ms": 13.7,
-   "peak_mb": 181,
-   "container_peak_mb": 194
+   "slowest_health_check_ms": 23.2,
+   "peak_mb": 179,
+   "container_peak_mb": 189
   }
  ],
  "largest accepted": [
   {
    "clients": 1,
+   "answers_per_second": 2.5,
+   "answers_per_second_range": [
+    2.5,
+    2.5
+   ],
+   "p50_ms": 362.1,
+   "p50_ms_range": [
+    362.1,
+    362.1
+   ],
+   "p95_ms": 642.7,
+   "p95_ms_range": [
+    642.7,
+    642.7
+   ],
+   "p99_ms": 657.3,
+   "p99_ms_range": [
+    657.3,
+    657.3
+   ],
+   "answered": 37,
+   "refused_busy": 0,
+   "other_errors": 0,
+   "slowest_health_check_ms": 28.8,
+   "peak_mb": 909,
+   "container_peak_mb": 916
+  },
+  {
+   "clients": 16,
+   "answers_per_second": 3.4,
+   "answers_per_second_range": [
+    3.4,
+    3.4
+   ],
+   "p50_ms": 1393.6,
+   "p50_ms_range": [
+    1393.6,
+    1393.6
+   ],
+   "p95_ms": 2051.5,
+   "p95_ms_range": [
+    2051.5,
+    2051.5
+   ],
+   "p99_ms": 2089.4,
+   "p99_ms_range": [
+    2089.4,
+    2089.4
+   ],
+   "answered": 55,
+   "refused_busy": 150,
+   "other_errors": 0,
+   "slowest_health_check_ms": 41.7,
+   "peak_mb": 931,
+   "container_peak_mb": 994
+  },
+  {
+   "clients": 64,
    "answers_per_second": 2.4,
    "answers_per_second_range": [
     2.4,
     2.4
    ],
-   "p50_ms": 386.9,
+   "p50_ms": 1654.4,
    "p50_ms_range": [
-    386.9,
-    386.9
+    1654.4,
+    1654.4
    ],
-   "p95_ms": 649.3,
+   "p95_ms": 2647.9,
    "p95_ms_range": [
-    649.3,
-    649.3
+    2647.9,
+    2647.9
    ],
-   "p99_ms": 653.9,
+   "p99_ms": 2914.7,
    "p99_ms_range": [
-    653.9,
-    653.9
+    2914.7,
+    2914.7
    ],
-   "answered": 36,
-   "refused_busy": 0,
+   "answered": 40,
+   "refused_busy": 742,
    "other_errors": 0,
-   "slowest_health_check_ms": 17.4,
-   "peak_mb": 908,
-   "container_peak_mb": 901
-  },
-  {
-   "clients": 16,
-   "answers_per_second": 2.8,
-   "answers_per_second_range": [
-    2.8,
-    2.8
-   ],
-   "p50_ms": 1558.0,
-   "p50_ms_range": [
-    1558.0,
-    1558.0
-   ],
-   "p95_ms": 2050.3,
-   "p95_ms_range": [
-    2050.3,
-    2050.3
-   ],
-   "p99_ms": 2255.6,
-   "p99_ms_range": [
-    2255.6,
-    2255.6
-   ],
-   "answered": 46,
-   "refused_busy": 155,
-   "other_errors": 0,
-   "slowest_health_check_ms": 88.0,
-   "peak_mb": 925,
-   "container_peak_mb": 1020
-  },
-  {
-   "clients": 64,
-   "answers_per_second": 2.0,
-   "answers_per_second_range": [
-    2.0,
-    2.0
-   ],
-   "p50_ms": 2174.9,
-   "p50_ms_range": [
-    2174.9,
-    2174.9
-   ],
-   "p95_ms": 3248.6,
-   "p95_ms_range": [
-    3248.6,
-    3248.6
-   ],
-   "p99_ms": 3435.2,
-   "p99_ms_range": [
-    3435.2,
-    3435.2
-   ],
-   "answered": 33,
-   "refused_busy": 753,
-   "other_errors": 0,
-   "slowest_health_check_ms": 78.7,
-   "peak_mb": 938,
-   "container_peak_mb": 1053
+   "slowest_health_check_ms": 68.8,
+   "peak_mb": 931,
+   "container_peak_mb": 1038
   }
  ],
  "arrivals": [
   {
    "share_of_capacity": 0.25,
-   "sent_per_second": 31.7,
-   "sent_late_p99_ms": 0.2,
-   "answers_per_second": 31.7,
-   "p50_ms": 13.2,
-   "p95_ms": 22.1,
-   "p99_ms": 30.9,
-   "answered": 951,
+   "sent_per_second": 34.9,
+   "sent_late_p99_ms": 0.1,
+   "answers_per_second": 34.9,
+   "p50_ms": 12.3,
+   "p95_ms": 21.4,
+   "p99_ms": 32.5,
+   "answered": 1046,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 5.6,
+   "slowest_health_check_ms": 6.4,
    "seconds_until_normal": 0.01
   },
   {
    "share_of_capacity": 0.5,
-   "sent_per_second": 64.8,
-   "sent_late_p99_ms": 0.2,
-   "answers_per_second": 64.8,
-   "p50_ms": 16.7,
-   "p95_ms": 36.3,
-   "p99_ms": 46.4,
-   "answered": 1944,
+   "sent_per_second": 70.7,
+   "sent_late_p99_ms": 0.1,
+   "answers_per_second": 70.7,
+   "p50_ms": 16.3,
+   "p95_ms": 39.0,
+   "p99_ms": 69.9,
+   "answered": 2120,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 7.9,
+   "slowest_health_check_ms": 10.5,
    "seconds_until_normal": 0.01
   },
   {
    "share_of_capacity": 0.75,
-   "sent_per_second": 96.7,
-   "sent_late_p99_ms": 0.2,
-   "answers_per_second": 96.7,
-   "p50_ms": 22.6,
-   "p95_ms": 72.0,
-   "p99_ms": 97.2,
-   "answered": 2900,
+   "sent_per_second": 105.9,
+   "sent_late_p99_ms": 0.1,
+   "answers_per_second": 105.9,
+   "p50_ms": 22.4,
+   "p95_ms": 75.5,
+   "p99_ms": 108.0,
+   "answered": 3178,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 10.2,
+   "slowest_health_check_ms": 8.1,
    "seconds_until_normal": 0.01
   },
   {
    "share_of_capacity": 0.9,
-   "sent_per_second": 115.6,
-   "sent_late_p99_ms": 0.2,
-   "answers_per_second": 115.6,
-   "p50_ms": 50.0,
-   "p95_ms": 202.8,
-   "p99_ms": 312.6,
-   "answered": 3467,
+   "sent_per_second": 126.3,
+   "sent_late_p99_ms": 0.1,
+   "answers_per_second": 126.3,
+   "p50_ms": 66.0,
+   "p95_ms": 239.8,
+   "p99_ms": 330.8,
+   "answered": 3790,
    "refused_busy": 0,
    "other_errors": 0,
-   "slowest_health_check_ms": 13.1,
+   "slowest_health_check_ms": 12.4,
    "seconds_until_normal": 0.01
   },
   {
    "share_of_capacity": 1.2,
-   "sent_per_second": 155.0,
+   "sent_per_second": 169.5,
    "sent_late_p99_ms": 0.2,
-   "answers_per_second": 131.6,
-   "p50_ms": 916.0,
-   "p95_ms": 1010.1,
-   "p99_ms": 1020.9,
-   "answered": 3948,
-   "refused_busy": 701,
+   "answers_per_second": 133.4,
+   "p50_ms": 949.9,
+   "p95_ms": 1017.4,
+   "p99_ms": 1023.4,
+   "answered": 4002,
+   "refused_busy": 1082,
    "other_errors": 0,
-   "slowest_health_check_ms": 9.8,
+   "slowest_health_check_ms": 11.2,
    "seconds_until_normal": 0.01
   },
   {
    "share_of_capacity": 2.0,
-   "sent_per_second": 265.2,
-   "sent_late_p99_ms": 0.3,
-   "answers_per_second": 111.7,
-   "p50_ms": 1013.3,
-   "p95_ms": 1028.6,
-   "p99_ms": 1034.3,
-   "answered": 3350,
-   "refused_busy": 4605,
+   "sent_per_second": 289.5,
+   "sent_late_p99_ms": 0.2,
+   "answers_per_second": 121.4,
+   "p50_ms": 1011.9,
+   "p95_ms": 1026.5,
+   "p99_ms": 1032.2,
+   "answered": 3643,
+   "refused_busy": 5042,
    "other_errors": 0,
-   "slowest_health_check_ms": 15.5,
+   "slowest_health_check_ms": 22.2,
    "seconds_until_normal": 0.01
   }
  ],
  "endurance": {
   "seconds": 900,
-  "sent_per_second": 78.8,
-  "answered": 71197,
+  "sent_per_second": 86.0,
+  "answered": 77457,
   "refused_busy": 0,
   "other_errors": 0,
   "p50_ms": [
-   18.5,
-   17.7,
-   18.3,
-   18.2,
-   19.0,
-   19.3,
-   17.3,
-   18.3,
-   18.4,
-   18.6,
-   17.8,
    17.4,
-   18.4,
-   17.7,
-   18.9
+   17.9,
+   17.4,
+   17.6,
+   18.0,
+   17.9,
+   17.8,
+   18.0,
+   17.4,
+   16.8,
+   17.9,
+   17.9,
+   16.7,
+   16.5,
+   17.4
   ],
   "p99_ms": [
-   61.5,
-   59.7,
-   78.8,
-   72.4,
-   73.4,
-   65.9,
-   57.7,
-   129.2,
-   59.6,
-   64.7,
-   56.3,
-   60.5,
-   63.9,
-   70.8,
-   63.1
+   68.1,
+   64.3,
+   68.8,
+   87.2,
+   70.0,
+   71.2,
+   64.5,
+   63.0,
+   59.0,
+   69.5,
+   66.3,
+   63.8,
+   58.0,
+   63.2,
+   82.3
   ],
   "resident_mb": [
-   141.5,
-   141.5,
-   141.5,
-   141.5,
-   141.5,
-   141.5,
-   141.4,
-   141.5,
-   141.5,
-   141.5,
-   141.4,
-   141.5,
-   141.5,
-   141.5,
-   141.4
+   141.2,
+   141.1,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2,
+   141.2
   ]
  },
  "stalled uploads": {
-  "slowest_health_check_ms": 2.0,
+  "slowest_health_check_ms": 1.8,
   "stalled_clients": 64,
   "limit_seconds": 10,
   "seconds_until_the_first_answer": 12.1,
-  "later_answers_ms": 10.4
+  "later_answers_ms": 9.3
  },
  "failing log": {
   "sent": 500,
@@ -574,13 +574,13 @@
  "SIGTERM": {
   "clients": 8,
   "seconds_until_the_end": 0.49,
-  "answered": 246,
+  "answered": 293,
   "sent_before_the_signal_and_lost": 0
  },
  "SIGKILL": {
   "clients": 8,
-  "seconds_until_the_end": 0.19,
-  "answered": 248,
+  "seconds_until_the_end": 0.18,
+  "answered": 271,
   "sent_before_the_signal_and_lost": 5
  },
  "restart of the monitor": {

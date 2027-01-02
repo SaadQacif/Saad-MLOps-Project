@@ -66,9 +66,14 @@ def shown(value, style):
 
 
 def pick(content, place):
-    """The value at a place, which is a list of keys and positions. `{key: value}` selects one entry of a list."""
+    """The value at a place, which is a list of keys and positions.
+
+    `{key: value}` selects one entry of a list, and `{largest: key}` the largest value that its entries have.
+    """
     for key in place:
-        if isinstance(key, dict):
+        if isinstance(key, dict) and "largest" in key:
+            content = max(entry[key["largest"]] for entry in content)
+        elif isinstance(key, dict):
             ((name, wanted),) = key.items()
             content = next(entry for entry in content if entry[name] == wanted)
         else:
@@ -112,6 +117,14 @@ def history(names, known):
     return dict(sorted(used.items()))
 
 
+def execution(listed):
+    """One execution with its commit, its machines and the checksums of its comparison and of its logs."""
+    files = [listed[k] for k in ("record", "logs", "workflow") if k in listed]
+    found = json.loads((ROOT / listed["record"]).read_text(encoding="utf-8")) if "record" in listed else {}
+    known = {k: found[k] for k in ("run", "commit", "date", "processors", "excessive") if k in found}
+    return listed | known | {"sha256": {f: checksum(ROOT / f) for f in files}}
+
+
 def record():
     """The content of the record."""
     listed, known, contents, claims = yaml.safe_load(CLAIMS.read_text(encoding="utf-8")), steps(), {}, []
@@ -148,7 +161,7 @@ def record():
         "claims": claims,
         "entities": {f: {"sha256": checksum(ROOT / f)} for f in tracked},
         "activities": used,
-        "executions": listed["executions"],
+        "executions": [execution(e) for e in listed["executions"]],
     }
 
 

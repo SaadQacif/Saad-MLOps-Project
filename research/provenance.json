@@ -1429,11 +1429,11 @@
    "id": "service-latency",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "With one client, the median latency is 9.7 ms, the 95th percentile 10.3 ms and the 99th percentile 10.9 ms.",
+   "statement": "With one client, the median latency is 9.6 ms, the 95th percentile 10.8 ms and the 99th percentile 11.6 ms.",
    "values": [
     {
-     "text": "9.7",
-     "value": 9.7,
+     "text": "9.6",
+     "value": 9.6,
      "entity": "results/benchmark.json",
      "at": [
       "256 pixels",
@@ -1445,8 +1445,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "10.3",
-     "value": 10.3,
+     "text": "10.8",
+     "value": 10.8,
      "entity": "results/benchmark.json",
      "at": [
       "256 pixels",
@@ -1458,8 +1458,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "10.9",
-     "value": 10.9,
+     "text": "11.6",
+     "value": 11.6,
      "entity": "results/benchmark.json",
      "at": [
       "256 pixels",
@@ -1477,31 +1477,29 @@
    "id": "service-capacity",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "With 32 clients, the service answers 131 photographs of 256 by 256 pixels per second, and with 8 clients 25 of 12 megapixels.",
+   "statement": "The largest throughput of the service is 143 photographs of 256 by 256 pixels per second, or 27 of 12 megapixels.",
    "values": [
     {
-     "text": "131",
-     "value": 131.4,
+     "text": "143",
+     "value": 143.3,
      "entity": "results/benchmark.json",
      "at": [
       "256 pixels",
       {
-       "clients": 32
-      },
-      "answers_per_second"
+       "largest": "answers_per_second"
+      }
      ],
      "activity": "results/benchmark.json"
     },
     {
-     "text": "25",
-     "value": 25.0,
+     "text": "27",
+     "value": 26.9,
      "entity": "results/benchmark.json",
      "at": [
       "12 megapixels",
       {
-       "clients": 8
-      },
-      "answers_per_second"
+       "largest": "answers_per_second"
+      }
      ],
      "activity": "results/benchmark.json"
     }
@@ -1512,11 +1510,11 @@
    "id": "service-overload",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "If requests arrive independently at 75% of the capacity, the 99th percentile of the latency is 97 ms. At twice the capacity it is 1,034 ms, 3,350 requests are answered, 4,605 are refused, and 0 fail in another way.",
+   "statement": "If requests arrive independently at 75% of the capacity, the 99th percentile of the latency is 108 ms. At twice the capacity it is 1,032 ms, 3,643 requests are answered, 5,042 are refused, and 0 fail in another way.",
    "values": [
     {
-     "text": "97",
-     "value": 97.2,
+     "text": "108",
+     "value": 108.0,
      "entity": "results/benchmark.json",
      "at": [
       "arrivals",
@@ -1528,8 +1526,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "1,034",
-     "value": 1034.3,
+     "text": "1,032",
+     "value": 1032.2,
      "entity": "results/benchmark.json",
      "at": [
       "arrivals",
@@ -1541,8 +1539,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "3,350",
-     "value": 3350,
+     "text": "3,643",
+     "value": 3643,
      "entity": "results/benchmark.json",
      "at": [
       "arrivals",
@@ -1554,8 +1552,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "4,605",
-     "value": 4605,
+     "text": "5,042",
+     "value": 5042,
      "entity": "results/benchmark.json",
      "at": [
       "arrivals",
@@ -1586,11 +1584,11 @@
    "id": "service-memory",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "The memory of the container reaches 1,053 MB for the largest accepted files from 64 clients, with a limit of 1,536 MB.",
+   "statement": "The memory of the container reaches 1,038 MB for the largest accepted files from 64 clients, with a limit of 1,536 MB.",
    "values": [
     {
-     "text": "1,053",
-     "value": 1053,
+     "text": "1,038",
+     "value": 1038,
      "entity": "results/benchmark.json",
      "at": [
       "largest accepted",
@@ -1621,7 +1619,7 @@
    "id": "service-endurance",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "In 900 seconds of constant load, 71,197 requests are answered, 0 are refused and 0 fail in another way.",
+   "statement": "In 900 seconds of constant load, 77,457 requests are answered, 0 are refused and 0 fail in another way.",
    "values": [
     {
      "text": "900",
@@ -1634,8 +1632,8 @@
      "activity": "results/benchmark.json"
     },
     {
-     "text": "71,197",
-     "value": 71197,
+     "text": "77,457",
+     "value": 77457,
      "entity": "results/benchmark.json",
      "at": [
       "endurance",
@@ -1670,11 +1668,11 @@
    "id": "service-start",
    "kind": "observation",
    "role": "descriptive",
-   "statement": "The service is ready after a median of 1.19 seconds in 20 starts.",
+   "statement": "The service is ready after a median of 1.12 seconds in 20 starts.",
    "values": [
     {
-     "text": "1.19",
-     "value": 1.19,
+     "text": "1.12",
+     "value": 1.12,
      "entity": "results/benchmark.json",
      "at": [
       "start",
@@ -2091,13 +2089,13 @@
    "sha256": "9b3c6f62575aca81b3acf65ceb670f311f031e0ce8920fd795b02897a1376309"
   },
   "results/benchmark.json": {
-   "sha256": "7a4587f2044fcf829010530420b89850deb436b89f2656dea195ac0ac28bc64e"
+   "sha256": "c4e2f5862d58f2673f4d3351db1fd1e30c0723e01c51cfd170f5efdf6dc6dba7"
   },
   "results/evaluation.json": {
    "sha256": "e8694e346a801a1a936b6b2193f1e73dcc620bffbbf5e0e37ae8c9c715a6bb6c"
   },
   "results/kubernetes.json": {
-   "sha256": "afcd25ff8e89071c536b5d96c1a77d54854d87a5ed9342f24ac02e4bfb720fd3"
+   "sha256": "ee47a384bdde395599010b5de54f8ac14f4f1286287306c40a31b99049dc0aeb"
   },
   "results/mutation.json": {
    "sha256": "a8d53e7bcd19d4f61d0d46ebbde3b6b78006fd8657a70c5201f1c2db54eee64b"
@@ -2765,11 +2763,29 @@
  "executions": [
   {
    "record": "research/comparison_with_version_1.5.json",
-   "purpose": "generated the results of version 1.6 of the protocol"
+   "logs": "research/executions/53225570416.tar.xz",
+   "purpose": "generated the results of version 1.6 of the protocol",
+   "run": "53225570416",
+   "commit": "49962666198bbef652c3721621cbad694672727a",
+   "date": "2027-01-02",
+   "processors": {
+    "mobilenet": "Intel(R) Xeon(R) 6975P-C",
+    "resnet50": "AMD EPYC 7763 64-Core Processor",
+    "dinov2": "Intel(R) Xeon(R) 6975P-C",
+    "bundles": "Intel(R) Xeon(R) 6973P-C"
+   },
+   "excessive": 0,
+   "sha256": {
+    "research/comparison_with_version_1.5.json": "ff6c3153a06ef435cc602db3ea70d6765ca03d8ac2e4c219b58f5146503b55e8",
+    "research/executions/53225570416.tar.xz": "730ded6aa3288d579d0f35e46fd0936a4f8b290f309899fcc145f20cf5b2dbde"
+   }
   },
   {
    "workflow": ".github/workflows/test.yml",
-   "purpose": "rebuilds the laboratory results for every change and compares them"
+   "purpose": "rebuilds the laboratory results for every change and compares them",
+   "sha256": {
+    ".github/workflows/test.yml": "de4a71631ef45de423c2df56024a57163813cc6ed448d9a5c0de368e54c167c3"
+   }
   }
  ]
 }

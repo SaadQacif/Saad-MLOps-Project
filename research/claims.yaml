@@ -6,7 +6,9 @@
 agent: { name: Saad Qacif, repository: "https://github.com/SaadQacif/Saad-MLOps-Project" }
 
 executions: # every complete execution from the original photographs whose results were compared
-  - { record: research/comparison_with_version_1.5.json, purpose: generated the results of version 1.6 of the protocol }
+  - record: research/comparison_with_version_1.5.json
+    logs: research/executions/53225570416.tar.xz
+    purpose: generated the results of version 1.6 of the protocol
   - { workflow: .github/workflows/test.yml, purpose: rebuilds the laboratory results for every change and compares them }
 
 claims:
@@ -319,11 +321,10 @@ claims:
   - id: service-capacity
     kind: observation
     role: descriptive
-    statement: With 32 clients, the service answers {0} photographs of 256 by 256 pixels per second, and with 8 clients {1} of
-      12 megapixels.
+    statement: The largest throughput of the service is {0} photographs of 256 by 256 pixels per second, or {1} of 12 megapixels.
     values:
-      - { file: results/benchmark.json, at: [256 pixels, { clients: 32 }, answers_per_second], as: .0f }
-      - { file: results/benchmark.json, at: [12 megapixels, { clients: 8 }, answers_per_second], as: .0f }
+      - { file: results/benchmark.json, at: [256 pixels, { largest: answers_per_second }], as: .0f }
+      - { file: results/benchmark.json, at: [12 megapixels, { largest: answers_per_second }], as: .0f }
     documents: []
   - id: service-overload
     kind: observation

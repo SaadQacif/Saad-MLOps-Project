@@ -6,56 +6,56 @@
   "monitoring": {
     "instances": 2,
     "quiet_before": true,
-    "seconds_until_the_alert": 11
+    "seconds_until_the_alert": 19
   },
   "tracking": {
     "agrees_after_restart": true
   },
   "no change": {
     "seconds": 5,
-    "answered": 240,
+    "answered": 255,
     "failed": 0,
-    "longest_gap_seconds": 0.04
+    "longest_gap_seconds": 0.03
   },
   "new model": {
     "finished": true,
-    "seconds": 15,
-    "answered": 519,
+    "seconds": 16,
+    "answered": 598,
     "failed": 0,
-    "longest_gap_seconds": 0.09
+    "longest_gap_seconds": 0.08
   },
   "damaged model": {
     "finished": false,
     "seconds": 31,
     "reason_in_the_log": true,
-    "answered": 996,
+    "answered": 1089,
     "failed": 0,
-    "longest_gap_seconds": 0.11
+    "longest_gap_seconds": 0.04
   },
   "rollback": {
     "finished": true,
     "seconds": 0,
-    "answered": 92,
+    "answered": 98,
     "failed": 0,
-    "longest_gap_seconds": 0.06
+    "longest_gap_seconds": 0.05
   },
   "without Prometheus and MLflow": {
     "seconds": 5,
-    "answered": 200,
+    "answered": 250,
     "failed": 0,
-    "longest_gap_seconds": 1.08
+    "longest_gap_seconds": 0.05
   },
   "killed pod": {
     "seconds_until_replaced": [
-      3.5,
-      2.9,
-      2.9,
-      2.9,
-      2.9
+      2.8,
+      3.1,
+      2.8,
+      3.0,
+      3.0
     ],
-    "seconds": 16,
-    "answered": 481,
+    "seconds": 15,
+    "answered": 550,
     "failed": 0,
-    "longest_gap_seconds": 0.11
+    "longest_gap_seconds": 0.09
   }
 }

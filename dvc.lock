@@ -13,8 +13,8 @@ stages:
       size: 595
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -54,8 +54,8 @@ stages:
       size: 2806
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: uv.lock
       hash: md5
       md5: f3539559fcc86331c75f5fc6bb03bd7d
@@ -104,8 +104,8 @@ stages:
       size: 2806
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -160,8 +160,8 @@ stages:
       size: 9410
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -188,8 +188,8 @@ stages:
       size: 2705
     - path: src/potato_leaf/scope.py
       hash: md5
-      md5: cde9aa38235432b7564d8e5299ab21ee
-      size: 2129
+      md5: 499992e9cbb986caccdf93a245cd9733
+      size: 2200
     - path: src/potato_leaf/train.py
       hash: md5
       md5: 9959b16b209eb0394f1fef61721b87ee
@@ -247,7 +247,7 @@ stages:
     outs:
     - path: artifacts/bundle
       hash: md5
-      md5: 878cb17f56889585d2a8116841d0010c.dir
+      md5: f66722d53d42abc17d76c973ff7de93b.dir
       size: 24195403
       nfiles: 7
   evaluate:
@@ -275,16 +275,16 @@ stages:
       size: 2806
     - path: src/potato_leaf/bets.py
       hash: md5
-      md5: fb25be5d8e4804c3c01398f16ef6873e
-      size: 3009
+      md5: 4f5bf029ab5630c7058ee22a580d657e
+      size: 3817
     - path: src/potato_leaf/classifiers.py
       hash: md5
       md5: f39447332bc7dcd58729af73a308f6bb
       size: 9410
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -315,12 +315,16 @@ stages:
       size: 2705
     - path: src/potato_leaf/release.py
       hash: md5
-      md5: 68d7ecf3c245fd8c3bda97873deda9a0
-      size: 32945
+      md5: 0722efd54bd56e534c86df2cf4f01de8
+      size: 40878
     - path: src/potato_leaf/scope.py
       hash: md5
-      md5: cde9aa38235432b7564d8e5299ab21ee
-      size: 2129
+      md5: 499992e9cbb986caccdf93a245cd9733
+      size: 2200
+    - path: src/potato_leaf/signature.py
+      hash: md5
+      md5: 744a895cacb6c27f2750537ff8f8e01e
+      size: 2209
     - path: src/potato_leaf/versions.py
       hash: md5
       md5: d87fb5270542c8e40b484e3fdf5df344
@@ -408,8 +412,8 @@ stages:
       size: 595
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/report.py
       hash: md5
       md5: 55612be6233a84b23df0756523309a36
@@ -471,8 +475,8 @@ stages:
       size: 595
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -519,16 +523,16 @@ stages:
       size: 595
     - path: src/potato_leaf/bets.py
       hash: md5
-      md5: fb25be5d8e4804c3c01398f16ef6873e
-      size: 3009
+      md5: 4f5bf029ab5630c7058ee22a580d657e
+      size: 3817
     - path: src/potato_leaf/classifiers.py
       hash: md5
       md5: f39447332bc7dcd58729af73a308f6bb
       size: 9410
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -609,16 +613,16 @@ stages:
       size: 2806
     - path: src/potato_leaf/bets.py
       hash: md5
-      md5: fb25be5d8e4804c3c01398f16ef6873e
-      size: 3009
+      md5: 4f5bf029ab5630c7058ee22a580d657e
+      size: 3817
     - path: src/potato_leaf/classifiers.py
       hash: md5
       md5: f39447332bc7dcd58729af73a308f6bb
       size: 9410
     - path: src/potato_leaf/config.py
       hash: md5
-      md5: ddc7294180c9a9ea5d03e4a4b43ced49
-      size: 1198
+      md5: 43ec9c59ff7b875903dd014079bf087f
+      size: 1336
     - path: src/potato_leaf/data.py
       hash: md5
       md5: 724f3f9b5c21c2e51d19f66c2bf1b7d0
@@ -645,12 +649,16 @@ stages:
       size: 2705
     - path: src/potato_leaf/release.py
       hash: md5
-      md5: 68d7ecf3c245fd8c3bda97873deda9a0
-      size: 32945
+      md5: 0722efd54bd56e534c86df2cf4f01de8
+      size: 40878
     - path: src/potato_leaf/scope.py
       hash: md5
-      md5: cde9aa38235432b7564d8e5299ab21ee
-      size: 2129
+      md5: 499992e9cbb986caccdf93a245cd9733
+      size: 2200
+    - path: src/potato_leaf/signature.py
+      hash: md5
+      md5: 744a895cacb6c27f2750537ff8f8e01e
+      size: 2209
     - path: src/potato_leaf/simulate.py
       hash: md5
       md5: e50868b5c462362ad7b9decdea27a49a
